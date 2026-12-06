@@ -13,7 +13,11 @@ Obiettivo del primo passo: 2 persone collegate nello stesso momento, partita osp
 2. Firebase Realtime Database o Supabase Realtime: richiede un account dell'autore, più affidabile dietro NAT, abilita anche account e scambi sicuri degli eroi.
 
 ## Passi
-1. Refactor `ME` + `issue(cmd)` senza cambiare il gioco in singolo.
+1. ✅ Refactor `ME` + `issue(cmd)` senza cambiare il gioco in singolo (fatto).
+   - `ME` (indice giocatore locale) e `NET={role:'local'|'host'|'guest',send}` dichiarati accanto a `players`.
+   - Comandi: `{c:'move'|'stop'|'rally'|'attack'|'gather'|'use'|'place'|'train'|'age'|'unq'|'ability', u:[id unità], b:id edificio, t:bersaglio o tipo, x,y}`. `issue(cmd)` in locale chiama `applyCmd(cmd,ME)`, da ospite usa `NET.send`. L'host eseguirà `applyCmd(cmd,indiceOspite)`: verifica proprietà, costi e coda, e restituisce il messaggio d'errore.
+   - Restano legati a `ME` (da gestire nei passi 2-3): avvisi `toast` e statistiche `M` della simulazione, controllo nebbia in `valid` (per l'ospite l'host non lo applica), `heroDefFor` che legge il profilo locale `PROF` (l'ospite dovrà mandare il suo eroe all'avvio).
+   - Prova: `__dbg.cmd(cmd[,giocatore])`, `__dbg.ME`.
 2. Serializzazione istantanea/applicazione lato ospite.
 3. Stanza: crea / entra con codice, scelta paese, avvio.
 4. Disconnessioni: pausa e rientro; se cade l'host la partita finisce.
