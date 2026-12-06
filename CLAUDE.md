@@ -40,6 +40,7 @@ Regola: ogni modifica va PRIMA nella beta di Carlo; agli amici arriva solo dopo 
 3. `ENC_KS=... ENC_KS_PASS=... tools/build-apk.sh` → `out/Age-of-Encusen.apk` (usa i file della radice).
 4. Commit e push su `main` (il sito si aggiorna da solo).
 5. Release GitHub `vX.Y` con allegato `Age-of-Encusen.apk` (stesso nome sempre: l'app scarica da `releases/latest/download/Age-of-Encusen.apk`).
+Ordine importante: `version.json` della radice va portato alla nuova versione SOLO dopo che la release con l'APK nuovo esiste, altrimenti l'app Android vede l'aggiornamento e riscarica l'APK vecchio.
 La chiave di firma `key.jks` NON va nel repository (è pubblico). Senza la stessa chiave gli aggiornamenti non si installano sopra le versioni esistenti.
 Nota: la `sw.js` stabile 1.4 cancella tutte le cache diverse dalla sua quando si aggiorna (anche quella della beta, che si riscarica da sola). Dal prossimo rilascio, copiando `beta/sw.js`, il problema sparisce.
 

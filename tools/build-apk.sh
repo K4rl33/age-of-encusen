@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 : "${ENC_KS:?imposta ENC_KS=percorso/key.jks}"; : "${ENC_KS_PASS:?imposta ENC_KS_PASS}"
 J=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 B=out/apk; rm -rf "$B"; mkdir -p "$B/obj" "$B/assets"
-cp index.html splash.jpg "$B/assets/"; cp -r assets "$B/assets/assets"
+cp index.html splash.jpg peerjs.min.js "$B/assets/"; cp -r assets "$B/assets/assets"
 javac -source 8 -target 8 -bootclasspath "$J" -classpath "$J" -d "$B/obj" android/src/it/encusen/game/MainActivity.java
 dalvik-exchange --dex --output="$B/classes.dex" "$B/obj"
 aapt package -f -M android/AndroidManifest.xml -S android/res -A "$B/assets" -I "$J" -F "$B/u.apk"
