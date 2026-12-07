@@ -59,6 +59,12 @@ button:focus-visible{outline:2px solid var(--mus);outline-offset:2px}
 .pb i{background:var(--ep)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:#000c;padding:8px 14px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6;max-width:92vw;text-align:center}
 .ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#2a5446f5,#0b1714fa);z-index:10;overflow:auto;padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px) 30px}
+#pause{background:radial-gradient(circle at 50% 45%,#0b171433,#0b1714b3);backdrop-filter:blur(2.5px) saturate(.85);-webkit-backdrop-filter:blur(2.5px) saturate(.85);display:flex;align-items:center;justify-content:center;padding:16px}#pause[hidden]{display:none}
+#pause .pz{border-style:solid;border-width:22px 26px;border-image:url(assets/ui_pannello-comandi.webp) 70 80 fill/22px 26px stretch;padding:6px 10px 4px;width:min(440px,92vw);text-align:center;text-shadow:0 1px 3px #000;animation:pzIn .22s ease-out}
+#pause .pz h1{margin:2px 0 0;color:#f4e6c8;letter-spacing:.06em}#pause .pz .em{display:block;margin:0 auto}#pause .pz p{margin:2px auto 8px;color:#e9d9b4;font-size:14px}
+#pause .pz .row{justify-content:center;margin:8px 0}#pause .pz button{min-width:150px}#pause #bResume{min-width:220px;font-size:18px}
+.pzs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.pzs span{background:#0007;border:1px solid #ffffff22;border-radius:10px;padding:4px 10px;font-size:13px;color:#f4e6c8}.pzs b{color:#ffd76a}
+@keyframes pzIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 .ov h1{font-size:clamp(32px,7vw,52px);line-height:1.05;margin:6px 0 6px;font-weight:800;text-wrap:balance}
 .ov h2{font-size:17px;margin:18px 0 4px}
 .ov p{max-width:640px;opacity:.9;margin:4px 0}
@@ -132,7 +138,7 @@ select{font:inherit;font-size:16px;background:var(--pine2);color:var(--snow);bor
  <p class="help" id="mpS" style="min-height:2.6em"></p>
  <div class="row"><button class="go" id="mpGo">Inizia</button><button class="sec" id="mpNo">Annulla</button></div></div></div>
 <div class="ov ovc" id="mpLost" hidden><div class="buybox"><h2 style="margin-top:0">Collegamento</h2><p id="mpLT"></p><div class="row"><button class="go" id="mpL1"></button><button class="sec" id="mpL2"></button></div></div></div>
-<div class="ov" id="pause" hidden><h1>Pausa</h1><div class="row"><button class="go" id="bResume">Riprendi</button><button class="sec" id="bNew">Nuova partita</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div></div>
+<div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bNew">Nuova partita</button></div></div></div>
 <div class="ov" id="end" hidden><img id="endImg" src="assets/vittoria.jpg" alt="Vittoria" hidden><h1 id="endT"></h1><p id="endP"></p><ul class="sum" id="endS"></ul><div id="endL"></div><div class="row"><button class="go" id="bAgain">Nuova partita</button></div></div>
 
 <script>
@@ -317,7 +323,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=4;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=5;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -908,7 +914,7 @@ const newCode=()=>{let c='';for(let n=0;n<6;n++)c+=CODEA[(Math.random()*CODEA.le
 const mpStatus=t=>{$('#mpS').textContent=t};
 function netLeave(){const all=[NET.conn,NET.guest,...Object.values(NET.conns||{})];for(const c of all)if(c){csend(c,{t:'bye'});c.gone=true;try{c.close()}catch(e){}}
  if(NET.peer)try{NET.peer.destroy()}catch(e){}Object.assign(NET,{role:'local',peer:null,conn:null,guest:null,conns:{},started:false,cfg:null});$('#mpLost').hidden=true;$('#bSpd').hidden=false}
-function setPause(on,remote){if(!players.length||over)return;running=!on;$('#pause').hidden=!on;if(remote)toast(on?"L'amico ha messo in pausa":"Si riparte!");else if(NET.role==='host')for(const o in NET.conns)csend(NET.conns[o],{t:'pause',on});else if(NET.role==='guest')csend(NET.conn,{t:'pause',on})}
+function setPause(on,remote){if(!players.length||over)return;running=!on;$('#pause').hidden=!on;if(on){const p=players[ME],mu=units.filter(u=>u.ow===ME),t=Math.floor(now);$('#pzEm').setAttribute('style',emSt(p.ci,52));$('#pzInfo').textContent=p.civ.name+' · '+EP[p.age-1].n;$('#pzStat').innerHTML='<span>Tempo <b>'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'</b></span><span>Villici <b>'+mu.filter(u=>u.type==='villager').length+'</b></span><span>Soldati <b>'+mu.filter(u=>UT[u.type].mil).length+'</b></span><span>Edifici <b>'+blds.filter(b=>b.ow===ME).length+'</b></span><span>Nemici sconfitti <b>'+(M.kills||0)+'</b></span>'}if(remote)toast(on?"L'amico ha messo in pausa":"Si riparte!");else if(NET.role==='host')for(const o in NET.conns)csend(NET.conns[o],{t:'pause',on});else if(NET.role==='guest')csend(NET.conn,{t:'pause',on})}
 function netTick(dt){tPing+=dt;const t=performance.now(),cs=NET.role==='host'?[NET.guest,...Object.values(NET.conns)]:[NET.conn];
  if(tPing>2){tPing=0;for(const c of new Set(cs))if(c)csend(c,{t:'ping'})}
  for(const c of new Set(cs))if(c&&!c.gone&&c.open&&t-c.last>NET_TO*1000)c.cl();
