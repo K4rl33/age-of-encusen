@@ -384,7 +384,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=13;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=14;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -701,10 +701,10 @@ function depthCmp(a,b){const ra=a[4],rb=b[4];if(!ra===!rb)return a[0]-b[0];const
  f=f>0?1:f<0?-1:0;if(!f)return a[0]-b[0];return ra?-f:f}
 /* ombre morbide: luce da in alto a sinistra, ombra verso destra-basso */
 const SHD=(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(12,9,4,.7)');r.addColorStop(.55,'rgba(12,9,4,.45)');r.addColorStop(1,'rgba(10,8,4,0)');g.setTransform(1,0,0,.5,0,0);g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
-function drawShadows(L){for(const[,e,x,y]of L){if(e.kind==='m')continue;let rx,ry,ox,oy,a;
- if(e.kind==='u'){if(e.dead)continue;rx=e.type==='hero'?17:14;ry=rx*.42;ox=3;oy=1;a=.7}
- else if(e.kind==='b'){const w=e.w;rx=w*48;ry=w*22;ox=w*20;oy=w*7;a=e.built<1?.5:.9}
- else{const t=e.rt==='tree';rx=t?32:22;ry=rx*.42;ox=t?17:8;oy=t?5:3;a=t?1:.75}
+function drawShadows(L){for(const[,e,x,y]of L){if(e.kind==='m'||e.kind==='b')continue;let rx,ry,ox,oy,a;
+ if(e.kind==='u'){if(e.dead)continue;rx=e.type==='hero'?13:11;ry=rx*.42;ox=1;oy=0;a=.75}
+ else if(e.kind==='b'){const w=e.w;rx=w*51;ry=w*25.5;ox=0;oy=0;a=e.built<1?.4:.65}
+ else{const t=e.rt==='tree';rx=t?20:18;ry=rx*.45;ox=t?2:1;oy=t?2:1;a=t?.75:.6}
  ctx.globalAlpha=a;ctx.drawImage(SHD,x+ox-rx,y+oy-ry,rx*2,ry*2)}ctx.globalAlpha=1}
 function render(){const W=cv.width,H=cv.height,s=dpr*Z;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d1c18';ctx.fillRect(0,0,W,H);if(!TT||!players.length)return;
  ctx.setTransform(s,0,0,s,-cam.x*s,-cam.y*s);ctx.imageSmoothingEnabled=true;
