@@ -93,7 +93,15 @@ select{font:inherit;font-size:16px;background:var(--pine2);color:var(--snow);bor
 #splash .lb{position:absolute;left:25.6%;top:93.2%;width:49.2%;height:1.7%;border-radius:99px;overflow:hidden;background:#1a120b}
 #splash .lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a5a1c,#f2c14e,#fff1c2);box-shadow:0 0 8px #f2c14e}
 #splash small{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;opacity:.7;font-size:13px}
-#menu{background:linear-gradient(#0b171499,#0b1714e6 40%,#0b1714f5),url(assets/menu.jpg) center top/cover}
+#menu{background:linear-gradient(#0b171422,#0b171466 60%,#0b1714aa),url(assets/menu.jpg) center top/cover;padding:calc(8px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom));overflow:hidden;display:flex;justify-content:center;align-items:center}#menu[hidden]{display:none}
+#menu .mz{border-style:solid;border-width:22px 24px;border-image:url(assets/ui_pannello-comandi.webp) 70 80 fill/22px 24px stretch;width:min(1020px,100%);height:100%;display:flex;flex-direction:column;padding:0 6px 4px;text-shadow:0 1px 3px #000;animation:pzIn .25s ease-out}
+#menu .mz>h1{text-align:center;color:#f4e6c8;letter-spacing:.04em;margin:0;font-size:clamp(26px,7vw,46px)}
+#menu .tabs{justify-content:center;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0;flex:none}#menu .tb{padding:8px 10px;font-size:15px;white-space:nowrap}
+#menu .mzb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 6px}
+#menu .mzf{flex:none;display:flex;justify-content:center;padding:8px 0 2px;border-top:2px solid #ffffff1a}#menu .mzf[hidden]{display:none}#menu #bStart{min-width:240px;font-size:18px}
+#menu h2{color:#ffd76a}#menu .help,#menu .note{color:#e9d9b4}#menu #tabHelp p{margin:10px 0}
+@media (max-width:600px){#menu .mz{border-width:16px;border-image-width:16px;padding:0 2px 2px}#menu .tb{padding:8px 7px;font-size:14px}#menu h2{font-size:16px;margin:10px 0 4px}#menu .civs{grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#menu .civ{padding:6px 7px;gap:6px;align-items:flex-start}#menu .civ .em{zoom:.62}#menu .civ b{font-size:14px}#menu .civ i{font-size:11px}#menu .civ span{font-size:11px;line-height:1.25}#menu .foes{gap:4px;margin:6px 0}#menu .fo{min-height:38px;font-size:13px;padding:2px 9px 2px 2px}#menu .fo .em{zoom:.85}#menu #tabPlay .row{margin:6px 0}}
+@media (max-height:500px){#menu .mz{border-width:14px;border-image-width:14px}#menu .mz>h1{font-size:22px}#menu .tb{padding:4px 8px;min-height:34px;font-size:14px}#menu .tabs{margin-top:2px}#menu .mzf{padding:4px 0 0}#menu #bStart{min-height:38px;font-size:16px}}
 </style>
 <div id="top">
  <span class="chip" title="Cibo"><i class="ic" data-ic="cibo"></i><span id="rf">0</span></span>
@@ -110,20 +118,20 @@ select{font:inherit;font-size:16px;background:var(--pine2);color:var(--snow);bor
 
 <div id="splash"><div class="f"><img alt="Age of Encusen"><div class="lb"><i id="lbi"></i></div></div><small>Tocca per continuare</small></div>
 <script>{const v=innerHeight>innerWidth,f=document.querySelector("#splash .f");if(v)f.classList.add("v");f.querySelector("img").src=v?"assets/splash-v.jpg":"splash.jpg"}</script>
-<div class="ov" id="menu">
+<div class="ov" id="menu"><div class="mz">
  <h1>Age of Encusen</h1>
- <p>Da Edolo a Ponte di Legno. Scegli il tuo paese, raccogli legno, cibo, oro e pietra, costruisci il villaggio e conquista la valle, dall'Età del Bronzo alla Grande Guerra: sette epoche, ognuna con edifici e truppe nuove.</p>
- <div class="tabs"><button class="tb on" data-t="tabPlay">Gioca</button><button class="tb" data-t="tabCards">Carte eroe</button></div>
- <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2>I tuoi eroi</h2><div class="forge" id="forge"></div><div class="cards" id="mycards"></div></div>
- <div id="tabPlay"><div id="prof"></div>
- <h2>La tua civiltà</h2>
+ <div class="tabs"><button class="tb on" data-t="tabPlay">Gioca</button><button class="tb" data-t="tabCards">Eroi</button><button class="tb" data-t="tabMp">Amico</button><button class="tb" data-t="tabProf">Profilo</button><button class="tb" data-t="tabHelp">Aiuto</button></div>
+ <div class="mzb">
+ <div id="tabPlay"><h2>La tua civiltà</h2>
  <div class="civs" id="civs"></div>
  <h2>Avversari</h2><p class="help" style="margin:0">Tocca i paesi contro cui vuoi giocare (fino a 6).</p><div class="foes" id="foes"></div>
- <div class="row"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option></select><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select><button class="go" id="bStart">Inizia la partita</button></div>
- <h2>Audio</h2><div class="row"><button class="sec" id="sMus"></button><button class="sec" id="sFx"></button></div>
- <h2>Con un amico</h2><p class="help" style="margin:0">Uno crea la partita e manda il codice, l'altro entra. Prima scegliete ciascuno il vostro paese (diversi). Mappa, difficoltà e avversari del computer li sceglie chi crea.</p><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div>
- <p class="help" style="margin-top:16px"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.<br><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.<br><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.<br><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.<br><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p>
- <p class="note">Prototipo. Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p>
+ <div class="row"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option></select><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select></div></div>
+ <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2>I tuoi eroi</h2><div class="forge" id="forge"></div><div class="cards" id="mycards"></div></div>
+ <div id="tabMp" hidden><h2>Con un amico</h2><p class="help" style="margin:0">Uno crea la partita e manda il codice, l'altro entra. Prima scegliete ciascuno il vostro paese (diversi). Mappa, difficoltà e avversari del computer li sceglie chi crea.</p><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div></div>
+ <div id="tabProf" hidden><div id="prof"></div><h2>Audio</h2><div class="row"><button class="sec" id="sMus"></button><button class="sec" id="sFx"></button></div></div>
+ <div id="tabHelp" hidden><p>Da Edolo a Ponte di Legno. Scegli il tuo paese, raccogli legno, cibo, oro e pietra, costruisci il villaggio e conquista la valle, dall'Età del Bronzo alla Grande Guerra: sette epoche, ognuna con edifici e truppe nuove.</p><p class="help"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.<br><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.<br><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.<br><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.<br><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Prototipo. Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
+ </div>
+ <div class="mzf" id="mzf"><button class="go" id="bStart">Inizia la partita</button></div>
 </div></div>
 <div class="ov ovc" id="chestBox" hidden><div class="buybox" style="text-align:center"><div class="chestA">✦</div><h2>Scrigno della valle</h2><p id="chestR"></p><button class="go" id="chestOk">Raccogli</button></div></div>
 <div class="ov ovc" id="revBox" hidden><div id="revCard"></div></div>
@@ -323,7 +331,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=6;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=7;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -1032,7 +1040,7 @@ $('#recvNo').onclick=()=>{$('#recvBox').hidden=true};
 $('#recvOk').onclick=()=>{const raw=$('#recvIn').value,m=raw.match(/ENC1-[A-Za-z0-9+/=\s]+-[a-z0-9]{1,6}/);const h=m&&parseCode(m[0]);if(!h){toast('Codice non valido');return}if(PROF.heroes.some(x=>x.id===h.id)){toast('Questo eroe è già nella tua collezione');return}if((PROF.gone||[]).includes(h.id)){toast('Hai già ceduto questo eroe: non puoi riprenderlo');return}PROF.heroes.push(h);if(!PROF.active[h.civ])PROF.active[h.civ]=h.id;saveProf();renderCards();$('#recvBox').hidden=true;$('#revCard').innerHTML='<p style="text-align:center;font-weight:800;font-size:20px;margin:0 0 8px">Eroe ricevuto!</p>'+heroCardHTML(h,'<button class="go" id="revOk">Prendi</button>');$('#revBox').hidden=false;$('#revOk').onclick=()=>{$('#revBox').hidden=true}};
 
 renderCards();
-$('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;for(const x of document.querySelectorAll('.tb'))x.classList.toggle('on',x===b);$('#tabPlay').hidden=b.dataset.t!=='tabPlay';$('#tabCards').hidden=b.dataset.t!=='tabCards'});
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;for(const x of document.querySelectorAll('.tb')){x.classList.toggle('on',x===b);$('#'+x.dataset.t).hidden=x!==b}$('#mzf').hidden=b.dataset.t!=='tabPlay';$('.mzb').scrollTop=0});
 function profHTML(){ensureDay();const need=XPN(PROF.lvl),av=PROF.glory-PROF.spent,nl=LV[PROF.lvl+1]||{glory:1};
  return `<div class="pf"><div class="lv"><b>Livello ${PROF.lvl}</b><div class="xb"><i style="width:${Math.round(PROF.xp/need*100)}%"></i></div><span>${PROF.xp}/${need} XP</span></div>
  <div class="help" style="margin-top:4px">Prossimo livello: ${LVD(nl)} · Gloria: ${av} · Vittorie: ${PROF.wins}${PROF.streak>1?' · Serie: '+PROF.streak+' vittorie':''}${PROF.bonusDay!==today()?' · <b style="color:#ffd76a">Prima partita di oggi: XP doppi</b>':''}</div>
