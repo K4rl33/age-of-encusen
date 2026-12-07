@@ -384,7 +384,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=12;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=13;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -699,6 +699,13 @@ function drawDecal(g,x,y){if(g.k==='corpse'){const fs=D.u[g.set][(g.north?'nord-
 function depthCmp(a,b){const ra=a[4],rb=b[4];if(!ra===!rb)return a[0]-b[0];const r=ra||rb,e=ra?b[1]:a[1],px=e.x,py=e.y;let f;
  if(px>=r[2])f=py>=r[1]?1:(px-r[2])-(r[1]-py);else if(py>=r[3])f=px>=r[0]?1:(py-r[3])-(r[0]-px);else if(px<=r[0]||py<=r[1])f=-1;else f=(px+py)-(r[0]+r[1]+r[2]+r[3])/2;
  f=f>0?1:f<0?-1:0;if(!f)return a[0]-b[0];return ra?-f:f}
+/* ombre morbide: luce da in alto a sinistra, ombra verso destra-basso */
+const SHD=(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(12,9,4,.7)');r.addColorStop(.55,'rgba(12,9,4,.45)');r.addColorStop(1,'rgba(10,8,4,0)');g.setTransform(1,0,0,.5,0,0);g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
+function drawShadows(L){for(const[,e,x,y]of L){if(e.kind==='m')continue;let rx,ry,ox,oy,a;
+ if(e.kind==='u'){if(e.dead)continue;rx=e.type==='hero'?17:14;ry=rx*.42;ox=3;oy=1;a=.7}
+ else if(e.kind==='b'){const w=e.w;rx=w*48;ry=w*22;ox=w*20;oy=w*7;a=e.built<1?.5:.9}
+ else{const t=e.rt==='tree';rx=t?32:22;ry=rx*.42;ox=t?17:8;oy=t?5:3;a=t?1:.75}
+ ctx.globalAlpha=a;ctx.drawImage(SHD,x+ox-rx,y+oy-ry,rx*2,ry*2)}ctx.globalAlpha=1}
 function render(){const W=cv.width,H=cv.height,s=dpr*Z;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d1c18';ctx.fillRect(0,0,W,H);if(!TT||!players.length)return;
  ctx.setTransform(s,0,0,s,-cam.x*s,-cam.y*s);ctx.imageSmoothingEnabled=true;
  const vx0=cam.x-160,vy0=cam.y-80,vx1=cam.x+W/s+160,vy1=cam.y+H/s+200,L=[];
@@ -715,7 +722,7 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;ctx.setTransform(1,0,0,1,
  for(const r of res){const[x,y]=iso(r.x+.5,r.y+.5);if(x<vx0||x>vx1||y<vy0||y>vy1||!vis[r.y*MW+r.x])continue;L.push([r.x+r.y+1,r,x,y,[r.x,r.y,r.x+1,r.y+1]])}
  for(const b of blds){const[x,y]=iso(b.x+b.w/2,b.y+b.h/2);if(x<vx0-60||x>vx1+60||y<vy0||y>vy1+60)continue;if(b.ow!==ME&&!visTo(b,ME))continue;L.push([b.x+b.y+(b.w+b.h)/2,b,x,y,[b.x,b.y,b.x+b.w,b.y+b.h]])}
  for(const u of units){const[x,y]=iso(u.x,u.y);if(x<vx0||x>vx1||y<vy0||y>vy1)continue;if(u.ow!==ME&&!visTo(u,ME))continue;L.push([u.x+u.y,u,x,y])}
- L.sort(depthCmp);
+ L.sort(depthCmp);drawShadows(L);
  const fl=FL&&performance.now()-FL.t0<2000?FL:null;if(FL&&!fl)FL=null;
  const MR=[];let li=0;for(const[,e,x,y]of L){li++;if(e.kind==='m'){const d=e.d;MR.push([li,x-d[4],y-d[5],x-d[4]+d[2],y-d[5]+d[3]])}}li=0;
  for(const[,e,x,y]of L){li++;e._li=li;const hl=fl&&fl.e===e;if(hl){const k=(performance.now()-fl.t0)/2000,a=Math.min(1,(1-k)*4)*(.75+.25*Math.sin(k*Math.PI*8)),cx=e.kind==='b'?iso(e.x+e.w/2,e.y+e.h/2):[x,y],rr=e.kind==='b'?e.w*26:e.kind==='r'?26:20;ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba('+fl.c+','+a+')';ctx.fillStyle='rgba('+fl.c+','+a*.35+')';ctx.beginPath();ctx.ellipse(cx[0],cx[1]+(e.kind==='r'?4:0),rr,rr/2,0,0,7);ctx.fill();ctx.stroke();ctx.restore();ctx.save();ctx.filter='brightness('+(1+.8*a)+') drop-shadow(0 0 8px rgba('+fl.c+','+a+'))'}
