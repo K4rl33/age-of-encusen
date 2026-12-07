@@ -384,7 +384,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=17;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=18;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -736,7 +736,7 @@ function silOf(im){let r=SIL.get(im);if(r)return r;const P=6,c=document.createEl
  r={c,P,bot:bot||im.height};SIL.set(im,r);return r}
 function castB(b,x,y){const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=d&&bSpr(drawEp(players[b.ow].age),nm,b.ow);if(!im)return;const s=silOf(im),bx=x-d[4],by=y-d[5]+s.bot;
  ctx.save();ctx.globalAlpha=b.built<1?.22:.36;ctx.translate(bx,by);ctx.transform(1,0,-.62,.3,0,0);ctx.drawImage(s.c,-s.P,-s.bot-s.P);ctx.restore()}
-function drawShadows(L){for(const[,e,x,y]of L){if(e.kind==='m')continue;if(e.kind==='b'){castB(e,x,y);continue}let rx,ry,ox,oy,a;
+function drawShadows(L){for(const[,e,x,y]of L){if(e.kind==='m')continue;if(e.kind==='b')continue;let rx,ry,ox,oy,a;
  if(e.kind==='u'){if(e.dead)continue;rx=e.type==='hero'?13:11;ry=rx*.42;ox=1;oy=0;a=.75}
  else if(e.kind==='b'){const w=e.w;rx=w*51;ry=w*25.5;ox=0;oy=0;a=e.built<1?.4:.65}
  else{const t=e.rt==='tree';rx=t?20:18;ry=rx*.45;ox=t?2:1;oy=t?2:1;a=t?.75:.6}
