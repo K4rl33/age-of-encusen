@@ -19,7 +19,22 @@ Giocatore locale = `ME` (oggi sempre 0, l'umano); gli altri sono IA. I comandi d
 ## Prove
 `window.__dbg` espone: `step(n)` (n tick da 0,05 s), `info()`, `reveal()`, `hero()`, `ab()`, `killAI()`. Provare sempre con Playwright headless: avvio, una partita simulata, nessun `pageerror`.
 
-## Due canali: beta interna e versione per gli amici
+## Tre canali: alpha, beta, stabile (dal 7/12/2026)
+Regola di Carlo: ogni novità va PRIMA in **alpha** (solo lui). Quando dice ok passa in **beta** (pochi amici scelti da lui). Quando dice ok di nuovo passa in **stabile** (tutti).
+- **Alpha** `alpha/` → https://k4rl33.github.io/age-of-encusen/alpha/ : salvataggi `enca-`, cache `encusen-alpha-`, app "Encusen α". Si lavora su `alpha/index.html`.
+- **Beta** `beta/` → .../beta/ : salvataggi `encb-`, cache `encusen-beta-`. Riceve le build promosse dall'alpha (copia `alpha/index.html`, `online.js`, `sw.js` e assets cambiati; NON `manifest.webmanifest` né `version.json`, che vanno aggiornati a mano).
+- **Stabile** radice: come descritto sotto.
+- La pagina capisce il canale da sola: `CH` = `'alpha'`, `'beta'` o `''`; `BETA` è vero su alpha e beta.
+- Accesso ristretto: su alpha e beta `online.js` mostra un cancello a tutto schermo finché il server non conferma l'account (funzione `channel_ok`, tabella `access` con email e livello `alpha`/`beta`). Alpha = solo email con livello alpha; beta = email in elenco. È un cancello lato client (il sito è pubblico), non una protezione dei file.
+
+## Profilo online (Supabase)
+- Progetto Supabase `age-of-encusen` (ref `utbttuexxugelfqkjfjo`). Nel repo sta solo la chiave pubblica (in `online.js`). Nessun segreto nel repo: client secret Google e simili vivono nel pannello Supabase.
+- `server/schema*.sql`: tabelle e funzioni lato server, da applicare in ordine dall'editor SQL di Supabase. Il gioco non scrive mai nelle tabelle: chiama solo funzioni RPC che controllano le regole.
+- `online.js` (`window.ONL`) + agganci in `index.html` messi da `tools/patch_online.py <cartella> <build> [cache]` (riapplicabile). Ponte: `window.ENC`, `ONLN()`, `onlRev`.
+- Senza accesso il gioco funziona come prima, in locale. Con l'accesso vittorie, gloria, carte ed eroi li decide il server; i codici di scambio diventano `ENC2-…` usa e getta.
+- Chi ha livello alpha nella tabella `access` ha il profilo speciale (tutto sbloccato, costi saltati).
+
+## Canale beta e versione per gli amici (flusso storico)
 Regola: ogni modifica va PRIMA nella beta di Carlo; agli amici arriva solo dopo che Carlo l'ha provata e ha detto ok.
 - **Stabile (amici)**: file nella radice del repo → https://k4rl33.github.io/age-of-encusen/ + APK in `releases/latest`. Non toccare `index.html`, `sw.js`, `version.json` della radice finché Carlo non approva un rilascio.
 - **Beta (Carlo)**: cartella `beta/` → https://k4rl33.github.io/age-of-encusen/beta/ . Copia completa del sito (assets compresi: git non duplica i file identici). Niente APK: si prova nel browser (anche Chrome su Android) o installandola come app dal browser (si chiama "Encusen β").

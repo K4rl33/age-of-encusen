@@ -1,0 +1,118 @@
+/* Age of Encusen — profili online (Supabase). Nessuna chiave segreta qui: quella sotto è pubblica per natura.
+   Il gioco parla con questo file tramite window.ENC (creato in index.html) e window.ONL (creato qui). */
+(function(){
+'use strict';
+const U='https://utbttuexxugelfqkjfjo.supabase.co',K='sb_publishable_mP-dP47ggS1FxtHOGzt9kQ_7CkCsKzh';
+const E=window.ENC;if(!E)return;
+const KP=E.KP,SK=KP+'sess',PK=KP+'pend',VK=KP+'pkce',BK=KP+'prof_local';
+const APP=!!window.EncusenApp||location.protocol==='file:';
+const HOME=location.protocol==='https:'?location.origin+location.pathname:'https://k4rl33.github.io/age-of-encusen/';
+const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let S=ls.g(SK),busy=false,softT=0,lastSoft='',step='';
+const MSG={non_basta:'Non hai abbastanza gloria o vittorie',troppo_presto:'',non_valido:'Operazione non valida',codice_non_valido:'Codice non valido o già usato',non_tuo:'Questa carta non è tua',troppi_eroi:'Hai già creato troppi eroi',troppi_punti:'Troppi punti assegnati',foto_troppo_grande:'Foto troppo grande',gia_aperto:null};
+const on=()=>!!(S&&S.refresh_token);
+function setS(j){if(j&&j.access_token){S={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(S&&S.email)||''};ls.s(SK,S)}else{S=null;ls.d(SK)}}
+async function http(path,body,tok){const r=await fetch(U+path,{method:'POST',headers:Object.assign({apikey:K,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body||{})});let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const m=(j&&(j.message||j.msg||j.error_description||j.error_code||j.error))||('errore '+r.status);const er=new Error(m);er.status=r.status;throw er}return j}
+let refP=null;
+async function token(){if(!on())throw new Error('non_autenticato');if(S.access_token&&Date.now()<S.exp)return S.access_token;
+ if(!refP)refP=http('/auth/v1/token?grant_type=refresh_token',{refresh_token:S.refresh_token}).then(j=>{setS(j)},e=>{if(e.status===400||e.status===401||e.status===403){setS(null);ui();gate()}throw e}).finally(()=>{refP=null});
+ await refP;if(!on())throw new Error('non_autenticato');return S.access_token}
+async function rpc(fn,args){return http('/rest/v1/rpc/'+fn,args||{},await token())}
+const pend=()=>{const p=ls.g(PK);return p&&typeof p==='object'?p:{w:0,l:0}};
+
+/* stato del server -> profilo del gioco */
+function apply(st,first){if(!st||!st.profile)return;const p=st.profile,P=E.P,q=pend();
+ if(first&&p.soft&&typeof p.soft==='object')for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active'])if(p.soft[k]!==undefined)P[k]=p.soft[k];
+ if(p.lvl_paid)lvl.paid=p.lvl_paid;P.wins=p.wins+q.w;P.glory=p.glory+q.w;P.spent=p.spent;P.adm=!!p.admin;
+ P.cards={};for(const n of p.legends||[])P.cards[n]=true;
+ P.heroes=(st.heroes||[]).map(h=>{const c=E.cleanHero(h,true);if(c&&h.extra&&(h.extra.img||h.extra.desc))ls.s(KP+'hx_'+c.id,{img:h.extra.img,desc:h.extra.desc,mine:1});return c}).filter(Boolean);
+ if(!P.active||typeof P.active!=='object')P.active={};const ids=new Set(P.heroes.map(h=>h.id));
+ for(const k in P.active){const a=P.active[k];if(a==='base'?!P.cards[k]:!ids.has(a))delete P.active[k]}
+ for(const h of P.heroes)if(!P.active[h.civ])P.active[h.civ]=h.id;
+ E.store();E.redraw()}
+const softOf=()=>{const P=E.P,o={};for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active'])if(P[k]!==undefined)o[k]=P[k];return o};
+function dirty(){if(!on())return;clearTimeout(softT);softT=setTimeout(pushSoft,4000)}
+async function pushSoft(){if(!on())return;const s=JSON.stringify(softOf());if(s===lastSoft)return;try{await rpc('save_soft',{p_soft:JSON.parse(s)});lastSoft=s}catch(e){}}
+
+/* primo collegamento dopo l'accesso: carica i progressi del telefono (una volta sola per account) */
+async function link(){let st=await rpc('get_state');
+ if(!st.profile.migrated){const P=E.P,ex={};for(const h of P.heroes||[]){const x=ls.g(KP+'hx_'+h.id);if(x&&(x.img||x.desc))ex[h.id]={img:x.img,desc:x.desc}}
+  st=await rpc('migrate_local',{p_prof:JSON.parse(JSON.stringify(P)),p_extra:ex});apply(st,false);E.toast('Progressi salvati online')}
+ else{if(!ls.g(BK))ls.s(BK,E.P);apply(st,true);E.toast('Progressi caricati dal tuo profilo')}
+ lastSoft='';dirty();flush()}
+/* aggiornamento a ogni avvio */
+async function sync(){if(!on())return;try{apply(await rpc('get_state'),false);await flush()}catch(e){}ui()}
+/* partite finite senza rete: le manda appena può (il server ne accetta una ogni 2 minuti) */
+let flT=0;
+async function flush(){if(!on())return;const q=pend();if(!q.w&&!q.l){lvl();return}
+ try{const win=q.w>0;const st=await rpc('report_match',{p_win:win});if(win)q.w--;else q.l--;ls.s(PK,q);apply(st,false)}catch(e){}
+ const r=pend();clearTimeout(flT);if(r.w||r.l)flT=setTimeout(flush,125000);else lvl()}
+async function lvl(){if(!on())return;try{const P=E.P;if(P.lvl>(lvl.paid||0)){const st=await rpc('level_reward',{p_lvl:P.lvl});lvl.paid=st.profile.lvl_paid;apply(st,false)}}catch(e){}}
+function match(win){if(!on())return;const q=pend();if(win)q.w++;else q.l++;ls.s(PK,q);flush();dirty()}
+
+/* azioni sulle carte: decide il server */
+async function act(fn,args,ok){if(busy)return;if(!navigator.onLine){E.toast('Serve la connessione a internet');return}busy=true;
+ try{const st=await rpc(fn,args);if(st&&st.profile)apply(st,false);if(ok)ok(st)}
+ catch(e){const m=MSG[e.message];if(m!==null)E.toast(m!==undefined?(m||'Riprova tra poco'):(e.message==='non_autenticato'?'Accesso scaduto: entra di nuovo':'Non riesco a contattare il server: riprova'));if(e.message==='non_autenticato')ui()}
+ finally{busy=false}}
+
+/* accesso */
+const b64u=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function google(){const v=b64u(crypto.getRandomValues(new Uint8Array(48)));ls.s(VK,v);
+ const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ const url=U+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(APP?'encusen://auth':HOME)+'&code_challenge='+ch+'&code_challenge_method=s256';
+ if(APP&&window.EncusenApp&&EncusenApp.openUrl){EncusenApp.openUrl(url);step='wait';ui()}else location.href=url}
+async function code(c){const v=ls.g(VK);if(!c||!v)return;ls.d(VK);
+ try{setS(await http('/auth/v1/token?grant_type=pkce',{auth_code:c,code_verifier:v}));step='';gate();await link()}catch(e){E.toast(on()?'Accesso fatto, ma non riesco a caricare il profilo: riprova':'Accesso non riuscito: riprova')}ui()}
+/* chiamata dall'app Android quando il browser torna con encusen://auth?code=... */
+function cb(u){try{const m=String(u).match(/[?&#]code=([^&#]+)/);if(m)code(decodeURIComponent(m[1]));else{step='';ui();E.toast('Accesso annullato')}}catch(e){}}
+let mail='';
+async function sendMail(x){const v=(x||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){E.toast('Scrivi la tua email');return}
+ try{await http('/auth/v1/otp?redirect_to='+encodeURIComponent(HOME),{email:v,create_user:true});mail=v;step='code';ui();E.toast('Ti ho mandato una mail')}catch(e){E.toast(e.status===429?'Troppe richieste: riprova tra qualche minuto':'Non riesco a mandare la mail: riprova')}}
+async function checkCode(x){const c=(x||'').replace(/\D/g,'');if(c.length<6){E.toast('Scrivi il codice ricevuto');return}
+ try{setS(await http('/auth/v1/verify',{type:'email',email:mail,token:c}));step='';gate();await link()}catch(e){E.toast(on()?'Accesso fatto, ma non riesco a caricare il profilo: riprova':'Codice sbagliato o scaduto')}ui()}
+async function out(){clearTimeout(softT);await pushSoft();try{await http('/auth/v1/logout',{},S&&S.access_token)}catch(e){}setS(null);step='';ui();gate();E.toast('Sei uscito: i progressi restano salvati online')}
+
+/* riquadro di accesso: nella scheda Profilo (#onl) e, sui canali riservati, nel cancello (#gate) */
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const IN='width:100%;box-sizing:border-box;font:16px inherit;border-radius:10px;padding:10px;margin:6px 0;background:#0b1714;color:#fff;border:1px solid #fff4';
+function draw(b){const q=s=>b.querySelector(s);
+ if(on()){const p=pend();b.innerHTML='<h2>Profilo online</h2><div class="help">Connesso come <b>'+esc(S.email||'giocatore')+'</b>'+(E.P.adm?' · <b style="color:#ffd76a">profilo speciale</b>':'')+'<br>'+(p.w||p.l?'Partite da inviare: '+(p.w+p.l):'Progressi salvati online ✓')+'</div><div class="row"><button class="sec" data-o="out">Esci</button></div>';
+  q('[data-o=out]').onclick=out;return}
+ if(step==='wait'){b.innerHTML='<h2>Profilo online</h2><div class="help">Completa l\'accesso nel browser: poi torni qui da solo.</div><div class="row"><button class="sec" data-o="back">Annulla</button></div>';q('[data-o=back]').onclick=()=>{step='';ui()};return}
+ if(step==='code'){b.innerHTML='<h2>Profilo online</h2><div class="help">Ho scritto a <b>'+esc(mail)+'</b>. Apri la mail e tocca il link per entrare. Se nella mail trovi un codice, scrivilo qui sotto.</div><input data-o="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Codice" style="'+IN+';letter-spacing:4px;text-align:center"><div class="row"><button class="go" data-o="go">Entra</button><button class="sec" data-o="back">Indietro</button></div>';
+  q('[data-o=go]').onclick=()=>checkCode(q('[data-o=code]').value);q('[data-o=back]').onclick=()=>{step='';ui()};return}
+ b.innerHTML='<h2>Profilo online</h2><div class="help">Accedi per non perdere mai vittorie, gloria ed eroi: li ritrovi su ogni telefono e dopo ogni reinstallazione.</div><div class="row"><button class="go" data-o="g">Accedi con Google</button></div><input data-o="mail" type="email" autocomplete="email" placeholder="oppure la tua email" style="'+IN+'"><div class="row"><button class="sec" data-o="m">Mandami il link</button></div>';
+ q('[data-o=g]').onclick=()=>{google().catch(()=>E.toast('Accesso non riuscito: riprova'))};q('[data-o=m]').onclick=()=>sendMail(q('[data-o=mail]').value)}
+function ui(){for(const b of document.querySelectorAll('#onl,#gateBox'))draw(b)}
+
+/* cancello dei canali riservati: alpha solo per chi è nell'elenco alpha, beta per chi è nell'elenco.
+   È un controllo di cortesia (il sito è pubblico): i dati veri sono protetti dal server. */
+const GK=KP+'gate';let gst='';
+function gateShow(why){gst=why||'';let g=document.getElementById('gate');
+ if(!g){g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1714;color:#fff;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+  g.innerHTML='<div style="max-width:380px;width:100%"><h1 style="font-size:24px;margin:0 0 4px;color:#ffd76a;text-align:center">Age of Encusen · '+E.CH.toUpperCase()+'</h1><p class="help" id="gateMsg" style="text-align:center"></p><div id="gateBox"></div><p class="help" style="text-align:center;margin-top:14px"><a href="https://k4rl33.github.io/age-of-encusen/" style="color:#ffd76a">Vai alla versione per tutti</a></p></div>';document.body.appendChild(g)}
+ g.hidden=false;g.style.display='flex';
+ document.getElementById('gateMsg').textContent=gst==='no'?'Questo account non è autorizzato per questa versione di prova.':gst==='net'?'Non riesco a verificare l\'accesso: controlla la connessione e riapri.':gst==='chk'?'Controllo l\'accesso…':'Versione di prova riservata: accedi con l\'account autorizzato.';ui()}
+function gateHide(){const g=document.getElementById('gate');if(g){g.hidden=true;g.style.display='none'}}
+async function gate(){if(!E.CH)return;const known=on()&&ls.g(GK)===S.email&&!!S.email;
+ if(!on()){gateShow('');return}
+ if(known)gateHide();else gateShow('chk');
+ try{const ok=await rpc('channel_ok',{p_ch:E.CH});if(ok){ls.s(GK,S.email);gateHide()}else{ls.d(GK);gateShow('no')}}
+ catch(e){if(!on())gateShow('');else if(!known)gateShow('net')}}
+
+window.ONL={on,act,match,dirty,cb,sync,ui};
+/* se l'accesso arriva da un'altra scheda (link nella mail), questa si aggiorna da sola */
+addEventListener('storage',e=>{if(e.key===SK){S=ls.g(SK);step='';ui();gate();if(on())sync()}});
+/* ritorno dal link o da Google sul sito */
+(function(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));
+ const clean=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}};
+ if(E.CH&&!on())gateShow('');
+ if(q.get('code')&&ls.g(VK)){const c=q.get('code');clean();ui();code(c);return}
+ if(h.get('access_token')&&h.get('refresh_token')){setS({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});clean();ui();
+  fetch(U+'/auth/v1/user',{headers:{apikey:K,Authorization:'Bearer '+S.access_token}}).then(r=>r.json()).then(u=>{if(u&&u.email&&S){S.email=u.email;ls.s(SK,S)}}).catch(()=>{}).then(()=>{gate();return link()}).catch(()=>{}).then(ui);return}
+ if(q.get('error')||h.get('error')){clean();setTimeout(()=>E.toast('Accesso non riuscito: riprova'),800)}
+ ui();gate();if(on())sync()})();
+addEventListener('online',()=>{if(on())flush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&on()){clearTimeout(softT);pushSoft()}});
+})();
