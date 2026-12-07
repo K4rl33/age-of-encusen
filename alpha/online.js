@@ -11,7 +11,8 @@ const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 let S=ls.g(SK),busy=false,softT=0,lastSoft='',step='';
 const MSG={non_basta:'Non hai abbastanza gloria o vittorie',troppo_presto:'',non_valido:'Operazione non valida',codice_non_valido:'Codice non valido o già usato',non_tuo:'Questa carta non è tua',troppi_eroi:'Hai già creato troppi eroi',troppi_punti:'Troppi punti assegnati',foto_troppo_grande:'Foto troppo grande',gia_aperto:null};
 const on=()=>!!(S&&S.refresh_token);
-function setS(j){if(j&&j.access_token){S={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(S&&S.email)||''};ls.s(SK,S)}else{S=null;ls.d(SK)}}
+const umd=(j,k)=>{const m=j&&j.user&&j.user.user_metadata;return m&&typeof m[k]==='string'?m[k]:''};
+function setS(j){if(j&&j.access_token){S={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(S&&S.email)||'',name:umd(j,'full_name')||umd(j,'name')||(S&&S.name)||'',pic:umd(j,'avatar_url')||umd(j,'picture')||(S&&S.pic)||''};ls.s(SK,S)}else{S=null;ls.d(SK)}}
 async function http(path,body,tok){const r=await fetch(U+path,{method:'POST',headers:Object.assign({apikey:K,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body||{})});let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const m=(j&&(j.message||j.msg||j.error_description||j.error_code||j.error))||('errore '+r.status);const er=new Error(m);er.status=r.status;throw er}return j}
 let refP=null;
 async function token(){if(!on())throw new Error('non_autenticato');if(S.access_token&&Date.now()<S.exp)return S.access_token;
@@ -29,7 +30,7 @@ function apply(st,first){if(!st||!st.profile)return;const p=st.profile,P=E.P,q=p
  if(!P.active||typeof P.active!=='object')P.active={};const ids=new Set(P.heroes.map(h=>h.id));
  for(const k in P.active){const a=P.active[k];if(a==='base'?!P.cards[k]:!ids.has(a))delete P.active[k]}
  for(const h of P.heroes)if(!P.active[h.civ])P.active[h.civ]=h.id;
- E.store();E.redraw()}
+ E.store();E.redraw();try{chip()}catch(e){}}
 const softOf=()=>{const P=E.P,o={};for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active'])if(P[k]!==undefined)o[k]=P[k];return o};
 function dirty(){if(!on())return;clearTimeout(softT);softT=setTimeout(pushSoft,4000)}
 async function pushSoft(){if(!on())return;const s=JSON.stringify(softOf());if(s===lastSoft)return;try{await rpc('save_soft',{p_soft:JSON.parse(s)});lastSoft=s}catch(e){}}
@@ -84,7 +85,19 @@ function draw(b){const q=s=>b.querySelector(s);
   q('[data-o=go]').onclick=()=>checkCode(q('[data-o=code]').value);q('[data-o=back]').onclick=()=>{step='';ui()};return}
  b.innerHTML='<h2>Profilo online</h2><div class="help">Accedi per non perdere mai vittorie, gloria ed eroi: li ritrovi su ogni telefono e dopo ogni reinstallazione.</div><div class="row"><button class="go" data-o="g">Accedi con Google</button></div><input data-o="mail" type="email" autocomplete="email" placeholder="oppure la tua email" style="'+IN+'"><div class="row"><button class="sec" data-o="m">Mandami il link</button></div>';
  q('[data-o=g]').onclick=()=>{google().catch(()=>E.toast('Accesso non riuscito: riprova'))};q('[data-o=m]').onclick=()=>sendMail(q('[data-o=mail]').value)}
-function ui(){for(const b of document.querySelectorAll('#onl,#gateBox'))draw(b)}
+/* riquadro profilo sempre visibile in alto a destra nel menu: foto, nome, stato dell'accesso; un tocco apre la scheda Profilo */
+function chip(){const m=document.getElementById('menu');if(!m)return;let c=document.getElementById('onlChip');
+ if(!c){c=document.createElement('button');c.id='onlChip';c.type='button';
+  c.style.cssText='position:absolute;top:calc(6px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:6;display:flex;align-items:center;gap:7px;max-width:46vw;min-height:40px;padding:3px 12px 3px 4px;border:2px solid #c9a24d;border-radius:22px;background:#1c130bee;color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 2px 8px #000a;cursor:pointer';
+  c.onclick=()=>{const t=document.querySelector('.tb[data-t=tabProf]');if(t)t.click();const o=document.getElementById('onl');if(o&&o.scrollIntoView)o.scrollIntoView({block:'start'})};
+  if(getComputedStyle(m).position==='static')m.style.position='relative';m.appendChild(c);
+  const st=document.createElement('style');st.textContent='@media(max-width:560px){#menu .mz>h1{text-align:left;font-size:19px;padding-right:112px;line-height:1.5}#onlChip{max-width:124px!important;top:calc(12px + env(safe-area-inset-top))!important;right:calc(14px + env(safe-area-inset-right))!important}}';document.head.appendChild(st)}
+ const AV='width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;border:2px solid ';
+ if(on()){const n=(S.name||'').split(' ')[0]||(S.email||'').split('@')[0]||'Profilo',ok=E.P.adm?'#ffd76a':'#6fdc7a';
+  c.innerHTML=(S.pic&&/^https:\/\//.test(S.pic)?'<img alt="" referrerpolicy="no-referrer" src="'+esc(S.pic)+'" style="'+AV+ok+'">':'<span style="'+AV+ok+';background:#7a5a1e;display:flex;align-items:center;justify-content:center;font-size:16px;box-sizing:border-box">'+esc(n.charAt(0).toUpperCase())+'</span>')+'<span style="min-width:0;text-align:left;line-height:1.15"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n)+'</span><span style="display:block;font-size:11px;font-weight:600;color:'+ok+'">'+(E.P.adm?'★ speciale':'● online')+'</span></span>';
+  const im=c.querySelector('img');if(im)im.onerror=()=>{S.pic='';ls.s(SK,S);chip()}}
+ else c.innerHTML='<span style="'+AV+'#888;background:#3a3a3a;display:flex;align-items:center;justify-content:center;font-size:16px;box-sizing:border-box">?</span><span style="line-height:1.15;text-align:left">Accedi<span style="display:block;font-size:11px;font-weight:600;color:#bbb">○ non connesso</span></span>'}
+function ui(){for(const b of document.querySelectorAll('#onl,#gateBox'))draw(b);try{chip()}catch(e){}}
 
 /* cancello dei canali riservati: alpha solo per chi è nell'elenco alpha, beta per chi è nell'elenco.
    È un controllo di cortesia (il sito è pubblico): i dati veri sono protetti dal server. */
