@@ -99,7 +99,7 @@ select{font:inherit;font-size:16px;background:var(--pine2);color:var(--snow);bor
 #menu .tabs{justify-content:center;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0;flex:none}#menu .tb{padding:8px 10px;font-size:15px;white-space:nowrap}
 #menu .mzb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 6px}
 #menu .mzf{flex:none;display:flex;justify-content:center;padding:8px 0 2px;border-top:2px solid #ffffff1a}#menu .mzf[hidden]{display:none}#menu #bStart{min-width:240px;font-size:18px}
-#menu h2{color:#ffd76a}#menu .help,#menu .note{color:#e9d9b4}#menu #tabHelp p{margin:10px 0}
+#menu h2{color:#ffd76a}#menu .help,#menu .note{color:#e9d9b4}#menu #tabHelp p{margin:10px 0}.how{margin:6px 0;padding-left:22px;color:#f4e6c8}.how li{margin:7px 0;line-height:1.35}.how b{color:#ffd76a}#tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:7;max-width:min(560px,92vw);background:#1d140bf0;border:2px solid #c9a24a;border-radius:12px;padding:10px 34px 10px 14px;color:#f4e6c8;font-size:15px;line-height:1.35;box-shadow:0 4px 18px #000a;cursor:pointer;animation:pzIn .2s ease-out}#tip[hidden]{display:none}#tip b{color:#ffd76a}#tip i{position:absolute;right:10px;top:6px;font-style:normal;opacity:.7;font-weight:800}
 @media (max-width:600px){#menu .mz{border-width:16px;border-image-width:16px;padding:0 2px 2px}#menu .tb{padding:8px 7px;font-size:14px}#menu h2{font-size:16px;margin:10px 0 4px}#menu .civs{grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#menu .civ{padding:6px 7px;gap:6px;align-items:flex-start}#menu .civ .em{zoom:.62}#menu .civ b{font-size:14px}#menu .civ i{font-size:11px}#menu .civ span{font-size:11px;line-height:1.25}#menu .foes{gap:4px;margin:6px 0}#menu .fo{min-height:38px;font-size:13px;padding:2px 9px 2px 2px}#menu .fo .em{zoom:.85}#menu #tabPlay .row{margin:6px 0}}
 @media (max-height:500px){#menu .mz{border-width:14px;border-image-width:14px}#menu .mz>h1{font-size:22px}#menu .tb{padding:4px 8px;min-height:34px;font-size:14px}#menu .tabs{margin-top:2px}#menu .mzf{padding:4px 0 0}#menu #bStart{min-height:38px;font-size:16px}}
 </style>
@@ -114,7 +114,7 @@ select{font:inherit;font-size:16px;background:var(--pine2);color:var(--snow);bor
 </div>
 <canvas id="mini"></canvas>
 <div id="panel"><div id="info"></div><div id="acts"></div></div>
-<div id="toast"></div>
+<div id="toast"></div><div id="tip" hidden></div>
 
 <div id="splash"><div class="f"><img alt="Age of Encusen"><div class="lb"><i id="lbi"></i></div></div><small>Tocca per continuare</small></div>
 <script>{const v=innerHeight>innerWidth,f=document.querySelector("#splash .f");if(v)f.classList.add("v");f.querySelector("img").src=v?"assets/splash-v.jpg":"splash.jpg"}</script>
@@ -129,7 +129,20 @@ select{font:inherit;font-size:16px;background:var(--pine2);color:var(--snow);bor
  <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2>I tuoi eroi</h2><div class="forge" id="forge"></div><div class="cards" id="mycards"></div></div>
  <div id="tabMp" hidden><h2>Multiplayer</h2><p class="help" style="margin:0">Uno crea la partita e manda il codice, l'altro entra. Prima scegliete ciascuno il vostro paese (diversi). Mappa, difficoltà e avversari del computer li sceglie chi crea.</p><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div></div>
  <div id="tabProf" hidden><div id="prof"></div><h2>Audio</h2><div class="row"><button class="sec" id="sMus"></button><button class="sec" id="sFx"></button></div></div>
- <div id="tabHelp" hidden><p>Da Edolo a Ponte di Legno. Scegli il tuo paese, raccogli legno, cibo, oro e pietra, costruisci il villaggio e conquista la valle, dall'Età del Bronzo alla Grande Guerra: sette epoche, ognuna con edifici e truppe nuove.</p><p class="help"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.<br><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.<br><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.<br><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.<br><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Prototipo. Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
+ <div id="tabHelp" hidden>
+ <div class="row" style="justify-content:center"><button class="sec" id="bTips"></button></div>
+ <p class="help" style="text-align:center;margin:0">Se sono attivi, durante la partita compaiono consigli su cosa fare (si chiudono toccandoli).</p>
+ <h2>Come si gioca</h2>
+ <ol class="how">
+ <li><b>Scegli il tuo paese</b> nella scheda Gioca e gli avversari, poi tocca «Inizia la partita».</li>
+ <li><b>Raccogli.</b> Tocca un villico, poi un albero (legno), un cespuglio (cibo), una vena d'oro o una cava di pietra. Lavora da solo e porta tutto al Centro del villaggio.</li>
+ <li><b>Fai crescere il villaggio.</b> Dal Centro addestra altri villici. Con un villico selezionato costruisci Case (più popolazione), Fattorie (cibo che non finisce) e Depositi vicino a boschi e miniere.</li>
+ <li><b>Avanza di epoca.</b> Quando hai le risorse, tocca il Centro e il pulsante della nuova epoca: edifici e truppe migliorano, dall'Età del Bronzo alla Grande Guerra.</li>
+ <li><b>Prepara l'esercito.</b> Costruisci una Caserma e addestra guerrieri e arcieri. Le torri difendono il villaggio.</li>
+ <li><b>Attacca.</b> Tocca «Esercito» per selezionare tutti i soldati, poi tocca un nemico o un suo edificio. Vinci quando gli altri paesi non hanno più edifici.</li>
+ </ol>
+ <h2>Comandi</h2>
+ <p class="help"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.<br><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.<br><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.<br><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.<br><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Prototipo. Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
  <div class="mzf" id="mzf"><button class="go" id="bStart">Inizia la partita</button></div>
 </div></div>
@@ -331,7 +344,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=8;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=9;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -847,9 +860,27 @@ function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-
 function profBonus(use){const r={};let vx=0;for(let l=2;l<=PROF.lvl;l++){const x=LV[l];if(!x)continue;for(const k in x){if(k==='vill')vx++;else if(k!=='glory')r[k]=(r[k]||0)+x[k]}}
  if(PROF.supply){for(const k in PROF.supply)r[k]=(r[k]||0)+PROF.supply[k];if(use){PROF.supply=null;saveProf()}}return{res:r,vx}}
 function applyBonus(p,b){if(!b||!b.res)return;for(const k in b.res)if(k in p.res)p.res[k]+=Math.max(0,Math.min(1000,+b.res[k]||0));for(let n=0;n<Math.min(b.vx|0,5);n++){const t=freeNear(p.civ.cx+3,p.civ.cy+1);addU('villager',p.id,t[0]+.5,t[1]+.5)}}
-function finishStart(){$('#bSpd').hidden=NET.role!=='local';if(NET.role!=='local'){speed=1;$('#bSpd').textContent='x1'}
+/* suggerimenti in partita (scheda Aiuto, salvati in <prefisso>tips): ognuno una volta per partita, al massimo uno ogni 14 s */
+let TIPS=true;try{TIPS=localStorage.getItem(KP+'tips')!=='0'}catch(e){}
+const tipsUI=()=>{const b=$('#bTips');if(b)b.textContent='Suggerimenti in partita: '+(TIPS?'sì':'no')};
+let tipDone={},tipLast=-99,tipT=0;
+function showTip(m){const t=$('#tip');t.innerHTML=m+'<i>✕</i>';t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,9000)}
+function tipTick(){if(!TIPS||over||now-tipLast<14)return;const p=players[ME];if(!p||!p.alive)return;const mu=units.filter(u=>u.ow===ME),mb=blds.filter(b=>b.ow===ME),has=t=>mb.some(b=>b.type===t),vil=mu.filter(u=>u.type==='villager'),mil=mu.filter(u=>UT[u.type].mil&&u.type!=='hero'),ac=AGEC[p.age];
+ const L=[['start',now>1,'Tocca un <b>villico</b> e poi un <b>albero</b> o un <b>cespuglio</b>: inizierà a raccogliere da solo.'],
+ ['idle',now>25&&vil.some(u=>u.st==='idle'),'Hai villici fermi: tocca <b>Inattivi</b> in alto per trovarli e mandarli a lavorare.'],
+ ['vill',now>40&&vil.length<7&&!mb.some(b=>b.type==='tc'&&b.queue.length),'Tocca il <b>Centro del villaggio</b> e addestra altri villici: più villici, più risorse.'],
+ ['house',now>30&&popOf(ME)>=capOf(ME)-1,'Sei al limite di popolazione: seleziona un villico e costruisci una <b>Casa</b>.'],
+ ['depot',now>100&&!has('depot'),'Costruisci un <b>Deposito</b> vicino al bosco o a una miniera: i villici faranno meno strada.'],
+ ['farm',now>150&&!has('farm'),'I cespugli finiscono: costruisci una <b>Fattoria</b> per avere cibo sempre.'],
+ ['barr',now>200&&!has('barracks'),'Costruisci una <b>Caserma</b> per addestrare guerrieri e arcieri.'],
+ ['age',ac&&afford(p,ac.cost),'Hai le risorse per la nuova epoca: tocca il Centro del villaggio e poi <b>'+(ac?EP[p.age].n:'')+'</b>.'],
+ ['atk',now-lastAlert<6&&lastAlert>0,'Sei sotto attacco! Tocca <b>Esercito</b> per selezionare i soldati, poi tocca il nemico.'],
+ ['hero',!!heroDefFor(ME)&&!mu.some(u=>u.type==='hero')&&now>p.heroCd&&afford(p,UT.hero.cost),'Puoi evocare il tuo <b>eroe</b> dal Centro del villaggio: ha un potere speciale.'],
+ ['army',mil.length>=8,'Hai un buon esercito: tocca <b>Esercito</b> e poi un edificio nemico per attaccare.']];
+ for(const[k,c,m]of L)if(!tipDone[k]&&c){tipDone[k]=1;tipLast=now;showTip(m);return}}
+function finishStart(){tipDone={};tipLast=-99;$('#tip').hidden=true;$('#bSpd').hidden=NET.role!=='local';if(NET.role!=='local'){speed=1;$('#bSpd').textContent='x1'}
  resize();Z=innerWidth<700?.8:.8;matchStart=0;updVis();centerOn(players[ME].civ.cx+.5,players[ME].civ.cy+1.5);running=true;updTop();resize();renderPanel(true);
- toast('Tocca un villico e poi un albero o un cespuglio per iniziare')}
+ if(!TIPS)toast('Tocca un villico e poi un albero o un cespuglio per iniziare')}
 function start(ci,fo,dk,mode){const seed=(Math.random()*9999)|0,mapk='vc';
  setupMatch({seed,mapk,dk,civs:[ci,...fo],ai:[false,...fo.map(()=>true)],teams:[0,...fo.map((f,n)=>mode==='coal'?1:n+1)],me:0});spawnStart();
  {const p=players[ME];applyBonus(p,profBonus(true));
@@ -869,7 +900,7 @@ function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t
   for(const b of blds.slice())if(!b.dead)updB(b,dt)}
   for(const p of proj)p.t+=dt;proj=proj.filter(p=>p.t<.35);for(const f of fxs)f.t+=dt;if(sched.length){const due=sched.filter(q=>q.at<=now);sched=sched.filter(q=>q.at>now);for(const q of due)q.run()}for(const g of decals)g.t+=dt;decals=decals.filter(g=>g.k==='stump'||g.t<(g.k==='corpse'?12:40));fxs=fxs.filter(f=>f.t<(f.dur||(f.k==='mark'?.6:.7)));
   tVis+=dtR;if(tVis>.2){tVis=0;updVis()}
-  tAi+=dt;if(tAi>1){tAi=0;if(NET.role!=='guest')for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}
+  tAi+=dt;if(tAi>1){tAi=0;if(NET.role!=='guest')for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin();tipTick()}}
  if(NET.role!=='local')netTick(dtR);
  if(keys.size){const v=700*dtR/Z;if(keys.has('a')||keys.has('arrowleft'))cam.x-=v;if(keys.has('d')||keys.has('arrowright'))cam.x+=v;if(keys.has('w')||keys.has('arrowup'))cam.y-=v;if(keys.has('s')||keys.has('arrowdown'))cam.y+=v;clampCam()}
  render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
@@ -1060,6 +1091,7 @@ $('#updNo').onclick=()=>{try{localStorage.setItem(KP+'skip',updInfo.version)}cat
 checkUpdate();
 if(BETA){document.title='Encusen BETA';const h=document.querySelector('#menu h1');if(h)h.insertAdjacentHTML('beforeend',' <small style="font-size:.45em;background:#c0392b;color:#fff;padding:2px 8px;border-radius:6px;vertical-align:middle">BETA '+APP_VERSION+' · '+BETA_N+'</small>')}
 /* opzioni audio: musica ed effetti accesi o spenti (menu e pausa) */
+$('#tip').onclick=()=>{$('#tip').hidden=true};tipsUI();$('#bTips').onclick=()=>{TIPS=!TIPS;try{localStorage.setItem(KP+'tips',TIPS?'1':'0')}catch(e){}tipsUI();if(!TIPS)$('#tip').hidden=true};
 const SBT=[['#sMus','m','Musica'],['#sFx','e','Effetti'],['#sMus2','m','Musica'],['#sFx2','e','Effetti']];
 function sndUI(){if(!window.SND)return;for(const[id,k,l]of SBT){const b=$(id);if(!b)continue;const on=SND.get(k);b.textContent=l+': '+(on?'sì':'no');b.setAttribute('aria-pressed',on?'true':'false')}}
 for(const[id,k]of SBT){const b=$(id);if(b)b.onclick=()=>{if(!window.SND)return;SND.set(k,!SND.get(k));sndUI()}}sndUI();
