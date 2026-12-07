@@ -133,6 +133,67 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 .mpr{margin:12px 0 4px;border-style:solid;border-width:12px;border-image:url(assets/ui2_riquadro.webp) 24 fill/12px stretch;padding:2px 6px 6px;max-width:620px}.mph{margin:0 0 6px;color:#ffd76a;font-size:17px;background:url(assets/ui2_sep.webp) center bottom/100% 6px no-repeat;padding-bottom:8px}
 .mpl{display:flex;flex-direction:column;gap:5px;margin:8px 0}.mpl .pr{display:flex;align-items:center;gap:10px;border-style:solid;border-width:6px 10px;border-image:url(assets/ui2_carta.webp) 26 fill/6px 10px stretch;padding:2px 4px;min-height:44px}.mpl .pr.me{border-image-source:url(assets/ui2_carta-on.webp)}.mpl .pr b{color:#ffe9b0;font-size:15px}.mpl .pr span{font-size:12px;color:#d9b45a;display:block}.mpl .pr .tag{margin-left:auto}.mpl .pr.free{opacity:.55;font-style:italic;font-size:13px;color:#e9d9b4}.mpl .pr.free i.dot{width:34px;height:34px;border-radius:50%;border:2px dashed #c9a24a88;display:block}
 #mpCode{color:#ffe7a6;text-shadow:0 2px 0 #3a2410}#mpIn{background:#1a120b!important;border-color:#c9a24a88!important}
+
+
+/* UI3 inizio */
+/* --- splash: niente bande nere (sotto, la stessa immagine sfocata) --- */
+#splash::before{content:'';position:absolute;inset:-30px;background:url(splash.jpg) center/cover;filter:blur(18px) brightness(.45)}
+#splash:has(.f.v)::before{background-image:url(assets/splash-v.jpg)}
+#splash .f{box-shadow:0 0 40px #000}
+#splash small{z-index:1;text-shadow:0 1px 3px #000;opacity:.85}
+@media (orientation:landscape){#splash small{display:none}}
+
+/* --- menu: si vede il paesaggio con il logo, la bacheca sta sotto (verticale) o a destra (orizzontale) --- */
+#menu{background:#120c07 url(assets/menu.jpg) center top/100% auto no-repeat}
+#menu>.mz>h1{font-size:0!important;line-height:0;padding:0!important;margin:0 0 2px;text-align:center!important;height:auto}
+#menu>.mz>h1 small{font-size:10px!important;line-height:1.4;padding:1px 8px!important;display:inline-block;letter-spacing:.06em}
+#menu .mzb .help,#menu .mzb p,#menu .mzb .forge,#menu .mzb .pf,#menu .mzb .mpr{max-width:none}
+#menu .mzb .row{justify-content:center}
+#menu .mzb .row>button{min-width:min(190px,44%)}
+#menu .mzb .row>label{flex:none}
+@media (orientation:portrait){
+ #menu{padding:calc(min(37vw,240px) + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom));align-items:stretch}
+ #menu .mz{height:100%;width:min(640px,100%);margin:0 auto}
+ #menu>.mz>h1{min-height:36px;display:flex;align-items:center;justify-content:flex-start;padding-left:4px!important}
+ #onlChip{top:calc(min(37vw,240px) + env(safe-area-inset-top) + 20px)!important;right:calc(max(6px,50% - 320px) + 24px)!important;min-height:34px!important;padding:1px 10px 1px 2px!important}
+}
+@media (orientation:landscape){
+ #menu{padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) 36vw;background:#120c07}
+ #menu::before{content:'';position:absolute;inset:0;background:url(assets/menu.jpg) center 40%/cover;filter:blur(10px) brightness(.4);z-index:-1}
+ #menu::after{content:'';position:absolute;left:0;top:0;bottom:0;width:36vw;background:url(assets/menu.jpg) center top/100% auto no-repeat;-webkit-mask:linear-gradient(90deg,#000 80%,#0000);mask:linear-gradient(90deg,#000 80%,#0000);z-index:-1}
+ #menu{isolation:isolate}
+ #menu .mz{height:100%;width:100%;max-width:820px;margin:0 auto 0 0}
+ #onlChip{top:auto!important;right:auto!important;left:calc(18vw - 70px)!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;max-width:140px!important}
+}
+
+/* --- carte eroe: piu' carte per riga --- */
+#menu .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+@media (max-height:500px){#menu .civs{grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0}#menu .civ{padding:3px 5px;gap:5px;align-items:flex-start}#menu .civ .em{zoom:.55}#menu .civ b{font-size:13px}#menu .civ i{font-size:10px}#menu .civ span{font-size:10px;line-height:1.2}#menu h2{margin:4px 0 2px;font-size:15px}#menu .fo{min-height:34px;font-size:12px}}
+@media (max-width:600px),(max-height:500px){#menu .cards{gap:6px}#menu .hc{padding:4px}#menu .hc b{font-size:14px}#menu .hc .pw,#menu .hc .lore,#menu .hc .st{font-size:11px}#menu .hc .act button{padding:4px 8px;min-height:36px;font-size:13px}.hnew .hcb span{width:60px;height:60px;font-size:44px}}
+
+/* --- crea eroe e finestre: larghezza giusta, scorrono dentro la bacheca --- */
+.buybox.mk{max-width:560px}
+.ov.ovc{padding:10px;align-items:center}
+
+/* --- partita: barra in alto compatta, pannello comandi meno ingombrante --- */
+#top{gap:4px;row-gap:2px}
+#top .chip{padding:2px 6px;gap:4px}
+#tbtn{gap:3px;flex-wrap:nowrap}
+#tbtn .ib{white-space:nowrap;padding:0 6px;height:32px;min-width:36px}
+#age{font-size:12px}
+@media (orientation:portrait){#top .chip .ic{width:18px;height:18px;background-size:auto}#top{justify-content:space-between}#tbtn{margin-left:auto}}
+@media (orientation:landscape){#panel{right:auto;width:min(680px,72vw);min-height:80px}#mini{top:52px}}
+
+/* --- fine partita: copertina Vittoria/Sconfitta e testo nella bacheca --- */
+#end{background:#120c07;padding:0;text-align:center}
+#end #endImg{width:min(100%,520px);border-radius:0;margin:0 auto;box-shadow:none;-webkit-mask:linear-gradient(#000 70%,#0000 98%);mask:linear-gradient(#000 70%,#0000 98%)}
+#end .ez{position:relative;width:min(560px,96vw);margin:calc(min(100vw,520px) * -.36) auto 12px;border-style:solid;border-width:20px;border-image:url(assets/ui2_bacheca.webp) 96 fill/24px stretch;padding:2px 8px 6px;color:#f4e6c8;text-shadow:0 1px 3px #000}
+#end .ez p{max-width:none;margin:4px auto;color:#e9d9b4}
+#end .sum{text-align:left;margin:6px auto;font-size:14px}
+#end .row{justify-content:center}
+#end #endL{text-align:left}
+@media (orientation:landscape){#end{display:flex;align-items:stretch;overflow:hidden}#end:not([hidden]){display:flex}#end #endImg{height:100%;width:auto;max-width:42vw;object-fit:cover;object-position:top;flex:none;-webkit-mask:linear-gradient(90deg,#000 80%,#0000);mask:linear-gradient(90deg,#000 80%,#0000)}#end .ez{flex:1;margin:6px 6px 6px -20px;overflow:auto;width:auto}}
+/* UI3 fine */
 </style>
 <div id="top">
  <span class="chip" title="Cibo"><i class="ic" data-ic="cibo"></i><span id="rf">0</span></span>
@@ -200,7 +261,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div id="upd" hidden><span id="updT"></span><button class="go" id="updGo">Installa</button><button class="sec" id="updNo">Più tardi</button></div>
 <div class="ov ovc" id="mpLost" hidden><div class="buybox"><h2 style="margin-top:0">Collegamento</h2><p id="mpLT"></p><div class="row"><button class="go" id="mpL1"></button><button class="sec" id="mpL2"></button></div></div></div>
 <div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bNew">Nuova partita</button></div></div></div>
-<div class="ov" id="end" hidden><img id="endImg" src="assets/vittoria.jpg" alt="Vittoria" hidden><h1 id="endT"></h1><p id="endP"></p><ul class="sum" id="endS"></ul><div id="endL"></div><div class="row"><button class="go" id="bAgain">Nuova partita</button></div></div>
+<div class="ov" id="end" hidden><img id="endImg" src="assets/vittoria.jpg" alt="Vittoria" hidden><div class="ez"><h1 id="endT"></h1><p id="endP"></p><ul class="sum" id="endS"></ul><div id="endL"></div><div class="row"><button class="go" id="bAgain">Nuova partita</button></div></div></div>
 
 <script>
 /* ---------- audio: musica e effetti generati con Web Audio (nessun file) ----------
@@ -384,7 +445,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=20;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=21;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
