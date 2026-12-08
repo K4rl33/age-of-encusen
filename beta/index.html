@@ -152,6 +152,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 #hzX{position:sticky;top:0;float:right;z-index:2;width:38px;height:38px;border-radius:50%;border:2px solid #c9a24d;background:#1c130bee;color:#ffe7a6;font-weight:800;font-size:18px;margin:0 0 -38px}
 @media (orientation:landscape) and (max-height:500px){#hz .hzb{width:min(640px,94vw)}#hz .hc{display:grid;grid-template-columns:200px 1fr;column-gap:12px}#hz .hc>*{grid-column:2}#hz .hc .hp{grid-column:1;grid-row:1/span 9;aspect-ratio:4/5}}
 /* HZ fine */
+#menu .mzf{flex-direction:column;align-items:center;gap:6px}#menu #bLoad{min-width:240px;line-height:1.15}#menu #bLoad small{display:block;font-size:12px;opacity:.85;font-weight:400}
 </style>
 <div id="top">
  <span class="chip" title="Cibo"><i class="ic" data-ic="cibo"></i><span id="rf">0</span></span>
@@ -200,7 +201,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <h2>Comandi</h2>
  <p class="help"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.<br><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.<br><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.<br><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.<br><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
- <div class="mzf" id="mzf"><button class="go" id="bStart">Inizia la partita</button></div>
+ <div class="mzf" id="mzf"><button class="sec" id="bLoad" hidden></button><button class="go" id="bStart">Inizia la partita</button></div>
 </div></div>
 <div class="ov ovc" id="chestBox" hidden><div class="buybox" style="text-align:center"><div class="chestA">✦</div><h2>Scrigno della valle</h2><p id="chestR"></p><button class="go" id="chestOk">Raccogli</button></div></div>
 <div class="ov ovc" id="revBox" hidden><div id="revCard"></div></div>
@@ -218,7 +219,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div class="ov ovc" id="nameBox" hidden><div class="buybox"><h2 style="margin-top:0">Nome dell'eroe</h2><input id="nameIn" maxlength="28" style="font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid #fff4;background:#0b1714;color:#fff"><div class="row"><button class="go" id="nameOk">Salva</button><button class="sec" id="nameNo">Annulla</button></div></div></div>
 <div id="upd" hidden><span id="updT"></span><button class="go" id="updGo">Installa</button><button class="sec" id="updNo">Più tardi</button></div>
 <div class="ov ovc" id="mpLost" hidden><div class="buybox"><h2 style="margin-top:0">Collegamento</h2><p id="mpLT"></p><div class="row"><button class="go" id="mpL1"></button><button class="sec" id="mpL2"></button></div></div></div>
-<div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bNew">Nuova partita</button></div></div></div>
+<div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bSave">Salva ed esci</button><button class="sec" id="bNew">Nuova partita</button></div></div></div>
 <div class="ov" id="end" hidden><img id="endImg" src="assets/vittoria.jpg" alt="Vittoria" hidden><h1 id="endT"></h1><p id="endP"></p><ul class="sum" id="endS"></ul><div id="endL"></div><div class="row"><button class="go" id="bAgain">Nuova partita</button></div></div>
 
 <script>
@@ -403,7 +404,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=18;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=19;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -707,7 +708,7 @@ function aiTick(p){const o=p.id,my=units.filter(u=>u.ow===o),vill=my.filter(u=>u
  if(p.dv.hero&&now>p.dv.hero&&now>p.heroCd&&!my.some(u=>u.type==='hero')&&!tc.queue.some(q=>q.type==='hero')&&afford(p,UT.hero.cost)){pay(p,UT.hero.cost);tc.queue.push({type:'hero',t:0})}
  const threat=units.find(u=>foe(u.ow,o)&&Math.hypot(u.x-cx,u.y-cy)<14);
  if(threat){for(const a of army)if(a.st!=='attack')setAttack(a,threat)}
- else if(now>p.next&&army.length>=p.dv.army+p.wave*p.dv.inc){p.wave++;p.next=now+p.dv.every;let tgt=null,bd=1e9;for(const b of blds){if(!foe(b.ow,o)||!players[b.ow].alive)continue;const d=Math.hypot(b.x-cx,b.y-cy);if(d<bd){bd=d;tgt=b}}if(tgt){let w=-1;if(MAPK==='vc'&&bd>22&&Math.random()<.4){const mx=(cx+tgt.x)/2,my=(cy+tgt.y)/2;let wd=1e9;for(const k of VTR){const dd=Math.hypot(k%MW-mx,((k/MW)|0)-my);if(dd<wd){wd=dd;w=k}}if(wd>16)w=-1}if(w<0)for(const a of army)setAttack(a,tgt);else{const wx=w%MW,wy=(w/MW)|0,f=formation(wx+.5,wy+.5,army.length);army.forEach((a,n)=>moveU(a,f[n][0],f[n][1]));const t=tgt;sched.push({at:now+Math.hypot(wx-cx,wy-cy)*1.1+8,run:()=>{for(const a of army)if(!a.dead&&a.st!=='attack'&&!t.dead)setAttack(a,t)}})}}}}
+ else if(now>p.next&&army.length>=p.dv.army+p.wave*p.dv.inc){p.wave++;p.next=now+p.dv.every;let tgt=null,bd=1e9;for(const b of blds){if(!foe(b.ow,o)||!players[b.ow].alive)continue;const d=Math.hypot(b.x-cx,b.y-cy);if(d<bd){bd=d;tgt=b}}if(tgt){let w=-1;if(MAPK==='vc'&&bd>22&&Math.random()<.4){const mx=(cx+tgt.x)/2,my=(cy+tgt.y)/2;let wd=1e9;for(const k of VTR){const dd=Math.hypot(k%MW-mx,((k/MW)|0)-my);if(dd<wd){wd=dd;w=k}}if(wd>16)w=-1}if(w<0)for(const a of army)setAttack(a,tgt);else{const wx=w%MW,wy=(w/MW)|0,f=formation(wx+.5,wy+.5,army.length);army.forEach((a,n)=>moveU(a,f[n][0],f[n][1]));const t=tgt;sched.push({at:now+Math.hypot(wx-cx,wy-cy)*1.1+8,wv:{a:army,t},run:()=>{for(const a of army)if(!a.dead&&a.st!=='attack'&&!t.dead)setAttack(a,t)}})}}}}
 
 /* ---------- disegno ---------- */
 function P(x,y,z=0){const a=iso(x,y);return[a[0],a[1]-z]}
@@ -868,8 +869,54 @@ $('#bBox').onclick=()=>{boxMode=!boxMode;$('#bBox').classList.toggle('on',boxMod
 $('#bSpd').onclick=()=>{speed=speed===1?2:1;$('#bSpd').textContent='x'+speed};
 $('#bPause').onclick=()=>{if(!running)return;setPause(true)};
 $('#bResume').onclick=()=>setPause(false);
-$('#bNew').onclick=()=>{netLeave();commitMatch(null);renderProf();$('#pause').hidden=true;$('#menu').hidden=false};
+$('#bNew').onclick=()=>{if(NET.role==='local')dropSave(1);netLeave();commitMatch(null);renderProf();$('#pause').hidden=true;$('#menu').hidden=false};
 $('#bAgain').onclick=()=>{netLeave();$('#end').hidden=true;$('#menu').hidden=false;renderProf();checkUpdate()};
+
+/* ---------- salvataggio della partita (solo in singolo; un posto, in localStorage <prefisso>save) ----------
+   Le entità sono copiate per valore; i riferimenti tra loro diventano {$u:id} {$b:id} {$r:casella} {$p:giocatore} {$c:paese} {$f:paese}.
+   Non si salvano proiettili, effetti e le azioni a tempo dell'IA (sched). */
+var MID='';
+function readSave(){try{const s=JSON.parse(localStorage.getItem(KP+'save'));return s&&s.v===1?s:null}catch(e){return null}}
+function dropSave(cur){const s=readSave();if(!s||(cur&&s.mid!==MID))return;try{localStorage.removeItem(KP+'save')}catch(e){}updSaveBtn()}
+function saveGame(){if(NET.role!=='local'||!players.length||over||meDone)return false;
+ const civI=new Map(CIVS.map((c,i)=>[c,i])),fxI=new Map(CIVS.map((c,i)=>[c.fx,i])),pI=new Map(players.map(p=>[p,p.id])),seen=new Set();
+ const enc=(v,top)=>{if(typeof v==='function')return undefined;if(v==null||typeof v!=='object')return typeof v==='number'&&!isFinite(v)?(v>0?1e9:-1e9):v;
+  if(!top){if(v.kind==='u')return{$u:v.id};if(v.kind==='b')return{$b:v.id};if(v.kind==='r')return{$r:v.y*MW+v.x};if(pI.has(v))return{$p:pI.get(v)};if(civI.has(v))return{$c:civI.get(v)};if(fxI.has(v))return{$f:fxI.get(v)}}
+  if(seen.has(v))return null;seen.add(v);let o;
+  if(ArrayBuffer.isView(v))o=Array.from(v);else if(Array.isArray(v))o=v.map(x=>{const y=enc(x);return y===undefined?null:y});else{o={};for(const k in v){const y=enc(v[k]);if(y!==undefined)o[k]=y}}
+  seen.delete(v);return o};
+ const p=players[ME],s={v:1,ver:APP_VERSION+'.'+BETA_N,at:Date.now(),mid:MID,
+  cfg:{seed:SEED,mapk:MAPK,dk:curDiff,ag:'equilibrata',civs:players.map(q=>q.ci),ai:players.map(q=>!!q.ai),teams:players.map(q=>q.team),me:ME},
+  info:{ci:p.ci,civ:p.civ.name,age:p.age,t:Math.floor(now)},
+  now,nextId,M:enc(M,true),lastAlert,tipDone:enc(tipDone,true),speed,cam:{x:cam.x,y:cam.y},Z,
+  P:players.map(q=>enc(q,true)),U:units.filter(u=>!u.dead).map(u=>enc(u,true)),B:blds.filter(b=>!b.dead).map(b=>enc(b,true)),R:res.filter(r=>!r.dead).map(r=>enc(r,true)),
+  DC:enc(decals,true),SC:sched.filter(q=>q.wv).map(q=>({at:q.at,a:q.wv.a.map(u=>u.id),t:enc(q.wv.t)})),vis:Array.from(vis).join('')};
+ try{localStorage.setItem(KP+'save',JSON.stringify(s));return true}catch(e){return false}}
+function loadGame(){const s=readSave();if(!s)return false;
+ setupMatch(s.cfg);MID=s.mid;
+ for(const r of res)resAt[r.y*MW+r.x]=null;
+ res=s.R;units=s.U;blds=s.B;players=s.P;for(const r of res)resAt[r.y*MW+r.x]=r;
+ const um=new Map(units.map(u=>[u.id,u])),bm=new Map(blds.map(b=>[b.id,b]));
+ const fix=v=>{if(!v||typeof v!=='object')return v;if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=fix(v[i]);return v}
+  if('$u'in v)return um.get(v.$u)||null;if('$b'in v)return bm.get(v.$b)||null;if('$r'in v)return resAt[v.$r]||null;if('$p'in v)return players[v.$p]||null;if('$c'in v)return CIVS[v.$c];if('$f'in v)return CIVS[v.$f].fx;
+  for(const k in v)v[k]=fix(v[k]);return v};
+ for(const L of[res,units,blds,players])for(const e of L)for(const k in e)e[k]=fix(e[k]);
+ for(const q of s.SC||[]){const army=q.a.map(id=>um.get(id)).filter(Boolean),t=fix(q.t);if(t)sched.push({at:q.at,wv:{a:army,t},run:()=>{for(const a of army)if(!a.dead&&a.st!=='attack'&&!t.dead)setAttack(a,t)}})}
+ bAt.fill(null);for(const b of blds)for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;
+ decals=s.DC||[];M=s.M||{};now=s.now;nextId=s.nextId;lastAlert=s.lastAlert;HL=units.filter(u=>u.type==='hero');
+ const vs=s.vis||'';for(let k=0;k<N;k++)vis[k]=+vs[k]||0;
+ for(const q of players)if(q.age>1)loadEp(q.age);setAccent();
+ tipDone=s.tipDone||{};tipLast=now;$('#tip').hidden=true;$('#bSpd').hidden=false;speed=s.speed||1;$('#bSpd').textContent='x'+speed;
+ resize();Z=s.Z||.8;updVis();cam.x=s.cam.x;cam.y=s.cam.y;clampCam();running=true;updTop();resize();renderPanel(true);return true}
+function updSaveBtn(){const b=document.getElementById('bLoad');if(!b)return;const s=readSave();b.hidden=!s;if(!s)return;const i=s.info||{},t=i.t|0;
+ b.innerHTML='Continua la partita<small>'+(i.civ||'')+' · '+((EP[(i.age||1)-1]||EP[0]).n)+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'</small>'}
+$('#bSave').onclick=()=>{if(!saveGame()){toast('Non riesco a salvare la partita');return}running=false;$('#pause').hidden=true;$('#menu').hidden=false;renderProf();toast('Partita salvata: la ritrovi in «Continua la partita»')};
+$('#bLoad').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}$('#menu').hidden=true;
+ let ok=false;try{ok=loadGame()}catch(e){console.error(e)}if(ok){toast('Partita ripresa');return}
+ running=false;players=[];try{localStorage.removeItem(KP+'save')}catch(e){}$('#menu').hidden=false;renderProf();toast('Il salvataggio non è più valido per questa versione')};
+/* l'app va in background (telefono): salvataggio automatico se si sta giocando da soli */
+const autoSave=()=>{if(document.hidden&&NET.role==='local'&&players.length&&!over&&!meDone&&$('#menu').hidden)saveGame()};
+document.addEventListener('visibilitychange',autoSave);addEventListener('pagehide',()=>{if(NET.role==='local'&&players.length&&!over&&!meDone&&$('#menu').hidden)saveGame()});
 
 /* ---------- comandi ---------- */
 function pickAt(sx,sy){const wx=cam.x+sx/Z,wy=cam.y+sy/Z;let best=null,bd=1e9;
@@ -949,10 +996,10 @@ function checkWin(){for(const p of players){const alive=blds.some(b=>b.ow===p.id
  const done=o=>!players[o].alive||!players.some(p=>p.alive&&foe(p.id,o));
  if(!meDone&&done(ME)){meDone=true;showEnd()}
  if(players.every(p=>p.ai||done(p.id))){if(!over&&NET.role==='host')netSnapAll();over=true;running=false}}
-function showEnd(){{const win=players[ME].alive;S(win?'win':'lose');if(win){PROF.wins++;PROF.glory++;saveProf()}const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src=win?'assets/vittoria.jpg':'assets/sconfitta.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
+function showEnd(){dropSave(1);{const win=players[ME].alive;S(win?'win':'lose');if(win){PROF.wins++;PROF.glory++;saveProf()}const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src=win?'assets/vittoria.jpg':'assets/sconfitta.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter forgiare la prima carta eroe.':av>=10?'Puoi forgiare una carta eroe!':'Ti mancano '+(10-av)+' gloria per la prossima carta eroe.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';$('#endL').innerHTML=profHTML()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
-function setupMatch(cfg){M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
+function setupMatch(cfg){MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
  genMap();decals=[];if(MAPK==='vc')for(const d of VDEC)decals.push({k:'stump',name:'v-'+VDN[d[0]]+'--piena',x:d[1]+.5,y:d[2]+.5,t:0});sched=[];computeTiles();players=cfg.civs.map((c,n)=>mkPlayer(n,CIVS[c],!!cfg.ai[n]));{const d0=DIFF[cfg.dk]||DIFF.normale,G=AGG[cfg.ag]||AGG.equilibrata,d={...d0,first:Math.round(d0.first*G.f),every:Math.round(d0.every*G.e),army:Math.max(2,Math.round(d0.army*G.a))};let k=0;players.forEach((ai,n)=>{ai.team=cfg.teams[n];if(!ai.ai)return;ai.dv=d;ai.gm=d.gm;ai.next=d.first+(k++)*45;for(const r in ai.res)ai.res[r]+=d.bonus})}vis=new Uint8Array(N)}
 function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-1,c.cy-1,true);for(let n=0;n<3;n++){const t=freeNear(c.cx+2+n%2,c.cy+2);addU('villager',p.id,t[0]+.5,t[1]+.5)}const t=freeNear(c.cx-2,c.cy+2);addU('warrior',p.id,t[0]+.5,t[1]+.5)}}
 /* premi di livello e rifornimento dello scrigno del profilo locale; use=true consuma il rifornimento */
@@ -1058,7 +1105,7 @@ const newCode=()=>{let c='';for(let n=0;n<6;n++)c+=CODEA[(Math.random()*CODEA.le
 const mpStatus=t=>{$('#mpS').textContent=t};
 function netLeave(){const all=[NET.conn,...(NET.lob||[]),...Object.values(NET.conns||{})];for(const c of all)if(c){csend(c,{t:'bye'});c.gone=true;try{c.close()}catch(e){}}
  if(NET.peer)try{NET.peer.destroy()}catch(e){}Object.assign(NET,{role:'local',peer:null,conn:null,lob:[],conns:{},started:false,cfg:null});$('#mpRoom').innerHTML='';$('#mpLost').hidden=true;$('#bSpd').hidden=false}
-function setPause(on,remote){if(!players.length||over)return;running=!on;$('#pause').hidden=!on;if(on){const p=players[ME],mu=units.filter(u=>u.ow===ME),t=Math.floor(now);$('#pzEm').setAttribute('style',emSt(p.ci,52));$('#pzInfo').textContent=p.civ.name+' · '+EP[p.age-1].n;$('#pzStat').innerHTML='<span>Tempo <b>'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'</b></span><span>Villici <b>'+mu.filter(u=>u.type==='villager').length+'</b></span><span>Soldati <b>'+mu.filter(u=>UT[u.type].mil).length+'</b></span><span>Edifici <b>'+blds.filter(b=>b.ow===ME).length+'</b></span><span>Nemici sconfitti <b>'+(M.kills||0)+'</b></span>'}if(remote)toast(on?"L'amico ha messo in pausa":"Si riparte!");else if(NET.role==='host')for(const o in NET.conns)csend(NET.conns[o],{t:'pause',on});else if(NET.role==='guest')csend(NET.conn,{t:'pause',on})}
+function setPause(on,remote){if(!players.length||over)return;running=!on;$('#pause').hidden=!on;$('#bSave').hidden=NET.role!=='local';if(on){const p=players[ME],mu=units.filter(u=>u.ow===ME),t=Math.floor(now);$('#pzEm').setAttribute('style',emSt(p.ci,52));$('#pzInfo').textContent=p.civ.name+' · '+EP[p.age-1].n;$('#pzStat').innerHTML='<span>Tempo <b>'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'</b></span><span>Villici <b>'+mu.filter(u=>u.type==='villager').length+'</b></span><span>Soldati <b>'+mu.filter(u=>UT[u.type].mil).length+'</b></span><span>Edifici <b>'+blds.filter(b=>b.ow===ME).length+'</b></span><span>Nemici sconfitti <b>'+(M.kills||0)+'</b></span>'}if(remote)toast(on?"L'amico ha messo in pausa":"Si riparte!");else if(NET.role==='host')for(const o in NET.conns)csend(NET.conns[o],{t:'pause',on});else if(NET.role==='guest')csend(NET.conn,{t:'pause',on})}
 function netTick(dt){tPing+=dt;const t=performance.now(),cs=NET.role==='host'?[...(NET.lob||[]),...Object.values(NET.conns)]:[NET.conn];
  if(tPing>2){tPing=0;for(const c of new Set(cs))if(c)csend(c,{t:'ping'})}
  for(const c of new Set(cs))if(c&&!c.gone&&c.open&&t-c.last>NET_TO*1000)c.cl();
@@ -1217,7 +1264,7 @@ function profHTML(){ensureDay();const need=XPN(PROF.lvl),av=PROF.glory-PROF.spen
  <div class="help" style="margin-top:4px">Prossimo livello: ${LVD(nl)} · Gloria: ${av} · Vittorie: ${PROF.wins}${PROF.streak>1?' · Serie: '+PROF.streak+' vittorie':''}${PROF.bonusDay!==today()?' · <b style="color:#ffd76a">Prima partita di oggi: XP doppi</b>':''}</div>
  <div class="mi">${PROF.mis.map(m=>{const d=MPOOL.find(x=>x.id===m.id);return `<span class="${m.done?'ok':''}">${m.done?'✓ ':''}${d.d}</span><span>${Math.floor(m.p)}/${d.g}</span><div class="mb"><i style="width:${Math.min(100,m.p/d.g*100)}%"></i></div>`}).join('')}</div>
  ${PROF.chest?'<button class="go" id="chestGo" style="margin-top:8px">Apri lo scrigno</button>':'<div class="help">Completa le 3 missioni di oggi per aprire lo scrigno. Domani arrivano missioni nuove.</div>'}</div>`}
-function renderProf(){$('#prof').innerHTML=profHTML();const c=$('#chestGo');if(c)c.onclick=openChest}
+function renderProf(){updSaveBtn();$('#prof').innerHTML=profHTML();const c=$('#chestGo');if(c)c.onclick=openChest}
 function openChest(){const ks=['food','wood','gold','stone'],k=ks[(Math.random()*4)|0];PROF.chest=false;PROF.chestOpened=true;PROF.glory+=1;PROF.xp+=100;PROF.supply={[k]:150};
  while(PROF.xp>=XPN(PROF.lvl)){PROF.xp-=XPN(PROF.lvl);PROF.lvl++;const r=LV[PROF.lvl]||{glory:1};if(r.glory)PROF.glory+=r.glory}saveProf();
  $('#chestR').innerHTML='+1 gloria · +100 XP · rifornimento di 150 '+RN[k]+' per la prossima partita';$('#chestBox').hidden=false;renderProf();renderCards()}
