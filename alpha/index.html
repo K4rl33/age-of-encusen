@@ -225,6 +225,10 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 @media (orientation:landscape) and (max-height:500px){#hz .hc .hzs{order:9;display:flex;align-items:center;gap:10px;margin:6px 0 0}#hz .hc .hzs canvas{width:210px;margin:0;flex:none}#hz .hzs .hzl{flex-direction:column;align-items:flex-start}}
 #hz .hzs.b{margin:10px 0 0}#hz .hzs.b canvas{background:none;box-shadow:none;border-radius:0}
 /* HZS css fine */
+
+/* REBRAND inizio */
+@media (orientation:landscape){#endImg{width:min(100%,640px)!important}#end #endImg{max-width:58vw!important;width:auto!important;object-position:left center!important}#end .ez{margin-left:-6vw!important}}@media (orientation:landscape){#splash .lb{top:96.4%;height:1.3%}#splash small{bottom:auto;top:calc(6px + env(safe-area-inset-top))}}@media (orientation:portrait){#menu{padding-top:calc(min(47vw,300px) + env(safe-area-inset-top))!important}#onlChip{top:calc(min(47vw,300px) + env(safe-area-inset-top) + 20px)!important}}
+/* REBRAND fine */
 </style>
 <div id="top">
  <span class="chip" title="Cibo"><i class="ic" data-ic="cibo"></i><span id="rf">0</span></span>
@@ -476,7 +480,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=25;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=26;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -592,7 +596,7 @@ function computeTiles(){const RS=SEED,VC=MAPK==='vc';if(VC)SEED=VSEED;TT=new Arr
  if(VC){for(let k=0;k<N;k++)if(T[k]===FD){TT[k]=FDK[k]?D.tiles['ponte-0'+(FDO[k]===2?3:1)]:VA.vt['greto-oglio'][k&1];TCL[k]='B'}}else FORDS.forEach((fi,n)=>{let j0=-1,j1=-1;for(let j=0;j<MH;j++)if(T[j*MW+fi]===FD){if(j0<0)j0=j;j1=j}if(j0<0)return;const kd=n%2?'ponte':'guado',vv=n%4<2?'03':'04';
   for(let j=j0;j<=j1;j++){TT[j*MW+fi]=D.tiles[kd+'-'+vv];TCL[j*MW+fi]='B'}if(j0>0)TT[(j0-1)*MW+fi]=D.tiles[kd+'-inizio-'+vv]||TT[(j0-1)*MW+fi];if(j1<MH-1)TT[(j1+1)*MW+fi]=D.tiles[kd+'-fine-'+vv]||TT[(j1+1)*MW+fi]});
  SEED=RS;buildMini()}
-const IMG={},LIST=['terrain','res','vterr','vres','vmont','e1_b','e1_u_uomo','e1_u_donna','e1_u_guerriero','e1_u_arciere'];let loaded=0;
+const IMG={},LIST=['terrain','res','ombra_3x3','ombra_2x2','ombra_2x2_bassa','ombra_torre','vterr','vres','vmont','e1_b','e1_u_uomo','e1_u_donna','e1_u_guerriero','e1_u_arciere'];let loaded=0;
 const loadImg=(n,cb)=>{if(IMG[n]){if(cb)IMG[n].done?cb():IMG[n].cbs.push(cb);return}const im=new Image();im.cbs=cb?[cb]:[];im.onload=im.onerror=()=>{im.done=true;im.ok=im.naturalWidth>0;for(const c of im.cbs)c();im.cbs=[]};im.src='assets/'+n+'.webp';IMG[n]=im};
 const EPSETS=['b','u_uomo','u_donna','u_guerriero','u_arciere'];
 const loadEp=e=>{for(const k of EPSETS)loadImg('e'+e+'_'+k)};
@@ -850,7 +854,8 @@ function silOf(im){let r=SIL.get(im);if(r)return r;const P=6,c=document.createEl
  r={c,P,bot:bot||im.height};SIL.set(im,r);return r}
 function castB(b,x,y){const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=d&&bSpr(drawEp(players[b.ow].age),nm,b.ow);if(!im)return;const s=silOf(im),bx=x-d[4],by=y-d[5]+s.bot;
  ctx.save();ctx.globalAlpha=b.built<1?.22:.36;ctx.translate(bx,by);ctx.transform(1,0,-.62,.3,0,0);ctx.drawImage(s.c,-s.P,-s.bot-s.P);ctx.restore()}
-function drawShadows(L){for(const[,e,x,y]of L){if(e.kind==='m')continue;if(e.kind==='b')continue;let rx,ry,ox,oy,a;
+const OMB={tc:['ombra_3x3',151.6,101],barracks:['ombra_3x3',151.6,101],house:['ombra_2x2',106.1,70.7],depot:['ombra_2x2',106.1,70.7],farm:['ombra_2x2_bassa',106.1,70.7],tower:['ombra_torre',55.6,55.6]};
+function drawShadows(L){for(const[,e,x,y]of L){if(e.kind==='m')continue;if(e.kind==='b'){const o=OMB[e.type],im=o&&IMG[o[0]];if(im&&im.ok){ctx.globalAlpha=e.hp<=0?.35:e.built<1?.3+.6*e.built:.9;ctx.drawImage(im,x-o[1],y-o[2])}continue}let rx,ry,ox,oy,a;
  if(e.kind==='u'){if(e.dead)continue;rx=e.type==='hero'?13:11;ry=rx*.42;ox=1;oy=0;a=.75}
  else if(e.kind==='b'){const w=e.w;rx=w*51;ry=w*25.5;ox=0;oy=0;a=e.built<1?.4:.65}
  else{const t=e.rt==='tree';rx=t?20:18;ry=rx*.45;ox=t?2:1;oy=t?2:1;a=t?.75:.6}
@@ -1115,7 +1120,7 @@ function checkWin(){for(const p of players){const alive=blds.some(b=>b.ow===p.id
  const done=o=>!players[o].alive||!players.some(p=>p.alive&&foe(p.id,o));
  if(!meDone&&done(ME)){meDone=true;showEnd()}
  if(players.every(p=>p.ai||done(p.id))){if(!over&&NET.role==='host')netSnapAll();over=true;running=false}}
-function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src=win?'assets/vittoria.jpg':'assets/sconfitta.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
+function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter forgiare la prima carta eroe.':av>=10?'Puoi forgiare una carta eroe!':'Ti mancano '+(10-av)+' gloria per la prossima carta eroe.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';$('#endL').innerHTML=profHTML()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
 function setupMatch(cfg){MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
