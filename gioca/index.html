@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gioca ad Age of Encusen</title>
+<meta name="description" content="Strategia in tempo reale nell'alta Val Camonica. Gioca da telefono o computer.">
+<meta property="og:title" content="Age of Encusen">
+<meta property="og:description" content="Strategia in tempo reale nell'alta Val Camonica. Tocca per giocare.">
+<meta property="og:image" content="https://k4rl33.github.io/age-of-encusen/icon-512.png">
+<meta name="theme-color" content="#16302a">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0b0907 url(../assets/menu.jpg) center/cover no-repeat fixed;color:#f4e6c8;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));text-shadow:0 1px 2px #000}
+.b{width:min(420px,100%);border-style:solid;border-width:30px;border-image:url(ui2_bacheca.webp) 96 fill/34px stretch;padding:2px 8px 6px;text-align:center}
+.logo{width:78px;height:78px;border-radius:18px;box-shadow:0 3px 10px #000a;margin:2px auto 6px;display:block}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.1;text-shadow:0 2px 0 #3a2410,0 3px 8px #000}
+.sub{color:#d9c49a;font-size:14px;margin:4px 0 10px}
+.sep{height:12px;background:url(ui2_sep.webp) center/100% 100% no-repeat;margin:8px 0}
+.go,.sec{display:block;width:100%;text-decoration:none;cursor:pointer;font:inherit;border-style:solid}
+.go{border-width:12px 24px;border-image:url(ui2_princ.webp) 30 60 fill/12px 24px stretch;color:#fff3d6;font-weight:700;font-size:20px;padding:6px 4px;text-shadow:0 1px 2px #3a1a00,0 0 6px #0008;margin:6px 0}
+.go:active{border-image-source:url(ui2_princ-on.webp)}
+.go small{display:block;font-weight:400;font-size:13px;color:#ffe9bd}
+.sec{border-width:8px 10px;border-image:url(ui2_puls.webp) 26 fill/8px 10px stretch;color:#f4e6c8;font-size:15px;padding:4px;margin:6px 0;background:none}
+.sec:active{border-image-source:url(ui2_puls-on.webp)}
+.dev{font-size:13px;color:#d9c49a;margin-bottom:2px}
+.steps{list-style:none;padding:0;margin:8px 0;text-align:left}
+.steps li{display:flex;align-items:center;gap:10px;border-style:solid;border-width:9px;border-image:url(ui2_carta.webp) 26 fill/9px stretch;padding:4px 6px;margin:6px 0;font-size:15px}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:#7a4a14;border:2px solid #e7c27a;color:#fff3d6;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ic{flex:none;width:40px;height:40px;border-radius:9px;background:#f2f2f7;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0008}
+.ic svg{width:26px;height:26px}
+.steps b{color:#ffe7a6}
+.note{font-size:12.5px;color:#cbb88f;margin-top:6px}
+.arrow{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:34px;animation:bob 1s ease-in-out infinite;display:none;filter:drop-shadow(0 2px 3px #000)}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+.hide{display:none!important}
+@media (orientation:portrait) and (max-width:700px){.logo,h1{display:none}.sub{margin-top:0}body{align-items:flex-end}}
+.ic.t{width:auto;padding:0 7px}
+.other{font-size:13px;color:#d9c49a;text-decoration:underline;cursor:pointer;background:none;border:0;margin-top:6px;font:inherit;font-size:13px}
+</style>
+</head>
+<body>
+<main class="b">
+  <img class="logo" src="../icon-192.png" alt="">
+  <h1>Age of Encusen</h1>
+  <p class="sub">Conquista l'alta Val Camonica</p>
+  <div class="sep"></div>
+
+  <!-- ANDROID -->
+  <section id="android" class="hide">
+    <p class="dev">Telefono Android</p>
+    <a class="go" id="apk" href="https://github.com/k4rl33/age-of-encusen/releases/latest/download/Age-of-Encusen.apk">Scarica l'app<small>poi aprila e tocca «Installa»</small></a>
+    <a class="sec" href="../">Gioca subito nel browser</a>
+    <p class="note">Se il telefono chiede il permesso, consenti l'installazione da questa fonte. È sicura: è l'app del gioco.</p>
+  </section>
+
+  <!-- IPHONE / IPAD -->
+  <section id="ios" class="hide">
+    <p class="dev" id="iosDev">iPhone</p>
+    <div id="iosApp">
+      <p style="font-size:15px">Mettilo sulla schermata Home come un'app, in 3 tocchi:</p>
+      <ol class="steps">
+        <li><span class="n">1</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span><span>Tocca <b>Condividi</b> <span id="where">qui sotto</span> <small style="color:#cbb88f">(se non lo vedi, prima tocca <b>···</b>)</small></span></li>
+        <li><span class="n">2</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span>Scegli <b>Aggiungi alla schermata Home</b> (scorri se non lo vedi)</span></li>
+        <li><span class="n">3</span><span class="ic t" style="font-weight:700;color:#0a84ff;font-size:13px">Aggiungi</span><span>Tocca <b>Aggiungi</b>, poi apri l'icona <b>Encusen</b></span></li>
+      </ol>
+      <a class="sec" href="../">Oppure gioca subito qui</a>
+    </div>
+    <div id="iosInApp" class="hide">
+      <p style="font-size:15px;margin:6px 0">Questo link si è aperto dentro un'altra app. Per giocare aprilo in <b>Safari</b>:</p>
+      <ol class="steps">
+        <li><span class="n">1</span><span>Tocca i <b>tre puntini</b> o l'icona in alto/in basso</span></li>
+        <li><span class="n">2</span><span>Scegli <b>Apri in Safari</b></span></li>
+      </ol>
+      <button class="sec" id="copy">Copia il link</button>
+    </div>
+  </section>
+
+  <!-- COMPUTER -->
+  <section id="pc" class="hide">
+    <p class="dev">Computer</p>
+    <a class="go" href="../">Gioca ora<small>si apre nel browser, niente da installare</small></a>
+    <p class="note">Per giocare dal telefono apri questo stesso link sul telefono.</p>
+  </section>
+
+  <button class="other" id="other">Non è il tuo dispositivo? Scegli tu</button>
+  <div id="pick" class="hide">
+    <button class="sec" data-d="android">Android</button>
+    <button class="sec" data-d="ios">iPhone / iPad</button>
+    <button class="sec" data-d="pc">Computer</button>
+  </div>
+</main>
+<div class="arrow" id="arrow">⬇️</div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'', q=new URLSearchParams(location.search);
+  var isIPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var isIOS=/iPhone|iPod/.test(ua)||isIPad;
+  var isAndroid=/Android/i.test(ua);
+  var inApp=/FBAN|FBAV|Instagram|Line\/|Telegram|Snapchat|TikTok|musical_ly|GSA\//.test(ua);
+  var standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+  // Già installato come app (o dentro l'app Android): dritti al gioco
+  if(!q.has('d')&&(standalone||/EncusenApp|; wv\)/.test(ua))){location.replace('../');return;}
+  var dev=q.get('d')||(isIOS?'ios':isAndroid?'android':'pc');
+  function show(d){
+    ['android','ios','pc'].forEach(function(k){document.getElementById(k).classList.toggle('hide',k!==d)});
+    document.getElementById('arrow').style.display='none';
+    if(d==='ios'){
+      document.getElementById('iosDev').textContent=isIPad?'iPad':'iPhone';
+      document.getElementById('iosApp').classList.toggle('hide',inApp);
+      document.getElementById('iosInApp').classList.toggle('hide',!inApp);
+      // iPhone Safari: Condividi è nella barra in basso; iPad: in alto a destra
+      var w=document.getElementById('where');
+      if(isIPad){w.textContent='in alto a destra';}
+      else if(isIOS&&!inApp){w.textContent='nella barra in basso';}
+      else{w.textContent='nella barra di Safari';}
+    }
+  }
+  show(dev);
+  document.getElementById('other').onclick=function(){document.getElementById('pick').classList.toggle('hide')};
+  document.querySelectorAll('#pick .sec').forEach(function(b){b.onclick=function(){show(b.dataset.d);document.getElementById('pick').classList.add('hide')}});
+  document.getElementById('copy').onclick=function(){var b=this;navigator.clipboard.writeText(location.href.split('?')[0]).then(function(){b.textContent='Link copiato: incollalo in Safari'})};
+})();
+</script>
+</body>
+</html>
