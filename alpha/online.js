@@ -1,4 +1,4 @@
-/* Age of Encusen — profili online (Supabase). Nessuna chiave segreta qui: quella sotto è pubblica per natura.
+/* Encusen: Anvil of Heroes — profili online (Supabase). Nessuna chiave segreta qui: quella sotto è pubblica per natura.
    Il gioco parla con questo file tramite window.ENC (creato in index.html) e window.ONL (creato qui). */
 (function(){
 'use strict';
@@ -104,7 +104,7 @@ function ui(){for(const b of document.querySelectorAll('#onl,#gateBox'))draw(b);
 const GK=KP+'gate';let gst='';
 function gateShow(why){gst=why||'';let g=document.getElementById('gate');
  if(!g){g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:99999;background:linear-gradient(#0b171455,#0b1714aa 60%,#0b1714dd),#0b1714 url(assets/menu.jpg) center top/cover;color:#fff;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
-  g.innerHTML='<div style="max-width:380px;width:100%;box-sizing:border-box;border-style:solid;border-width:20px;border-image:url(assets/ui2_bacheca.webp) 96 fill/24px stretch;padding:6px 8px 10px;text-shadow:0 1px 3px #000"><h1 style="font-size:24px;margin:0 0 4px;color:#ffd76a;text-align:center">Age of Encusen · '+E.CH.toUpperCase()+'</h1><p class="help" id="gateMsg" style="text-align:center"></p><div id="gateBox"></div><p class="help" style="text-align:center;margin-top:14px"><a href="https://k4rl33.github.io/age-of-encusen/" style="color:#ffd76a">Vai alla versione per tutti</a></p></div>';document.body.appendChild(g)}
+  g.innerHTML='<div style="max-width:380px;width:100%;box-sizing:border-box;border-style:solid;border-width:20px;border-image:url(assets/ui2_bacheca.webp) 96 fill/24px stretch;padding:6px 8px 10px;text-shadow:0 1px 3px #000"><h1 style="font-size:24px;margin:0 0 4px;color:#ffd76a;text-align:center">Encusen: Anvil of Heroes · '+E.CH.toUpperCase()+'</h1><p class="help" id="gateMsg" style="text-align:center"></p><div id="gateBox"></div><p class="help" style="text-align:center;margin-top:14px"><a href="https://k4rl33.github.io/age-of-encusen/" style="color:#ffd76a">Vai alla versione per tutti</a></p></div>';document.body.appendChild(g)}
  g.hidden=false;g.style.display='flex';
  document.getElementById('gateMsg').textContent=gst==='no'?'Questo account non è autorizzato per questa versione di prova.':gst==='net'?'Non riesco a verificare l\'accesso: controlla la connessione e riapri.':gst==='chk'?'Controllo l\'accesso…':'Versione di prova riservata: accedi con l\'account autorizzato.';ui()}
 function gateHide(){const g=document.getElementById('gate');if(g){g.hidden=true;g.style.display='none'}}

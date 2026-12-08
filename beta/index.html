@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Age of Encusen</title>
+<title>Encusen: Anvil of Heroes</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Encusen"><meta name="theme-color" content="#16302a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -165,7 +165,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 /* HZS css fine */
 
 /* REBRAND inizio */
-@media (orientation:landscape){#endImg{width:min(100%,640px)!important}}@media (orientation:landscape){#splash .lb{top:96.4%;height:1.3%}#splash small{bottom:auto;top:calc(6px + env(safe-area-inset-top))}}
+@media (orientation:landscape){#endImg{width:min(100%,640px)!important}}@media (orientation:landscape){#splash .lb{top:96.4%;height:1.3%}#splash small{bottom:auto;top:calc(6px + env(safe-area-inset-top))}}@media (orientation:portrait){#menu h1{font-size:clamp(17px,5vw,26px)!important;white-space:nowrap}}#splash .f.v .lb{top:92%!important}
 /* REBRAND fine */
 </style>
 <div id="top">
@@ -181,10 +181,10 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div id="panel"><div id="info"></div><div id="acts"></div></div>
 <div id="toast"></div><div id="tip" hidden></div>
 
-<div id="splash"><div class="f"><img alt="Age of Encusen"><div class="lb"><i id="lbi"></i></div></div><small>Tocca per continuare</small></div>
+<div id="splash"><div class="f"><img alt="Encusen: Anvil of Heroes"><div class="lb"><i id="lbi"></i></div></div><small>Tocca per continuare</small></div>
 <script>{const v=innerHeight>innerWidth,f=document.querySelector("#splash .f");if(v)f.classList.add("v");f.querySelector("img").src=v?"assets/splash-v.jpg":"splash.jpg"}</script>
 <div class="ov" id="menu"><div class="mz">
- <h1>Age of Encusen</h1>
+ <h1>Encusen: Anvil of Heroes</h1>
  <div class="tabs"><button class="tb on" data-t="tabPlay">Gioca</button><button class="tb" data-t="tabCards">Eroi</button><button class="tb" data-t="tabMp">Multiplayer</button><button class="tb" data-t="tabProf">Profilo</button><button class="tb" data-t="tabHelp">Aiuto</button></div>
  <div class="mzb">
  <div id="tabPlay"><h2>La tua civiltà</h2>
@@ -418,7 +418,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=4;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=5;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -1240,7 +1240,7 @@ $('#mpJoin').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica
 $('#mpGo').onclick=()=>{if(NET.role==='host')hostStart();else mpJoin($('#mpIn').value)};
 $('#mpIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#mpGo').click()});
 $('#mpNo').onclick=()=>{netLeave();$('#mpBox').hidden=true};
-$('#mpShare').onclick=()=>{const txt='Giochiamo ad Age of Encusen (beta)! Apri '+location.origin+location.pathname+' → Multiplayer → Entra con un codice: '+NET.code;if(window.EncusenApp&&EncusenApp.share)EncusenApp.share(txt);else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Invito copiato')).catch(()=>{})};
+$('#mpShare').onclick=()=>{const txt='Giochiamo a Encusen: Anvil of Heroes (beta)! Apri '+location.origin+location.pathname+' → Multiplayer → Entra con un codice: '+NET.code;if(window.EncusenApp&&EncusenApp.share)EncusenApp.share(txt);else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Invito copiato')).catch(()=>{})};
 addEventListener('pagehide',()=>{if(NET.role!=='local')for(const c of [NET.conn,...Object.values(NET.conns||{})])if(c)csend(c,{t:'bye'})});
 NET.send=cmd=>csend(NET.conn,{t:'cmd',c:cmd});
 
@@ -1335,7 +1335,7 @@ $('#nameNo').onclick=()=>{$('#nameBox').hidden=true};
 $('#tradeNo').onclick=()=>{$('#tradeBox').hidden=true};
 $('#tradeOk').onclick=()=>{const i=PROF.heroes.findIndex(h=>h.id===tradeId);if(i<0)return;const h=PROF.heroes[i];const code=heroCode(h);PROF.heroes.splice(i,1);PROF.gone=(PROF.gone||[]).concat(h.id).slice(-200);for(const k in PROF.active)if(PROF.active[k]===h.id)delete PROF.active[k];saveProf();renderCards();$('#tradeCode').value=code;$('#tradeStep1').hidden=true;$('#tradeStep2').hidden=false};
 $('#tradeCopy').onclick=()=>{const ta=$('#tradeCode');ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>toast('Codice copiato')).catch(()=>{if(!ok)toast('Seleziona e copia il testo')});else toast(ok?'Codice copiato':'Seleziona e copia il testo')};
-$('#tradeShare').onclick=()=>{const c=$('#tradeCode').value,txt='Ti mando un eroe di Age of Encusen! Aprilo nel gioco: Carte eroe → Ricevi un eroe → incolla questo codice:\n'+c;if(window.EncusenApp&&EncusenApp.share)EncusenApp.share(txt);else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else $('#tradeCopy').click()};
+$('#tradeShare').onclick=()=>{const c=$('#tradeCode').value,txt='Ti mando un eroe di Encusen: Anvil of Heroes! Aprilo nel gioco: Carte eroe → Ricevi un eroe → incolla questo codice:\n'+c;if(window.EncusenApp&&EncusenApp.share)EncusenApp.share(txt);else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else $('#tradeCopy').click()};
 $('#tradeClose').onclick=()=>{$('#tradeBox').hidden=true};
 $('#recvNo').onclick=()=>{$('#recvBox').hidden=true};
 $('#recvOk').onclick=()=>{const raw=$('#recvIn').value,m=raw.match(/ENC1-[A-Za-z0-9+/=\s]+-[a-z0-9]{1,6}/);const h=m&&parseCode(m[0]);if(!h){toast('Codice non valido');return}if(PROF.heroes.some(x=>x.id===h.id)){toast('Questo eroe è già nella tua collezione');return}if((PROF.gone||[]).includes(h.id)){toast('Hai già ceduto questo eroe: non puoi riprenderlo');return}PROF.heroes.push(h);if(!PROF.active[h.civ])PROF.active[h.civ]=h.id;saveProf();renderCards();$('#recvBox').hidden=true;$('#revCard').innerHTML='<p style="text-align:center;font-weight:800;font-size:20px;margin:0 0 8px">Eroe ricevuto!</p>'+heroCardHTML(h,'<button class="go" id="revOk">Prendi</button>');$('#revBox').hidden=false;$('#revOk').onclick=()=>{$('#revBox').hidden=true}};
