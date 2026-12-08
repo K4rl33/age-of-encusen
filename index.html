@@ -161,6 +161,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 #hz .hzs .hzl span{font:700 11px/1 system-ui,sans-serif;padding:3px 8px;border-radius:10px;color:#cdb98d;background:#1c130b99;border:1px solid #c9a24d44;transition:.2s}
 #hz .hzs .hzl span.on{color:#1c130b;background:#ffd76a;border-color:#ffd76a}
 @media (orientation:landscape) and (max-height:500px){#hz .hc .hzs{order:9;display:flex;align-items:center;gap:10px;margin:6px 0 0}#hz .hc .hzs canvas{width:210px;margin:0;flex:none}#hz .hzs .hzl{flex-direction:column;align-items:flex-start}}
+#hz .hzs.b{margin:10px 0 0}#hz .hzs.b canvas{background:none;box-shadow:none;border-radius:0}
 /* HZS css fine */
 </style>
 <div id="top">
@@ -420,7 +421,7 @@ const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}cat
 let sched=[],HL=[];
 const hasTr=(u,t)=>u.hd&&u.hd.tr.includes(t);
 function heroDefFor(ow){const p=players[ow];if(p.ai)return baseDef(p.ci);if(p.hdef!==undefined)return p.hdef;if(!(PROF.wins>=10))return null;const a=PROF.active[p.ci];if(a&&a!=='base'){const h=PROF.heroes.find(x=>x.id===a);if(h)return customDef(h)}if(PROF.cards[p.ci])return baseDef(p.ci);const h2=PROF.heroes.find(x=>x.civ===p.ci);return h2?customDef(h2):null}
-const APP_VERSION='1.6.1',UPDATE_URL='https://k4rl33.github.io/age-of-encusen/'+(BETA?'beta/':'')+'version.json';
+const APP_VERSION='1.6.2',UPDATE_URL='https://k4rl33.github.io/age-of-encusen/'+(BETA?'beta/':'')+'version.json';
 if(PROF.glory==null)PROF.glory=PROF.wins;PROF=Object.assign({heroes:[],active:{},xp:0,lvl:1,streak:0,loss:{},day:'',mis:[],chest:false,bonusDay:'',supply:null},PROF);
 {const ok=(Array.isArray(PROF.heroes)?PROF.heroes:[]).map(h=>cleanHero(h,true)).filter(Boolean);const ids=new Set(ok.map(h=>h.id));const fix=ok.length!==(PROF.heroes||[]).length;PROF.heroes=ok;if(!PROF.active||typeof PROF.active!=='object')PROF.active={};for(const k in PROF.active)if(PROF.active[k]!=='base'&&!ids.has(PROF.active[k]))delete PROF.active[k];if(fix)try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}}
 const MPOOL=[{id:'win',d:'Vinci una partita',g:1},{id:'wood',d:'Raccogli 800 legno',g:800},{id:'food',d:'Raccogli 800 cibo',g:800},{id:'gold',d:'Raccogli 300 oro',g:300},{id:'stone',d:'Raccogli 200 pietra',g:200},{id:'kills',d:'Sconfiggi 15 nemici',g:15},{id:'bk',d:'Distruggi 3 edifici nemici',g:3},{id:'age',d:"Raggiungi l'Età del Ferro",g:1},{id:'vill',d:'Addestra 10 villici',g:10},{id:'abil',d:"Usa 3 volte il potere dell'eroe",g:3,card:1}];
@@ -1287,13 +1288,13 @@ function renderCards0(){const av=PROF.glory-PROF.spent,ok=PROF.wins>=10;$('#wins
  $('#mycards').innerHTML=PROF.heroes.length?PROF.heroes.map(h=>{const inUse=PROF.active[h.civ]===h.id;return heroCardHTML(h,`${inUse?useTag(h.civ):`<button class="sb" data-use="${h.id}" data-c="${h.civ}">Usa in partita</button>`}<button class="sb" data-ren="${h.id}">Rinomina</button>${h.lvl<5?`<button class="${av>=UPG_G?'bf':'sb'}" data-up="${h.id}">Migliora (${UPG_G} gloria)</button>`:'<span class="tag">Livello massimo</span>'}<button class="sb" data-tr="${h.id}">Nuovo tratto (${TR_G} gloria)</button><button class="sb" data-x="${h.id}">Scambia</button>`)}).join(''):'<p class="help">Non hai ancora eroi tuoi.</p>'}
 
 /* HZS inizio: sprite animato dell'eroe nella scheda completa (riposo, cammina, attacco) */
-const HZI={},HZA={c:null,raf:0,t0:0,ph:-1};
+const HZI={},HZA={c:null,raf:0,t0:0,ph:-1},HZBOT=true;
 function hzImg(n){const o=HZI[n];if(o)return o.c||null;HZI[n]={};const im=new Image();im.onload=()=>{HZI[n].c=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,'#3a78d8')};im.src='assets/'+n+'.webp';return null}
 function hzSprOf(c){if(!hzK)return null;if(hzK[0]==='mycards'){const h=PROF.heroes[hzK[1]];return h?HSPR[7+h.wpn]:null}
  const im=c.querySelector('img.hp'),m=im&&(im.getAttribute('src')||'').match(/hr_([a-z]+)\.webp/);if(m&&HSPR.includes(m[1]))return m[1];return null}
 function hzAnim(){const c=document.querySelector('#hzC>.hc');if(!c)return;const n=hzSprOf(c);if(!n)return;
- const box=document.createElement('div');box.className='hzs';box.innerHTML='<canvas width="300" height="170"></canvas><div class="hzl"><span>Riposo</span><span>Cammina</span><span>Attacco</span></div>';
- const hp=c.querySelector('img.hp');if(hp)hp.after(box);else c.prepend(box);
+ const box=document.createElement('div');box.className='hzs'+(HZBOT?' b':'');box.innerHTML='<canvas width="300" height="170"></canvas><div class="hzl"><span>Riposo</span><span>Cammina</span><span>Attacco</span></div>';
+ const hp=c.querySelector('img.hp');if(HZBOT)c.append(box);else if(hp)hp.after(box);else c.prepend(box);
  HZA.c=box.querySelector('canvas');HZA.n=n;HZA.t0=performance.now();HZA.ph=-1;hzImg('h_'+n);hzImg('h_'+n+'_i');if(!HZA.raf)HZA.raf=requestAnimationFrame(hzFrame)}
 /* fasi: riposo 2,7 s (6 pose a 4,5/s), cammina 2,5 s (4 pose a 8/s), attacco 2,1 s (3 pose a 7/s); poi si gira dall'altra parte */
 const HZP=[[2.67,'i',6,4.5,0],[2.5,'w',4,8,0],[2.14,'a',3,7,4]],HZT=HZP.reduce((a,p)=>a+p[0],0);
