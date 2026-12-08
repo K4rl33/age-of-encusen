@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Sprite animato nella scheda completa dell'eroe (sotto il ritratto): riposo, cammina, attacco.
-Uso: patch_hzspr.py <index.html>   (riapplicabile: toglie il blocco vecchio)"""
+Uso: patch_hzspr.py <index.html> [--basso]   (riapplicabile: toglie il blocco vecchio)
+--basso: animazione in fondo alla scheda, senza riquadro (richiesta di Carlo 8/12 per la beta)"""
 import sys,re
-p=sys.argv[1];s=open(p,encoding='utf-8').read()
+p=sys.argv[1];BASSO='--basso' in sys.argv[2:];s=open(p,encoding='utf-8').read()
 s=re.sub(r'/\* HZS inizio.*?/\* HZS fine \*/\n','',s,flags=re.S)
 s=re.sub(r'/\* HZS css inizio \*/.*?/\* HZS css fine \*/\n','',s,flags=re.S)
 s=s.replace("document.getElementById('hzC').innerHTML=c.outerHTML;hzAnim()}","document.getElementById('hzC').innerHTML=c.outerHTML}")
@@ -14,17 +15,17 @@ CSS=r"""
 #hz .hzs .hzl span{font:700 11px/1 system-ui,sans-serif;padding:3px 8px;border-radius:10px;color:#cdb98d;background:#1c130b99;border:1px solid #c9a24d44;transition:.2s}
 #hz .hzs .hzl span.on{color:#1c130b;background:#ffd76a;border-color:#ffd76a}
 @media (orientation:landscape) and (max-height:500px){#hz .hc .hzs{order:9;display:flex;align-items:center;gap:10px;margin:6px 0 0}#hz .hc .hzs canvas{width:210px;margin:0;flex:none}#hz .hzs .hzl{flex-direction:column;align-items:flex-start}}
-/* HZS css fine */
+__CSSB__/* HZS css fine */
 """
 JS=r"""
 /* HZS inizio: sprite animato dell'eroe nella scheda completa (riposo, cammina, attacco) */
-const HZI={},HZA={c:null,raf:0,t0:0,ph:-1};
+const HZI={},HZA={c:null,raf:0,t0:0,ph:-1},HZBOT=__BASSO__;
 function hzImg(n){const o=HZI[n];if(o)return o.c||null;HZI[n]={};const im=new Image();im.onload=()=>{HZI[n].c=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,'#3a78d8')};im.src='assets/'+n+'.webp';return null}
 function hzSprOf(c){if(!hzK)return null;if(hzK[0]==='mycards'){const h=PROF.heroes[hzK[1]];return h?HSPR[7+h.wpn]:null}
  const im=c.querySelector('img.hp'),m=im&&(im.getAttribute('src')||'').match(/hr_([a-z]+)\.webp/);if(m&&HSPR.includes(m[1]))return m[1];return null}
 function hzAnim(){const c=document.querySelector('#hzC>.hc');if(!c)return;const n=hzSprOf(c);if(!n)return;
- const box=document.createElement('div');box.className='hzs';box.innerHTML='<canvas width="300" height="170"></canvas><div class="hzl"><span>Riposo</span><span>Cammina</span><span>Attacco</span></div>';
- const hp=c.querySelector('img.hp');if(hp)hp.after(box);else c.prepend(box);
+ const box=document.createElement('div');box.className='hzs'+(HZBOT?' b':'');box.innerHTML='<canvas width="300" height="170"></canvas><div class="hzl"><span>Riposo</span><span>Cammina</span><span>Attacco</span></div>';
+ const hp=c.querySelector('img.hp');if(HZBOT)c.append(box);else if(hp)hp.after(box);else c.prepend(box);
  HZA.c=box.querySelector('canvas');HZA.n=n;HZA.t0=performance.now();HZA.ph=-1;hzImg('h_'+n);hzImg('h_'+n+'_i');if(!HZA.raf)HZA.raf=requestAnimationFrame(hzFrame)}
 /* fasi: riposo 2,7 s (6 pose a 4,5/s), cammina 2,5 s (4 pose a 8/s), attacco 2,1 s (3 pose a 7/s); poi si gira dall'altra parte */
 const HZP=[[2.67,'i',6,4.5,0],[2.5,'w',4,8,0],[2.14,'a',3,7,4]],HZT=HZP.reduce((a,p)=>a+p[0],0);
@@ -48,4 +49,5 @@ s=s.replace(a,"document.getElementById('hzC').innerHTML=c.outerHTML;hzAnim()}")
 i=s.index('/* scheda completa dell\'eroe')
 s=s[:i]+JS.lstrip('\n')+s[i:]
 j=s.rindex('</style>');s=s[:j]+CSS.lstrip('\n')+s[j:]
+s=s.replace('__BASSO__','true' if BASSO else 'false').replace('__CSSB__',('#hz .hzs.b{margin:10px 0 0}#hz .hzs.b canvas{background:none;box-shadow:none;border-radius:0}\n' if BASSO else ''))
 open(p,'w',encoding='utf-8').write(s);print('ok',p)
