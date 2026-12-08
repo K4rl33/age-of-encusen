@@ -133,6 +133,25 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 .mpr{margin:12px 0 4px;border-style:solid;border-width:12px;border-image:url(assets/ui2_riquadro.webp) 24 fill/12px stretch;padding:2px 6px 6px;max-width:620px}.mph{margin:0 0 6px;color:#ffd76a;font-size:17px;background:url(assets/ui2_sep.webp) center bottom/100% 6px no-repeat;padding-bottom:8px}
 .mpl{display:flex;flex-direction:column;gap:5px;margin:8px 0}.mpl .pr{display:flex;align-items:center;gap:10px;border-style:solid;border-width:6px 10px;border-image:url(assets/ui2_carta.webp) 26 fill/6px 10px stretch;padding:2px 4px;min-height:44px}.mpl .pr.me{border-image-source:url(assets/ui2_carta-on.webp)}.mpl .pr b{color:#ffe9b0;font-size:15px}.mpl .pr span{font-size:12px;color:#d9b45a;display:block}.mpl .pr .tag{margin-left:auto}.mpl .pr.free{opacity:.55;font-style:italic;font-size:13px;color:#e9d9b4}.mpl .pr.free i.dot{width:34px;height:34px;border-radius:50%;border:2px dashed #c9a24a88;display:block}
 #mpCode{color:#ffe7a6;text-shadow:0 2px 0 #3a2410}#mpIn{background:#1a120b!important;border-color:#c9a24a88!important}
+
+/* HZ inizio: griglia eroi compatta + scheda completa */
+#menu #cards,#menu #mycards{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+#menu #cards>.hc,#menu #mycards>.hc{padding:4px;gap:2px;cursor:pointer;text-align:center}
+#menu #cards>.hc>:not(.hp):not(.top):not(.hcb),#menu #mycards>.hc>:not(.hp):not(.top){display:none}
+#menu #cards>.hc .top,#menu #mycards>.hc .top{display:block}
+#menu #cards>.hc .top .em,#menu #mycards>.hc .top .em{display:none}
+#menu #cards>.hc .hp,#menu #mycards>.hc .hp{aspect-ratio:1;object-position:50% 14%;margin:0 0 2px}
+#menu #cards>.hc b,#menu #mycards>.hc b{font-size:13px;line-height:1.15}
+#menu #cards>.hc .tt,#menu #mycards>.hc .tt,#menu #mycards>.hc .rar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.2}
+#menu #cards>.hnew .hcb{aspect-ratio:1;margin-bottom:2px}#menu #cards>.hnew .hcb span{width:48px;height:48px;font-size:36px}
+#menu .hc.own::after{content:'✓';position:absolute;top:6px;right:8px;color:#ffd76a;font-weight:800;text-shadow:0 1px 3px #000}#menu #cards>.hc,#menu #mycards>.hc{position:relative}
+#hz{position:fixed;inset:0;z-index:30;background:#0b0705cc;display:grid;place-items:center;padding:12px}
+#hz .hzb{position:relative;width:min(400px,94vw);max-height:92%;overflow:auto;border-style:solid;border-width:20px;border-image:url(assets/ui2_bacheca.webp) 96 fill/24px stretch;padding:4px 6px 8px}
+#hz .hc{border:0;border-image:none;padding:0;background:none;box-shadow:none!important;text-align:left}
+#hz .hc .hp{aspect-ratio:4/3}
+#hzX{position:sticky;top:0;float:right;z-index:2;width:38px;height:38px;border-radius:50%;border:2px solid #c9a24d;background:#1c130bee;color:#ffe7a6;font-weight:800;font-size:18px;margin:0 0 -38px}
+@media (orientation:landscape) and (max-height:500px){#hz .hzb{width:min(640px,94vw)}#hz .hc{display:grid;grid-template-columns:200px 1fr;column-gap:12px}#hz .hc>*{grid-column:2}#hz .hc .hp{grid-column:1;grid-row:1/span 9;aspect-ratio:4/5}}
+/* HZ fine */
 </style>
 <div id="top">
  <span class="chip" title="Cibo"><i class="ic" data-ic="cibo"></i><span id="rf">0</span></span>
@@ -384,7 +403,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=17;
+const BETA=/\/beta\//.test(location.pathname),KP=BETA?'encb-':'enc-',BETA_N=18;
 if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};
@@ -1157,13 +1176,22 @@ $('#mkOk').onclick=()=>{const nm=$('#mkName').value.trim();if(!nm){toast('Dai un
  $('#revCard').innerHTML='<p style="text-align:center;font-weight:800;font-size:22px;color:#ffd76a;margin:0 0 8px">Ecco il tuo eroe!</p>'+heroCardHTML(h,'<button class="go" id="revOk">Prendi</button>');$('#revBox').hidden=false;$('#revOk').onclick=()=>{$('#revBox').hidden=true}};
 let tradeId=null;
 const FORGE_W=20,FORGE_G=25,UPG_G=5,TR_G=4;
-function renderCards(){const av=PROF.glory-PROF.spent,ok=PROF.wins>=10;$('#winsTxt').textContent='Gloria da spendere: '+av+' · vittorie: '+PROF.wins+'. La gloria si guadagna vincendo (1 per vittoria), con i premi di livello e con gli scrigni.';
+function renderCards(){renderCards0();hzSync()}
+function renderCards0(){const av=PROF.glory-PROF.spent,ok=PROF.wins>=10;$('#winsTxt').textContent='Gloria da spendere: '+av+' · vittorie: '+PROF.wins+'. La gloria si guadagna vincendo (1 per vittoria), con i premi di livello e con gli scrigni.';
   $('#cards').innerHTML='<div class="hc hnew" id="mkCard"><div class="hcb"><span>+</span></div><div class="top"><div><b>Crea il tuo eroe</b><span class="tt">Carta nuova</span></div></div><div class="pw">Scegli nome, paese, arma, potere e caratteristiche, e metti una tua foto.</div></div>'+HERO.map((h,n)=>{const own=!!PROF.cards[n],use=own&&(PROF.active[n]||'base')==='base';return `<div class="hc${own?' own':''}"><img class="hp" src="assets/hr_${HSPR[n]}.webp" alt="" loading="lazy"><div class="top"><i class="em" style="${emSt(n,46)}"></i><div><b>${h.n}</b><span class="tt">${h.t} · ${CIVS[n].name}</span></div></div><div class="pw">Arma: ${h.arma}</div><div class="pw"><em>${h.pw}</em>: ${h.pd}</div><div class="lore">${h.lore}</div><div class="act">${own?(use?'<span class="tag">In uso per '+CIVS[n].name+'</span>':`<button class="sb" data-use="base" data-c="${n}">Usa in partita</button>`):(ok&&av>=10?`<button class="bf" data-f="${n}">Forgia (10 gloria)</button>`:`<span class="tag" style="color:#ccc">${ok?'Mancano '+(10-av)+' gloria':'Si sblocca dopo 10 vittorie (ora '+PROF.wins+')'}</span>`)}</div></div>`}).join('');
  const fok=PROF.wins>=FORGE_W&&av>=FORGE_G;
  $('#forge').innerHTML=`<div style="flex:1 1 260px"><b>Genera un eroe tuo</b><div class="help">Esce un eroe unico per il paese che scegli: nome, arma, potere, statistiche e tratti a caso, con rarità da Comune a Leggendario. Poi lo puoi rinominare e migliorare. Serve aver vinto ${FORGE_W} partite e costa ${FORGE_G} gloria.</div></div><select id="forgeCiv">${CIVS.map((c,n)=>`<option value="${n}"${n===pick?' selected':''}>${c.name}</option>`).join('')}</select><button class="${fok?'go':'sec'}" id="forgeGo"${fok?'':' disabled'}>${PROF.wins<FORGE_W?'Mancano '+(FORGE_W-PROF.wins)+' vittorie':av<FORGE_G?'Mancano '+(FORGE_G-av)+' gloria':'Genera ('+FORGE_G+' gloria)'}</button>`;
  $('#forge').insertAdjacentHTML('beforeend','<button class="sec" id="recvGo">Ricevi un eroe</button>');$('#recvGo').onclick=()=>{$('#recvIn').value='';$('#recvBox').hidden=false};
  $('#forgeGo').onclick=()=>{if(!(PROF.wins>=FORGE_W&&PROF.glory-PROF.spent>=FORGE_G))return;PROF.spent+=FORGE_G;const h=genHero(+$('#forgeCiv').value);PROF.heroes.push(h);if(!PROF.active[h.civ]||(PROF.active[h.civ]==='base'&&!PROF.cards[h.civ]))PROF.active[h.civ]=h.id;saveProf();renderCards();$('#revCard').innerHTML=`<p style="text-align:center;font-weight:800;font-size:22px;color:${RAR[h.rar].c};margin:0 0 8px">${RAR[h.rar].n}!</p>`+heroCardHTML(h,'<button class="go" id="revOk">Prendi</button>');$('#revBox').hidden=false;$('#revOk').onclick=()=>{$('#revBox').hidden=true}};
  $('#mycards').innerHTML=PROF.heroes.length?PROF.heroes.map(h=>{const inUse=PROF.active[h.civ]===h.id;return heroCardHTML(h,`${inUse?'<span class="tag">In uso per '+CIVS[h.civ].name+'</span>':`<button class="sb" data-use="${h.id}" data-c="${h.civ}">Usa in partita</button>`}<button class="sb" data-ren="${h.id}">Rinomina</button>${h.lvl<5?`<button class="${av>=UPG_G?'bf':'sb'}" data-up="${h.id}">Migliora (${UPG_G} gloria)</button>`:'<span class="tag">Livello massimo</span>'}<button class="sb" data-tr="${h.id}">Nuovo tratto (${TR_G} gloria)</button><button class="sb" data-x="${h.id}">Scambia</button>`)}).join(''):'<p class="help">Non hai ancora eroi tuoi.</p>'}
+
+/* scheda completa dell'eroe: dentro #tabCards, cosi' i pulsanti usano lo stesso gestore dei clic */
+let hzK=null;
+function hzSync(){const z=document.getElementById('hz');if(!z||z.hidden||!hzK)return;const c=document.querySelectorAll('#'+hzK[0]+'>.hc')[hzK[1]];if(!c){z.hidden=true;hzK=null;return}document.getElementById('hzC').innerHTML=c.outerHTML}
+{const tc=$('#tabCards');tc.insertAdjacentHTML('beforeend','<div id="hz" hidden><div class="hzb"><button id="hzX" aria-label="Chiudi">✕</button><div id="hzC"></div></div></div>');
+ tc.addEventListener('click',e=>{const z=$('#hz');if(e.target.closest('#hzX')||e.target===z){z.hidden=true;hzK=null;return}
+  const c=e.target.closest('#cards>.hc,#mycards>.hc');if(!c||c.id==='mkCard'||e.target.closest('button'))return;
+  const box=c.parentElement;hzK=[box.id,[...box.children].indexOf(c)];z.hidden=false;hzSync();z.querySelector('.hzb').scrollTop=0},true)}
 let renId=null;
 $('#tabCards').addEventListener('click',e=>{if(e.target.closest('#mkCard')){openMk();return}const t=e.target.closest('button');if(!t)return;const av=PROF.glory-PROF.spent;
  if(t.dataset.f!=null){const n=+t.dataset.f;if(PROF.wins>=10&&av>=10){PROF.spent+=10;PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';saveProf();renderCards();toast('Carta forgiata: '+HERO[n].n)}}
