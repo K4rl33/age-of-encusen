@@ -270,7 +270,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <li><b>Scegli il tuo paese</b> nella scheda Gioca e gli avversari, poi tocca «Inizia la partita».</li>
  <li><b>Raccogli.</b> Tocca un villico, poi un albero (legno), un cespuglio (cibo), una vena d'oro o una cava di pietra. Lavora da solo e porta tutto al Centro del villaggio.</li>
  <li><b>Fai crescere il villaggio.</b> Dal Centro addestra altri villici. Con un villico selezionato costruisci Case (più popolazione), Fattorie (cibo che non finisce) e Depositi vicino a boschi e miniere.</li>
- <li><b>Avanza di epoca.</b> Quando hai le risorse, tocca il Centro e il pulsante della nuova epoca: edifici e truppe migliorano, dall'Età del Bronzo alla Grande Guerra.</li>
+ <li><b>Avanza di epoca.</b> Quando hai le risorse, tocca il Centro e il pulsante della nuova epoca: edifici e truppe migliorano e gli edifici vedono più lontano, dall'Età del Bronzo alla Grande Guerra.</li>
  <li><b>Prepara l'esercito.</b> Costruisci una Caserma e addestra guerrieri e arcieri. Le torri difendono il villaggio.</li>
  <li><b>Attacca.</b> Tocca «Esercito» per selezionare tutti i soldati, poi tocca un nemico o un suo edificio. Vinci quando gli altri paesi non hanno più edifici.</li>
  </ol>
@@ -452,7 +452,7 @@ const AGEC=[null,{cost:{food:400,gold:150},time:40},{cost:{food:600,gold:250},ti
 const NAGE=EP.length,epOf=p=>EP[Math.max(1,Math.min(NAGE,p.age))-1];
 const uName=(t,p,set)=>t==='villager'?epOf(p).v[set==='donna'?1:0]:t==='warrior'?epOf(p).w:t==='archer'?epOf(p).r:UT[t].name;
 const bName=(t,p)=>epOf(p).b[t]||BT[t].name;
-const ageBonus=a=>'+'+(a-1)+' attacco e +'+(5*(a-1))+'% vita alle truppe';
+const ageBonus=a=>'+'+(a-1)+' attacco e +'+(5*(a-1))+'% vita alle truppe, edifici vedono +'+(a-1)+' più lontano';
 const HERO=[
  {n:'Bettinzone',t:'Conte della Rocca di Mu',base:'guerriero',arma:"Spada e scudo con l'aquila dei Federici",pw:'Ultima difesa della Rocca',pd:'Per 8 s lui e le truppe vicine subiscono il 60% di danni in meno.',lore:"Alberto Federici detto Bettinzone difese la rocca di Mu contro le truppe veneziane nel 1428 e vi perse la vita.",rng:.9},
  {n:'Il Fabbro Spezzacatene',t:"Maestro dell'incudine",base:'guerriero',arma:'Martello da forgia e catene',pw:'Spezzacatene',pd:'Colpisce i nemici vicini (45 danni) e li incatena per 3 s.',lore:"Una «bota» racconta che Incudine prende il nome dall'incudine su cui si ribattevano i ferri delle catene.",rng:.9},
@@ -628,7 +628,7 @@ function addB(type,ow,x,y,built){const d=BT[type],s=d.size,p=players[ow];const m
 function addU(type,ow,x,y){const d=UT[type],p=players[ow];const hp=Math.round(d.hp*(d.mil&&p.fx.hp?p.fx.hp:1)*(d.mil&&type!=='hero'?1+.05*(p.age-1):1));
  const u={id:nextId++,kind:'u',type,ow,x,y,hp,maxhp:hp,st:'idle',path:[],tgt:null,carry:0,ck:null,gk:null,cd:0,lp:-9,sc:0,face:1,mv:false,work:false,prev:null,atkT:-9,dead:false};units.push(u);return u}
 const atkOf=u=>{const d=UT[u.type],p=players[u.ow];const insp=HL.some(h=>h!==u&&!foe(h.ow,u.ow)&&hasTr(h,'insp')&&Math.hypot(h.x-u.x,h.y-u.y)<4)?1.15:1;return insp*(u.weak>now?.5:1)*(u.hd?u.hd.atk:d.atk)+(d.mil?(p.fx.atk||0)+(p.age-1):0)};
-const sightOf=e=>(e.kind==='u'?UT[e.type].sight+(hasTr(e,'eagle')?3:0):BT[e.type].sight+e.w/2)+(players[e.ow].fx.sight||0);
+const sightOf=e=>(e.kind==='u'?UT[e.type].sight+(hasTr(e,'eagle')?3:0):BT[e.type].sight+e.w/2+(Math.max(1,players[e.ow].age|0)-1))+(players[e.ow].fx.sight||0);
 const costOf=(t,p)=>{const c={...(UT[t]?UT[t].cost:BT[t].cost)};if(t==='farm'&&p.fx.farm)c.wood-=p.fx.farm;return c};
 const afford=(p,c)=>Object.keys(c).every(k=>p.res[k]>=c[k]);
 const pay=(p,c,m=1)=>{for(const k in c)p.res[k]-=c[k]*m};
