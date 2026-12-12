@@ -83,3 +83,17 @@ Carlo: le immagini in `alpha/assets/forgia/` "non sono assolutamente integrate" 
 
 ### Consegna
 Commit sul ramo `codex/encusen-alpha` con i file sostituiti negli stessi percorsi, più un'immagine di confronto (vecchio/nuovo accanto a una casa del gioco). Claude poi controlla in partita e aggiorna il codice (dimensioni di disegno dei luoghi, gabbia aperta, martello).
+
+## Correzioni alla consegna di Codex (alpha 31, 12/12/2026) — NON caricata
+Carlo ha bocciato i luoghi della consegna db06a7a: sono incollati sopra il gioco. Due errori, da correggere nei PNG di `alpha/assets/forgia/luoghi/`:
+
+1. **Assonometria sbagliata.** Il gioco usa la dimetrica 2:1 della griglia (casella 96×48, lati a 26,6°), con gli edifici girati di sbieco: una facciata più in vista dell'altra (vedi la casa e il deposito in `alpha/assets/e1_b.webp`, timpano verso sinistra). I luoghi nuovi sono visti esattamente dallo spigolo, con le due facce uguali, più schiacciati (circa 22°) e con un po' di prospettiva (la gabbia ha il bordo alto orizzontale). Rifalli con la stessa vista degli edifici di `e1_b.webp`: stessa inclinazione, stesso lato in vista, nessuna prospettiva (le linee parallele restano parallele).
+2. **Scala troppo grande.** Porte, finestre, botti e incudine sono circa una volta e mezza quelli della casa e del deposito. La forgia (258 px di larghezza) è più grande della caserma; miniera e gabbia (173-181 px) sono più grandi delle case. Misure volute, nella stessa tela di adesso e con lo stesso punto d'appoggio:
+   - forgia: 2×2, larga 150-165 px come il deposito (tela 192×240, appoggio 96,184);
+   - miniera: 2×2, larga circa 140 px;
+   - gabbia e gabbia aperta: 1 casella, larghe circa 90 px e alte quanto un omino e mezzo (tela 192×240, appoggio 96,184, base sul rombo 96×48 al centro);
+   - presidio, rocca, rifugio: 3×3, larghi come la caserma (circa 245 px, tela 280×300, appoggio 140,220);
+   - sass, falò, crollo: 1-2 caselle, mai più grandi di una casa (126 px).
+   Porte, finestre e oggetti alla stessa grandezza di quelli della casa e del deposito di `e1_b.webp`.
+
+Prima di consegnare: un'immagine con casa, deposito e caserma originali accanto ai luoghi nuovi, sullo stesso prato, con il rombo della base disegnato sopra.
