@@ -51,7 +51,7 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 ### Stato attuale (12/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
 - Beta: **1.6.2 build 6** (`BETA_N=6`), cache sw `encusen-beta-41`: tutto l'alpha 30 (Forgia compresa) tranne il profilo online (`online.js`).
-- Alpha: **1.6.2 build 33** (`BETA_N=33` in `alpha/index.html`), cache sw `encusen-alpha-18`. Forgia delle Leggende con la grafica di Codex (alpha 32: ombre nei PNG, case piccole, fattorie grandi, texture dei menu) e luoghi della missione selezionabili.
+- Alpha: **1.6.2 build 34** (`BETA_N=34` in `alpha/index.html`), cache sw `encusen-alpha-19`. Forgia delle Leggende con la grafica di Codex (alpha 32: ombre nei PNG, case piccole, fattorie grandi, texture dei menu) e luoghi della missione selezionabili.
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 
@@ -75,7 +75,7 @@ Aggiorna questa sezione quando cambi una build.
 - Il blocco è uguale in `alpha/` e `beta/` (`python tools/patch_forgia.py beta`); la grafica va copiata anche in `beta/assets/forgia/`.
 - Grafica in `alpha/assets/forgia/` (Codex), caricata solo quando serve, non nell'elenco del sw. Filmati facoltativi in `alpha/assets/forgia/video/<eroe>.mp4` (nomi di `docs/MINIMAX-FORGIA.md`): se mancano parte un finale animato.
 - Progressi in `PROF.fg[n]={done,at,best,runs}`. Vincere dà la carta (`PROF.cards[n]`) una sola volta; rigiocare non dà premi, salvo ridare la carta persa per cattura. Per usare l'eroe servono sempre 10 vittorie (tranne il profilo alpha).
-- Prove: `__dbg.fg()` espone `dbg.st()` (stato), `dbg.pr()` (luoghi), `dbg.win()`.
+- Prove: `__dbg.fg()` espone `dbg.st()` (stato), `dbg.pr()` (luoghi), `dbg.reach()` (luoghi raggiungibili da Incudine), `dbg.win()`.
 - Da non committare: `out/`, `*.jks`, `*.apk`, `*.keystore`, `_backup-*/` (vedi `.gitignore`).
 
 ### Come è fatto index.html (ordine nel file)

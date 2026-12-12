@@ -38,8 +38,17 @@ const FG=(()=>{
  function site(p,s){let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+s,j+s))continue;let ok=true;for(let b=j;b<j+s&&ok;b++)for(let a=i;a<i+s;a++){const k=b*MW+a;if(VMAP[k]!=='0'||bAt[k]){ok=false;break}}if(!ok)continue;const d=Math.hypot(i+s/2-p.x,j+s/2-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x-1,p.y-1]}
  function block(p){for(let j=p.ty;j<p.ty+p.s;j++)for(let i=p.tx;i<p.tx+p.s;i++)T[j*MW+i]=RO}
  function placeProps(){PR=M_().props.map(p=>{const s=szOf(p.k),[tx,ty]=site(p,s);return{k:p.k,tx,ty,s,x:tx+s/2,y:ty+s/2}});
-  for(const p of PR){for(let j=p.ty-2;j<=p.ty+p.s+1;j++)for(let i=p.tx-2;i<=p.tx+p.s+1;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+1.9){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
+  for(const p of PR){for(let j=p.ty-3;j<=p.ty+p.s+2;j++)for(let i=p.tx-3;i<=p.tx+p.s+2;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+2.6){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
    block(p)}}
+ /* --- vie d'accesso: da Incudine a ogni luogo c'è sempre un passaggio libero (le risorse sul percorso più breve si tolgono, corridoio largo 2) --- */
+ function unres(i,j){if(!inb(i,j))return;const k=j*MW+i,r=resAt[k];if(!r)return;resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
+ function corridors(sx,sy){const N=MW*MH,D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1),ok=k=>{const t=T[k];if(t===WA||t===RO||t===SN)return false;const b=bAt[k];return !b||!!BT[b.type].walk},dq=[];
+  const s0=sy*MW+sx;D[s0]=0;dq.push(s0);let h=0;const q2=[];
+  while(h<dq.length||q2.length){const k=h<dq.length?dq[h++]:q2.shift(),i=k%MW,j=(k/MW)|0;
+   for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(!inb(a,b))continue;const m=b*MW+a;if(!ok(m))continue;const c=D[k]+(resAt[m]?1:0);if(c<D[m]){D[m]=c;PV[m]=k;(resAt[m]?q2:dq).push(m)}}}
+  for(const p of PR){let best=-1,bd=1e9;for(let j=p.ty-1;j<=p.ty+p.s;j++)for(let i=p.tx-1;i<=p.tx+p.s;i++){if(!inb(i,j))continue;const m=j*MW+i;if(D[m]<bd){bd=D[m];best=m}}
+   for(let m=best;m>=0;m=PV[m]){const i=m%MW,j=(m/MW)|0;unres(i,j);unres(i+1,j);unres(i,j+1)}}}
+ F.reach=()=>{const c=players[0].civ,out=[];for(const p of PR){let ok=false;for(let j=p.ty-1;j<=p.ty+p.s&&!ok;j++)for(let i=p.tx-1;i<=p.tx+p.s&&!ok;i++){if(!pas(i,j))continue;const r=astar(c.cx+.5,c.cy+2.5,(a,b)=>a===i&&b===j,i,j,60000);if(r)ok=true}out.push(p.k+':'+ok)}return out};
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
@@ -47,7 +56,7 @@ const FG=(()=>{
   setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
   ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
-  const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);Object.assign(players[0].res,{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}
+  const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);corridors(c.cx,c.cy+2);Object.assign(players[0].res,{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}
   for(let k=0;k<4;k++){const t=freeNear(c.cx+2+k%2,c.cy+2+(k>>1));addU('villager',0,t[0]+.5,t[1]+.5)}
   for(let k=0;k<4;k++){const t=freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}for(let k=0;k<2;k++){const t=freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
   setupFoes();finishStart();$('#tip').hidden=true;running=false;intro()};
@@ -180,7 +189,7 @@ const FG=(()=>{
  /* nella scheda completa delle leggende: sigillo al posto dello sprite finché la leggenda non è vinta */
  F.seal=(c,n)=>{const box=document.createElement('div');box.className='hzs b fgseal';box.innerHTML='<img src="'+A+'interfaccia/sigillo.png" alt="Sigillo"><div><b>Eroe sigillato</b><span>Vivi la leggenda per vederlo e ottenerne la carta.</span></div>';c.append(box)};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(!b)return;e.stopPropagation();const z=document.getElementById('hz');if(z&&!z.hidden&&b.closest('#hz')){z.hidden=true}F.open(+b.dataset.fg)},true);
- F.dbg={st:()=>ST,pr:()=>PR,win:()=>{ST.won=now},lose};
+ F.dbg={reach:()=>F.reach(),st:()=>ST,pr:()=>PR,win:()=>{ST.won=now},lose};
  return F})();
 {const st=document.createElement('style');st.textContent=`
 #info .fgok{color:#9be08a}#info .fgnow{color:#ffd76a}
