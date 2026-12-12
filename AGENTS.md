@@ -39,7 +39,7 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 ### Stato attuale (12/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
 - Beta: **1.6.2 build 6** (`BETA_N=6`), cache sw `encusen-beta-41`: tutto l'alpha 30 (Forgia compresa) tranne il profilo online (`online.js`).
-- Alpha: **1.6.2 build 30** (`BETA_N=30` in `alpha/index.html`), cache sw `encusen-alpha-15`. Contiene la Forgia delle Leggende.
+- Alpha: **1.6.2 build 31** (`BETA_N=31` in `alpha/index.html`), cache sw `encusen-alpha-16`. Grafica della Forgia aggiornata, case e fattorie ridimensionate nelle sette epoche.
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 

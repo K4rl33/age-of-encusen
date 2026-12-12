@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 30.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 31.
 
 ## 2026-12-12
+- Alpha 1.6.2 build 31 (Codex, cache 16) — Rifatti i 42 PNG della Forgia e aggiunti `luoghi/gabbia-aperta.png` e `oggetti/martello.png`. Nei sette atlanti WebP le case misurano 126 px e le fattorie 185 px nei tre stati. Il pack sorgente era assente, quindi le modifiche sono negli atlanti alpha. [Confronto con la casa originale](docs/forgia-confronto.png). A Claude resta da collegare le due nuove immagini e adattare il disegno dei luoghi agli ancoraggi (96, 184) per 192×240 e (140, 220) per 280×300.
 - Beta 1.6.2 build 6 (Claude, ok di Carlo): tutto l'alpha 30 tranne il profilo online Supabase. Quindi Forgia delle Leggende con la missione del Fabbro, computer nella stanza multiplayer, ritocchi dell'interfaccia (UI3) e fix degli abitanti bloccati. Grafica della Forgia copiata in `beta/assets/forgia/`. Cache sw beta 41.
 - Alpha 1.6.2 build 30 (Claude): unione della Forgia (sotto, nata come build 29 sul ramo `claude/forgia-alpha`) con il fix degli abitanti bloccati. Cache sw alpha 15.
 - Alpha build 29: corretto il bug degli abitanti che si fermavano mentre lavoravano (raccolta, ritorno al deposito, costruzione) senza risultare inattivi. Causa: se l'omino si fermava fuori dal centro della casella giusta, il percorso risultava "già arrivato" ma era troppo lontano per lavorare, e restava fermo per sempre. Ora va al centro della casella; in più, un villico fermo senza lavorare per 8 s torna inattivo. Lo stesso bug c'è anche in beta e stabile (patch ripetibile `tools/patch_omini.py <cartella>`).
