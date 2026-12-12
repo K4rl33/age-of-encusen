@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 31.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 32.
 
 ## 2026-12-12
+- Alpha 1.6.2 build 32 (Codex, cache 17) — Ombre morbide verso destra e in basso nei sette atlanti degli edifici e nelle risorse di `res.webp` e `vres.webp`. In tutte le epoche fattoria larga 189 px con capanno ingrandito e casa larga 120 px. Texture aggiornate nei 21 file `ui_*` e `ui2_*`. Corretta la proiezione dei dieci luoghi della Forgia. Per Claude, disegnare i PNG a dimensione nativa con ancoraggi (140, 220) e (96, 184) secondo la tela. La forgia misura 164 px e le gabbie circa 96 px. Verificare anche la sovrapposizione con le ombre di contatto delle risorse in `drawShadows`. [Confronto grafico](docs/confronto-alpha-32.png).
 - Alpha 1.6.2 build 31 (Codex, cache 16) — Rifatti i 42 PNG della Forgia e aggiunti `luoghi/gabbia-aperta.png` e `oggetti/martello.png`. Nei sette atlanti WebP le case misurano 126 px e le fattorie 185 px nei tre stati. Il pack sorgente era assente, quindi le modifiche sono negli atlanti alpha. [Confronto con la casa originale](docs/forgia-confronto.png). A Claude resta da collegare le due nuove immagini e adattare il disegno dei luoghi agli ancoraggi (96, 184) per 192×240 e (140, 220) per 280×300.
 - Beta 1.6.2 build 6 (Claude, ok di Carlo): tutto l'alpha 30 tranne il profilo online Supabase. Quindi Forgia delle Leggende con la missione del Fabbro, computer nella stanza multiplayer, ritocchi dell'interfaccia (UI3) e fix degli abitanti bloccati. Grafica della Forgia copiata in `beta/assets/forgia/`. Cache sw beta 41.
 - Alpha 1.6.2 build 30 (Claude): unione della Forgia (sotto, nata come build 29 sul ramo `claude/forgia-alpha`) con il fix degli abitanti bloccati. Cache sw alpha 15.
