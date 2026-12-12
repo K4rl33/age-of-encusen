@@ -22,6 +22,18 @@ Rispondi a Carlo **in italiano, in modo breve e semplice**.
 - **Grafica 2.5D (assonometria) nitida**. **Mai** immagini dipinte viste dall'alto o sfocate.
 - **Mappe generate da terreno vergine** (si parte dal terreno, non da immagini dipinte).
 - **Valcamonica bilanciata**: i paesi/giocatori devono partire alla pari (risorse, distanze, accessi).
+- **Ogni elemento importante della mappa si seleziona** come un edificio: un tocco lo evidenzia (contorno verde) e apre la sua scheda con nome, a cosa serve e stato (es. obiettivo fatto/attuale/più avanti). Mai elementi importanti solo decorativi.
+- **Ogni grafica nuova segue le "Regole grafiche"** qui sotto.
+
+## Regole grafiche (per ogni grafica nuova, di chiunque)
+- **Stile identico all'esistente**: non si ridisegna né si reinterpreta ciò che c'è. Stessa palette, saturazione, tratto e dettaglio.
+- **Assonometria**: dimetrica 2:1 della griglia (casella 96×48, lati a circa 26,6°), con l'oggetto girato di sbieco come gli edifici (una facciata più in vista dell'altra). Nessuna prospettiva: le linee parallele restano parallele. Mai vista dall'alto, mai sfocato.
+- **Scala**: coerente con casa e deposito di `alpha/assets/e1_b.webp` (porte, finestre, botti della stessa grandezza). Tela 192×240 con appoggio (96,184) per 1-2 caselle, 280×300 con appoggio (140,220) per 3 caselle; base sul rombo della sua impronta.
+- **Ombre**: disegnate nel PNG, luce da in alto a sinistra, ombra verso destra-basso, marrone quasi nero trasparente al 35-45%, bordi morbidi ma non sfocati, dentro la tela. Le unità no: l'ombra la disegna il gioco.
+- **Niente** oro lucido, bagliori, aloni, "isolette" di terreno sotto gli oggetti, effetto cartolina. Il magenta `#ff00ff` resta puro (colore del giocatore).
+- **Interfacce**: legno scuro, ferro opaco e carta, come `ui2_*.webp`; scritte Georgia/serif color carta `#f4e6c8` o oro chiaro `#ffe9b0` con ombra `#3a2410`.
+- **File di riferimento**: `alpha/assets/e1_b.webp` (edifici), `e1_u_uomo.webp` (unità), `res.webp`/`vres.webp` (alberi e rocce), `icons.webp` (icone), `ui2_*.webp` (interfacce), `hr_*.webp` (ritratti). Dettagli in `docs/CODEX-GRAFICA.md`.
+- **Prima un campione**: un'immagine di confronto in una scena di gioco, accanto a casa e deposito originali, con il rombo della base disegnato sopra. Il lavoro completo solo dopo l'ok di Carlo.
 
 ## Canali: ALPHA → BETA → STABILE
 Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (pochi amici scelti da lui). Quando dice ok di nuovo passa in **stabile** (tutti).
