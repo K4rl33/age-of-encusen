@@ -4,6 +4,7 @@ Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, c
 Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 28.
 
 ## 2026-12-12
+- Alpha 1.6.2 build 28 (preparazione grafica, nessuna nuova build): 42 PNG per la Forgia delle Leggende in `alpha/assets/forgia/`, consegne in `docs/OPUS-FORGIA.md` e sette prompt da 12 s in `docs/MINIMAX-FORGIA.md`. Missioni da integrare e video da generare.
 - Progetto: nome corretto in "Encusen: Anvil of Heroes" in `AGENTS.md`, `CLAUDE.md` e `CHANGELOG.md`.
 - Progetto: `AGENTS.md` (istruzioni comuni per Codex e Claude), `CLAUDE.md` rimanda ad `AGENTS.md`, nuovo `CHANGELOG.md`.
 
