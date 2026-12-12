@@ -1,0 +1,35 @@
+# Cronologia delle modifiche
+
+Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 28.
+
+## 2026-12-12
+- Progetto: `AGENTS.md` (istruzioni comuni per Codex e Claude), `CLAUDE.md` rimanda ad `AGENTS.md`, nuovo `CHANGELOG.md`.
+
+## 2026-12-08
+- Alpha build 28 + Beta 1.6.2 build 5: nome "Encusen: Anvil of Heroes" in tutti i testi, scritte più in basso, barra di caricamento staccata, bacheche in legno ruvido.
+- Alpha build 27 + Beta 1.6.2 build 4: nuova grafica "Anvil of Heroes" con le scritte nello stile di prima, senza ombre degli edifici.
+- Ripristino alpha build 25 e beta 1.6.2 build 2 (prima versione della nuova grafica bocciata).
+- Beta 1.6.2 build 2: a ogni nuova epoca gli edifici vedono più lontano (+1 per epoca).
+- **Stabile 1.6.2**: eroe animato in fondo alla scheda, senza riquadro (anche alpha build 25).
+- **Stabile 1.6.1**: eroe animato nella scheda (riposo, cammina, attacco); alpha allineata a tutta la beta 1.6 più profilo online, nuova interfaccia e multiplayer misto.
+- **Stabile 1.6**: tutta la beta nella stabile (riparare e spostare edifici, eroi, interfaccia nuova, animazioni da fermi, salvataggi), senza "Crea il tuo eroe"; eroi usabili solo dopo 10 vittorie.
+- Beta 1.5.1 build 21: riparare e spostare gli edifici (anche IA, multiplayer e salvataggi).
+- **Stabile 1.5.2**: salvataggio della partita in singolo (Salva ed esci, partite salvate con nome).
+- Beta build 19–20: salvataggi della partita.
+- Pagina `/gioca/`: link unico che riconosce il dispositivo (Android APK, iPhone, PC).
+- Alpha build 23: multiplayer misto (giocatori del computer nella stanza, squadre).
+- Beta build 17–18: tolte le ombre degli edifici; schermata Eroi dell'alpha.
+
+## 2026-12-07
+- Alpha build 17–22: nuovo canale alpha riservato; profilo online (accesso Google o email, progressi e carte sul server); riquadro profilo; schermata di accesso; menu con paesaggio; eroi con volto, nome e descrizione.
+- Beta 1.5.1 build 2–16: musica ed effetti; guadi dritti; una sola mappa (Valcamonica); eroi con sprite e ritratti; pausa sopra la mappa sfocata; menu nella bacheca di legno a schede; scheda Multiplayer e Aiuto; interfaccia in legno e carta; "Crea il tuo eroe"; stanza multiplayer con più amici; animazione da fermi; ombre di contatto; cattura degli eroi in multiplayer.
+- **Stabile 1.5.1**: le unità ferme respirano e fanno piccoli passi.
+
+## 2026-12-06
+- **Stabile 1.5**: 7 epoche dal Bronzo alla Grande Guerra, mappa Valcamonica, multiplayer con un amico (PeerJS).
+- Beta 1.5 build 1–5: canale beta `/beta/`, epoche, nuova veste grafica, mappa Valcamonica in assonometria, aggiornamento automatico, multiplayer.
+- Progetto completo nel repo: wrapper Android, script di build, documentazione.
+- **Stabile 1.4**: eroi generati e scambi.
+- **Stabile 1.3.2**: carte eroe in scheda separata, niente acquisti.
+- **Stabile 1.3.1**: prima versione nel repository.

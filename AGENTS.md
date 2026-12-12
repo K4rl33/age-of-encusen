@@ -1,0 +1,93 @@
+# Encusen (Age of Encusen) — istruzioni per gli agenti
+
+Questo file vale per **tutti** gli agenti che lavorano sul progetto (Codex, Claude e altri). `CLAUDE.md` rimanda qui.
+Carlo sviluppa alternando Claude e Codex: l'**unica fonte di verità è il repository GitHub `K4rl33/age-of-encusen`** (ramo `main`). Niente lavoro importante che resti solo in locale o in una chat.
+
+Rispondi a Carlo **in italiano, in modo breve e semplice**.
+
+## Regole di sessione (sempre)
+1. **All'inizio**: `git pull` su `main`. Leggi questo file e la cima di `CHANGELOG.md` per sapere dove si è arrivati.
+2. **Durante**: lavora prima sull'**alpha** (vedi canali). Non toccare beta o stabile senza l'ok di Carlo.
+3. **Alla fine**: aggiorna `CHANGELOG.md` (voce nuova in cima), fai commit con un messaggio chiaro in italiano.
+4. **Push su `main` solo con l'ok esplicito di Carlo** (il sito pubblico si aggiorna da solo dal ramo `main`). Chiedi l'ok prima di spingere, poi spingi a fine sessione: così l'altro agente trova tutto.
+5. Se `git pull` dà conflitti o trovi modifiche non tue a metà, fermati e chiedi a Carlo.
+
+## Regole fisse del gioco (non cambiarle senza che Carlo lo chieda)
+- **Eroi**: si usano solo dopo **10 vittorie**. Eccezione: il profilo alpha di Carlo (livello `alpha` nella tabella `access`), che ha tutto sbloccato.
+- **"Crea il tuo eroe"**: solo in beta e alpha, **mai nella stabile**.
+- **Niente pubblicità e niente acquisti** (tolti dalla 1.3.2).
+- **Interfaccia pensata per lo smartphone** (tocco, schermo piccolo, orizzontale), stile **bacheca di legno** e carta.
+- **Grafica 2.5D (assonometria) nitida**. **Mai** immagini dipinte viste dall'alto o sfocate.
+- **Mappe generate da terreno vergine** (si parte dal terreno, non da immagini dipinte).
+- **Valcamonica bilanciata**: i paesi/giocatori devono partire alla pari (risorse, distanze, accessi).
+
+## Canali: ALPHA → BETA → STABILE
+Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (pochi amici scelti da lui). Quando dice ok di nuovo passa in **stabile** (tutti).
+
+| Canale | Cartella | Indirizzo | Chi | Salvataggi / cache |
+|---|---|---|---|---|
+| Alpha | `alpha/` | https://k4rl33.github.io/age-of-encusen/alpha/ | solo Carlo | `enca-` / `encusen-alpha-` — app "Encusen α" |
+| Beta | `beta/` | https://k4rl33.github.io/age-of-encusen/beta/ | amici scelti | `encb-` / `encusen-beta-` — app "Encusen β" |
+| Stabile | radice | https://k4rl33.github.io/age-of-encusen/ + APK | tutti | `enc-` / `encusen-v` |
+
+- **Alpha = beta + cose solo-alpha** (profilo online Supabase con `online.js`, multiplayer misto, ecc.). Quando una cosa passa in beta, l'alpha deve restare allineata alla beta più le sue aggiunte.
+- La pagina capisce da sola il canale: `CH` = `'alpha'`, `'beta'` o `''`; `BETA` è vero su alpha e beta.
+- Su alpha e beta `online.js` mostra un cancello finché il server non conferma l'account (funzione `channel_ok`, tabella `access`). È solo un cancello lato client: il sito è pubblico.
+
+### Stato attuale (12/12/2026, da `version.json`)
+- Stabile: **1.6.2** (APK in `releases/latest`).
+- Beta: **1.6.2 build 5** (`BETA_N=5`).
+- Alpha: **1.6.2 build 28** (`BETA_N=28` in `alpha/index.html`).
+- Nome nei testi di alpha e beta: **"Encusen: Anvil of Heroes"** (la stabile non l'ha ancora).
+Aggiorna questa sezione quando cambi una build.
+
+## Struttura del progetto
+- `index.html`: tutto il gioco stabile (HTML, CSS, JS in un file). `alpha/index.html` e `beta/index.html` sono le copie dei canali.
+- `assets/` (e `alpha/assets/`, `beta/assets/`): atlanti WebP. `b{età}_{giocatore}.webp` edifici, `u_{tipo}_{giocatore}.webp` unità, già ricolorati per 7 giocatori. Coordinate degli sprite nella costante `D` dentro `index.html`.
+- `sw.js`, `manifest.webmanifest`, icone, `splash.jpg`: web app installabile (iPhone). Ogni canale ha i suoi.
+- `version.json` (uno per canale): letto dall'app per l'avviso di aggiornamento.
+- `online.js` (solo alpha per ora): profilo online Supabase (`window.ONL`).
+- `peerjs.min.js`: multiplayer peer-to-peer.
+- `server/schema*.sql`: tabelle e funzioni Supabase, da applicare in ordine dall'editor SQL. Il gioco non scrive mai nelle tabelle: chiama solo funzioni RPC.
+- `android/`: wrapper Android (WebView + ponte JS `EncusenApp.openUrl/share/version`).
+- `gioca/`: pagina con link unico che riconosce il dispositivo.
+- `tools/`: `build-apk.sh` (compila e firma l'APK), `prep_*.py` (preparazione grafica), `patch_*.py` (modifiche ripetibili a `index.html`, es. `patch_online.py <cartella> <build> [cache]`).
+- `docs/MULTIPLAYER.md`: piano del multiplayer.
+- Da non committare: `out/`, `*.jks`, `*.apk`, `*.keystore`, `_backup-*/` (vedi `.gitignore`).
+
+### Come è fatto index.html (ordine nel file)
+Costanti e dati (`CIVS`, `UT`, `BT`, `DIFF`, `HERO`, generatore eroi, profilo `PROF` in localStorage) → mappa (`genMap`, `computeTiles`) → entità (`addU`, `addB`) → percorsi (`astar`) → logica (`updU`, `updB`, `useAbility`) → IA (`aiTick`) → disegno (`render`, `drawU`, `drawB`) → minimappa → interfaccia e comandi → partita (`start`, `checkWin`, `loop`) → menu, carte eroe, scambi, aggiornamenti.
+Giocatore locale = `ME`. I comandi passano da `issue(cmd)` → `applyCmd(cmd,giocatore)`. `foe(a,b)` decide chi è nemico (squadre).
+
+## Prove (obbligatorie prima del commit)
+`window.__dbg` espone: `step(n)` (n tick da 0,05 s), `info()`, `reveal()`, `hero()`, `ab()`, `killAI()`.
+Prova sempre con **Playwright headless** sul canale toccato: avvio, una partita simulata, **nessun `pageerror`**.
+
+## Flusso di rilascio
+### Nuova build alpha (lavoro normale)
+1. Modifica `alpha/index.html` (e `alpha/assets/` se cambia la grafica).
+2. Aumenta `BETA_N` in `alpha/index.html` e `build` in `alpha/version.json` (stesso numero), e il numero della cache in `alpha/sw.js`.
+3. Prova con Playwright, aggiorna `CHANGELOG.md`, commit. Push solo con ok di Carlo. Avvisa Carlo con il link /alpha/.
+
+### Da alpha a beta (solo con ok di Carlo)
+Copia in `beta/` le parti approvate (di solito `index.html`, `sw.js`, assets cambiati). **Non** copiare `manifest.webmanifest` né `version.json`: aggiornali a mano. Le cose solo-alpha (es. `online.js`) restano fuori dalla beta finché Carlo non decide. Aumenta `BETA_N`/`build`/cache della beta.
+
+### Da beta a stabile (solo con ok di Carlo)
+1. Copia `beta/index.html`, `beta/sw.js` (ed eventuali assets cambiati) nella radice. **Non** copiare `beta/manifest.webmanifest` né `beta/version.json`. Togli dalla stabile ciò che è solo beta (es. "Crea il tuo eroe").
+2. Versione in 4 punti: `APP_VERSION` in `index.html` (radice, beta e alpha), `version.json` della radice (con `apk`), cache `encusen-vN` in `sw.js` (ed elenco file se cambiano gli assets), `versionCode`/`versionName` in `android/AndroidManifest.xml`. Poi beta e alpha ripartono con la versione successiva (beta da `BETA_N=1`).
+3. `ENC_KS=... ENC_KS_PASS=... tools/build-apk.sh` → `out/Age-of-Encusen.apk` (usa i file della radice).
+4. Commit e push su `main`.
+5. Release GitHub `vX.Y` con allegato `Age-of-Encusen.apk` (sempre stesso nome: l'app scarica da `releases/latest/download/Age-of-Encusen.apk`).
+6. **Solo dopo** che la release con l'APK esiste, porta `version.json` della radice alla nuova versione (commit separato), altrimenti l'app Android riscarica l'APK vecchio.
+
+La chiave di firma `key.jks` **non va mai nel repository** (è pubblico). Senza la stessa chiave gli aggiornamenti non si installano sopra le versioni esistenti.
+
+## Profilo online (Supabase)
+- Progetto `age-of-encusen` (ref `utbttuexxugelfqkjfjo`). Nel repo c'è solo la chiave pubblica (in `online.js`). **Nessun segreto nel repo.**
+- Senza accesso il gioco funziona in locale. Con l'accesso vittorie, gloria, carte ed eroi li decide il server; i codici di scambio diventano `ENC2-…` usa e getta (in locale `ENC1-…`).
+- Chi ha livello `alpha` nella tabella `access` ha il profilo speciale (tutto sbloccato, costi saltati).
+
+## Decisioni prese
+- Carte eroe: 7 eroi delle leggende (10 gloria) ed eroi generati (25 gloria, dopo 20 vittorie), scambiabili con codice.
+- Per il Play Store il nome pensato è "Camunorum: conquista la valle" ("Age of" richiama un marchio altrui). Servono: account sviluppatore, target API recente, formato AAB, test chiuso.
+- Prossimi obiettivi: multiplayer (vedi `docs/MULTIPLAYER.md`), terreno da OpenStreetMap con quote reali.
