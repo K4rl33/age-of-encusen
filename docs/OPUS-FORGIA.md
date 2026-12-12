@@ -43,3 +43,43 @@ Carica le risorse quando servono. Verifica leggibilità su smartphone orizzontal
 1. `luoghi/gabbia-aperta.png`: la stessa gabbia con la porta divelta e le catene a terra (ora uso la gabbia semitrasparente).
 2. `oggetti/martello.png`: il martello appena forgiato, da mostrare sopra il prescelto dopo la forgia (ora uso `incudine.png`).
 3. Facoltativo, per alleggerire il caricamento su telefono: copie WebP dei PNG (stessa dimensione, qualità 85), se vuoi le preparo io con uno script.
+
+## Da rifare: pacchetto grafico della Forgia nello stile del gioco (richiesta di Carlo, 12/12/2026)
+Carlo: le immagini in `alpha/assets/forgia/` "non sono assolutamente integrate" con la grafica già presente. Non si cambia lo stile del gioco: è la Forgia che deve adeguarsi. Copia lo stile dei file di riferimento indicati qui sotto, uno per tipo.
+
+### Regole comuni
+- Stesso stile, luce, palette e saturazione degli asset già in gioco. Niente oro lucido, niente bagliori, niente contrasto forte o effetto "illustrazione da gioco mobile".
+- 2.5D assonometrico nitido (stessa inquadratura di 2:1 delle case), mai vista dall'alto, mai sfocato.
+- Sfondo trasparente, nessun terreno sotto l'oggetto (niente "isolette" di prato, neve o sassi alla base): il terreno lo disegna il gioco.
+- Stessi nomi e cartelle di adesso, così il codice non cambia.
+
+### 1. Luoghi (`alpha/assets/forgia/luoghi/*.png`: miniera, forgia, gabbia, presidio, rocca, sass, falo, crollo, rifugio)
+- **Riferimento**: gli edifici in `alpha/assets/e1_b.webp` (casa 192×240 a x=2,y=306; deposito a x=2,y=610; caserma 280×300 a x=2,y=1218). Le coordinate di tutte le celle sono nella costante `D.b1` in `alpha/index.html`.
+- **Cosa non va**: ogni luogo poggia su un'isola rotonda di prato/neve/sassi che stacca dal terreno; sono più dettagliati e contrastati delle case; la cella è 414-420×407-434, fuori scala.
+- **Come rifarli**: tela 192×240 (luoghi piccoli: miniera, gabbia, sass, falo, crollo) o 280×300 (luoghi grandi: forgia, presidio, rocca, rifugio), con il punto d'appoggio al centro della base del rombo (96,184 oppure 140,220, come le case). La base occupa un rombo di 2×2 o 3×3 caselle (192×96 o 288×144 px), come gli edifici. Fondamenta di pietra come la casa, niente terreno attorno.
+- In più: `luoghi/gabbia-aperta.png` (la stessa gabbia con la porta divelta).
+
+### 2. Oggetti sopra le unità (`alpha/assets/forgia/oggetti/*.png`)
+- **Riferimento**: le icone di `alpha/assets/icons.webp` (griglia 4×4 da 72 px: grano, legna, oro, pietra, ecc.) e quelle delle epoche in `alpha/assets/icone-ep.webp`.
+- **Cosa non va**: sono grandi (308-319 px), con bagliori arancioni e riflessi; vicino ai villici sembrano di un altro gioco.
+- **Come rifarli**: 144×144 (doppio di 72, si rimpiccioliscono bene), sagoma semplice e leggibile a 40 px, stessi marroni/bronzi smorzati di `icons.webp`, contorno scuro sottile come lì, niente luce che "brilla".
+- In più: `oggetti/martello.png` (il martello appena forgiato).
+
+### 3. Interfaccia (`alpha/assets/forgia/interfaccia/*.png`: obiettivo, prescelto, anello, sigillo, forgiare, forgiato, completato, aperto, video)
+- **Riferimento**: la bacheca di legno e carta: `alpha/assets/ui2_puls.webp`, `ui2_gettone.webp`, `ui2_carta.webp`, `ui2_riquadro.webp`, `ui2_bacheca.webp`, e le frecce/pausa in `icons.webp`. Scritte: Georgia serif, colore carta `#f4e6c8` o oro chiaro `#ffe9b0`, ombra marrone `#3a2410`.
+- **Cosa non va**: medaglioni d'oro lucido saturo (saturazione 0,84 contro 0,67 dei pulsanti del gioco), con bordo metallico spesso: stonano col legno e la carta.
+- **Come rifarli**: 144×144, legno scuro e ferro battuto opaco come i bottoni `ui2_*`, l'oro solo come dettaglio (il colore delle icone di `icons.webp`). Il sigillo e i medaglioni devono sembrare gettoni di legno inchiodati alla bacheca. L'anello sotto il prescelto: ellisse piatta 2:1 (come la selezione delle unità), sottile, color oro opaco.
+
+### 4. Storie (`alpha/assets/forgia/storie/*.png`)
+- **Riferimento**: i ritratti `alpha/assets/hr_fabbro.webp` (e gli altri `hr_*.webp`, 256×320) e lo sfondo `alpha/assets/menu.jpg`.
+- **Cosa non va**: poco, ma `valle.png` è più satura e "cartolina" del menu; le scene sono più scure e arancioni dei ritratti.
+- **Come rifarle**: stessa pittura e luce dei ritratti `hr_*` e del menu, colori meno saturi, 438×438 va bene.
+
+### 5. Fattorie più grandi, case più piccole (tutte le epoche)
+- **File**: `alpha/assets/e1_b.webp` … `e7_b.webp` (sorgente: pack "Dal Bronzo alla Grande Guerra", convertito con `tools/prep_epoche.py`). Celle `fattoria--completo/costruzione/distrutto` (192×240 a y=914) e `casa--…` (y=306).
+- **Ora**: la casa è larga circa 160-175 px e riempie la cella; la fattoria solo 96-122 px, più piccola della casa.
+- **Voluto**: la fattoria riempie tutto il rombo 2×2 (circa 185 px di larghezza): campi coltivati a righe fino ai bordi, recinto basso, capanno piccolo in un angolo. La casa scende a circa 120-130 px di larghezza (circa 3/4 di adesso), stessa base.
+- Non spostare le celle né cambiare la dimensione degli atlanti; tieni la bandierina magenta (`#ff00ff`), che il gioco ricolora col colore del giocatore. Stesso stile di adesso: si cambiano solo le proporzioni.
+
+### Consegna
+Commit sul ramo `codex/encusen-alpha` con i file sostituiti negli stessi percorsi, più un'immagine di confronto (vecchio/nuovo accanto a una casa del gioco). Claude poi controlla in partita e aggiorna il codice (dimensioni di disegno dei luoghi, gabbia aperta, martello).
