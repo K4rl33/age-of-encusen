@@ -1400,15 +1400,18 @@ const FG=(()=>{
  F.unl=n=>!!(PROF.cards[n]||(fgP()[n]&&fgP()[n].done));
  const presc=()=>units.find(u=>u.fgP&&!u.dead);
  const M_=()=>MIS[ST.id],step=()=>M_().steps[ST.step];
- /* --- luoghi della missione: blocco 2x2 di terreno libero, risorse tolte intorno --- */
- function site(p){let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+1,j+1))continue;let ok=true;for(let b=j-1;b<=j&&ok;b++)for(let a=i-1;a<=i;a++){const k=b*MW+a;if(VMAP[k]!=='0'||bAt[k]){ok=false;break}}if(!ok)continue;const d=Math.hypot(i-p.x,j-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x,p.y]}
- function placeProps(){PR=M_().props.map(p=>{const[x,y]=site(p);return{k:p.k,x,y}});
-  for(const p of PR){for(let j=p.y-3;j<=p.y+2;j++)for(let i=p.x-3;i<=p.x+2;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=2.9){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
-   for(let j=p.y-1;j<=p.y;j++)for(let i=p.x-1;i<=p.x;i++)T[j*MW+i]=RO}}
+ /* --- luoghi della missione: blocco 2x2 (o 3x3 per i luoghi grandi) di terreno libero, risorse tolte intorno.
+    Grafica come gli edifici: tela 192x240 appoggiata in (96,184) o 280x300 in (140,220), al centro del blocco. --- */
+ const BIG={forgia:1,presidio:1,rocca:1,rifugio:1},szOf=k=>BIG[k]?3:2;
+ function site(p,s){let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+s,j+s))continue;let ok=true;for(let b=j;b<j+s&&ok;b++)for(let a=i;a<i+s;a++){const k=b*MW+a;if(VMAP[k]!=='0'||bAt[k]){ok=false;break}}if(!ok)continue;const d=Math.hypot(i+s/2-p.x,j+s/2-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x-1,p.y-1]}
+ function block(p){for(let j=p.ty;j<p.ty+p.s;j++)for(let i=p.tx;i<p.tx+p.s;i++)T[j*MW+i]=RO}
+ function placeProps(){PR=M_().props.map(p=>{const s=szOf(p.k),[tx,ty]=site(p,s);return{k:p.k,tx,ty,s,x:tx+s/2,y:ty+s/2}});
+  for(const p of PR){for(let j=p.ty-2;j<=p.ty+p.s+1;j++)for(let i=p.tx-2;i<=p.tx+p.s+1;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+1.9){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
+   block(p)}}
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false)};
  F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
-  for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/incudine'].join(',').split(','))fimg(k);
+  for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
   setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
   ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
@@ -1421,7 +1424,7 @@ const FG=(()=>{
  function setupFoes(){const[mi,,ga]=PR;
   guard('warrior',mi.x+1.5,mi.y+1.5);guard('warrior',mi.x-1.5,mi.y+2);guard('archer',mi.x+2.5,mi.y-.5);
   guard('warrior',ga.x-2,ga.y+1.5);guard('warrior',ga.x+1.5,ga.y+1.5);guard('archer',ga.x+.5,ga.y+3)}
- function reinforce(){const ga=PR[2];let x=ga.x+3,y=ga.y+4;if(!inb(x+2,y+2))x=ga.x-5;for(let k=0;k<8;k++){const u=guard(k<6?'warrior':'archer',x+(k%3),y+(k/3|0),'rf');u.fgH=null}
+ function reinforce(){const ga=PR[2];let x=ga.tx+ga.s+2,y=ga.ty+ga.s+3;if(!inb(x+2,y+2))x=ga.tx-5;for(let k=0;k<8;k++){const u=guard(k<6?'warrior':'archer',x+(k%3),y+(k/3|0),'rf');u.fgH=null}
   toast('Sono arrivati i rinforzi degli sgherri!');S('alarm');fxs.push({k:'ring',x:x+1,y:y+1,t:0,dur:1.2,r:3,c:'#e5533d'})}
  /* --- scelta del prescelto --- */
  F.pick=()=>{const u=sel.length===1&&sel[0];if(!u||u.ow!==ME||u.type!=='villager'||u.dead){toast('Tocca prima un tuo abitante');return}
@@ -1444,14 +1447,14 @@ const FG=(()=>{
   hud(true)};
  function done(s){const p=PR[s.at];ST.pr=0;fxs.push({k:'ring',x:p.x,y:p.y,t:0,dur:1,r:2.5,c:'#ffd76a'});S('ageup');
   if(ST.id===1){if(ST.step===1){ST.carry='ferro';ST.alarm=now+M_().alarm;toast("Hai il ferro! Gli sgherri danno l'allarme: rinforzi tra "+fmtT(M_().alarm));S('alarm')}
-   else if(ST.step===2){ST.carry='incudine';toast('Il martello è pronto: ora spezza le catene!')}
-   else if(ST.step===3){ST.carry=null;ST.freed=1;for(let k=0;k<5;k++){const t=freeNear(p.x+(k%3)-1,p.y+1+(k>2)),q=addU(k<3?'villager':'warrior',ME,t[0]+.5,t[1]+.5);fxs.push({k:'ring',x:q.x,y:q.y,t:-k*.1,dur:.9,r:1,c:'#ffe9a8'})}
+   else if(ST.step===2){ST.carry='martello';toast('Il martello è pronto: ora spezza le catene!')}
+   else if(ST.step===3){ST.carry=null;ST.freed=1;for(let k=0;k<5;k++){const t=freeNear(Math.floor(p.x)+(k%3)-1,p.ty+p.s+(k>2)),q=addU(k<3?'villager':'warrior',ME,t[0]+.5,t[1]+.5);fxs.push({k:'ring',x:q.x,y:q.y,t:-k*.1,dur:.9,r:1,c:'#ffe9a8'})}
     fxs.push({k:'spark',x:p.x,y:p.y,t:0,dur:1.2});toast('Le catene sono spezzate: i prigionieri sono liberi!')}}
   next()}
  F.check=()=>{if(!F.on||!ST||over||ST.won)return;if(ST.step>0&&!presc())lose()};
  /* --- salvataggio e traguardi --- */
  F.snap=()=>F.on&&ST?{st:JSON.parse(JSON.stringify(ST)),pr:PR}:undefined;
- F.resume=o=>{F.stop();if(!o||!o.st)return;ST=o.st;PR=o.pr||[];F.on=true;for(const p of PR)for(let j=p.y-1;j<=p.y;j++)for(let i=p.x-1;i<=p.x;i++)T[j*MW+i]=RO;players[0].hdef=null;
+ F.resume=o=>{F.stop();if(!o||!o.st)return;ST=o.st;PR=(o.pr||[]).map(p=>p.s?p:{k:p.k,tx:p.x-1,ty:p.y-1,s:2,x:p.x,y:p.y});F.on=true;for(const p of PR)block(p);players[0].hdef=null;
   for(const k of PR)fimg('luoghi/'+k.k);hudSig='';hud(true)};
  function ckSave(){try{const s=snapState();if(s){ckMem=JSON.stringify(s);try{localStorage.setItem(KP+'fg_ck',ckMem)}catch(e){}}}catch(e){console.error(e)}}
  function ckLoad(){let s=ckMem;if(!s)try{s=localStorage.getItem(KP+'fg_ck')}catch(e){}if(!s)return false;try{return loadState(JSON.parse(s))}catch(e){console.error(e);return false}}
@@ -1469,10 +1472,10 @@ const FG=(()=>{
   if(hudOpen)x+='<ol class="fgl">'+m.steps.map((q,i)=>'<li class="'+(i<ST.step||ST.won?'ok':i===ST.step?'on':'')+'">'+ic(i<ST.step||ST.won?'completato':'aperto')+q.t+'</li>').join('')+'</ol>';
   h.innerHTML=x}
  /* --- disegno sulla mappa --- */
- F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.x-1,p.y-1,p.x+1,p.y+1]])}};
- F.drawP=(e,x,y)=>{const p=e.p,im=fimg('luoghi/'+p.k);if(im){const w=184,h=im.height*w/im.width;ctx.save();if(p.k==='gabbia'&&ST&&ST.freed)ctx.globalAlpha=.55;ctx.drawImage(im,x-w/2,y+46-h,w,h);ctx.restore();
-   if(p.k==='gabbia'&&ST&&ST.freed){const c=fimg('oggetti/catene');if(c)ctx.drawImage(c,x-22,y+6,44,44)}}
-  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,h2=im?im.height*184/im.width:120;ctx.drawImage(o,x-21,y+20-h2-40+b,42,42*o.height/o.width)}}};
+ F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.tx,p.ty,p.tx+p.s,p.ty+p.s]])}};
+ F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),big=p.s===3,ax=big?140:96,ay=big?220:184;
+  if(im)ctx.drawImage(im,x-ax,y-ay);
+  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=y-(big?186:106);ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
  F.unitU=(u,x,y,pre)=>{if(!u.fgP)return;if(pre===1){const a=fimg('interfaccia/anello');if(a){const w=64,h=a.height*w/a.width;ctx.save();ctx.globalAlpha=.85+.15*Math.sin(now*5);ctx.drawImage(a,x-w/2,y-h/2,w,h);ctx.restore()}return}
   if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
   if(ST&&ST.carry){const c=fimg('oggetti/'+ST.carry);if(c)ctx.drawImage(c,x+8,y-62,26,26)}
