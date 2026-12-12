@@ -32,3 +32,14 @@ Ogni nome corrisponde a un PNG singolo. Mantieni le proporzioni originali. Centr
 - **storie/** — bettinzone, fabbro, duca, stria, astario, custode, ecia, valle
 
 Carica le risorse quando servono. Verifica leggibilità su smartphone orizzontale, vittoria, sconfitta, salvataggi e replay. Segui AGENTS.md per prove Playwright, build, cache, changelog e commit. Sviluppa in alpha. Il passaggio in beta e il push su main richiedono l’ok di Carlo.
+
+## Stato dell'integrazione (Claude, alpha build 29)
+
+- **Fatto**: bacheca della Forgia nella scheda Eroi (valle.png + 7 medaglioni), scheda della leggenda, sigillo al posto dello sprite, missione completa del **Fabbro Spezzacatene** (miniera → forgia → gabbia, allarme e 8 rinforzi dopo 2:30), prescelto con anello e indicatore, traguardi con nuovo tentativo, salvataggio/ripresa, sblocco una sola volta, filmato o finale animato, animazione forgiare → forgiato.
+- **Da fare**: le altre sei missioni (Bettinzone, Duca, Stria, Astario, Custode, Ècia), dopo la prova di Carlo sulla prima.
+- **Filmati**: metti gli MP4 in `alpha/assets/forgia/video/` con i nomi di MINIMAX-FORGIA.md (`fabbro.mp4`, …). Il gioco li prende da solo; nome e titolo dell'eroe compaiono negli ultimi 4,5 s.
+
+### Immagini in più che servirebbero a Codex (stesso stile e inquadratura dei PNG esistenti)
+1. `luoghi/gabbia-aperta.png`: la stessa gabbia con la porta divelta e le catene a terra (ora uso la gabbia semitrasparente).
+2. `oggetti/martello.png`: il martello appena forgiato, da mostrare sopra il prescelto dopo la forgia (ora uso `incudine.png`).
+3. Facoltativo, per alleggerire il caricamento su telefono: copie WebP dei PNG (stessa dimensione, qualità 85), se vuoi le preparo io con uno script.

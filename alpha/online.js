@@ -23,15 +23,15 @@ const pend=()=>{const p=ls.g(PK);return p&&typeof p==='object'?p:{w:0,l:0}};
 
 /* stato del server -> profilo del gioco */
 function apply(st,first){if(!st||!st.profile)return;const p=st.profile,P=E.P,q=pend();
- if(first&&p.soft&&typeof p.soft==='object')for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active'])if(p.soft[k]!==undefined)P[k]=p.soft[k];
+ if(first&&p.soft&&typeof p.soft==='object')for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active','fg'])if(p.soft[k]!==undefined)P[k]=p.soft[k];
  if(p.lvl_paid)lvl.paid=p.lvl_paid;P.wins=p.wins+q.w;P.glory=p.glory+q.w;P.spent=p.spent;P.adm=!!p.admin;
- P.cards={};for(const n of p.legends||[])P.cards[n]=true;
+ P.cards={};for(const n of p.legends||[])P.cards[n]=true;if(P.fg&&typeof P.fg==='object')for(const n in P.fg)if(P.fg[n]&&P.fg[n].done&&+n>=0&&+n<7)P.cards[n]=true;
  P.heroes=(st.heroes||[]).map(h=>{const c=E.cleanHero(h,true);if(c&&h.extra&&(h.extra.img||h.extra.desc))ls.s(KP+'hx_'+c.id,{img:h.extra.img,desc:h.extra.desc,mine:1});return c}).filter(Boolean);
  if(!P.active||typeof P.active!=='object')P.active={};const ids=new Set(P.heroes.map(h=>h.id));
  for(const k in P.active){const a=P.active[k];if(a==='base'?!P.cards[k]:!ids.has(a))delete P.active[k]}
  for(const h of P.heroes)if(!P.active[h.civ])P.active[h.civ]=h.id;
  E.store();E.redraw();try{chip()}catch(e){}}
-const softOf=()=>{const P=E.P,o={};for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active'])if(P[k]!==undefined)o[k]=P[k];return o};
+const softOf=()=>{const P=E.P,o={};for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active','fg'])if(P[k]!==undefined)o[k]=P[k];return o};
 function dirty(){if(!on())return;clearTimeout(softT);softT=setTimeout(pushSoft,4000)}
 async function pushSoft(){if(!on())return;const s=JSON.stringify(softOf());if(s===lastSoft)return;try{await rpc('save_soft',{p_soft:JSON.parse(s)});lastSoft=s}catch(e){}}
 

@@ -1,0 +1,213 @@
+/* FORGIA inizio: La Forgia delle Leggende (solo alpha). Missioni in singolo che sbloccano i 7 eroi delle leggende.
+   Grafica di Codex in assets/forgia/ (luoghi, oggetti, interfaccia, storie), caricata solo quando serve.
+   Filmati facoltativi in assets/forgia/video/<sprite>.mp4 (MiniMax H3, max 15 s): se mancano parte un finale animato.
+   Progressi in PROF.fg[n]={done,at,best,runs}; la carta si dà una volta (o di nuovo solo se persa per cattura).
+   Agganci nel resto del file: setupMatch (FG.stop), checkWin (FG.check), loop e __dbg.step (FG.tick), render (FG.props/FG.drawP/FG.hud),
+   drawU (FG.unitU), drawShadows, snapState/loadState (FG.snap/FG.resume), renderCards0 e hzAnim (FG.unl/FG.seal), #bNew. */
+const FG=(()=>{
+ const A='assets/forgia/',FI={};
+ const fimg=p=>{let im=FI[p];if(!im){im=new Image();im.onload=()=>{im.ok=true};im.src=A+p+'.png';FI[p]=im}return im.ok?im:null};
+ const FOE={name:'Sgherri del castellano',tag:'',bonus:'',fx:{},cx:-50,cy:-50};
+ /* schede delle sette leggende, nell'ordine di HERO */
+ const MIS=[
+  {st:'bettinzone',seq:'Porta lo stendardo alla Rocca di Mu, resisti a tre ondate e fai evacuare il villaggio.'},
+  {st:'fabbro',play:1,seq:'Recupera il ferro alla miniera, torna alla forgia e libera i prigionieri dalla gabbia prima dei rinforzi.',
+   intro:"Gli sgherri del castellano hanno portato via i migliori uomini di Incudine e li tengono in catene, chiusi in una gabbia lungo l'Oglio. Nessuna lima morde quel ferro. Serve un martello battuto col ferro della vecchia miniera, oltre il fiume. Scegli un abitante del paese: sarà lui, o lei, a diventare il Fabbro.",
+   props:[{k:'miniera',x:24,y:11},{k:'forgia',x:37,y:21},{k:'gabbia',x:52,y:24}],
+   steps:[
+    {t:'Scegli il prescelto',d:'Tocca un abitante di Incudine, poi premi «Scegli».',pick:1},
+    {t:'Recupera il ferro',d:"Porta il prescelto alla vecchia miniera, oltre l'Oglio. È sorvegliata.",at:0,dur:4,lab:'Estrae il ferro',sfx:'pick'},
+    {t:'Torna alla forgia',d:'Porta il ferro alla forgia di Incudine e batti il martello.',at:1,dur:6,lab:'Batte il martello',sfx:'clang',spark:1},
+    {t:'Libera i prigionieri',d:'Raggiungi la gabbia e spezza le catene prima dei rinforzi. Allontana le guardie.',at:2,dur:5,lab:'Spezza le catene',sfx:'clang',clear:3.5,spark:1}],
+   alarm:150},
+  {st:'duca',seq:'Raduna tre gruppi, attraversa la nebbia del Mortirolo e mantieni il presidio.'},
+  {st:'stria',seq:'Salva gli abitanti e attiva tre rune al Sass prima che la piena chiuda i percorsi.'},
+  {st:'astario',seq:"Scorta i superstiti, evita le pattuglie, spegni i bracieri e raggiungi il Blés prima dell'alba."},
+  {st:'custode',seq:'Trasporta tre casse, nascondi il vitello e lascia la miniera prima del crollo.'},
+  {st:'ecia',seq:'Mantieni accesi tre fuochi, recupera il bastone e supera la bufera del Tonale.'}];
+ let ST=null,PR=[],ckMem=null;const F={on:false};
+ const fgP=()=>{const o=PROF.fg;return o&&typeof o==='object'?o:(PROF.fg={})};
+ F.unl=n=>!!(PROF.cards[n]||(fgP()[n]&&fgP()[n].done));
+ const presc=()=>units.find(u=>u.fgP&&!u.dead);
+ const M_=()=>MIS[ST.id],step=()=>M_().steps[ST.step];
+ /* --- luoghi della missione: blocco 2x2 di terreno libero, risorse tolte intorno --- */
+ function site(p){let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+1,j+1))continue;let ok=true;for(let b=j-1;b<=j&&ok;b++)for(let a=i-1;a<=i;a++){const k=b*MW+a;if(VMAP[k]!=='0'||bAt[k]){ok=false;break}}if(!ok)continue;const d=Math.hypot(i-p.x,j-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x,p.y]}
+ function placeProps(){PR=M_().props.map(p=>{const[x,y]=site(p);return{k:p.k,x,y}});
+  for(const p of PR){for(let j=p.y-3;j<=p.y+2;j++)for(let i=p.x-3;i<=p.x+2;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=2.9){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
+   for(let j=p.y-1;j<=p.y;j++)for(let i=p.x-1;i<=p.x;i++)T[j*MW+i]=RO}}
+ /* --- avvio --- */
+ F.stop=()=>{F.on=false;ST=null;PR=[];hud(false)};
+ F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+  for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/incudine'].join(',').split(','))fimg(k);
+  setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
+  const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
+  ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
+  const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);Object.assign(players[0].res,{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}
+  for(let k=0;k<4;k++){const t=freeNear(c.cx+2+k%2,c.cy+2+(k>>1));addU('villager',0,t[0]+.5,t[1]+.5)}
+  for(let k=0;k<4;k++){const t=freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}for(let k=0;k<2;k++){const t=freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
+  setupFoes();finishStart();$('#tip').hidden=true;running=false;intro()};
+ const spot2=(cx,cy)=>{for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;for(let j=y-1;j<=y+2&&ok;j++)for(let i=x-1;i<=x+2;i++)if(!pas(i,j)||(inb(i,j)&&bAt[j*MW+i])){ok=false;break}if(ok)return[x,y]}return null};
+ const guard=(type,x,y,r)=>{const t=freeNear(x|0,y|0),u=addU(type,1,t[0]+.5,t[1]+.5);u.fgR=r||'g';u.fgH=[u.x,u.y];return u};
+ function setupFoes(){const[mi,,ga]=PR;
+  guard('warrior',mi.x+1.5,mi.y+1.5);guard('warrior',mi.x-1.5,mi.y+2);guard('archer',mi.x+2.5,mi.y-.5);
+  guard('warrior',ga.x-2,ga.y+1.5);guard('warrior',ga.x+1.5,ga.y+1.5);guard('archer',ga.x+.5,ga.y+3)}
+ function reinforce(){const ga=PR[2];let x=ga.x+3,y=ga.y+4;if(!inb(x+2,y+2))x=ga.x-5;for(let k=0;k<8;k++){const u=guard(k<6?'warrior':'archer',x+(k%3),y+(k/3|0),'rf');u.fgH=null}
+  toast('Sono arrivati i rinforzi degli sgherri!');S('alarm');fxs.push({k:'ring',x:x+1,y:y+1,t:0,dur:1.2,r:3,c:'#e5533d'})}
+ /* --- scelta del prescelto --- */
+ F.pick=()=>{const u=sel.length===1&&sel[0];if(!u||u.ow!==ME||u.type!=='villager'||u.dead){toast('Tocca prima un tuo abitante');return}
+  u.fgP=1;u.maxhp=u.hp=120;renderPanel(true);fxs.push({k:'ring',x:u.x,y:u.y,t:0,dur:1.2,r:2,c:'#ffd76a'});S('ageup');toast('Hai scelto il tuo prescelto: proteggilo!');next()};
+ function next(){ST.step++;ST.pr=0;if(ST.step>=M_().steps.length){ST.won=now+2.5;return}ckSave();hudSig=''}
+ /* --- ciclo --- */
+ let tSlow=0,tSnd=0;
+ F.tick=dt=>{if(!F.on||!ST||over)return;const s=step(),u=presc();
+  if(ST.won){if(now>=ST.won)win();return}
+  if(u&&u.hp<u.maxhp&&!units.some(e=>foe(e.ow,ME)&&Math.hypot(e.x-u.x,e.y-u.y)<6))u.hp=Math.min(u.maxhp,u.hp+2*dt);
+  if(s&&s.at!=null&&u){const p=PR[s.at],d=Math.hypot(u.x-p.x,u.y-p.y);ST.blk=0;
+   if(d<2.4&&!u.path.length&&u.st!=='attack'){if(s.clear&&units.some(e=>e.ow!==ME&&foe(e.ow,ME)&&Math.hypot(e.x-p.x,e.y-p.y)<s.clear))ST.blk=1;
+    else{ST.pr+=dt/s.dur;u.work=true;setDir(u,p.x-u.x,p.y-u.y);if(now>tSnd){tSnd=now+.7;S(s.sfx,.8)}if(s.spark&&Math.random()<dt*3)fxs.push({k:'spark',x:p.x,y:p.y,t:0,dur:.6})}
+    if(ST.pr>=1)done(s)}else if(d>3.5)ST.pr=0}
+  if(ST.alarm&&!ST.rf&&now>=ST.alarm){ST.rf=1;reinforce()}
+  for(const e of units)if(e.fgR&&e.hid)e.hid=0;/* niente imboscata per le guardie: la missione deve essere leggibile */
+  tSlow+=dt;if(tSlow>1){tSlow=0;for(const e of units){if(e.ow===ME||!e.fgR||e.dead)continue;
+   if(e.fgR==='rf'){if(e.st==='idle'){const t=presc()||units.find(q=>q.ow===ME);if(t)setAttack(e,t)}}
+   else if(e.fgH){const dh=Math.hypot(e.x-e.fgH[0],e.y-e.fgH[1]);if((e.st==='idle'&&dh>1.5)||(e.st==='attack'&&dh>9)){moveU(e,e.fgH[0],e.fgH[1])}}}}
+  hud(true)};
+ function done(s){const p=PR[s.at];ST.pr=0;fxs.push({k:'ring',x:p.x,y:p.y,t:0,dur:1,r:2.5,c:'#ffd76a'});S('ageup');
+  if(ST.id===1){if(ST.step===1){ST.carry='ferro';ST.alarm=now+M_().alarm;toast("Hai il ferro! Gli sgherri danno l'allarme: rinforzi tra "+fmtT(M_().alarm));S('alarm')}
+   else if(ST.step===2){ST.carry='incudine';toast('Il martello è pronto: ora spezza le catene!')}
+   else if(ST.step===3){ST.carry=null;ST.freed=1;for(let k=0;k<5;k++){const t=freeNear(p.x+(k%3)-1,p.y+1+(k>2)),q=addU(k<3?'villager':'warrior',ME,t[0]+.5,t[1]+.5);fxs.push({k:'ring',x:q.x,y:q.y,t:-k*.1,dur:.9,r:1,c:'#ffe9a8'})}
+    fxs.push({k:'spark',x:p.x,y:p.y,t:0,dur:1.2});toast('Le catene sono spezzate: i prigionieri sono liberi!')}}
+  next()}
+ F.check=()=>{if(!F.on||!ST||over||ST.won)return;if(ST.step>0&&!presc())lose()};
+ /* --- salvataggio e traguardi --- */
+ F.snap=()=>F.on&&ST?{st:JSON.parse(JSON.stringify(ST)),pr:PR}:undefined;
+ F.resume=o=>{F.stop();if(!o||!o.st)return;ST=o.st;PR=o.pr||[];F.on=true;for(const p of PR)for(let j=p.y-1;j<=p.y;j++)for(let i=p.x-1;i<=p.x;i++)T[j*MW+i]=RO;players[0].hdef=null;
+  for(const k of PR)fimg('luoghi/'+k.k);hudSig='';hud(true)};
+ function ckSave(){try{const s=snapState();if(s){ckMem=JSON.stringify(s);try{localStorage.setItem(KP+'fg_ck',ckMem)}catch(e){}}}catch(e){console.error(e)}}
+ function ckLoad(){let s=ckMem;if(!s)try{s=localStorage.getItem(KP+'fg_ck')}catch(e){}if(!s)return false;try{return loadState(JSON.parse(s))}catch(e){console.error(e);return false}}
+ /* --- interfaccia in partita --- */
+ let hudSig='',hudOpen=false;
+ function hud(show){let h=document.getElementById('fgHud');if(!show){if(h)h.hidden=true;return}
+  if(!h){document.body.insertAdjacentHTML('beforeend','<div id="fgHud"></div>');h=$('#fgHud');h.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k==='pick'){F.pick();return}if(b&&b.dataset.k==='go'){const s=step(),u=presc();if(s&&s.at!=null)centerOn(PR[s.at].x,PR[s.at].y);else if(u)centerOn(u.x,u.y);return}hudOpen=!hudOpen;hudSig=''}}
+  h.hidden=!(running&&!over);
+  const s=step(),m=M_(),u=presc(),tl=ST.alarm&&!ST.rf?Math.max(0,Math.ceil(ST.alarm-now)):-1,canPick=s&&s.pick&&sel.length===1&&sel[0].ow===ME&&sel[0].type==='villager';
+  const sig=[ST.step,hudOpen,tl,canPick,ST.blk,Math.round(ST.pr*20),!!u,ST.won].join('|');if(sig===hudSig)return;hudSig=sig;
+  const ic=k=>'<img src="'+A+'interfaccia/'+k+'.png" alt="">';
+  let x='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<div><b>'+(ST.won?'Leggenda compiuta!':s.t)+'</b>'+(tl>=0?'<span class="fgt">Rinforzi tra '+fmtT(tl)+'</span>':ST.rf&&!ST.won?'<span class="fgt">I rinforzi sono qui!</span>':'')+'</div></div>';
+  if(!ST.won){x+='<p>'+s.d+'</p>';if(ST.blk)x+='<p class="fgw">Le guardie sono troppo vicine alla gabbia.</p>';else if(ST.pr>0)x+='<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div><p class="fgw">'+s.lab+'…</p>';
+   x+='<div class="fgr">'+(s.pick?'<button class="go" data-k="pick"'+(canPick?'':' disabled')+'>Scegli</button>':'')+'<button class="sec" data-k="go">'+(s.at!=null?'Mostra la meta':'Mostra il prescelto')+'</button></div>'}
+  if(hudOpen)x+='<ol class="fgl">'+m.steps.map((q,i)=>'<li class="'+(i<ST.step||ST.won?'ok':i===ST.step?'on':'')+'">'+ic(i<ST.step||ST.won?'completato':'aperto')+q.t+'</li>').join('')+'</ol>';
+  h.innerHTML=x}
+ /* --- disegno sulla mappa --- */
+ F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.x-1,p.y-1,p.x+1,p.y+1]])}};
+ F.drawP=(e,x,y)=>{const p=e.p,im=fimg('luoghi/'+p.k);if(im){const w=184,h=im.height*w/im.width;ctx.save();if(p.k==='gabbia'&&ST&&ST.freed)ctx.globalAlpha=.55;ctx.drawImage(im,x-w/2,y+46-h,w,h);ctx.restore();
+   if(p.k==='gabbia'&&ST&&ST.freed){const c=fimg('oggetti/catene');if(c)ctx.drawImage(c,x-22,y+6,44,44)}}
+  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,h2=im?im.height*184/im.width:120;ctx.drawImage(o,x-21,y+20-h2-40+b,42,42*o.height/o.width)}}};
+ F.unitU=(u,x,y,pre)=>{if(!u.fgP)return;if(pre===1){const a=fimg('interfaccia/anello');if(a){const w=64,h=a.height*w/a.width;ctx.save();ctx.globalAlpha=.85+.15*Math.sin(now*5);ctx.drawImage(a,x-w/2,y-h/2,w,h);ctx.restore()}return}
+  if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
+  if(ST&&ST.carry){const c=fimg('oggetti/'+ST.carry);if(c)ctx.drawImage(c,x+8,y-62,26,26)}
+  if(ST&&ST.pr>0){ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.beginPath();ctx.arc(x,y-100,11,0,7);ctx.stroke();ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y-100,11,-Math.PI/2,-Math.PI/2+ST.pr*Math.PI*2);ctx.stroke()}};
+ F.over=()=>{if(!F.on)return;const u=presc();if(!u||u.ow!==ME)return;const[x,y]=iso(u.x,u.y);F.unitU(u,x,y,2)};
+ /* freccia sul bordo dello schermo verso la meta, se è fuori vista */
+ F.hud=(W,H)=>{{const h=document.getElementById('fgHud'),v=F.on&&running&&!over;if(h&&h.hidden===v)h.hidden=!v}if(!F.on||!ST||ST.won)return;const s=step();let tx,ty;if(s&&s.at!=null){tx=PR[s.at].x;ty=PR[s.at].y}else return;
+  const p=iso(tx,ty),sx=(p[0]-cam.x)*Z,sy=(p[1]-20-cam.y)*Z,m=40;if(sx>m&&sx<W-m&&sy>110&&sy<H-110)return;
+  const cx=W/2,cy=H/2,dx=sx-cx,dy=sy-cy,k=Math.min((W/2-m)/Math.abs(dx||1),(dy<0?H/2-115:H/2-125)/Math.abs(dy||1)),ax=cx+dx*k,ay=cy+dy*k,an=Math.atan2(dy,dx);
+  ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#ffd76a';ctx.strokeStyle='#3a1a00';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(6,-11);ctx.lineTo(6,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  const o=fimg('interfaccia/obiettivo');if(o)ctx.drawImage(o,ax-15-Math.cos(an)*10,ay-15-Math.sin(an)*10,30,30)};
+ /* --- finestre: introduzione, vittoria, sconfitta --- */
+ function ovl(html){let o=document.getElementById('fgOv');if(!o){document.body.insertAdjacentHTML('beforeend','<div id="fgOv" hidden><div class="fgo"></div></div>');o=$('#fgOv')}o.querySelector('.fgo').innerHTML=html;o.hidden=false;o.querySelector('.fgo').scrollTop=0;return o}
+ const ovlX=()=>{const o=document.getElementById('fgOv');if(o)o.hidden=true};
+ function intro(){const m=M_(),h=HERO[ST.id];
+  const o=ovl('<img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgx"><span class="fgk">La Forgia delle Leggende · '+CIVS[ST.id].name+'</span><h1>'+h.n+'</h1><p>'+m.intro+'</p><ol class="fgl">'+m.steps.map(q=>'<li><img src="'+A+'interfaccia/aperto.png" alt="">'+q.t+'</li>').join('')+'</ol><p class="help">Se il prescelto cade puoi riprovare dall\'ultimo traguardo.</p><div class="row"><button class="go" id="fgGo">Vivi la leggenda</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
+  $('#fgGo').onclick=()=>{ovlX();running=true;ST.t0=now;hud(true);toast('Tocca un abitante di Incudine e premi «Scegli»')};$('#fgQ').onclick=quit}
+ function quit(){ovlX();F.stop();running=false;$('#menu').hidden=false;renderProf();renderCards()}
+ function lose(){over=true;running=false;S('lose');hud(false);dropSave();
+  ovl('<img class="fgs" src="'+A+'storie/'+M_().st+'.png" alt="" style="filter:grayscale(.7) brightness(.6)"><div class="fgx"><span class="fgk">'+HERO[ST.id].n+'</span><h1>Il prescelto è caduto</h1><p>La leggenda non è ancora scritta. Puoi riprovare dall\'ultimo traguardo raggiunto o ricominciare da capo.</p><div class="row"><button class="go" id="fgR">Riprova dal traguardo</button><button class="sec" id="fgN">Ricomincia</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
+  const n=ST.id;$('#fgR').onclick=()=>{ovlX();if(!ckLoad()){F.start(n);return}running=true;toast('Si riparte dall\'ultimo traguardo')};$('#fgN').onclick=()=>{ovlX();F.start(n)};$('#fgQ').onclick=quit}
+ function win(){const n=ST.id,t=Math.floor(now-(ST.t0||0)),P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();
+  P[n]={done:1,at:(old&&old.at)||Date.now(),best:Math.min(t,(old&&old.best)||1e9),runs:((old&&old.runs)||0)+1};
+  let gave=false;if(!PROF.cards[n]){PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';gave=true}saveProf();try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ckMem=null;S('win');
+  F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
+   $('#fgB').onclick=()=>{ovlX();F.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}})}
+ /* --- filmato finale: video locale se esiste (anche offline dopo la prima volta), altrimenti finale animato --- */
+ F.film=(n,after)=>{const m=MIS[n],h=HERO[n];let fin=false,url=null;
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><div class="fgn"><b>'+h.n+'</b><span>'+h.t+'</span></div><button class="sec fgskip">Salta ›</button></div>');
+  const box=$('#fgFilm'),v=box.querySelector('.fgv'),nm=box.querySelector('.fgn');
+  const end=()=>{if(fin)return;fin=true;box.remove();if(url)URL.revokeObjectURL(url);if(after)after()};box.querySelector('.fgskip').onclick=end;
+  const anim=()=>{v.innerHTML='<img class="fgbg" src="'+A+'storie/'+m.st+'.png" alt=""><img class="fgkb" src="'+A+'storie/'+m.st+'.png" alt=""><img class="fgpr" src="assets/hr_'+m.st+'.webp" alt="">';box.classList.add('fga');S('clang');setTimeout(()=>{if(!fin){nm.classList.add('on');S('ageup')}},2600);setTimeout(end,7500)};
+  if(!/^https?:/.test(location.protocol)){anim();return}
+  fetch(A+'video/'+m.st+'.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(b=>{if(fin)return;url=URL.createObjectURL(b);
+   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=()=>{if(!fin){v.innerHTML='';anim()}};
+   vd.ontimeupdate=()=>{if(vd.duration&&vd.currentTime>vd.duration-4.5)nm.classList.add('on')};
+   vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
+  }).catch(()=>{if(!fin)anim()})};
+ /* --- menu: bacheca della Forgia e scheda della leggenda --- */
+ F.row=()=>{const P=fgP();return MIS.map((m,n)=>{const d=P[n]&&P[n].done,ic=d?'forgiato':m.play?'forgiare':'sigillo';return '<button class="fgm'+(d?' ok':'')+'" data-fg="'+n+'"><span class="fgp"><img src="assets/hr_'+m.st+'.webp" alt="" loading="lazy"><img class="fgi" src="'+A+'interfaccia/'+ic+'.png" alt=""></span><b>'+HERO[n].n+'</b><i>'+CIVS[n].name+'</i></button>'}).join('')};
+ let fgAn=0;
+ function closeCard(){const b=document.getElementById('fgBox');if(b)b.hidden=true;cancelAnimationFrame(fgAn);fgAn=0}
+ F.open=(n,reveal)=>{const m=MIS[n],h=HERO[n],P=fgP()[n],u=F.unl(n);let b=document.getElementById('fgBox');
+  if(!b){document.body.insertAdjacentHTML('beforeend','<div id="fgBox" hidden><div class="fgo"></div></div>');b=$('#fgBox');b.onclick=e=>{if(e.target===b)closeCard()}}
+  const st=m.play?m.steps.map(q=>'<li class="'+(P&&P.done?'ok':'')+'"><img src="'+A+'interfaccia/'+(P&&P.done?'completato':'aperto')+'.png" alt="">'+q.t+'</li>').join(''):'';
+  b.querySelector('.fgo').innerHTML='<button class="fgX" aria-label="Chiudi">✕</button><div class="fgc"><div class="fgcl"><img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgspr'+(reveal?' rv':'')+'">'+(u?'<canvas width="200" height="150"></canvas>':'<img class="fgsig" src="'+A+'interfaccia/sigillo.png" alt="Sigillo">')+(reveal?'<img class="fgf1" src="'+A+'interfaccia/forgiare.png" alt=""><img class="fgf2" src="'+A+'interfaccia/forgiato.png" alt=""><i class="fgsp"></i>':'')+'</div></div>'
+   +'<div class="fgx"><span class="fgk">'+CIVS[n].name+' · '+h.t+'</span><h1>'+h.n+'</h1><p class="lore">'+h.lore+'</p><p><b>La leggenda:</b> '+m.seq+'</p>'+(st?'<ol class="fgl">'+st+'</ol>':'')
+   +(P&&P.done?'<p class="help">Leggenda compiuta'+(P.best<1e9?' · miglior tempo '+fmtT(P.best):'')+(P.runs>1?' · giocata '+P.runs+' volte':'')+'. Rigiocarla non dà altri premi'+(PROF.cards[n]?'':', ma ti ridà la carta persa')+'.</p>':m.play?'<p class="help">Vincendo la missione ottieni la carta dell\'eroe. Per usarlo in partita servono comunque 10 vittorie.</p>':'')
+   +'<div class="row">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il filmato</button>':'')+'</div></div></div>';
+  b.hidden=false;b.querySelector('.fgo').scrollTop=0;
+  b.querySelector('.fgX').onclick=closeCard;const pb=b.querySelector('[data-fgp]');if(pb)pb.onclick=()=>F.start(n);const vb=b.querySelector('[data-fgv]');if(vb)vb.onclick=()=>F.film(n,null);
+  if(reveal)setTimeout(()=>S('clang'),500),setTimeout(()=>S('ageup'),1500);
+  const cv2=b.querySelector('.fgspr canvas');cancelAnimationFrame(fgAn);if(cv2){const t0=performance.now(),sp=m.st;hzImg('h_'+sp+'_i');hzImg('h_'+sp);
+   const fr=tm=>{if(b.hidden||!cv2.isConnected)return;fgAn=requestAnimationFrame(fr);const g=cv2.getContext('2d');g.clearRect(0,0,200,150);const t=(tm-t0)/1000;if(reveal&&t<2.2)return;
+    g.globalAlpha=reveal?Math.min(1,(t-2.2)/.6):1;g.fillStyle='#0006';g.beginPath();g.ellipse(100,134,34,10,0,0,7);g.fill();const ph=Math.floor(t/4)%2,im=hzImg(ph?'h_'+sp:'h_'+sp+'_i');if(!im)return;
+    const f=ph?Math.floor(t*8)%4:Math.floor(t*4.5)%6;g.imageSmoothingQuality='high';g.drawImage(im,f*112,0,112,96,100-112*.85,150-96*1.7,112*1.7,96*1.7)};fgAn=requestAnimationFrame(fr)}};
+ /* nella scheda completa delle leggende: sigillo al posto dello sprite finché la leggenda non è vinta */
+ F.seal=(c,n)=>{const box=document.createElement('div');box.className='hzs b fgseal';box.innerHTML='<img src="'+A+'interfaccia/sigillo.png" alt="Sigillo"><div><b>Eroe sigillato</b><span>Vivi la leggenda per vederlo e ottenerne la carta.</span></div>';c.append(box)};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(!b)return;e.stopPropagation();const z=document.getElementById('hz');if(z&&!z.hidden&&b.closest('#hz')){z.hidden=true}F.open(+b.dataset.fg)},true);
+ F.dbg={st:()=>ST,pr:()=>PR,win:()=>{ST.won=now},lose};
+ return F})();
+{const st=document.createElement('style');st.textContent=`
+#fgHud{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(250px,42vw);z-index:6;border-style:solid;border-width:10px;border-image:url(assets/ui2_carta.webp) 26 fill/10px stretch;color:#f4e6c8;text-shadow:0 1px 2px #000;padding:0 2px;font-size:12px;cursor:pointer}
+#fgHud .fgh{display:flex;gap:6px;align-items:center}#fgHud .fgh img{width:26px;height:26px;object-fit:contain;flex:none}#fgHud b{color:#ffd76a;font-size:14px;display:block;line-height:1.15}
+#fgHud p{margin:3px 0}#fgHud .fgt{color:#ff9c8a;font-weight:700}#fgHud .fgw{color:#ffd76a;font-weight:600}
+#fgHud .fgr{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}#fgHud .fgr button{min-height:34px;padding:2px 10px;font-size:13px}#fgHud .fgr button[disabled]{opacity:.5}
+#fgHud .fgb{height:7px;background:#0008;border-radius:4px;overflow:hidden;margin-top:4px}#fgHud .fgb i{display:block;height:100%;background:linear-gradient(90deg,#c98a2e,#ffd76a)}
+.fgl{list-style:none;padding:0;margin:6px 0}.fgl li{display:flex;align-items:center;gap:6px;margin:3px 0;opacity:.85}.fgl li img{width:22px;height:22px;object-fit:contain}.fgl li.on{opacity:1;color:#ffd76a;font-weight:700}.fgl li.ok{opacity:.7;text-decoration:line-through}
+#fgOv,#fgBox{position:fixed;inset:0;z-index:40;background:#0b0705d9;display:grid;place-items:center;padding:10px}
+#fgBox{z-index:35}
+#fgOv .fgo,#fgBox .fgo{position:relative;width:min(720px,96vw);max-height:94%;overflow:auto;border-style:solid;border-width:24px;border-image:url(assets/ui2_bacheca.webp) 96 fill/28px stretch;padding:2px 6px 6px;color:#f4e6c8;text-shadow:0 1px 2px #000;display:flex;gap:12px;align-items:flex-start}
+#fgBox .fgo{display:block}.fgc{display:flex;gap:12px;align-items:flex-start}.fgcl{flex:none;width:min(230px,34vw)}
+.fgs{width:min(230px,34vw);aspect-ratio:1;object-fit:cover;border-radius:6px;border:2px solid #0008;flex:none}
+.fgx{flex:1;min-width:0}.fgx h1{margin:2px 0 4px;font-size:22px;color:#ffe9b0}.fgx p{margin:4px 0;font-size:14px}.fgk{font-size:12px;color:#d9b45a;letter-spacing:.03em}
+.fgx .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fgx .lore{font-style:italic;opacity:.8;font-size:13px}
+.fgX{position:sticky;top:0;float:right;z-index:2;width:38px;height:38px;border-radius:50%;border:2px solid #c9a24d;background:#1c130bee;color:#ffe7a6;font-weight:800;font-size:18px;margin:0 0 -38px}
+.fgbi{width:22px;height:22px;vertical-align:middle;margin-right:4px}
+.fgspr{position:relative;height:150px;display:grid;place-items:center}.fgspr canvas{width:200px;height:150px}.fgsig{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 4px 6px #000)}
+.fgspr .fgf1,.fgspr .fgf2{position:absolute;width:120px;height:120px;object-fit:contain;left:50%;top:50%;transform:translate(-50%,-50%)}
+.fgspr .fgf1{animation:fgOut 2.4s forwards}.fgspr .fgf2{opacity:0;animation:fgIn 2.4s forwards}
+.fgspr .fgsp{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 0 0 #ffd76a,20px -30px 0 -1px #ffe9a8,-26px -22px 0 -1px #ffb02e,34px 8px 0 -2px #ffe9a8,-32px 14px 0 -1px #ffd76a,8px -44px 0 -2px #fff3c0,-12px 38px 0 -2px #ffb02e,40px -16px 0 -2px #ffd76a;opacity:0;animation:fgSp 1.6s .8s 2}
+@keyframes fgOut{0%,45%{opacity:1;transform:translate(-50%,-50%) scale(1)}55%{transform:translate(-50%,-50%) scale(1.12) rotate(-4deg)}75%,100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+@keyframes fgIn{0%,50%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+@keyframes fgSp{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(2.2) translateY(-12px)}}
+#tabCards .fgval{position:relative;height:86px;margin:10px 0 4px;border-style:solid;border-width:6px;border-image:url(assets/ui2_carta.webp) 26 fill/6px stretch;overflow:hidden}.fgval img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}.fgval b{position:absolute;left:10px;bottom:6px;font-size:19px;color:#ffe9b0;text-shadow:0 2px 6px #000,0 0 2px #000;font-family:Georgia,serif}
+#tabCards .fgrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:6px 0 4px}
+.fgm{border-style:solid;border-width:7px;border-image:url(assets/ui2_carta.webp) 26 fill/7px stretch;background:none;color:#f4e6c8;padding:2px;display:flex;flex-direction:column;align-items:center;gap:1px;text-shadow:0 1px 2px #000;cursor:pointer}
+.fgm.ok{border-image-source:url(assets/ui2_carta-on.webp)}.fgm b{font-size:11px;line-height:1.1;color:#ffe9b0;text-align:center}.fgm i{font-size:10px;color:#d9b45a;font-style:normal}
+.fgp{position:relative;width:62px;height:62px}.fgp img{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #c9a24d}
+.fgp .fgi{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;border:0;border-radius:0;object-fit:contain}
+.fgm:not(.ok) .fgp img:first-child{filter:sepia(.5) brightness(.75)}
+.fgseal{display:flex;gap:10px;align-items:center;padding:6px 0}.fgseal img{width:84px;height:84px;object-fit:contain;flex:none}.fgseal b{display:block;color:#ffd76a}.fgseal span{display:block;font-size:12px;margin-bottom:4px}
+#fgFilm{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;overflow:hidden}
+#fgFilm .fgv,#fgFilm video{width:100%;height:100%;object-fit:contain}#fgFilm .fgv{position:absolute;inset:0}
+#fgFilm .fgbg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(24px) brightness(.35)}
+#fgFilm .fgkb{position:absolute;left:50%;top:50%;height:min(437px,100%);aspect-ratio:1;transform:translate(-50%,-50%);animation:fgKb 7.5s ease-out forwards;-webkit-mask:radial-gradient(closest-side,#000 75%,#0000);mask:radial-gradient(closest-side,#000 75%,#0000)}
+#fgFilm .fgpr{position:absolute;left:50%;top:6%;height:min(320px,72%);aspect-ratio:4/5;transform:translateX(-50%);opacity:0;border-radius:8px;border:2px solid #c9a24d;box-shadow:0 0 40px #ffb02e66;animation:fgPr 7.5s forwards}
+@keyframes fgKb{0%{transform:translate(-50%,-50%) scale(.92);opacity:0}10%{opacity:1}38%{opacity:1}55%,100%{opacity:.25;transform:translate(-50%,-50%) scale(1)}}
+@keyframes fgPr{0%,38%{opacity:0;transform:translateX(-50%) scale(.94)}55%,100%{opacity:1;transform:translateX(-50%) scale(1)}}
+#fgFilm .fgn{position:absolute;left:0;right:0;bottom:7%;text-align:center;opacity:0;transition:opacity 1s,transform 1s;transform:translateY(10px);text-shadow:0 2px 8px #000,0 0 2px #000;z-index:2}
+#fgFilm .fgn.on{opacity:1;transform:none}#fgFilm .fgn b{display:block;font-size:clamp(24px,5vw,44px);color:#ffe9b0;font-family:Georgia,serif}#fgFilm .fgn span{color:#ffd76a;font-size:clamp(14px,2.4vw,20px)}
+#fgFilm .fgskip{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:3;min-height:40px;padding:4px 14px}
+#fgFilm .fgaud{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:3;min-height:40px;padding:4px 14px}
+@media (max-height:500px){#fgOv .fgo,#fgBox .fgo{max-height:96%;border-width:18px;border-image-width:22px}.fgx h1{font-size:18px}.fgx p{font-size:13px}.fgs,.fgcl{width:min(190px,30vw)}.fgspr{height:110px}.fgspr canvas{width:147px;height:110px}}
+@media (orientation:portrait){#fgOv .fgo,.fgc{flex-direction:column;align-items:center}.fgcl{width:min(260px,80vw)}.fgs{width:min(260px,80vw)}#fgHud{width:min(230px,60vw)}}
+`;document.head.append(st)}
+$('#winsTxt').insertAdjacentHTML('afterend','<div class="fgval"><img src="'+'assets/forgia/storie/valle.png" alt="" loading="lazy"><b>La Forgia delle Leggende</b></div><p class="help" style="margin:0">Vivi la leggenda di ogni paese con un tuo abitante: vincendo ottieni la carta dell\'eroe.</p><div class="fgrow" id="fgRow"></div>');
+/* FORGIA fine */

@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 28.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 29.
 
 ## 2026-12-12
+- Alpha 1.6.2 build 29 (Claude): **La Forgia delle Leggende**, prima missione giocabile «Il Fabbro Spezzacatene» (Incudine). Bacheca nella scheda Eroi con i 7 medaglioni (immagine `valle.png`), scheda della leggenda con storia, obiettivi e sigillo al posto dello sprite finché non vinci; missione su terreno generato con miniera, forgia e gabbia di Codex, prescelto scelto tra gli abitanti (anello e indicatore), allarme e rinforzi a tempo, traguardi con «Riprova dal traguardo», salvataggio e ripresa, freccia verso la meta. Vittoria: carta regalata una volta (di nuovo solo se persa per cattura), filmato `assets/forgia/video/fabbro.mp4` se c'è, altrimenti finale animato; ritorno con animazione forgiare → forgiato e sprite svelato. Progressi in `PROF.fg` (anche nel profilo online, campo soft). Codice in `tools/forgia.js`, applicato con `tools/patch_forgia.py`. Cache sw alpha 14.
 - Alpha 1.6.2 build 28 (preparazione grafica, nessuna nuova build): 42 PNG per la Forgia delle Leggende in `alpha/assets/forgia/`, consegne in `docs/OPUS-FORGIA.md` e sette prompt da 12 s in `docs/MINIMAX-FORGIA.md`. Missioni da integrare e video da generare.
 - Progetto: nome corretto in "Encusen: Anvil of Heroes" in `AGENTS.md`, `CLAUDE.md` e `CHANGELOG.md`.
 - Progetto: `AGENTS.md` (istruzioni comuni per Codex e Claude), `CLAUDE.md` rimanda ad `AGENTS.md`, nuovo `CHANGELOG.md`.

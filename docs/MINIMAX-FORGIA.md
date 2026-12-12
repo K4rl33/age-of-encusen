@@ -18,7 +18,7 @@ Anima il mondo illustrato delle carte di Encusen. Realismo pittorico, trama fine
 
 ## Bettinzone · Edolo
 
-File finale `bettinzone.mp4`
+File finale `bettinzone.mp4` (cartella: `alpha/assets/forgia/video/`)
 
 - Ritratto e posa — `hr_bettinzone.webp`, `h_bettinzone_i.webp`
 - Scena — `forgia/storie/bettinzone.png`

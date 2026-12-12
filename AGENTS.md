@@ -39,7 +39,7 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 ### Stato attuale (12/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
 - Beta: **1.6.2 build 5** (`BETA_N=5`).
-- Alpha: **1.6.2 build 28** (`BETA_N=28` in `alpha/index.html`).
+- Alpha: **1.6.2 build 29** (`BETA_N=29` in `alpha/index.html`), cache sw `encusen-alpha-14`. Contiene la Forgia delle Leggende (solo alpha).
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 
@@ -55,6 +55,13 @@ Aggiorna questa sezione quando cambi una build.
 - `gioca/`: pagina con link unico che riconosce il dispositivo.
 - `tools/`: `build-apk.sh` (compila e firma l'APK), `prep_*.py` (preparazione grafica), `patch_*.py` (modifiche ripetibili a `index.html`, es. `patch_online.py <cartella> <build> [cache]`).
 - `docs/MULTIPLAYER.md`: piano del multiplayer.
+- `docs/OPUS-FORGIA.md` e `docs/MINIMAX-FORGIA.md`: consegne della Forgia delle Leggende (stato, richieste di grafica a Codex, filmati).
+
+### La Forgia delle Leggende (solo alpha)
+- Missioni in singolo che sbloccano i 7 eroi. Codice in `tools/forgia.js` (blocco `/* FORGIA inizio */…/* FORGIA fine */` dentro `alpha/index.html`). Per modificarlo cambia `tools/forgia.js` e lancia `python tools/patch_forgia.py alpha`: se il blocco esiste lo sostituisce, altrimenti lo inserisce e collega i ganci.
+- Grafica in `alpha/assets/forgia/` (Codex), caricata solo quando serve, non nell'elenco del sw. Filmati facoltativi in `alpha/assets/forgia/video/<eroe>.mp4` (nomi di `docs/MINIMAX-FORGIA.md`): se mancano parte un finale animato.
+- Progressi in `PROF.fg[n]={done,at,best,runs}`. Vincere dà la carta (`PROF.cards[n]`) una sola volta; rigiocare non dà premi, salvo ridare la carta persa per cattura. Per usare l'eroe servono sempre 10 vittorie (tranne il profilo alpha).
+- Prove: `__dbg.fg()` espone `dbg.st()` (stato), `dbg.pr()` (luoghi), `dbg.win()`.
 - Da non committare: `out/`, `*.jks`, `*.apk`, `*.keystore`, `_backup-*/` (vedi `.gitignore`).
 
 ### Come è fatto index.html (ordine nel file)
