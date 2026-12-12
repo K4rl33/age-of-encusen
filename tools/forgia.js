@@ -32,7 +32,9 @@ const FG=(()=>{
  const M_=()=>MIS[ST.id],step=()=>M_().steps[ST.step];
  /* --- luoghi della missione: blocco 2x2 (o 3x3 per i luoghi grandi) di terreno libero, risorse tolte intorno.
     Grafica come gli edifici: tela 192x240 appoggiata in (96,184) o 280x300 in (140,220), al centro del blocco. --- */
- const BIG={forgia:1,presidio:1,rocca:1,rifugio:1},szOf=k=>BIG[k]?3:2;
+ const SZ={gabbia:1,falo:1,presidio:3,rocca:3,rifugio:3},szOf=k=>SZ[k]||2;
+ /* bordo alto del disegno (per il segnalino della meta), calcolato una volta per immagine */
+ const TOP=new WeakMap();function topOf(im){let t=TOP.get(im);if(t!=null)return t;t=0;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const a=g.getImageData(0,0,c.width,c.height).data;t=-1;for(let j=0;j<c.height&&t<0;j++)for(let i=0;i<c.width;i++)if(a[(j*c.width+i)*4+3]>40){t=j;break}if(t<0)t=0}catch(e){t=0}TOP.set(im,t);return t}
  function site(p,s){let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+s,j+s))continue;let ok=true;for(let b=j;b<j+s&&ok;b++)for(let a=i;a<i+s;a++){const k=b*MW+a;if(VMAP[k]!=='0'||bAt[k]){ok=false;break}}if(!ok)continue;const d=Math.hypot(i+s/2-p.x,j+s/2-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x-1,p.y-1]}
  function block(p){for(let j=p.ty;j<p.ty+p.s;j++)for(let i=p.tx;i<p.tx+p.s;i++)T[j*MW+i]=RO}
  function placeProps(){PR=M_().props.map(p=>{const s=szOf(p.k),[tx,ty]=site(p,s);return{k:p.k,tx,ty,s,x:tx+s/2,y:ty+s/2}});
@@ -103,9 +105,9 @@ const FG=(()=>{
   h.innerHTML=x}
  /* --- disegno sulla mappa --- */
  F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.tx,p.ty,p.tx+p.s,p.ty+p.s]])}};
- F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),big=p.s===3,ax=big?140:96,ay=big?220:184;
+ F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184;
   if(im)ctx.drawImage(im,x-ax,y-ay);
-  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=y-(big?186:106);ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
+  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=im?y-ay+topOf(im)+6:y-120;ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
  F.unitU=(u,x,y,pre)=>{if(!u.fgP)return;if(pre===1){const a=fimg('interfaccia/anello');if(a){const w=64,h=a.height*w/a.width;ctx.save();ctx.globalAlpha=.85+.15*Math.sin(now*5);ctx.drawImage(a,x-w/2,y-h/2,w,h);ctx.restore()}return}
   if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
   if(ST&&ST.carry){const c=fimg('oggetti/'+ST.carry);if(c)ctx.drawImage(c,x+8,y-62,26,26)}
