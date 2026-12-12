@@ -1,6 +1,8 @@
-# Encusen (Age of Encusen) — istruzioni per gli agenti
+# Encusen: Anvil of Heroes — istruzioni per gli agenti
 
 Questo file vale per **tutti** gli agenti che lavorano sul progetto (Codex, Claude e altri). `CLAUDE.md` rimanda qui.
+Il gioco si chiama **Encusen: Anvil of Heroes** (prima "Age of Encusen": il vecchio nome resta solo nel nome del repository, nei percorsi del sito e nel file APK `Age-of-Encusen.apk`, da non rinominare). Gioco di strategia in tempo reale 2.5D ambientato nell'alta Val Camonica (Edolo, Incudine, Monno, Vezza d'Oglio, Vione, Temù, Ponte di Legno).
+
 Carlo sviluppa alternando Claude e Codex: l'**unica fonte di verità è il repository GitHub `K4rl33/age-of-encusen`** (ramo `main`). Niente lavoro importante che resti solo in locale o in una chat.
 
 Rispondi a Carlo **in italiano, in modo breve e semplice**.
@@ -38,7 +40,7 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 - Stabile: **1.6.2** (APK in `releases/latest`).
 - Beta: **1.6.2 build 5** (`BETA_N=5`).
 - Alpha: **1.6.2 build 28** (`BETA_N=28` in `alpha/index.html`).
-- Nome nei testi di alpha e beta: **"Encusen: Anvil of Heroes"** (la stabile non l'ha ancora).
+- Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 
 ## Struttura del progetto
@@ -89,5 +91,5 @@ La chiave di firma `key.jks` **non va mai nel repository** (è pubblico). Senza 
 
 ## Decisioni prese
 - Carte eroe: 7 eroi delle leggende (10 gloria) ed eroi generati (25 gloria, dopo 20 vittorie), scambiabili con codice.
-- Per il Play Store il nome pensato è "Camunorum: conquista la valle" ("Age of" richiama un marchio altrui). Servono: account sviluppatore, target API recente, formato AAB, test chiuso.
+- Nome del gioco: "Encusen: Anvil of Heroes" (sostituisce "Age of Encusen", che richiamava un marchio altrui). Per il Play Store servono: account sviluppatore, target API recente, formato AAB, test chiuso.
 - Prossimi obiettivi: multiplayer (vedi `docs/MULTIPLAYER.md`), terreno da OpenStreetMap con quote reali.

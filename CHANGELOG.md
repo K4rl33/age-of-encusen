@@ -1,9 +1,10 @@
-# Cronologia delle modifiche
+# Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
 Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 28.
 
 ## 2026-12-12
+- Progetto: nome corretto in "Encusen: Anvil of Heroes" in `AGENTS.md`, `CLAUDE.md` e `CHANGELOG.md`.
 - Progetto: `AGENTS.md` (istruzioni comuni per Codex e Claude), `CLAUDE.md` rimanda ad `AGENTS.md`, nuovo `CHANGELOG.md`.
 
 ## 2026-12-08
@@ -32,4 +33,4 @@ Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 28
 - Progetto completo nel repo: wrapper Android, script di build, documentazione.
 - **Stabile 1.4**: eroi generati e scambi.
 - **Stabile 1.3.2**: carte eroe in scheda separata, niente acquisti.
-- **Stabile 1.3.1**: prima versione nel repository.
+- **Stabile 1.3.1**: prima versione nel repository (allora si chiamava "Age of Encusen").

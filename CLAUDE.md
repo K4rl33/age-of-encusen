@@ -1,4 +1,4 @@
-# Encusen (Age of Encusen) — istruzioni per Claude
+# Encusen: Anvil of Heroes — istruzioni per Claude
 
 Le istruzioni complete e condivise con Codex sono in `AGENTS.md`: leggile e seguile. Questo file le importa:
 
