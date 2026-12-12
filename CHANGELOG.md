@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 30.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 30.
 
 ## 2026-12-12
+- Beta 1.6.2 build 6 (Claude, ok di Carlo): tutto l'alpha 30 tranne il profilo online Supabase. Quindi Forgia delle Leggende con la missione del Fabbro, computer nella stanza multiplayer, ritocchi dell'interfaccia (UI3) e fix degli abitanti bloccati. Grafica della Forgia copiata in `beta/assets/forgia/`. Cache sw beta 41.
 - Alpha 1.6.2 build 30 (Claude): unione della Forgia (sotto, nata come build 29 sul ramo `claude/forgia-alpha`) con il fix degli abitanti bloccati. Cache sw alpha 15.
 - Alpha build 29: corretto il bug degli abitanti che si fermavano mentre lavoravano (raccolta, ritorno al deposito, costruzione) senza risultare inattivi. Causa: se l'omino si fermava fuori dal centro della casella giusta, il percorso risultava "già arrivato" ma era troppo lontano per lavorare, e restava fermo per sempre. Ora va al centro della casella; in più, un villico fermo senza lavorare per 8 s torna inattivo. Lo stesso bug c'è anche in beta e stabile (patch ripetibile `tools/patch_omini.py <cartella>`).
 - Alpha 1.6.2 build 29 (Claude): **La Forgia delle Leggende**, prima missione giocabile «Il Fabbro Spezzacatene» (Incudine). Bacheca nella scheda Eroi con i 7 medaglioni (immagine `valle.png`), scheda della leggenda con storia, obiettivi e sigillo al posto dello sprite finché non vinci; missione su terreno generato con miniera, forgia e gabbia di Codex, prescelto scelto tra gli abitanti (anello e indicatore), allarme e rinforzi a tempo, traguardi con «Riprova dal traguardo», salvataggio e ripresa, freccia verso la meta. Vittoria: carta regalata una volta (di nuovo solo se persa per cattura), filmato `assets/forgia/video/fabbro.mp4` se c'è, altrimenti finale animato; ritorno con animazione forgiare → forgiato e sprite svelato. Progressi in `PROF.fg` (anche nel profilo online, campo soft). Codice in `tools/forgia.js`, applicato con `tools/patch_forgia.py`. Cache sw alpha 14.
