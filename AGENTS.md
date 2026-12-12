@@ -55,6 +55,7 @@ Aggiorna questa sezione quando cambi una build.
 - `gioca/`: pagina con link unico che riconosce il dispositivo.
 - `tools/`: `build-apk.sh` (compila e firma l'APK), `prep_*.py` (preparazione grafica), `patch_*.py` (modifiche ripetibili a `index.html`, es. `patch_online.py <cartella> <build> [cache]`).
 - `docs/MULTIPLAYER.md`: piano del multiplayer.
+- `docs/CODEX-GRAFICA.md`: consegna a Codex per rifare tutta la grafica nello stile attuale, con le ombre degli edifici disegnate nei PNG (luce da in alto a sinistra).
 - `docs/OPUS-FORGIA.md` e `docs/MINIMAX-FORGIA.md`: consegne della Forgia delle Leggende (stato, richieste di grafica a Codex, filmati).
 
 ### La Forgia delle Leggende (alpha e beta)
