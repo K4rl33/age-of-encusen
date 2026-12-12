@@ -1,6 +1,6 @@
 # Consegna a Codex · Rifare la grafica di tutto il gioco con le ombre giuste
 
-Richiesta di Carlo (12/12/2026): rifare **tutta** la grafica del gioco **nello stile di adesso** (non cambiarlo), con l'**ombra sotto ogni edificio disegnata dentro il PNG** quando nasce l'immagine, non aggiunta dal codice. Nello stesso giro: la Forgia (vedi `docs/OPUS-FORGIA.md`, sezione "Da rifare") e fattorie più grandi / case più piccole.
+Richiesta di Carlo (12/12/2026): rifare **esattamente tutta** la grafica del gioco, **interfacce dei menu comprese**, **nello stile di adesso** (non cambiarlo; le interfacce con texture più belle), con l'**ombra sotto ogni edificio disegnata dentro il PNG** quando nasce l'immagine, non aggiunta dal codice. Nello stesso giro: la Forgia (vedi `docs/OPUS-FORGIA.md`, sezione "Da rifare") e fattorie più grandi / case più piccole.
 
 Lavora su `alpha/assets/` (solo alpha). Sorgente originale: pack "Dal Bronzo alla Grande Guerra", convertito con `tools/prep_epoche.py` (gli atlanti del pack sono al doppio della dimensione, lo script li dimezza).
 
@@ -32,14 +32,25 @@ Lavora su `alpha/assets/` (solo alpha). Sorgente originale: pack "Dal Bronzo all
 | `icons.webp`, `icone-ep.webp`, `stemmi.webp` | icone e stemmi | 288×288, 360×1296, 528×264 |
 | `alpha/assets/forgia/**` | grafica della Forgia: vedi `docs/OPUS-FORGIA.md`, "Da rifare" | come scritto lì |
 
-Le immagini di interfaccia (`ui_*.webp`, `ui2_*.webp`), i ritratti `hr_*.webp`, `menu.jpg`, `splash*.jpg`, `vittoria*.jpg` e `sconfitta*.jpg` vanno bene così: non toccarli, sono il riferimento.
+| `ui2_*.webp` | bacheca in legno e carta dei menu: bacheca, carta, schede, pulsanti, gettoni, tendina, riquadro, separatore (anche le versioni `-on`/`-no`) | come adesso |
+| `ui_*.webp` | barra delle risorse, pannello comandi, cornice della minimappa, pulsanti in partita | come adesso |
+| `hr_*.webp` | ritratti dei 14 eroi | 256×320 |
+
+**Da non toccare (vanno già bene):** le schermate `menu.jpg`, `splash.jpg` (radice di ogni canale), `splash-v.jpg`, `vittoria*.jpg`, `sconfitta*.jpg`.
+
+### Interfacce dei menu e della partita
+- Stesso disegno, stessi colori e stessa disposizione di adesso (legno scuro, carta chiara, chiodi e ferro), ma **texture più belle**: venatura del legno più ricca e nitida, carta con fibra e bordi consumati, ferro battuto opaco. Niente oro lucido, niente plastica, niente bagliori.
+- Gli elementi che si allungano (`ui2_carta`, `ui2_puls`, `ui2_scheda`, `ui2_tendina`, `ui2_princ`, `ui2_riquadro`) sono usati come cornici a 9 parti: **i bordi devono restare dello stesso spessore e nella stessa posizione** di adesso, e il centro deve potersi allungare senza che si veda la ripetizione.
+- Le versioni `-on` (premuto o scelto) e `-no` (spento) restano riconoscibili come adesso.
+- Ombra: gli elementi dell'interfaccia hanno già la loro, non aggiungerne altre.
+- Ritratti `hr_*`: stessi personaggi, stessa posa e inquadratura, solo più puliti e coerenti tra loro.
 
 ## Fattorie più grandi, case più piccole
 In `e1_b.webp` … `e7_b.webp`: la **fattoria** (celle `fattoria--…`, 192×240 a y=914) deve riempire tutto il rombo 2×2, larga circa 185 px (ora 96-122), con campi a righe fino ai bordi, recinto basso e un piccolo capanno. La **casa** (celle `casa--…`, y=306) scende a circa 120-130 px di larghezza (ora 160-175), sulla stessa base.
 
 ## Ordine di lavoro consigliato
-1. Prima un campione: `e1_b.webp` (epoca 1) più `res.webp`, con un'immagine di confronto vecchio/nuovo in una scena di gioco. Carlo approva.
-2. Poi le altre epoche, le risorse e la Forgia.
+1. Prima un campione: `e1_b.webp` (epoca 1), `res.webp`, `ui2_carta.webp` e `ui2_puls.webp`, con un'immagine di confronto vecchio/nuovo in una scena di gioco e nel menu. Carlo approva.
+2. Poi le altre epoche, unità, risorse, interfacce, ritratti e la Forgia.
 3. Consegna sul ramo `codex/encusen-alpha`, stessi percorsi e nomi.
 
 ## Dopo la consegna (lo fa Claude, nel codice)
