@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 35.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 7 · alpha 1.6.2 build 35.
 
 ## 2026-12-12
+- Beta 1.6.2 build 7 (Claude, ok di Carlo, cache 42): tutto l'alpha 35 tranne il profilo online Supabase. Grafica di Codex (ombre nei PNG, case più piccole, fattorie più grandi, texture dei menu, luoghi della Forgia corretti), luoghi selezionabili, vie d'accesso libere. Prove Playwright sulla beta ok.
 - Alpha 1.6.2 build 35 (Claude, cache 20): unione della build 34 di Codex (case 108 px, capanni più piccoli, gabbie 86 px) con la build 34 di Claude (vie d'accesso libere). Prove Playwright ok.
 - Alpha 1.6.2 build 34 (Codex, cache 19) — Case da 120 a 108 px e capanni delle fattorie ridotti di circa il 18% nelle sette epoche. Campi e recinto restano larghi 189 px. Gabbia aperta e chiusa da 96 a 86 px.
 - Alpha 1.6.2 build 34 (Claude, cache 19): nella missione della Forgia le risorse non chiudono più le vie d'accesso. All'avvio si calcola da Incudine il percorso più breve verso ogni luogo e si tolgono alberi e rocce che lo bloccano (corridoio largo 2); spazio libero più ampio intorno ai luoghi. Controllo `__dbg.fg().dbg.reach()`: 12 avvii su 12 con miniera, forgia e gabbia raggiungibili. Missione completa giocata a piedi: vinta. Nessun errore.
