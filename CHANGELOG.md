@@ -1,9 +1,11 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 29.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 30.
 
 ## 2026-12-12
+- Alpha 1.6.2 build 30 (Claude): unione della Forgia (sotto, nata come build 29 sul ramo `claude/forgia-alpha`) con il fix degli abitanti bloccati. Cache sw alpha 15.
+- Alpha build 29: corretto il bug degli abitanti che si fermavano mentre lavoravano (raccolta, ritorno al deposito, costruzione) senza risultare inattivi. Causa: se l'omino si fermava fuori dal centro della casella giusta, il percorso risultava "già arrivato" ma era troppo lontano per lavorare, e restava fermo per sempre. Ora va al centro della casella; in più, un villico fermo senza lavorare per 8 s torna inattivo. Lo stesso bug c'è anche in beta e stabile (patch ripetibile `tools/patch_omini.py <cartella>`).
 - Alpha 1.6.2 build 29 (Claude): **La Forgia delle Leggende**, prima missione giocabile «Il Fabbro Spezzacatene» (Incudine). Bacheca nella scheda Eroi con i 7 medaglioni (immagine `valle.png`), scheda della leggenda con storia, obiettivi e sigillo al posto dello sprite finché non vinci; missione su terreno generato con miniera, forgia e gabbia di Codex, prescelto scelto tra gli abitanti (anello e indicatore), allarme e rinforzi a tempo, traguardi con «Riprova dal traguardo», salvataggio e ripresa, freccia verso la meta. Vittoria: carta regalata una volta (di nuovo solo se persa per cattura), filmato `assets/forgia/video/fabbro.mp4` se c'è, altrimenti finale animato; ritorno con animazione forgiare → forgiato e sprite svelato. Progressi in `PROF.fg` (anche nel profilo online, campo soft). Codice in `tools/forgia.js`, applicato con `tools/patch_forgia.py`. Cache sw alpha 14.
 - Alpha 1.6.2 build 29 (Claude): controllo alpha contro beta. La grafica della beta è già tutta in alpha (immagini identiche pixel per pixel, l'alpha ha in più l'interfaccia UI3). Mancava una novità di gioco della beta 1.6.2 build 2: a ogni nuova epoca gli edifici vedono +1 più lontano (anche nei testi dell'epoca e dell'aiuto). Ora c'è anche in alpha.
 - Alpha 1.6.2 build 28 (preparazione grafica, nessuna nuova build): 42 PNG per la Forgia delle Leggende in `alpha/assets/forgia/`, consegne in `docs/OPUS-FORGIA.md` e sette prompt da 12 s in `docs/MINIMAX-FORGIA.md`. Missioni da integrare e video da generare.
