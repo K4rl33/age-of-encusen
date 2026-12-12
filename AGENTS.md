@@ -39,7 +39,7 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 ### Stato attuale (12/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
 - Beta: **1.6.2 build 5** (`BETA_N=5`).
-- Alpha: **1.6.2 build 28** (`BETA_N=28` in `alpha/index.html`).
+- Alpha: **1.6.2 build 29** (`BETA_N=29` in `alpha/index.html`).
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 

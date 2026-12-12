@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 28.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 5 · alpha 1.6.2 build 29.
 
 ## 2026-12-12
+- Alpha build 29: corretto il bug degli abitanti che si fermavano mentre lavoravano (raccolta, ritorno al deposito, costruzione) senza risultare inattivi. Causa: se l'omino si fermava fuori dal centro della casella giusta, il percorso risultava "già arrivato" ma era troppo lontano per lavorare, e restava fermo per sempre. Ora va al centro della casella; in più, un villico fermo senza lavorare per 8 s torna inattivo. Lo stesso bug c'è anche in beta e stabile (patch ripetibile `tools/patch_omini.py <cartella>`).
 - Progetto: nome corretto in "Encusen: Anvil of Heroes" in `AGENTS.md`, `CLAUDE.md` e `CHANGELOG.md`.
 - Progetto: `AGENTS.md` (istruzioni comuni per Codex e Claude), `CLAUDE.md` rimanda ad `AGENTS.md`, nuovo `CHANGELOG.md`.
 
