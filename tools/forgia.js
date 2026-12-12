@@ -41,7 +41,7 @@ const FG=(()=>{
   for(const p of PR){for(let j=p.ty-2;j<=p.ty+p.s+1;j++)for(let i=p.tx-2;i<=p.tx+p.s+1;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+1.9){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
    block(p)}}
  /* --- avvio --- */
- F.stop=()=>{F.on=false;ST=null;PR=[];hud(false)};
+ F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
   setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
@@ -105,7 +105,20 @@ const FG=(()=>{
   h.innerHTML=x}
  /* --- disegno sulla mappa --- */
  F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.tx,p.ty,p.tx+p.s,p.ty+p.s]])}};
+ /* --- luoghi selezionabili: un tocco mostra nome, a cosa serve e lo stato dell'obiettivo --- */
+ const LN={miniera:['Miniera di ferro',"La vecchia miniera oltre il fiume: qui si prende il ferro per il martello."],
+  forgia:['Forgia di Incudine',"Qui il ferro della miniera diventa il martello che spezza le catene."],
+  gabbia:['Gabbia dei prigionieri',"Gli uomini di Incudine in catene. Allontana le guardie e spezza le catene."],
+  presidio:['Presidio',"Un posto di guardia del castellano."],rocca:['Rocca',"La fortezza del nemico."],rifugio:['Rifugio',"Un riparo sicuro in montagna."],
+  sass:['Sass',"Una pietra antica, carica di segni."],falo:['Falò',"Un fuoco di richiamo."],crollo:['Frana',"Un passaggio crollato."]};
+ const SELO={};F.sel=p=>SELO[p.k]||(SELO[p.k]={kind:'f',k:p.k,id:'fg'+p.k,get p(){return PR.find(q=>q.k===this.k)}});
+ F.hit=(wx,wy)=>{if(!F.on)return null;for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off);for(const p of PR)if(fx>=p.tx&&fx<p.tx+p.s&&fy>=p.ty&&fy<p.ty+p.s)return F.sel(p)}return null};
+ function pstate(p){const n=PR.indexOf(p),st=M_().steps,k=st.findIndex(x=>x.at===n);if(k<0)return['',''];if(ST.won||ST.step>k)return['Fatto','fgok'];
+  if(ST.step===k){const pc=ST.pr>0?' · '+Math.round(ST.pr*100)+'%':'';return['Obiettivo attuale: '+st[k].t+(ST.blk?' · guardie troppo vicine':pc),'fgnow']}return['Più avanti: '+st[k].t,'']}
+ F.sig=e=>{const p=e&&e.p;if(!p||!ST)return'';const[a]=pstate(p);return a};
+ F.info=e=>{const p=e.p;if(!p||!ST)return'<b>Luogo</b>';const l=LN[p.k]||[p.k,''],[a,c]=pstate(p);return '<b>'+l[0]+'</b><small>'+l[1]+(a?'<br><span class="'+c+'">'+a+'</span>':'')+'</small>'};
  F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184;
+  if(sel.some(q=>q.kind==='f'&&q.k===p.k)){ctx.lineWidth=2;poly([P(p.tx,p.ty),P(p.tx+p.s,p.ty),P(p.tx+p.s,p.ty+p.s),P(p.tx,p.ty+p.s)],null,'#a6ff8f')}
   if(im)ctx.drawImage(im,x-ax,y-ay);
   const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=im?y-ay+topOf(im)+6:y-120;ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
  F.unitU=(u,x,y,pre)=>{if(!u.fgP)return;if(pre===1){const a=fimg('interfaccia/anello');if(a){const w=64,h=a.height*w/a.width;ctx.save();ctx.globalAlpha=.85+.15*Math.sin(now*5);ctx.drawImage(a,x-w/2,y-h/2,w,h);ctx.restore()}return}
@@ -170,6 +183,7 @@ const FG=(()=>{
  F.dbg={st:()=>ST,pr:()=>PR,win:()=>{ST.won=now},lose};
  return F})();
 {const st=document.createElement('style');st.textContent=`
+#info .fgok{color:#9be08a}#info .fgnow{color:#ffd76a}
 #fgHud{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(250px,42vw);z-index:6;border-style:solid;border-width:10px;border-image:url(assets/ui2_carta.webp) 26 fill/10px stretch;color:#f4e6c8;text-shadow:0 1px 2px #000;padding:0 2px;font-size:12px;cursor:pointer}
 #fgHud .fgh{display:flex;gap:6px;align-items:center}#fgHud .fgh img{width:26px;height:26px;object-fit:contain;flex:none}#fgHud b{color:#ffd76a;font-size:14px;display:block;line-height:1.15}
 #fgHud p{margin:3px 0}#fgHud .fgt{color:#ff9c8a;font-weight:700}#fgHud .fgw{color:#ffd76a;font-weight:600}

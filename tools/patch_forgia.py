@@ -5,7 +5,17 @@ import sys,re,os
 d=sys.argv[1];p=os.path.join(d,'index.html');s=open(p,encoding='utf8').read()
 blk=open(os.path.join(os.path.dirname(__file__),'forgia.js'),encoding='utf8').read().rstrip()+'\n'
 if '/* FORGIA inizio' in s:
-    s=re.sub(r'/\* FORGIA inizio.*?/\* FORGIA fine \*/\n',lambda m:blk,s,flags=re.S);open(p,'w',encoding='utf8').write(s);print('blocco aggiornato');sys.exit()
+    s=re.sub(r'/\* FORGIA inizio.*?/\* FORGIA fine \*/\n',lambda m:blk,s,flags=re.S)
+    # ganci aggiunti dopo (luoghi selezionabili): si applicano una volta sola
+    if 'FG.hit(' not in s.replace(blk,''):
+        for a,b in [("if(best)return best;\n for(const off of[0,30,60,90])","if(best)return best;\n if(FG.on){const f=FG.hit(wx,wy);if(f)return f}\n for(const off of[0,30,60,90])"),
+                    ("if(right){command(fx,fy,e);S('ack');return}","if(right){command(fx,fy,e&&e.kind==='f'?null:e);S('ack');return}"),
+                    ("if(touch&&myU){command(fx,fy,e);S('ack');return}","if(touch&&myU){command(fx,fy,e&&e.kind==='f'?null:e);S('ack');return}\n if(e&&e.kind==='f'){sel=[e];S('select');renderPanel(true);return}"),
+                    ("+'|'+p.age;","+'|'+p.age+(e&&e.kind==='f'?FG.sig(e):'');"),
+                    ("if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';","if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';\n else if(e.kind==='f')info=FG.info(e);")]:
+            assert s.count(a)==1,('gancio',a[:60],s.count(a));s=s.replace(a,b)
+        print('ganci luoghi aggiunti')
+    open(p,'w',encoding='utf8').write(s);print('blocco aggiornato');sys.exit()
 def r(a,b):
     global s
     n=s.count(a)

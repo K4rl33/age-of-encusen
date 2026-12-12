@@ -480,7 +480,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=32;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=33;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -935,7 +935,7 @@ function epIc(a,n,sz){const k=sz/64;let x,y;if(n){const q=EIP[n];if(!q)return ''
 function icSt(n,sz){const p=D.icons[n];if(!p)return '';const k=sz/64;return `background-position:${-p[0]*k}px ${-p[1]*k}px;background-size:${288*k}px ${288*k}px`}
 for(const e of document.querySelectorAll('[data-ic]'))e.style.cssText=icSt(e.dataset.ic,22);
 function renderPanel(force){sel=sel.filter(e=>!e.dead);const p=players[ME];if(!p)return;
- const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age;
+ const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.kind==='f'?FG.sig(e):'');
  const btns=[];
  if(placing||moving)btns.push({a:'cancel',l:'Annulla',c:moving?'Tocca il nuovo posto':'Tocca la mappa',hi:1});
  else if(e&&e.kind==='u'){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:costStr(c),no:!afford(p,c)})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
@@ -947,6 +947,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead);const p=players[ME];if(!p
  sig+='|'+btns.map(b=>b.a+(b.no?0:1)).join(',')+'|'+(e&&e.kind==='b'&&needRep(e)?'r':'')+'|'+(e&&e.kind==='b'?e.built>=1:'');
  let info='';
  if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';
+ else if(e.kind==='f')info=FG.info(e);
  else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info='<b>'+s.length+' unità</b><small>'+Object.entries(c).map(([k,v])=>v+' '+k.toLowerCase()).join(', ')+'</small>'}
   else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b><small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+' · attacco '+atkOf(e)+'</small>'}
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
@@ -1042,6 +1043,7 @@ $('#saveL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
 /* ---------- comandi ---------- */
 function pickAt(sx,sy){const wx=cam.x+sx/Z,wy=cam.y+sy/Z;let best=null,bd=1e9;
  for(const u of units){if(u.ow!==ME&&!visTo(u,ME))continue;const[x,y]=iso(u.x,u.y);const dx=Math.abs(wx-x),dy=wy-(y-16);if(dx<18&&Math.abs(dy)<24){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=u}}}if(best)return best;
+ if(FG.on){const f=FG.hit(wx,wy);if(f)return f}
  for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off);const i=Math.floor(fx),j=Math.floor(fy);if(!inb(i,j))continue;const b=bAt[j*MW+i];if(b&&(b.ow===ME||visTo(b,ME)))return b}
  for(const off of[0,25,50]){const[fx,fy]=inv(wx,wy+off);const i=Math.floor(fx),j=Math.floor(fy);if(!inb(i,j))continue;const r=resAt[j*MW+i];if(r&&vis[j*MW+i])return r}return null}
 function marker(x,y,c){fxs.push({k:'mark',x,y,t:0,c})}
@@ -1094,9 +1096,10 @@ function handleTap(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
  if(moving){if(right)moving=null;else tryMove(fx,fy);renderPanel(true);return}
  if(placing){if(right)placing=null;else tryPlace(fx,fy);renderPanel(true);return}
  const e=pickAt(sx,sy),myU=sel.some(s=>s.kind==='u');
- if(right){command(fx,fy,e);S('ack');return}
+ if(right){command(fx,fy,e&&e.kind==='f'?null:e);S('ack');return}
  if(e&&e.kind==='u'&&e.ow===ME){const tt=performance.now();if(lastTap.id===e.id&&tt-lastTap.t<400){const W=cv.clientWidth/Z,H=cv.clientHeight/Z;sel=units.filter(u=>{if(u.ow!==ME||u.type!==e.type)return false;const p=iso(u.x,u.y);return p[0]>cam.x&&p[0]<cam.x+W&&p[1]>cam.y&&p[1]<cam.y+H})}else sel=[e];lastTap={id:e.id,t:tt};S('select');renderPanel(true);return}
- if(touch&&myU){command(fx,fy,e);S('ack');return}
+ if(touch&&myU){command(fx,fy,e&&e.kind==='f'?null:e);S('ack');return}
+ if(e&&e.kind==='f'){sel=[e];S('select');renderPanel(true);return}
  if(e&&e.kind==='b'&&e.ow===ME){sel=[e];S('select');renderPanel(true);return}
  if(e&&e.kind==='r'&&!myU){sel=[e];S('select');renderPanel(true);return}
  sel=[];renderPanel(true)}
@@ -1411,7 +1414,7 @@ const FG=(()=>{
   for(const p of PR){for(let j=p.ty-2;j<=p.ty+p.s+1;j++)for(let i=p.tx-2;i<=p.tx+p.s+1;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+1.9){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
    block(p)}}
  /* --- avvio --- */
- F.stop=()=>{F.on=false;ST=null;PR=[];hud(false)};
+ F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
   setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
@@ -1475,7 +1478,20 @@ const FG=(()=>{
   h.innerHTML=x}
  /* --- disegno sulla mappa --- */
  F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.tx,p.ty,p.tx+p.s,p.ty+p.s]])}};
+ /* --- luoghi selezionabili: un tocco mostra nome, a cosa serve e lo stato dell'obiettivo --- */
+ const LN={miniera:['Miniera di ferro',"La vecchia miniera oltre il fiume: qui si prende il ferro per il martello."],
+  forgia:['Forgia di Incudine',"Qui il ferro della miniera diventa il martello che spezza le catene."],
+  gabbia:['Gabbia dei prigionieri',"Gli uomini di Incudine in catene. Allontana le guardie e spezza le catene."],
+  presidio:['Presidio',"Un posto di guardia del castellano."],rocca:['Rocca',"La fortezza del nemico."],rifugio:['Rifugio',"Un riparo sicuro in montagna."],
+  sass:['Sass',"Una pietra antica, carica di segni."],falo:['Falò',"Un fuoco di richiamo."],crollo:['Frana',"Un passaggio crollato."]};
+ const SELO={};F.sel=p=>SELO[p.k]||(SELO[p.k]={kind:'f',k:p.k,id:'fg'+p.k,get p(){return PR.find(q=>q.k===this.k)}});
+ F.hit=(wx,wy)=>{if(!F.on)return null;for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off);for(const p of PR)if(fx>=p.tx&&fx<p.tx+p.s&&fy>=p.ty&&fy<p.ty+p.s)return F.sel(p)}return null};
+ function pstate(p){const n=PR.indexOf(p),st=M_().steps,k=st.findIndex(x=>x.at===n);if(k<0)return['',''];if(ST.won||ST.step>k)return['Fatto','fgok'];
+  if(ST.step===k){const pc=ST.pr>0?' · '+Math.round(ST.pr*100)+'%':'';return['Obiettivo attuale: '+st[k].t+(ST.blk?' · guardie troppo vicine':pc),'fgnow']}return['Più avanti: '+st[k].t,'']}
+ F.sig=e=>{const p=e&&e.p;if(!p||!ST)return'';const[a]=pstate(p);return a};
+ F.info=e=>{const p=e.p;if(!p||!ST)return'<b>Luogo</b>';const l=LN[p.k]||[p.k,''],[a,c]=pstate(p);return '<b>'+l[0]+'</b><small>'+l[1]+(a?'<br><span class="'+c+'">'+a+'</span>':'')+'</small>'};
  F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184;
+  if(sel.some(q=>q.kind==='f'&&q.k===p.k)){ctx.lineWidth=2;poly([P(p.tx,p.ty),P(p.tx+p.s,p.ty),P(p.tx+p.s,p.ty+p.s),P(p.tx,p.ty+p.s)],null,'#a6ff8f')}
   if(im)ctx.drawImage(im,x-ax,y-ay);
   const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=im?y-ay+topOf(im)+6:y-120;ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
  F.unitU=(u,x,y,pre)=>{if(!u.fgP)return;if(pre===1){const a=fimg('interfaccia/anello');if(a){const w=64,h=a.height*w/a.width;ctx.save();ctx.globalAlpha=.85+.15*Math.sin(now*5);ctx.drawImage(a,x-w/2,y-h/2,w,h);ctx.restore()}return}
@@ -1540,6 +1556,7 @@ const FG=(()=>{
  F.dbg={st:()=>ST,pr:()=>PR,win:()=>{ST.won=now},lose};
  return F})();
 {const st=document.createElement('style');st.textContent=`
+#info .fgok{color:#9be08a}#info .fgnow{color:#ffd76a}
 #fgHud{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(250px,42vw);z-index:6;border-style:solid;border-width:10px;border-image:url(assets/ui2_carta.webp) 26 fill/10px stretch;color:#f4e6c8;text-shadow:0 1px 2px #000;padding:0 2px;font-size:12px;cursor:pointer}
 #fgHud .fgh{display:flex;gap:6px;align-items:center}#fgHud .fgh img{width:26px;height:26px;object-fit:contain;flex:none}#fgHud b{color:#ffd76a;font-size:14px;display:block;line-height:1.15}
 #fgHud p{margin:3px 0}#fgHud .fgt{color:#ff9c8a;font-weight:700}#fgHud .fgw{color:#ffd76a;font-weight:600}
