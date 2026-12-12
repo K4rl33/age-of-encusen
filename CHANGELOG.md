@@ -1,9 +1,11 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 34.
+Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 6 · alpha 1.6.2 build 35.
 
 ## 2026-12-12
+- Alpha 1.6.2 build 35 (Claude, cache 20): unione della build 34 di Codex (case 108 px, capanni più piccoli, gabbie 86 px) con la build 34 di Claude (vie d'accesso libere). Prove Playwright ok.
+- Alpha 1.6.2 build 34 (Codex, cache 19) — Case da 120 a 108 px e capanni delle fattorie ridotti di circa il 18% nelle sette epoche. Campi e recinto restano larghi 189 px. Gabbia aperta e chiusa da 96 a 86 px.
 - Alpha 1.6.2 build 34 (Claude, cache 19): nella missione della Forgia le risorse non chiudono più le vie d'accesso. All'avvio si calcola da Incudine il percorso più breve verso ogni luogo e si tolgono alberi e rocce che lo bloccano (corridoio largo 2); spazio libero più ampio intorno ai luoghi. Controllo `__dbg.fg().dbg.reach()`: 12 avvii su 12 con miniera, forgia e gabbia raggiungibili. Missione completa giocata a piedi: vinta. Nessun errore.
 - Alpha 1.6.2 build 33 (Claude, cache 18): nella missione della Forgia i luoghi (forgia, miniera, gabbia) si selezionano con un tocco come gli edifici: contorno verde, scheda con nome, a cosa servono e stato dell'obiettivo (fatto, attuale con avanzamento, più avanti). Con unità selezionate il tocco sul luogo resta un ordine di movimento. Nuovi ganci in `tools/patch_forgia.py` (applicati una volta). Prove Playwright ok, nessun errore.
 - Alpha 1.6.2 build 32 (Claude, non caricata): unita la consegna di Codex. Luoghi della Forgia con l'appoggio secondo la tela (192×240 → 96,184; 280×300 → 140,220), forgia su 2×2, gabbia e falò su 1 casella; segnalino della meta sopra il bordo vero del disegno. Tolta dal codice l'ombra finta di alberi e risorse (ora è nei PNG): resta solo quella delle unità. Prove Playwright: missione, allarme/sconfitta, partita normale; nessun errore. Da rivedere con Carlo: la fattoria nuova ha un fienile più grande delle case (disegno diverso dall'originale).
