@@ -483,7 +483,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=46;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=48;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -681,8 +681,9 @@ function setBuild(u,b){u.st='build';u.tgt=b;u.path=[];u.lp=-9}
 const repBase=b=>b.type==='tc'?{wood:200,stone:150}:BT[b.type].cost;
 const repLeft=b=>{const c=repBase(b),f=Math.max(0,1-b.hp/b.maxhp),o={};for(const k in c)o[k]=Math.ceil(c[k]*.5*f);return o};
 const needRep=b=>b&&!b.dead&&b.built>=1&&b.hp<b.maxhp-.5;
-function setRepair(u,b){u.st='repair';u.tgt=b;u.path=[];u.lp=-9}
-function repairers(b,o,us,n){let L=us&&us.length?us.filter(u=>u.type==='villager'):units.filter(u=>u.ow===o&&u.type==='villager'&&!u.dead&&!(u.st==='repair'&&u.tgt===b)&&u.st!=='build').sort((a,c)=>dEnt(a,b)-dEnt(c,b)).slice(0,n);return L}
+/*RIP2*/function setRepair(u,b){if(u.st!=='repair')u.rj={st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev};u.st='repair';u.tgt=b;u.path=[];u.lp=-9}
+function backToWork(u){const j=u.rj;u.rj=null;if(!j)return false;const w=j.st==='ret'?j.prev:j.st;if(w==='gather'){const r=j.tgt&&!j.tgt.dead&&j.tgt.kind==='r'&&j.tgt.amt>0?j.tgt:j.gk?nearestRes(u.x,u.y,j.gk,14):null;if(r){setGather(u,r);return true}}if(w==='farm'){const f=j.tgt;if(f&&!f.dead&&f.kind==='b'&&f.type==='farm'&&f.built>=1&&(!f.worker||f.worker.dead||f.worker.tgt!==f||f.worker===u)){setFarm(u,f);return true}}return false}
+function repairers(b,o,us,n){const k=u=>dEnt(u,b)-(u.st==='idle'?8:0);let L=us&&us.length?us.filter(u=>u.type==='villager'):n<=0?[]:units.filter(u=>u.ow===o&&u.type==='villager'&&!u.dead&&!(u.st==='repair'&&u.tgt===b)&&u.st!=='build').sort((a,c)=>k(a)-k(c)).slice(0,n);return L}
 /* spostare: costa un quarto del prezzo, l'edificio torna cantiere a metà e i villici devono rimontarlo */
 const MOVF=.25;
 const movCost=b=>{const c=repBase(b),o={};for(const k in c)o[k]=Math.ceil(c[k]*MOVF);return o};
@@ -730,7 +731,7 @@ function kill(e){{const v=e.kind==='u'?onScr(e.x,e.y):onScr(e.x+e.w/2,e.y+e.h/2)
  if(e.kind==='u'){units.splice(units.indexOf(e),1)}else{blds.splice(blds.indexOf(e),1);for(let j=e.y;j<e.y+e.h;j++)for(let i=e.x;i<e.x+e.w;i++)bAt[j*MW+i]=null}}
 function killRes(r){if(r.rt!=='berry'&&decals.length<600)decals.push({k:'stump',name:r.rt==='tree'?'ceppo--piena':'miniera-esaurita--piena',x:r.x+.5,y:r.y+.5,t:0});r.dead=true;resAt[r.y*MW+r.x]=null;resGone.push(r.y*MW+r.x);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
 function hit(u,e){{const v=onScr(u.x,u.y);if(v)S((u.rng||UT[u.type].range)>2?(players[u.ow].age>=5?'shot':'bow'):'clang',v*(u.ow===ME||e.ow===ME?1:.6))}if((u.rng||UT[u.type].range)>2)proj.push({x0:u.x,y0:u.y,x1:e.kind==='u'?e.x:e.x+e.w/2,y1:e.kind==='u'?e.y:e.y+e.h/2,t:0});dmg(e,atkOf(u),u)}
-function afterBuild(u,b){if(b.type==='wall'){const n=nextWall(u);if(n){setBuild(u,n);return}}if(b.type==='farm'&&(!b.worker||b.worker.dead||b.worker.tgt!==b)){setFarm(u,b);return}
+function afterBuild(u,b){if(u.st==='repair'&&u.rj&&backToWork(u))return;if(b.type==='wall'){const n=nextWall(u);if(n){setBuild(u,n);return}}if(b.type==='farm'&&(!b.worker||b.worker.dead||b.worker.tgt!==b)){setFarm(u,b);return}
  if(b.type==='depot'){let best=null,bd=1e9;for(const rk of['wood','gold','stone']){const r=nearestRes(b.x+1,b.y+1,rk,8);if(r){const d=Math.hypot(r.x-u.x,r.y-u.y);if(d<bd){bd=d;best=r}}}if(best){setGather(u,best);return}}
  u.st='idle';u.tgt=null}
 const enemiesNear=(x,y,o,r)=>units.filter(e=>foe(e.ow,o)&&Math.hypot(e.x-x,e.y-y)<=r);
@@ -776,7 +777,7 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
  case 'repair':{const b=u.tgt;if(!b||b.dead||b.built<1||b.ow!==u.ow){u.st='idle';u.tgt=null;break}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;afterBuild(u,b);break}
   if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){u.path=[];setDir(u,b.x+b.w/2-u.x,b.y+b.h/2-u.y);const bt=BT[b.type].time/(p.fx.build||1),dh=Math.min(b.maxhp-b.hp,b.maxhp*dt/bt),c=repBase(b),fr=dh/b.maxhp*.5,pc={};for(const k in c)pc[k]=c[k]*fr;
-   if(!afford(p,pc)){if(isHum(u.ow)&&now-(p.rw||-99)>6){p.rw=now;say(u.ow,'Risorse insufficienti per riparare')}u.st='idle';u.tgt=null;break}
+   if(!afford(p,pc)){if(isHum(u.ow)&&now-(p.rw||-99)>6){p.rw=now;say(u.ow,'Risorse insufficienti per riparare')}if(!backToWork(u)){u.st='idle';u.tgt=null}break}
    pay(p,pc);b.hp+=dh;u.work=true;if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;if(isHum(u.ow))say(u.ow,BT[b.type].name+' riparata');afterBuild(u,b)}}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
  case 'attack':{const e=u.tgt;if(!e||e.dead||!visTo(e,u.ow)){u.tgt=null;u.st='idle';u.sc=0;break}
@@ -1181,7 +1182,7 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
    if(t==='hero'&&(units.some(u=>u.ow===o&&u.type==='hero')||blds.some(x=>x.ow===o&&x.queue.some(q=>q.type==='hero'))))return;
    if(t==='hero'&&!p.ai&&!heroDefFor(o))return 'Gli eroi si usano dopo 10 vittorie';if(t==='hero'&&p.heroCd>now)return 'Eroe non ancora disponibile';if(d.age>p.age)return 'Serve: '+EP[d.age-1].n;if(!afford(p,d.cost))return 'Risorse insufficienti: '+costStr(d.cost);if(e.queue.length>=5)return 'Coda piena';pay(p,d.cost);e.queue.push({type:t,t:0});return}
  case 'age':{const e=ob,ac=AGEC[p.age];if(!e||e.type!=='tc'||e.built<1||!ac||e.queue.some(q=>q.type==='age'))return;if(!afford(p,ac.cost))return 'Risorse insufficienti: '+costStr(ac.cost);pay(p,ac.cost);e.queue.push({type:'age',t:0,c:ac.cost,tm:ac.time});return}
- case 'repair':{const e=ob;if(!needRep(e))return;const L=repairers(e,o,us,2);if(!L.length)return 'Nessun villico disponibile';for(const u of L)setRepair(u,e);return}
+ case 'repair':{const e=ob;if(!needRep(e))return;const busy=units.filter(u=>u.ow===o&&!u.dead&&u.st==='repair'&&u.tgt===e).length;if(!us.length&&busy>=2)return 'Già 2 villici la stanno riparando';const L=repairers(e,o,us,2-busy);if(!L.length)return 'Nessun villico disponibile';for(const u of L)setRepair(u,e);return}
  case 'moveb':{const e=ob;if(!e||e.built<1||e.type==='tc')return;if(e.queue.length)return 'Prima svuota la coda';if(!validMove(e,cmd.x,cmd.y,o))return 'Qui non si può spostare';const c=movCost(e);if(!afford(p,c))return 'Risorse insufficienti: '+costStr(c);
    pay(p,c);moveB(e,cmd.x,cmd.y);let L=us.filter(u=>u.type==='villager');if(!L.length)L=units.filter(u=>u.ow===o&&u.type==='villager'&&u.st!=='build').sort((a,b)=>dEnt(a,e)-dEnt(b,e)).slice(0,2);for(const u of L)setBuild(u,e);return}
  case 'unq':{const e=ob;if(!e)return;const q=e.queue.pop();if(q)pay(p,q.type==='age'?q.c:UT[q.type].cost,-1);return}
