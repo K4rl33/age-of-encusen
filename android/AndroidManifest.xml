@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.encusen.game" android:versionCode="16" android:versionName="1.7.2">
- <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.encusen.game" android:versionCode="17" android:versionName="1.8">
+ <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36"/>
  <uses-permission android:name="android.permission.INTERNET"/>
- <application android:label="Encusen" android:icon="@drawable/icon" android:hardwareAccelerated="true" android:allowBackup="true" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
-  <activity android:name=".MainActivity" android:label="Encusen" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout" android:screenOrientation="sensor" android:launchMode="singleTask" android:exported="true">
+ <application android:label="Encusen" android:icon="@drawable/icon" android:hardwareAccelerated="true" android:allowBackup="true" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="true" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+  <activity android:name="it.encusen.game.MainActivity" android:label="Encusen" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout|density|uiMode" android:screenOrientation="sensor" android:launchMode="singleTask" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
  </application>

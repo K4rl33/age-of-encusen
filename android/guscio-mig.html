@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body style="background:#0b0907"><script>
+/* Guscio: copia i dati della vecchia app (indirizzo file://) e li passa all'app, che li rimette sul sito. */
+var d={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k)}}catch(e){}
+EncusenApp.mig(JSON.stringify(d));
+</script>

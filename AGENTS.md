@@ -66,7 +66,8 @@ Aggiorna questa sezione quando cambi una build.
 - `online.js` (solo alpha per ora): profilo online Supabase (`window.ONL`).
 - `peerjs.min.js`: multiplayer peer-to-peer.
 - `server/schema*.sql`: tabelle e funzioni Supabase, da applicare in ordine dall'editor SQL. Il gioco non scrive mai nelle tabelle: chiama solo funzioni RPC.
-- `android/`: wrapper Android (WebView + ponte JS `EncusenApp.openUrl/share/version`).
+- `android/`: app Android "guscio" (dalla 1.8): WebView che carica il gioco dal sito con copia offline e file interni di riserva; ponte JS `EncusenApp.openUrl/share/version/guscio`. Si compila con `tools/build-play.sh` (target API 36, APK + AAB per il Play Store). Le correzioni al gioco vanno solo sul sito: serve un nuovo APK/AAB solo per cambi all'app Android stessa.
+- `privacy/`: informativa privacy (link nella scheda del Play Store). Se cambiano i dati che il gioco manda (es. `STAT`, account), aggiornala.
 - `gioca/`: pagina con link unico che riconosce il dispositivo.
 - `statistiche/`: numeri anonimi di giocatori e partite (Supabase `stat_summary`, chiave di Carlo nel link `#k=`). Il gioco li manda con `STAT(evento,info)` (funzione dopo `APP_VERSION`); tieni le chiamate quando modifichi `start`, `showEnd` o l'avvio del multiplayer.
 - `tools/`: `build-apk.sh` (compila e firma l'APK), `prep_*.py` (preparazione grafica), `patch_*.py` (modifiche ripetibili a `index.html`, es. `patch_online.py <cartella> <build> [cache]`).

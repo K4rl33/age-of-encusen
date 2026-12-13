@@ -1,22 +1,57 @@
 package it.encusen.game;
-import android.app.Activity;import android.content.Intent;import android.net.Uri;import android.webkit.JavascriptInterface;import android.os.Build;import android.os.Bundle;import android.view.View;import android.view.WindowManager;import android.webkit.WebChromeClient;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;
+import android.app.Activity;import android.content.Intent;import android.content.SharedPreferences;import android.net.Uri;import android.os.Build;import android.os.Bundle;import android.view.View;import android.view.WindowManager;import android.webkit.JavascriptInterface;import android.webkit.ValueCallback;import android.webkit.WebChromeClient;import android.webkit.WebResourceError;import android.webkit.WebResourceRequest;import android.webkit.WebResourceResponse;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;
+import java.io.ByteArrayInputStream;import java.io.File;import java.io.FileInputStream;import java.io.FileOutputStream;import java.io.InputStream;import java.util.HashMap;
+/* Guscio: il gioco si carica dal sito (si aggiorna da solo e il service worker lo tiene per giocare offline).
+   Se il sito non risponde e non c'e' ancora una copia, usa i file dentro l'APK, sempre allo stesso indirizzo
+   (cosi' salvataggi e profilo restano gli stessi). Al primo avvio copia i dati della vecchia app (file://). */
 public class MainActivity extends Activity{
- private WebView w;
+ private WebView w;private SharedPreferences sp;private String SITE,PATH;private volatile boolean off=false;
  @Override protected void onCreate(Bundle b){super.onCreate(b);
+  String ch=getPackageName().endsWith(".alpha")?"alpha/":getPackageName().endsWith(".beta")?"beta/":"";
+  SITE="https://k4rl33.github.io/age-of-encusen/"+ch;PATH=Uri.parse(SITE).getPath();
+  sp=getSharedPreferences("guscio",MODE_PRIVATE);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_FULLSCREEN);
-  w=new WebView(this);WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowFileAccessFromFileURLs(true);s.setMediaPlaybackRequiresUserGesture(false);s.setSupportZoom(false);s.setBuiltInZoomControls(false);
-  w.addJavascriptInterface(new Bridge(),"EncusenApp");w.setWebChromeClient(new WebChromeClient());w.setWebViewClient(new WebViewClient());w.setBackgroundColor(0xFF0B0907);
+  w=new WebView(this);WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setMediaPlaybackRequiresUserGesture(false);s.setSupportZoom(false);s.setBuiltInZoomControls(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
+  w.addJavascriptInterface(new Bridge(),"EncusenApp");w.setWebChromeClient(new WebChromeClient());w.setWebViewClient(new C());w.setBackgroundColor(0xFF0B0907);
   setContentView(w);hide();
-  if(b!=null)w.restoreState(b);else w.loadUrl("file:///android_asset/index.html");}
+  if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,new android.window.OnBackInvokedCallback(){public void onBackInvoked(){moveTaskToBack(true);}});
+  if(b!=null&&sp.getBoolean("imp",false))w.restoreState(b);else go();}
+ private File migF(){return new File(getFilesDir(),"vecchia-app.json");}
+ /* 1) legge i dati della vecchia app  2) li importa sul sito  3) apre il gioco */
+ private void go(){if(!sp.getBoolean("mig",false))w.loadUrl("file:///android_asset/guscio-mig.html");else if(!sp.getBoolean("imp",false))w.loadUrl(SITE+"guscio-imp.html");else w.loadUrl(SITE);}
  private void hide(){if(Build.VERSION.SDK_INT>=19)getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);}
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)hide();}
  @Override protected void onSaveInstanceState(Bundle o){super.onSaveInstanceState(o);w.saveState(o);}
  @Override protected void onPause(){super.onPause();w.onPause();}
  @Override protected void onResume(){super.onResume();w.onResume();}
  @Override public void onBackPressed(){moveTaskToBack(true);}
+ private static String mime(String p){p=p.toLowerCase();if(p.endsWith(".html"))return "text/html";if(p.endsWith(".js"))return "application/javascript";if(p.endsWith(".json"))return "application/json";if(p.endsWith(".webp"))return "image/webp";if(p.endsWith(".png"))return "image/png";if(p.endsWith(".jpg")||p.endsWith(".jpeg"))return "image/jpeg";if(p.endsWith(".mp4"))return "video/mp4";if(p.endsWith(".mp3"))return "audio/mpeg";if(p.endsWith(".ogg"))return "audio/ogg";if(p.endsWith(".css"))return "text/css";if(p.endsWith(".svg"))return "image/svg+xml";return "application/octet-stream";}
+ private static WebResourceResponse resp(String m,int code,InputStream in){HashMap<String,String> h=new HashMap<String,String>();h.put("Cache-Control","no-store");h.put("Access-Control-Allow-Origin","*");return new WebResourceResponse(m,m.startsWith("text")||m.contains("javascript")||m.contains("json")?"utf-8":null,code,code==200?"OK":"Not Found",h,in);}
+ private void offline(){if(off)return;off=true;runOnUiThread(new Runnable(){public void run(){w.stopLoading();w.loadUrl(SITE);}});}
+ class C extends WebViewClient{
+  @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+   Uri u=r.getUrl();String p=u.getPath();if(!"https".equals(u.getScheme())||!"k4rl33.github.io".equals(u.getHost())||p==null||!p.startsWith(PATH))return null;
+   p=p.substring(PATH.length());
+   if(p.equals("guscio-imp.html"))return resp("text/html",200,new ByteArrayInputStream("<!doctype html><meta charset=utf-8><body style=background:#0b0907></body>".getBytes()));
+   if(!off)return null;
+   if(p.length()==0||p.endsWith("/"))p+="index.html";
+   if(p.equals("sw.js")||p.endsWith("version.json"))return resp("text/plain",404,new ByteArrayInputStream(new byte[0]));
+   try{return resp(mime(p),200,getAssets().open(p));}catch(Exception e){return resp("text/plain",404,new ByteArrayInputStream(new byte[0]));}}
+  @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()&&r.getUrl().toString().startsWith(SITE))offline();}
+  @Override public void onReceivedHttpError(WebView v,WebResourceRequest r,WebResourceResponse e){if(r.isForMainFrame()&&r.getUrl().toString().startsWith(SITE)&&e.getStatusCode()>=400)offline();}
+  @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){String u=r.getUrl().toString();if(u.startsWith(SITE)||u.startsWith("file:///android_asset/"))return false;
+   try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}return true;}
+  @Override public void onPageFinished(final WebView v,String url){
+   if(!url.equals(SITE+"guscio-imp.html"))return;
+   String j="{}";File f=migF();try{if(f.exists()){FileInputStream in=new FileInputStream(f);byte[] d=new byte[(int)f.length()];int o=0,n;while(o<d.length&&(n=in.read(d,o,d.length-o))>0)o+=n;in.close();j=new String(d,"UTF-8");}}catch(Exception e){}
+   v.evaluateJavascript("(function(d){var n=0;try{for(var k in d){if(localStorage.getItem(k)===null){localStorage.setItem(k,d[k]);n++}}}catch(e){}return n})("+j+")",new ValueCallback<String>(){public void onReceiveValue(String n){sp.edit().putBoolean("imp",true).apply();migF().delete();v.loadUrl(SITE);}});}
+ }
  public class Bridge{
-  @JavascriptInterface public void openUrl(final String u){runOnUiThread(new Runnable(){public void run(){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception e){}}});}
-  @JavascriptInterface public void share(final String t){runOnUiThread(new Runnable(){public void run(){try{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(Intent.EXTRA_TEXT,t);startActivity(Intent.createChooser(i,"Condividi eroe"));}catch(Exception e){}}});}
+  @JavascriptInterface public void mig(String j){try{FileOutputStream o=new FileOutputStream(migF());o.write((j==null||j.length()==0?"{}":j).getBytes("UTF-8"));o.close();}catch(Exception e){}sp.edit().putBoolean("mig",true).apply();runOnUiThread(new Runnable(){public void run(){go();}});}
+  /* l'avviso "nuova versione" del sito voleva scaricare l'APK: ora basta ricaricare la pagina dal sito */
+  @JavascriptInterface public void openUrl(final String u){runOnUiThread(new Runnable(){public void run(){if(u!=null&&u.toLowerCase().endsWith(".apk")){w.clearCache(false);w.loadUrl(SITE);return;}try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception e){}}});}
+  @JavascriptInterface public void share(final String t){runOnUiThread(new Runnable(){public void run(){try{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(Intent.EXTRA_TEXT,t);startActivity(Intent.createChooser(i,"Condividi"));}catch(Exception e){}}});}
   @JavascriptInterface public String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
+  @JavascriptInterface public String guscio(){return "1";}
  }
 }
