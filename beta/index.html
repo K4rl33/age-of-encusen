@@ -1182,7 +1182,7 @@ function updVis(){for(let k=0;k<N;k++)if(vis[k]===2)vis[k]=1;const mark=(x,y,r)=
 let last=0,tVis=0,tAi=0,tUi=0,tMini=0;
 /* musica: brano secondo l'epoca (1-2 alpeggio, 3-5 borgo, 6-7 fronte), alpeggio nel menu, silenzio a fine partita; fanfara al cambio d'epoca */
 let sAge=0,sT=0;function sndTick(){if(!window.SND)return;const t=performance.now();if(t-sT<400)return;sT=t;const p=players[ME];
- if(FG.on||document.getElementById('fgFilm')){sAge=0;SND.want(-1);return} /* Forgia: niente musica di sottofondo nella leggenda e nei filmati */
+ if(document.getElementById('fgFilm')){SND.want(-1);return} /* Forgia: niente musica di sottofondo mentre c'è un filmato */
  if(running&&p&&!meDone){const a=p.age;if(sAge&&a>sAge)S('ageup');sAge=a;SND.want(a<=2?0:a<=5?1:2)}
  else if(!$('#menu').hidden){sAge=0;SND.want(0)}else if(!$('#end').hidden||meDone){sAge=0;SND.want(-1)}}
 function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t-last)/1000||0);last=t;
