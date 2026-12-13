@@ -1,7 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 12/12/2026: stabile 1.6.2 · beta 1.6.2 build 7 · alpha 1.6.2 build 35.
+Stato al 13/12/2026: stabile 1.6.2 · beta 1.6.2 build 8 · alpha 1.6.2 build 36.
+
+## 2026-12-13
+- Alpha 1.6.2 build 36 (Claude, cache 21) e Beta 1.6.2 build 8 (cache 43): la scheda Eroi mostra solo i gettoni delle sette leggende più un gettone "+" nascosto che apre Crea il tuo eroe; le carte delle leggende sotto sono nascoste e i loro pulsanti (Forgia con gloria, Usa in partita) passano nella scheda della leggenda. Nella scheda della leggenda lo sprite animato dell'eroe prende il posto del lucchetto e il pulsante Vivi la leggenda è più piccolo e centrato. Mandando un abitante a coltivare, la fattoria si illumina come alberi e rocce. Prove Playwright su alpha e beta ok.
 
 ## 2026-12-12
 - Beta 1.6.2 build 7 (Claude, ok di Carlo, cache 42): tutto l'alpha 35 tranne il profilo online Supabase. Grafica di Codex (ombre nei PNG, case più piccole, fattorie più grandi, texture dei menu, luoghi della Forgia corretti), luoghi selezionabili, vie d'accesso libere. Prove Playwright sulla beta ok.

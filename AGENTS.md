@@ -48,10 +48,10 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 - La pagina capisce da sola il canale: `CH` = `'alpha'`, `'beta'` o `''`; `BETA` è vero su alpha e beta.
 - Su alpha e beta `online.js` mostra un cancello finché il server non conferma l'account (funzione `channel_ok`, tabella `access`). È solo un cancello lato client: il sito è pubblico.
 
-### Stato attuale (12/12/2026, da `version.json`)
+### Stato attuale (13/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
-- Beta: **1.6.2 build 7** (`BETA_N=7`), cache sw `encusen-beta-42`: tutto l'alpha 35 tranne il profilo online (`online.js`).
-- Alpha: **1.6.2 build 35** (`BETA_N=35` in `alpha/index.html`), cache sw `encusen-alpha-20`. Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere.
+- Beta: **1.6.2 build 8** (`BETA_N=8`), cache sw `encusen-beta-43`: tutto l'alpha 36 tranne il profilo online (`online.js`).
+- Alpha: **1.6.2 build 36** (`BETA_N=36` in `alpha/index.html`), cache sw `encusen-alpha-21`. Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere. Scheda Eroi: solo i gettoni delle leggende più il gettone "+" (Crea il tuo eroe); le azioni della carta (Forgia con gloria, Usa in partita) sono nella scheda della leggenda.
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 

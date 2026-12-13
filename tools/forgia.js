@@ -169,17 +169,18 @@ const FG=(()=>{
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(()=>{if(!fin)anim()})};
  /* --- menu: bacheca della Forgia e scheda della leggenda --- */
- F.row=()=>{const P=fgP();return MIS.map((m,n)=>{const d=P[n]&&P[n].done,ic=d?'forgiato':m.play?'forgiare':'sigillo';return '<button class="fgm'+(d?' ok':'')+'" data-fg="'+n+'"><span class="fgp"><img src="assets/hr_'+m.st+'.webp" alt="" loading="lazy"><img class="fgi" src="'+A+'interfaccia/'+ic+'.png" alt=""></span><b>'+HERO[n].n+'</b><i>'+CIVS[n].name+'</i></button>'}).join('')};
+ F.row=()=>{const P=fgP();return MIS.map((m,n)=>{const d=P[n]&&P[n].done,ic=d?'forgiato':m.play?'forgiare':'sigillo';return '<button class="fgm'+(d?' ok':'')+'" data-fg="'+n+'"><span class="fgp"><img src="assets/hr_'+m.st+'.webp" alt="" loading="lazy"><img class="fgi" src="'+A+'interfaccia/'+ic+'.png" alt=""></span><b>'+HERO[n].n+'</b><i>'+CIVS[n].name+'</i></button>'}).join('')+(BETA?'<button class="fgm fgnew" data-mk="1"><span class="fgp"><img src="assets/hr_fabbro.webp" alt="" loading="lazy"><em>+</em></span><b>Il tuo eroe</b><i>Crea</i></button>':'')};
  let fgAn=0;
  function closeCard(){const b=document.getElementById('fgBox');if(b)b.hidden=true;cancelAnimationFrame(fgAn);fgAn=0}
  F.open=(n,reveal)=>{const m=MIS[n],h=HERO[n],P=fgP()[n],u=F.unl(n);let b=document.getElementById('fgBox');
   if(!b){document.body.insertAdjacentHTML('beforeend','<div id="fgBox" hidden><div class="fgo"></div></div>');b=$('#fgBox');b.onclick=e=>{if(e.target===b)closeCard()}}
   const st=m.play?m.steps.map(q=>'<li class="'+(P&&P.done?'ok':'')+'"><img src="'+A+'interfaccia/'+(P&&P.done?'completato':'aperto')+'.png" alt="">'+q.t+'</li>').join(''):'';
-  b.querySelector('.fgo').innerHTML='<button class="fgX" aria-label="Chiudi">✕</button><div class="fgc"><div class="fgcl"><img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgspr'+(reveal?' rv':'')+'">'+(u?'<canvas width="200" height="150"></canvas>':'<img class="fgsig" src="'+A+'interfaccia/sigillo.png" alt="Sigillo">')+(reveal?'<img class="fgf1" src="'+A+'interfaccia/forgiare.png" alt=""><img class="fgf2" src="'+A+'interfaccia/forgiato.png" alt=""><i class="fgsp"></i>':'')+'</div></div>'
+  b.querySelector('.fgo').innerHTML='<button class="fgX" aria-label="Chiudi">✕</button><div class="fgc"><div class="fgcl"><img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgspr'+(reveal?' rv':'')+'">'+'<canvas width="200" height="150"></canvas>'+(reveal?'<img class="fgf1" src="'+A+'interfaccia/forgiare.png" alt=""><img class="fgf2" src="'+A+'interfaccia/forgiato.png" alt=""><i class="fgsp"></i>':'')+'</div></div>'
    +'<div class="fgx"><span class="fgk">'+CIVS[n].name+' · '+h.t+'</span><h1>'+h.n+'</h1><p class="lore">'+h.lore+'</p><p><b>La leggenda:</b> '+m.seq+'</p>'+(st?'<ol class="fgl">'+st+'</ol>':'')
    +(P&&P.done?'<p class="help">Leggenda compiuta'+(P.best<1e9?' · miglior tempo '+fmtT(P.best):'')+(P.runs>1?' · giocata '+P.runs+' volte':'')+'. Rigiocarla non dà altri premi'+(PROF.cards[n]?'':', ma ti ridà la carta persa')+'.</p>':m.play?'<p class="help">Vincendo la missione ottieni la carta dell\'eroe. Per usarlo in partita servono comunque 10 vittorie.</p>':'')
-   +'<div class="row">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il filmato</button>':'')+'</div></div></div>';
+   +'<div class="fgact"></div><div class="row">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il filmato</button>':'')+'</div></div></div>';
   b.hidden=false;b.querySelector('.fgo').scrollTop=0;
+  {const cs=[...document.querySelectorAll('#cards>.hc:not(#mkCard)')],c=cs[n],a=b.querySelector('.fgact');if(c&&a)for(const x of c.querySelectorAll('.act>*:not([data-fg])')){if(x.tagName!=='BUTTON'&&!/^(In uso|Si usa)/.test(x.textContent))continue;const y=x.cloneNode(true);if(y.tagName==='BUTTON'){y.removeAttribute('data-f');y.removeAttribute('data-use');y.onclick=()=>{x.click();setTimeout(()=>F.open(n),60)}}a.append(y)}}
   b.querySelector('.fgX').onclick=closeCard;const pb=b.querySelector('[data-fgp]');if(pb)pb.onclick=()=>F.start(n);const vb=b.querySelector('[data-fgv]');if(vb)vb.onclick=()=>F.film(n,null);
   if(reveal)setTimeout(()=>S('clang'),500),setTimeout(()=>S('ageup'),1500);
   const cv2=b.querySelector('.fgspr canvas');cancelAnimationFrame(fgAn);if(cv2){const t0=performance.now(),sp=m.st;hzImg('h_'+sp+'_i');hzImg('h_'+sp);
@@ -188,7 +189,7 @@ const FG=(()=>{
     const f=ph?Math.floor(t*8)%4:Math.floor(t*4.5)%6;g.imageSmoothingQuality='high';g.drawImage(im,f*112,0,112,96,100-112*.85,150-96*1.7,112*1.7,96*1.7)};fgAn=requestAnimationFrame(fr)}};
  /* nella scheda completa delle leggende: sigillo al posto dello sprite finché la leggenda non è vinta */
  F.seal=(c,n)=>{const box=document.createElement('div');box.className='hzs b fgseal';box.innerHTML='<img src="'+A+'interfaccia/sigillo.png" alt="Sigillo"><div><b>Eroe sigillato</b><span>Vivi la leggenda per vederlo e ottenerne la carta.</span></div>';c.append(box)};
- document.addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(!b)return;e.stopPropagation();const z=document.getElementById('hz');if(z&&!z.hidden&&b.closest('#hz')){z.hidden=true}F.open(+b.dataset.fg)},true);
+ document.addEventListener('click',e=>{const mk=e.target.closest('[data-mk]');if(mk){e.stopPropagation();openMk();return}const b=e.target.closest('[data-fg]');if(!b)return;e.stopPropagation();const z=document.getElementById('hz');if(z&&!z.hidden&&b.closest('#hz')){z.hidden=true}F.open(+b.dataset.fg)},true);
  F.dbg={reach:()=>F.reach(),st:()=>ST,pr:()=>PR,win:()=>{ST.won=now},lose};
  return F})();
 {const st=document.createElement('style');st.textContent=`
@@ -223,6 +224,10 @@ const FG=(()=>{
 .fgp .fgi{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;border:0;border-radius:0;object-fit:contain}
 .fgm:not(.ok) .fgp img:first-child{filter:sepia(.5) brightness(.75)}
 .fgseal{display:flex;gap:10px;align-items:center;padding:6px 0}.fgseal img{width:84px;height:84px;object-fit:contain;flex:none}.fgseal b{display:block;color:#ffd76a}.fgseal span{display:block;font-size:12px;margin-bottom:4px}
+#tabCards #cards{display:none}
+.fgnew .fgp img{filter:brightness(0) opacity(.55)!important}.fgnew .fgp em{position:absolute;inset:0;display:grid;place-items:center;font:700 34px/1 Georgia,serif;color:#ffe9b0;text-shadow:0 2px 4px #3a2410;font-style:normal}
+.fgx .row{justify-content:center}.fgx .row .go{font-size:15px;min-height:40px;padding:4px 22px;width:auto;flex:0 0 auto}
+.fgact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:6px}.fgact .tag{font-size:12px}
 #fgFilm{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;overflow:hidden}
 #fgFilm .fgv,#fgFilm video{width:100%;height:100%;object-fit:contain}#fgFilm .fgv{position:absolute;inset:0}
 #fgFilm .fgbg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(24px) brightness(.35)}
@@ -237,5 +242,5 @@ const FG=(()=>{
 @media (max-height:500px){#fgOv .fgo,#fgBox .fgo{max-height:96%;border-width:18px;border-image-width:22px}.fgx h1{font-size:18px}.fgx p{font-size:13px}.fgs,.fgcl{width:min(190px,30vw)}.fgspr{height:110px}.fgspr canvas{width:147px;height:110px}}
 @media (orientation:portrait){#fgOv .fgo,.fgc{flex-direction:column;align-items:center}.fgcl{width:min(260px,80vw)}.fgs{width:min(260px,80vw)}#fgHud{width:min(230px,60vw)}}
 `;document.head.append(st)}
-$('#winsTxt').insertAdjacentHTML('afterend','<div class="fgval"><img src="'+'assets/forgia/storie/valle.png" alt="" loading="lazy"><b>La Forgia delle Leggende</b></div><p class="help" style="margin:0">Vivi la leggenda di ogni paese con un tuo abitante: vincendo ottieni la carta dell\'eroe.</p><div class="fgrow" id="fgRow"></div>');
+$('#winsTxt').insertAdjacentHTML('afterend','<div class="fgval"><img src="'+'assets/forgia/storie/valle.png" alt="" loading="lazy"><b>La Forgia delle Leggende</b></div><p class="help" style="margin:0">Vivi la leggenda di ogni paese con un tuo abitante: vincendo ottieni la carta dell\'eroe.</p><div class="fgrow" id="fgRow"></div>');{const h=$('#cards').previousElementSibling;if(h&&h.tagName==='H2')h.hidden=true}
 /* FORGIA fine */
