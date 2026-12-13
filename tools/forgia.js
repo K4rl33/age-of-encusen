@@ -196,7 +196,7 @@ const FG=(()=>{
   const cv2=b.querySelector('.fgspr canvas');cancelAnimationFrame(fgAn);if(cv2){const t0=performance.now(),sp=m.st;hzImg('h_'+sp+'_i');hzImg('h_'+sp);
    const fr=tm=>{if(b.hidden||!cv2.isConnected)return;fgAn=requestAnimationFrame(fr);const g=cv2.getContext('2d');g.clearRect(0,0,200,150);const t=(tm-t0)/1000;if(reveal&&t<2.2)return;
     g.globalAlpha=reveal?Math.min(1,(t-2.2)/.6):1;g.fillStyle='#0006';g.beginPath();g.ellipse(100,134,34,10,0,0,7);g.fill();const ph=Math.floor(t/4)%2,im=hzImg(ph?'h_'+sp:'h_'+sp+'_i');if(!im)return;
-    const f=ph?Math.floor(t*8)%4:Math.floor(t*4.5)%6;g.imageSmoothingQuality='high';g.drawImage(im,f*112,0,112,96,100-112*.85,150-96*1.7,112*1.7,96*1.7)};fgAn=requestAnimationFrame(fr)}};
+    const f=ph?Math.floor(t*8)%4:Math.floor(t*4.5)%6;g.imageSmoothingQuality='high';g.drawImage(im,f*112,0,112,96,100-112*.85,136-(ph?84:78.5)*1.7,112*1.7,96*1.7)/* piedi sull'ombra (Carlo): si abbassa l'eroe, non l'ombra */};fgAn=requestAnimationFrame(fr)}};
  /* nella scheda completa delle leggende: sigillo al posto dello sprite finché la leggenda non è vinta */
  F.seal=(c,n)=>{const box=document.createElement('div');box.className='hzs b fgseal';box.innerHTML='<img src="'+A+'interfaccia/sigillo.png" alt="Sigillo"><div><b>Eroe sigillato</b><span>Vivi la leggenda per vederlo e ottenerne la carta.</span></div>';c.append(box)};
  document.addEventListener('click',e=>{const mk=e.target.closest('[data-mk]');if(mk){e.stopPropagation();openMk();return}const b=e.target.closest('[data-fg]');if(!b)return;e.stopPropagation();const z=document.getElementById('hz');if(z&&!z.hidden&&b.closest('#hz')){z.hidden=true}F.open(+b.dataset.fg)},true);
