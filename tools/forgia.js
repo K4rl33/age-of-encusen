@@ -179,7 +179,7 @@ const FG=(()=>{
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(()=>{if(!fin)anim()})};
  /* --- menu: bacheca della Forgia e scheda della leggenda --- */
- F.row=()=>{const P=fgP();return MIS.map((m,n)=>{const d=P[n]&&P[n].done,ic=d?'forgiato':m.play?'forgiare':'sigillo';return '<button class="fgm'+(d?' ok':'')+'" data-fg="'+n+'"><span class="fgp"><img src="assets/hr_'+m.st+'.webp" alt="" loading="lazy"><img class="fgi" src="'+A+'interfaccia/'+ic+'.png" alt=""></span><b>'+HERO[n].n+'</b><i>'+CIVS[n].name+'</i></button>'}).join('')+(BETA?'<button class="fgm fgnew" data-mk="1"><span class="fgp"><img src="assets/hr_fabbro.webp" alt="" loading="lazy"><em>+</em></span><b>Il tuo eroe</b><i>Crea</i></button>':'')};
+ F.row=()=>{const P=fgP();return MIS.map((m,n)=>{const d=P[n]&&P[n].done,ic=d?'forgiato':m.play?'forgiare':'sigillo';return '<button class="fgm'+(d?' ok':'')+'" data-fg="'+n+'"><span class="fgp"><img src="assets/hr_'+m.st+'.webp" alt="" loading="lazy"><img class="fgi" src="'+A+'interfaccia/'+ic+'.png" alt=""></span><b>'+HERO[n].n+'</b><i>'+CIVS[n].name+'</i></button>'}).join('')+(BETA?'<button class="fgm fgnew" data-mk="1" style="opacity:.7"><span class="fgp"><img src="assets/hr_fabbro.webp" alt="" loading="lazy"><em>+</em></span><b>Il tuo eroe</b><i>In arrivo</i></button>':'')};
  let fgAn=0;
  function closeCard(){const b=document.getElementById('fgBox');if(b)b.hidden=true;cancelAnimationFrame(fgAn);fgAn=0}
  F.open=(n,reveal)=>{const m=MIS[n],h=HERO[n],P=fgP()[n],u=F.unl(n);let b=document.getElementById('fgBox');
