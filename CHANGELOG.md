@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 13/12/2026: stabile 1.6.2 · beta 1.6.2 build 10 · alpha 1.6.2 build 38.
+Stato al 13/12/2026: stabile 1.6.2 · beta 1.6.2 build 11 · alpha 1.6.2 build 39.
 
 ## 2026-12-13
+- Alpha 1.6.2 build 39 (Claude, cache 24) e Beta 1.6.2 build 11 (cache 46): statistiche anonime. Il gioco manda a Supabase (`stat_log`, `server/schema4.sql`) avvio, partita iniziata (pc/amici/forgia) e finita (vittoria/sconfitta), con canale, versione e piattaforma (apk/android/iphone/pc) e un codice casuale per dispositivo (`enc-statid`), niente dati personali; se manca la rete gli eventi aspettano in `enc-statq`. Spento con `navigator.webdriver` (prove automatiche) o `?nostat`. Pagina `statistiche/` con i numeri (serve la chiave di Carlo, `stat_summary`). Script `tools/patch_stat.py <index.html>`: da applicare anche alla stabile al prossimo rilascio. Prove Playwright su alpha e beta ok.
 - Documenti (Claude): `docs/CODEX-TERRENO.md`, consegna a Codex per rifare gli edifici con la loro terra attorno, e relativa eccezione nelle Regole grafiche di `AGENTS.md`.
 - Alpha 1.6.2 build 38 (Claude, cache 23) e Beta 1.6.2 build 10 (cache 45): ombra di contatto (stretta e scura) e ombra diffusa (larga e leggera) alla base di edifici (7 epoche) e luoghi della Forgia, perché sembravano staccati dal terreno. Script `tools/prep_contatto.py`. Prove Playwright ok.
 - Alpha 1.6.2 build 37 (Claude, cache 22) e Beta 1.6.2 build 9 (cache 44): controllo di tutte le ombre. Edifici delle 7 epoche e luoghi della Forgia: stessa forma, ombra dal 36% al 45% (sull'erba non si vedeva). Alberi, rocce, ceppi di `res.webp` e `vres.webp`: l'ombra piatta verso destra rifatta verso destra-basso come gli edifici; i cespugli di bacche, che non l'avevano, ora ce l'hanno; caselle da 176×176 a 176×204 e coordinate aggiornate in `index.html`. Unità: ombra del gioco al 45% e spostata verso destra-basso. Script `tools/prep_ombre.py`. Le montagne di `vmont.webp` restano senza ombra. Prove Playwright su alpha e beta ok.

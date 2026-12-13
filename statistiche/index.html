@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Encusen · statistiche</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2418;--mut:#7a6d58;--acc:#8a5a2b;--bar:#b07a3e;--bar2:#5f7f4f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:15px;margin:20px 0 8px;color:var(--acc)}
+.sub{color:var(--mut);font-size:13px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.t{background:var(--card);border:1px solid #e4d9c4;border-radius:10px;padding:10px 12px}.t b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.t span{color:var(--mut);font-size:13px}
+.chart{background:var(--card);border:1px solid #e4d9c4;border-radius:10px;padding:10px 12px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px}.bars div{flex:1;background:var(--bar);border-radius:2px 2px 0 0;min-height:1px;position:relative}
+.bars div.n{background:var(--bar2)}.ax{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid #e4d9c4;border-radius:10px;overflow:hidden}td{padding:6px 10px;border-top:1px solid #efe6d5}td:last-child{text-align:right;font-variant-numeric:tabular-nums}tr:first-child td{border-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+#key{display:none;background:var(--card);padding:14px;border-radius:10px;border:1px solid #e4d9c4;margin-top:14px}input{font:inherit;padding:8px;width:100%;margin:6px 0}button{font:inherit;padding:8px 14px;background:var(--acc);color:#fff;border:0;border-radius:8px}
+.err{color:#a33}.leg{font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+</style></head><body><main>
+<h1>Encusen: Anvil of Heroes · statistiche</h1>
+<div class="sub" id="when">Caricamento…</div>
+<div id="key"><b>Chiave di lettura</b><div class="sub">Serve una volta sola su questo dispositivo.</div><input id="kin" autocomplete="off"><button id="kgo">Apri</button> <span class="err" id="kerr"></span></div>
+<div id="out" hidden>
+<div class="tiles">
+ <div class="t"><b id="tDisp">–</b><span>dispositivi in tutto</span></div>
+ <div class="t"><b id="tOggi">–</b><span>hanno giocato oggi</span></div>
+ <div class="t"><b id="t7">–</b><span>negli ultimi 7 giorni</span></div>
+ <div class="t"><b id="t30">–</b><span>negli ultimi 30 giorni</span></div>
+ <div class="t"><b id="tIni">–</b><span>partite iniziate</span></div>
+ <div class="t"><b id="tFin">–</b><span>partite finite (<span id="tWin">–</span> vinte)</span></div>
+ <div class="t"><b id="tApk">–</b><span>download APK da GitHub</span></div>
+</div>
+<h2>Ultimi 30 giorni: dispositivi attivi ogni giorno</h2>
+<div class="chart"><div class="bars" id="bars"></div><div class="ax"><span id="ax0"></span><span id="ax1"></span></div>
+<div class="leg"><i style="background:var(--bar)"></i>attivi<i style="background:var(--bar2)"></i>giorni con nuovi arrivi (barra verde)</div></div>
+<div class="two">
+ <div><h2>Dove giocano</h2><table id="pl"></table></div>
+ <div><h2>Canale (30 giorni)</h2><table id="ch"></table></div>
+ <div><h2>Versioni (30 giorni)</h2><table id="ver"></table></div>
+ <div><h2>Tipo di partita</h2><table id="tipo"></table></div>
+</div>
+<p class="sub">Contiamo dispositivi, non persone: lo stesso amico su telefono e PC vale 2. Nessun nome o email: ogni dispositivo ha solo un codice casuale. I numeri partono dal 13/12/2026.</p>
+</div>
+</main>
+<script>
+const U='https://utbttuexxugelfqkjfjo.supabase.co/rest/v1/rpc/stat_summary',K='sb_publishable_mP-dP47ggS1FxtHOGzt9kQ_7CkCsKzh',LK='enc-statkey';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PL={apk:'App Android (APK)',android:'Android dal sito',iphone:'iPhone / iPad',pc:'PC'},TI={pc:'Contro il computer',amici:'Con amici',forgia:'Forgia delle Leggende'};
+function tab(id,o,names){const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);$(id).innerHTML=e.length?e.map(([k,v])=>'<tr><td>'+esc((names&&names[k])||k)+'</td><td>'+v+'</td></tr>').join(''):'<tr><td>Ancora nessun dato</td><td></td></tr>'}
+async function apk(){try{const r=await fetch('https://api.github.com/repos/K4rl33/age-of-encusen/releases?per_page=100');const d=await r.json();$('#tApk').textContent=d.reduce((s,x)=>s+x.assets.reduce((t,a)=>t+a.download_count,0),0)}catch(e){$('#tApk').textContent='?'}}
+async function load(){let k=(location.hash.match(/k=([^&]+)/)||[])[1];if(k){localStorage.setItem(LK,decodeURIComponent(k));history.replaceState(null,'',location.pathname)}k=localStorage.getItem(LK);
+ if(!k){$('#key').style.display='block';$('#when').textContent='';return}
+ const r=await fetch(U,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_key:k})});
+ if(!r.ok){localStorage.removeItem(LK);$('#key').style.display='block';$('#kerr').textContent='Chiave non valida';$('#when').textContent='';return}
+ const d=await r.json();$('#out').hidden=false;$('#key').style.display='none';
+ $('#when').textContent='Aggiornato: '+new Date(d.ora).toLocaleString('it-IT');
+ $('#tDisp').textContent=d.dispositivi;$('#tOggi').textContent=d.attivi_oggi;$('#t7').textContent=d.attivi_7;$('#t30').textContent=d.attivi_30;
+ $('#tIni').textContent=d.partite.iniziate;$('#tFin').textContent=d.partite.finite;$('#tWin').textContent=d.partite.vinte;
+ const g=d.giorni||[],mx=Math.max(1,...g.map(x=>x.disp));$('#bars').innerHTML=g.map(x=>'<div class="'+(x.nuovi?'n':'')+'" style="height:'+(x.disp/mx*100)+'%" title="'+x.d+': '+x.disp+' attivi, '+x.nuovi+' nuovi, '+x.iniziate+' partite"></div>').join('');
+ const f=s=>new Date(s).toLocaleDateString('it-IT',{day:'numeric',month:'short'});if(g.length){$('#ax0').textContent=f(g[0].d);$('#ax1').textContent=f(g[g.length-1].d)}
+ tab('#pl',d.piattaforme,PL);tab('#ch',d.canali);tab('#ver',d.versioni);tab('#tipo',d.partite.tipo,TI)}
+$('#kgo').onclick=()=>{localStorage.setItem(LK,$('#kin').value.trim());$('#kerr').textContent='';load()};
+apk();load();
+</script></body></html>

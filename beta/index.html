@@ -480,7 +480,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=10;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=11;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -492,6 +492,18 @@ let sched=[],HL=[];
 const hasTr=(u,t)=>u.hd&&u.hd.tr.includes(t);
 function heroDefFor(ow){const p=players[ow];if(p.ai)return baseDef(p.ci);if(p.hdef!==undefined)return p.hdef;if(!(PROF.wins>=10||PROF.adm))return null;const a=PROF.active[p.ci];if(a&&a!=='base'){const h=PROF.heroes.find(x=>x.id===a);if(h)return customDef(h)}if(PROF.cards[p.ci])return baseDef(p.ci);const h2=PROF.heroes.find(x=>x.civ===p.ci);return h2?customDef(h2):null}
 const APP_VERSION='1.6.2',UPDATE_URL='https://k4rl33.github.io/age-of-encusen/'+(CH?CH+'/':'')+'version.json';
+/* statistiche anonime: codice casuale del dispositivo, nessun dato personale (vedi server/schema4.sql) */
+const STAT=(()=>{const U='https://utbttuexxugelfqkjfjo.supabase.co/rest/v1/rpc/stat_log',K='sb_publishable_mP-dP47ggS1FxtHOGzt9kQ_7CkCsKzh',QK='enc-statq',DK='enc-statid';
+ const off=navigator.webdriver||/[?&]nostat/.test(location.search);let dev='';
+ try{dev=localStorage.getItem(DK)||'';if(!/^[a-z0-9]{8,40}$/.test(dev)){const a=new Uint8Array(12);(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256);dev=Array.from(a,b=>(b%36).toString(36)).join('')+Date.now().toString(36);localStorage.setItem(DK,dev)}}catch(e){dev=''}
+ const ua=navigator.userAgent||'',pl=(window.EncusenApp||location.protocol==='file:')?'apk':/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iphone':/Android/.test(ua)?'android':'pc';
+ const ch=CH||'stabile',ver=APP_VERSION+(CH?'.'+BETA_N:'');
+ const q=()=>{try{const v=JSON.parse(localStorage.getItem(QK));return Array.isArray(v)?v:[]}catch(e){return[]}},sq=v=>{try{localStorage.setItem(QK,JSON.stringify(v.slice(-30)))}catch(e){}};
+ const post=b=>fetch(U,{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0});
+ let busy=false;async function flush(){if(busy)return;busy=true;try{let v=q();while(v.length){await post(v[0]);v=q();v.shift();sq(v)}}catch(e){}busy=false}
+ return function(ev,info){if(off||!dev)return;try{const v=q();v.push({p_dev:dev,p_ev:ev,p_ch:ch,p_ver:ver,p_pl:pl,p_info:info||null});sq(v);flush()}catch(e){}};
+})();
+STAT('avvio',(matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone||window.EncusenApp||location.protocol==='file:'?'installata':'browser');
 if(PROF.glory==null)PROF.glory=PROF.wins;PROF=Object.assign({heroes:[],active:{},xp:0,lvl:1,streak:0,loss:{},day:'',mis:[],chest:false,bonusDay:'',supply:null},PROF);
 {const ok=(Array.isArray(PROF.heroes)?PROF.heroes:[]).map(h=>cleanHero(h,true)).filter(Boolean);const ids=new Set(ok.map(h=>h.id));const fix=ok.length!==(PROF.heroes||[]).length;PROF.heroes=ok;if(!PROF.active||typeof PROF.active!=='object')PROF.active={};for(const k in PROF.active)if(PROF.active[k]!=='base'&&!ids.has(PROF.active[k]))delete PROF.active[k];if(fix)try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}}
 const MPOOL=[{id:'win',d:'Vinci una partita',g:1},{id:'wood',d:'Raccogli 800 legno',g:800},{id:'food',d:'Raccogli 800 cibo',g:800},{id:'gold',d:'Raccogli 300 oro',g:300},{id:'stone',d:'Raccogli 200 pietra',g:200},{id:'kills',d:'Sconfiggi 15 nemici',g:15},{id:'bk',d:'Distruggi 3 edifici nemici',g:3},{id:'age',d:"Raggiungi l'Età del Ferro",g:1},{id:'vill',d:'Addestra 10 villici',g:10},{id:'abil',d:"Usa 3 volte il potere dell'eroe",g:3,card:1}];
@@ -1127,7 +1139,7 @@ function checkWin(){if(FG.on){FG.check();return}for(const p of players){const al
  const done=o=>!players[o].alive||!players.some(p=>p.alive&&foe(p.id,o));
  if(!meDone&&done(ME)){meDone=true;showEnd()}
  if(players.every(p=>p.ai||done(p.id))){if(!over&&NET.role==='host')netSnapAll();over=true;running=false}}
-function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
+function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');STAT('fine',win?'vittoria':'sconfitta');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter forgiare la prima carta eroe.':av>=10?'Puoi forgiare una carta eroe!':'Ti mancano '+(10-av)+' gloria per la prossima carta eroe.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';$('#endL').innerHTML=profHTML()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
 function setupMatch(cfg){FG.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
@@ -1158,7 +1170,7 @@ function tipTick(){if(!TIPS||over||now-tipLast<14)return;const p=players[ME];if(
 function finishStart(){tipDone={};tipLast=-99;$('#tip').hidden=true;$('#bSpd').hidden=NET.role!=='local';if(NET.role!=='local'){speed=1;$('#bSpd').textContent='x1'}
  resize();Z=innerWidth<700?.8:.8;matchStart=0;updVis();centerOn(players[ME].civ.cx+.5,players[ME].civ.cy+1.5);running=true;updTop();resize();renderPanel(true);
  if(!TIPS)toast('Tocca un villico e poi un albero o un cespuglio per iniziare')}
-function start(ci,fo,dk,mode,ag){const seed=(Math.random()*9999)|0,mapk='vc';
+function start(ci,fo,dk,mode,ag){STAT('inizio','pc');const seed=(Math.random()*9999)|0,mapk='vc';
  setupMatch({seed,mapk,dk,ag:ag||'equilibrata',civs:[ci,...fo],ai:[false,...fo.map(()=>true)],teams:[0,...fo.map((f,n)=>mode==='coal'?1:n+1)],me:0});spawnStart();
  {const p=players[ME];applyBonus(p,profBonus(true));
   if((PROF.loss[dk]||0)>=2){for(const k in p.res)p.res[k]+=100;players.forEach(a=>{if(a.id)a.gm*=.9});setTimeout(()=>toast('Aiuto della valle: +100 di ogni risorsa e avversari un po\' più lenti'),2800)}}
@@ -1289,7 +1301,7 @@ function hostStart(){NET.lob=(NET.lob||[]).filter(x=>!x.gone&&x.open&&x.info);co
  fixPcs();const P=NET.pcs,dk=$('#diff').value,tms=[NET.htm||1,...G.map(c=>c.tm||1),...P.map(q=>q.tm)];
  if(new Set(tms).size<2){mpStatus('Siete tutti nella stessa squadra: tocca «Squadra» e metti almeno un giocatore o un computer in un\'altra.');return}
  const cfg={seed:(Math.random()*9999)|0,mapk:'vc',dk,ag:$('#agg').value,civs:[...hc,...P.map(q=>q.civ)],ai:[...hc.map(()=>false),...P.map(()=>true)],teams:tms,dks:[...hc.map(()=>''),...P.map(q=>q.dk)]};
- NET.cfg=cfg;NET.started=true;setupMatch({...cfg,me:0});
+ NET.cfg=cfg;NET.started=true;setupMatch({...cfg,me:0});STAT('inizio','amici');
  G.forEach((c,n)=>{const gp=players[n+1],g=c.info;gp.remote=true;gp.tok=g.tok;gp.hdef=heroFromMsg(g.hero,g.civ);gp.hmsg=g.hero||null});spawnStart();applyBonus(players[0],profBonus(true));G.forEach((c,n)=>applyBonus(players[n+1],c.info.bonus));
  NET.conns={};G.forEach((c,n)=>{c.o=n+1;NET.conns[n+1]=c;c.rgi=0;c.notes=[]});NET.lob=[];$('#mpBox').hidden=true;$('#menu').hidden=true;finishStart();
  G.forEach(c=>{csend(c,{t:'start',cfg,me:c.o});csend(c,netSnap(c,true))})}
@@ -1315,7 +1327,7 @@ function guestMsg(m){
  if(m.t==='no'){mpStatus(m.m);$('#mpGo').disabled=false;const c=NET.conn;NET.conn=null;if(c){c.gone=true;try{c.close()}catch(e){}}if(players.length&&!over&&!$('#mpLost').hidden){$('#mpLT').textContent=m.m;$('#mpL1').hidden=true}return}
  if(m.t==='wait'){mpStatus('Collegato! Aspetto che chi ha creato la partita tocchi Inizia.');return}
  if(m.t==='room'){if(!Array.isArray(m.L))return;const L=m.L.filter(r=>r&&isI(r.civ,0,CIVS.length-1)).slice(0,CIVS.length).map(r=>({civ:r.civ,n:String(r.n||'').slice(0,30),tm:isI(r.tm,1,7)?r.tm:1,pc:r.pc?1:0,d:DIFF[r.d]?r.d:''}));renderRoom(L,m.me,0);mpStatus('Sei nella stanza: siete in '+L.length+'. Aspetto che chi l\'ha creata tocchi Inizia.');return}
- if(m.t==='start'){const re=NET.started;NET.cfg=m.cfg;if(!re)profBonus(true);setupMatch({...m.cfg,me:m.me});NET.started=true;NET.wantFull=true;$('#mpBox').hidden=true;$('#mpLost').hidden=true;$('#menu').hidden=true;$('#end').hidden=true;running=false;return}
+ if(m.t==='start'){const re=NET.started;NET.cfg=m.cfg;if(!re){profBonus(true);STAT('inizio','amici')}setupMatch({...m.cfg,me:m.me});NET.started=true;NET.wantFull=true;$('#mpBox').hidden=true;$('#mpLost').hidden=true;$('#menu').hidden=true;$('#end').hidden=true;running=false;return}
  if(m.t==='s'){if(!players.length||!NET.started)return;applySnap(m);if(m.full&&NET.wantFull){NET.wantFull=false;finishStart()}return}
  if(m.t==='msg'){toast(m.m);return}
  if(m.t==='capt'){if(players.length&&isI(m.from,0,players.length-1)&&isI(m.by,0,players.length-1)){if(m.from===ME||m.by===ME){}applyCap(m)}return}
@@ -1426,7 +1438,7 @@ const FG=(()=>{
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
-  setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
+  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
   ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
   const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);corridors(c.cx,c.cy+2);Object.assign(players[0].res,{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}

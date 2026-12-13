@@ -50,8 +50,8 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 
 ### Stato attuale (13/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
-- Beta: **1.6.2 build 10** (`BETA_N=10`), cache sw `encusen-beta-45`: tutto l'alpha 38 tranne il profilo online (`online.js`).
-- Alpha: **1.6.2 build 38** (`BETA_N=38` in `alpha/index.html`), cache sw `encusen-alpha-23`. Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere. Scheda Eroi: solo i gettoni delle leggende più il gettone "+" (Crea il tuo eroe); le azioni della carta (Forgia con gloria, Usa in partita) sono nella scheda della leggenda.
+- Beta: **1.6.2 build 11** (`BETA_N=11`), cache sw `encusen-beta-46`: tutto l'alpha 39 tranne il profilo online (`online.js`).
+- Alpha: **1.6.2 build 39** (`BETA_N=39` in `alpha/index.html`), cache sw `encusen-alpha-24`. Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere. Scheda Eroi: solo i gettoni delle leggende più il gettone "+" (Crea il tuo eroe); le azioni della carta (Forgia con gloria, Usa in partita) sono nella scheda della leggenda.
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 
@@ -65,6 +65,7 @@ Aggiorna questa sezione quando cambi una build.
 - `server/schema*.sql`: tabelle e funzioni Supabase, da applicare in ordine dall'editor SQL. Il gioco non scrive mai nelle tabelle: chiama solo funzioni RPC.
 - `android/`: wrapper Android (WebView + ponte JS `EncusenApp.openUrl/share/version`).
 - `gioca/`: pagina con link unico che riconosce il dispositivo.
+- `statistiche/`: numeri anonimi di giocatori e partite (Supabase `stat_summary`, chiave di Carlo nel link `#k=`). Il gioco li manda con `STAT(evento,info)` (funzione dopo `APP_VERSION`); tieni le chiamate quando modifichi `start`, `showEnd` o l'avvio del multiplayer.
 - `tools/`: `build-apk.sh` (compila e firma l'APK), `prep_*.py` (preparazione grafica), `patch_*.py` (modifiche ripetibili a `index.html`, es. `patch_online.py <cartella> <build> [cache]`).
 - `docs/MULTIPLAYER.md`: piano del multiplayer.
 - `docs/CODEX-TERRENO.md`: consegna a Codex per rifare gli edifici con la loro terra attorno (campione prima, poi i 7 atlanti e i luoghi della Forgia).
