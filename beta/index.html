@@ -1562,7 +1562,7 @@ const FG=(()=>{
   if(!/^https?:/.test(location.protocol)){anim();return}
   fetch(A+'video/'+m.st+'.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(b=>{if(fin)return;url=URL.createObjectURL(b);
    v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=()=>{if(!fin){v.innerHTML='';anim()}};
-   vd.ontimeupdate=()=>{if(vd.duration&&vd.currentTime>vd.duration-4.5)nm.classList.add('on')};
+   vd.ontimeupdate=()=>{if(vd.duration&&vd.currentTime>vd.duration-2)nm.classList.add('on')};
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(()=>{if(!fin)anim()})};
  /* --- menu: bacheca della Forgia e scheda della leggenda --- */
