@@ -50,8 +50,8 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 
 ### Stato attuale (13/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
-- Beta: **1.6.2 build 12** (`BETA_N=12`), cache sw `encusen-beta-47`: tutto l'alpha 40 tranne il profilo online (`online.js`).
-- Alpha: **1.6.2 build 40** (`BETA_N=40` in `alpha/index.html`), cache sw `encusen-alpha-25`. Prima della missione del Fabbro parte il filmato d'introduzione `assets/forgia/video/fabbro-intro.mp4` (facoltativo: se manca si va al pannello). Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere. Scheda Eroi: solo i gettoni delle leggende più il gettone "+" (Crea il tuo eroe); le azioni della carta (Forgia con gloria, Usa in partita) sono nella scheda della leggenda.
+- Beta: **1.6.2 build 13** (`BETA_N=13`), cache sw `encusen-beta-48`: tutto l'alpha 41 tranne il profilo online (`online.js`).
+- Alpha: **1.6.2 build 41** (`BETA_N=41` in `alpha/index.html`), cache sw `encusen-alpha-26`. «Crea il tuo eroe» mostrato come «In arrivo» (`CREA_EROE_ON=false`). Edifici con gli atlanti di Codex (terra attorno, case più piccole, fattorie senza capanno). Musica spenta durante i filmati della Forgia. Filmati del Fabbro: `assets/forgia/video/fabbro-intro.mp4` prima della missione e `fabbro.mp4` alla vittoria (facoltativi: se mancano si va avanti). Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere. Scheda Eroi: solo i gettoni delle leggende più il gettone "+" (Crea il tuo eroe); le azioni della carta (Forgia con gloria, Usa in partita) sono nella scheda della leggenda.
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 
