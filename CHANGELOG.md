@@ -1,9 +1,15 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 13/12/2026: stabile 1.7 (APK da compilare) · beta 1.7 build 1 · alpha 1.7 build 46.
+Stato al 13/12/2026: stabile 1.7.1 · beta 1.7.1 build 1 · alpha 1.7.1 build 47.
 
 ## 2026-12-13
+- **Stabile 1.7.1** (Claude, cache `encusen-v56`, versionCode 15), beta 1.7.1 build 1 (cache 56), alpha 1.7.1 build 47 (cache 33), su segnalazione di Carlo dopo la 1.7:
+  - **Video delle leggende nell'APK**: prima il gioco saltava i filmati fuori dal sito (`file://`) e `fetch` non legge i file dell'APK. Ora se `fetch` fallisce usa l'indirizzo diretto del video.
+  - **«Crea il tuo eroe – In arrivo»** visibile anche nella stabile (schede Eroi e Forgia).
+  - **Leggende**: si sbloccano solo vincendo la missione (`FG.unl` non guarda più le carte), si usano con sblocco + 10 vittorie, niente più «Forgia (10 gloria)».
+  - AGENTS.md: checklist obbligatoria per ogni release stabile.
+  - Script: `tools/patch_171.py` (unisce le tre correzioni).
 - **Stabile 1.7** (Claude, cache `encusen-v55`), su richiesta di Carlo («possiamo portare la beta in release»). È la beta 17 copiata nella radice: `index.html`, `sw.js` e tutti gli `assets/`, comprese la Forgia delle Leggende (missione del Fabbro, grafica di Codex, filmati), le mura e le porte, il tasto Esplora, la nuova barra dei comandi e le statistiche anonime (canale «stabile»). «Crea il tuo eroe» resta fuori: il gettone «+» si vede solo in alpha e beta. Il nome nella web app è «Encusen: Anvil of Heroes»; sotto l'icona Android c'è «Encusen». I salvataggi restano compatibili: stesso prefisso `enc-` e una partita salvata con la 1.6.2 si riapre. Android: `versionCode` 14, `versionName` 1.7. `version.json` della radice resta 1.6.2 finché non esiste la release v1.7 con l'APK.
 - Beta 1.7 build 1 (cache 55) e alpha 1.7 build 46 (cache 32): cambia solo il numero di versione.
 - Alpha 1.6.2 build 45 (Claude, cache 31) e Beta 1.6.2 build 17 (cache 54), su richiesta di Carlo: **barra dei comandi** più comoda (`tools/patch_barra.py alpha|beta`).

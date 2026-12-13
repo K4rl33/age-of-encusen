@@ -16,8 +16,9 @@ Rispondi a Carlo **in italiano, in modo breve e semplice**.
 
 ## Regole fisse del gioco (non cambiarle senza che Carlo lo chieda)
 - **Eroi**: si usano solo dopo **10 vittorie**. Eccezione: il profilo alpha di Carlo (livello `alpha` nella tabella `access`), che ha tutto sbloccato.
-- **"Crea il tuo eroe"**: solo in beta e alpha, **mai nella stabile**.
-- **Un eroe bloccato non si vede mai**, in nessun punto del gioco (solo sagoma/segnaposto); si mostra solo dopo lo sblocco (leggenda vinta o carta posseduta, `FG.unl(n)`). Vale anche per il profilo alpha. In partita gli eroi delle leggende bloccati (IA, multiplayer) usano lo sprite generico della loro arma (`hSpr`).
+- **"Crea il tuo eroe"**: si vede in **tutti i canali, stabile compresa**, come scheda «In arrivo» (`CREA_EROE_ON=false`: toccandola dice solo «presto disponibile"). Non si attiva finché Carlo non lo chiede.
+- **Un eroe bloccato non si vede mai**, in nessun punto del gioco (solo sagoma/segnaposto); si mostra solo dopo lo sblocco, cioè **solo vincendo la sua leggenda** (`FG.unl(n)`), **anche se il giocatore ha già la sua carta**. Vale anche per il profilo alpha. In partita gli eroi delle leggende bloccati (IA, multiplayer) usano lo sprite generico della loro arma (`hSpr`).
+- **Eroi delle leggende** (Carlo 13/12): si sbloccano **solo** vincendo la loro missione nella Forgia; si usano solo con **sblocco + 10 vittorie**. Non si comprano con la gloria, non escono dagli scrigni, una carta catturata o vecchia non li sblocca.
 - **Niente pubblicità e niente acquisti** (tolti dalla 1.3.2).
 - **Interfaccia pensata per lo smartphone** (tocco, schermo piccolo, orizzontale), stile **bacheca di legno** e carta.
 - **Grafica 2.5D (assonometria) nitida**. **Mai** immagini dipinte viste dall'alto o sfocate.
@@ -51,9 +52,9 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 - Su alpha e beta `online.js` mostra un cancello finché il server non conferma l'account (funzione `channel_ok`, tabella `access`). È solo un cancello lato client: il sito è pubblico.
 
 ### Stato attuale (13/12/2026, da `version.json`)
-- Stabile: **1.7** nei file della radice (cache `encusen-v55`, Android versionCode 14): la beta 17 senza «Crea il tuo eroe». APK e release v1.7 ancora da fare; fino ad allora `version.json` della radice resta 1.6.2 (l'APK in `releases/latest` è la 1.6.2).
-- Beta: **1.7 build 1** (`BETA_N=1`), cache sw `encusen-beta-55`: tutto l'alpha 46 (mura comprese) tranne il profilo online (`online.js`).
-- Alpha: **1.7 build 46** (`BETA_N=46` in `alpha/index.html`), cache sw `encusen-alpha-32`. Barra dei comandi compatta, trascinabile col mouse e con la rotella (`tools/patch_barra.py`, stile `<style id="barra">` in fondo al body). **Mura e porte** (anche in beta): grafica di Codex in `assets/mura/e1/` del canale, codice in `tools/mura.js` (`python tools/patch_mura.py alpha|beta`). Si tracciano trascinando o toccando inizio e fine; la porta si mette toccando un tratto dritto. **Missione del Fabbro molto più difficile**: avamposti cintati con porta cittadina e torri, caserme, ondate che cacciano il prescelto. Il prescelto si ferma se viene colpito. Luoghi della missione che si illuminano. Villico che diventa eroe in partita prima del filmato (`tools/patch_luoghi.py`). Tasto Esplora per le unità (`tools/patch_esplora.py`). Eroe animato delle schede con i piedi sull'ombra. Eroi delle leggende non sbloccati mostrati solo come sagoma. «Crea il tuo eroe» mostrato come «In arrivo» (`CREA_EROE_ON=false`). Grafica della Forgia di Codex (commit 49a0ddb). Filmati del Fabbro facoltativi in `assets/forgia/video/` (`fabbro-intro.mp4` e `fabbro.mp4`).
+- Stabile: **1.7.1** nei file della radice (cache `encusen-v56`, Android versionCode 15) = beta 1.7.1 build 1. Release v1.7 pubblicata il 13/12; la 1.7.1 corregge video nell'APK, «In arrivo» e leggende bloccate.
+- Beta: **1.7.1 build 1** (`BETA_N=1`), cache sw `encusen-beta-56`: tutto l'alpha 46 (mura comprese) tranne il profilo online (`online.js`).
+- Alpha: **1.7.1 build 47** (`BETA_N=47` in `alpha/index.html`), cache sw `encusen-alpha-33`. Barra dei comandi compatta, trascinabile col mouse e con la rotella (`tools/patch_barra.py`, stile `<style id="barra">` in fondo al body). **Mura e porte** (anche in beta): grafica di Codex in `assets/mura/e1/` del canale, codice in `tools/mura.js` (`python tools/patch_mura.py alpha|beta`). Si tracciano trascinando o toccando inizio e fine; la porta si mette toccando un tratto dritto. **Missione del Fabbro molto più difficile**: avamposti cintati con porta cittadina e torri, caserme, ondate che cacciano il prescelto. Il prescelto si ferma se viene colpito. Luoghi della missione che si illuminano. Villico che diventa eroe in partita prima del filmato (`tools/patch_luoghi.py`). Tasto Esplora per le unità (`tools/patch_esplora.py`). Eroe animato delle schede con i piedi sull'ombra. Eroi delle leggende non sbloccati mostrati solo come sagoma. «Crea il tuo eroe» mostrato come «In arrivo» (`CREA_EROE_ON=false`). Grafica della Forgia di Codex (commit 49a0ddb). Filmati del Fabbro facoltativi in `assets/forgia/video/` (`fabbro-intro.mp4` e `fabbro.mp4`).
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; dalla 1.7 anche la stabile (web app «Encusen: Anvil of Heroes», app Android «Encusen»).
 Aggiorna questa sezione quando cambi una build.
 
@@ -101,12 +102,23 @@ Prova sempre con **Playwright headless** sul canale toccato: avvio, una partita 
 Copia in `beta/` le parti approvate (di solito `index.html`, `sw.js`, assets cambiati). **Non** copiare `manifest.webmanifest` né `version.json`: aggiornali a mano. Le cose solo-alpha (es. `online.js`) restano fuori dalla beta finché Carlo non decide. Aumenta `BETA_N`/`build`/cache della beta.
 
 ### Da beta a stabile (solo con ok di Carlo)
-1. Copia `beta/index.html`, `beta/sw.js` (ed eventuali assets cambiati) nella radice. **Non** copiare `beta/manifest.webmanifest` né `beta/version.json`. Togli dalla stabile ciò che è solo beta (es. "Crea il tuo eroe").
+1. Copia `beta/index.html`, `beta/sw.js` (ed eventuali assets cambiati) nella radice. **Non** copiare `beta/manifest.webmanifest` né `beta/version.json`. La stabile è la beta **completa** (anche «Crea il tuo eroe – In arrivo»); si toglie solo il profilo online, che in beta non c'è già.
 2. Versione in 4 punti: `APP_VERSION` in `index.html` (radice, beta e alpha), `version.json` della radice (con `apk`), cache `encusen-vN` in `sw.js` (ed elenco file se cambiano gli assets), `versionCode`/`versionName` in `android/AndroidManifest.xml`. Poi beta e alpha ripartono con la versione successiva (beta da `BETA_N=1`).
 3. `ENC_KS=... ENC_KS_PASS=... tools/build-apk.sh` → `out/Age-of-Encusen.apk` (usa i file della radice).
 4. Commit e push su `main`.
 5. Release GitHub `vX.Y` con allegato `Age-of-Encusen.apk` (sempre stesso nome: l'app scarica da `releases/latest/download/Age-of-Encusen.apk`).
 6. **Solo dopo** che la release con l'APK esiste, porta `version.json` della radice alla nuova versione (commit separato), altrimenti l'app Android riscarica l'APK vecchio.
+
+**Checklist obbligatoria per ogni release stabile** (Carlo 13/12: «devi ricordarle anche per le prossime release»):
+- [ ] La stabile è la beta completa, con «Crea il tuo eroe – In arrivo» visibile (schede Eroi e Forgia).
+- [ ] Eroi delle leggende bloccati: sagoma + lucchetto ovunque (Forgia, schede, ritratti, sprite, partita) **anche con un profilo che ha già le carte**; niente «Forgia (10 gloria)»; si usano solo con missione vinta + 10 vittorie.
+- [ ] Video delle leggende (intro e vittoria) provati **dentro l'APK** (indirizzo `file://`): il gioco non deve usare solo `fetch` né saltare i video fuori dal sito.
+- [ ] APK provato **come app** (installato sopra la versione precedente, stessa firma), non solo il sito.
+- [ ] Contatore statistiche presente nella stabile (`STAT`, canale «stabile»).
+- [ ] Un salvataggio della versione precedente si riapre.
+- [ ] Dopo la pubblicazione: `/gioca/` scarica la nuova APK e `version.json` della radice è aggiornato.
+
+APK: si compila sul PC di Carlo in WSL (Ubuntu-22.04, strumenti già installati), vedi `tools/build-apk.sh`.
 
 La chiave di firma `key.jks` **non va mai nel repository** (è pubblico). Senza la stessa chiave gli aggiornamenti non si installano sopra le versioni esistenti.
 
