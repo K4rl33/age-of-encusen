@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 13/12/2026: stabile 1.7.1 · beta 1.7.1 build 2 · alpha 1.7.1 build 48.
+Stato al 13/12/2026: stabile 1.7.2 · beta 1.7.2 build 1 · alpha 1.7.2 build 49.
 
 ## 2026-12-13
+- **Stabile 1.7.2** (Claude, cache `encusen-v58`, versionCode 16), beta 1.7.2 build 1 (cache 58), alpha 1.7.2 build 49 (cache 35), su ok di Carlo: la stabile prende la correzione della riparazione (radice = beta). Nessun'altra modifica.
 - Alpha 1.7.1 build 48 (Claude, cache 34) e Beta 1.7.1 build 2 (cache 57): **riparazione** corretta, bug segnalato da Carlo sulla stabile. Prima ogni tocco su «Ripara» mandava altri 2 villici (con 3 tocchi arrivavano tutti) e a riparazione finita restavano fermi vicino all'edificio. Ora: al massimo 2 villici per edificio col tasto Ripara (preferiti quelli liberi; messaggio «Già 2 villici la stanno riparando»), e finita la riparazione o senza risorse tornano al lavoro di prima (stessa risorsa o fattoria). Vale anche per l'IA. Script `tools/patch_riparazione.py <cartella>`. Prova Playwright: 1.7.1 vecchia 2→4 villici e tutti fermi; nuova 2 fissi e tutti tornano a raccogliere. Stabile non toccata.
 - **Stabile 1.7.1** (Claude, cache `encusen-v56`, versionCode 15), beta 1.7.1 build 1 (cache 56), alpha 1.7.1 build 47 (cache 33), su segnalazione di Carlo dopo la 1.7:
   - **Video delle leggende nell'APK**: prima il gioco saltava i filmati fuori dal sito (`file://`) e `fetch` non legge i file dell'APK. Ora se `fetch` fallisce usa l'indirizzo diretto del video.
