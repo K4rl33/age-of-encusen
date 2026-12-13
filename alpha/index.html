@@ -483,7 +483,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=44;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=45;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -1052,6 +1052,14 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead);const p=players[ME];if(!p
  panelSig=sig;$('#info').innerHTML=info+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=btns.map(b=>{const k=b.a.split(':')[1],ic=b.a==='age'?'eta-successiva':k==='hero'||b.a==='abil'?'guerriero':ICB[k];const pa=players[ME].age,est=b.st?b.st:b.ep?epIc(b.ep,0,26):EIC[k]&&k!=='hero'?epIc(pa,k==='villager'?'uomo':EIC[k],26):ic?icSt(ic,26):'';return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}" data-a="${b.a}">${est?`<i class="ic" style="${est}"></i>`:''}${b.l}<small>${b.c}</small></button>`}).join('')}
 function updQueueBar(){const e=sel[0],q=$('#qpb');if(q&&e&&e.queue&&e.queue.length){const it=e.queue[0],tm=it.type==='age'?it.tm:UT[it.type].time;q.style.width=Math.min(100,it.t/tm*100)+'%'}}
 $('#info').addEventListener('click',()=>{if(sel.length){sel=[];renderPanel(true);S('select')}});
+/* BARRA: col mouse si trascina con il tasto sinistro (come col dito) e si scorre con la rotella; un clic senza trascinare preme il pulsante */
+{const A=$('#acts');let d=null;
+ A.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,s:A.scrollLeft,m:false,id:e.pointerId}});
+ A.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>6){d.m=true;A.classList.add('drag');try{A.setPointerCapture(d.id)}catch(_){}}if(d.m)A.scrollLeft=d.s-dx});
+ const up=e=>{if(!d)return;const m=d.m;d=null;A.classList.remove('drag');if(m){A.dataset.dr=performance.now()}};
+ A.addEventListener('pointerup',up);A.addEventListener('pointercancel',up);
+ A.addEventListener('click',e=>{if(A.dataset.dr&&performance.now()-A.dataset.dr<250){e.stopPropagation();e.preventDefault()}},true);
+ A.addEventListener('wheel',e=>{if(A.scrollWidth<=A.clientWidth)return;e.preventDefault();A.scrollLeft+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY},{passive:false})}
 $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if(!bt)return;const a=bt.dataset.a,p=players[ME],e=sel[0];
  if(a==='cancel'){placing=null;moving=null}
  else if(a==='rep'){issue({c:'repair',b:e.id})}
@@ -1878,4 +1886,16 @@ resize();requestAnimationFrame(loop);
 </script>
 <script src="online.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});navigator.serviceWorker.addEventListener("controllerchange",()=>{const m=document.getElementById("menu");if(had&&!rl&&m&&!m.hidden){rl=1;location.reload()}})}</script>
+<style id="barra">/* BARRA: scheda della selezione stretta su più righe, più spazio ai pulsanti */
+#info{flex:0 0 auto;width:100px;max-width:100px}
+#info b{font-size:12.5px;line-height:1.15;white-space:normal;overflow-wrap:normal;hyphens:auto}
+#info small{font-size:11px;line-height:1.2}
+#info.on{padding-right:14px}#info .dx{font-size:14px}
+#acts{gap:4px;cursor:grab;touch-action:pan-x;overscroll-behavior-x:contain}
+#acts.drag{cursor:grabbing}#acts.drag .ab{pointer-events:none}
+.ab{min-width:64px;height:68px;font-size:12px;line-height:1.15;max-width:100px;padding:1px 4px}
+.ab small{font-size:10.5px;line-height:1.1;white-space:normal}
+.ab .ic{width:24px;height:24px;margin-bottom:1px}
+@media (orientation:landscape){#panel{width:min(1100px,calc(100vw - 16px));min-height:72px}}
+</style>
 </body></html>
