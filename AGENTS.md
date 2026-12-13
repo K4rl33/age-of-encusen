@@ -29,7 +29,7 @@ Rispondi a Carlo **in italiano, in modo breve e semplice**.
 - **Stile identico all'esistente**: non si ridisegna né si reinterpreta ciò che c'è. Stessa palette, saturazione, tratto e dettaglio.
 - **Assonometria**: dimetrica 2:1 della griglia (casella 96×48, lati a circa 26,6°), con l'oggetto girato di sbieco come gli edifici (una facciata più in vista dell'altra). Nessuna prospettiva: le linee parallele restano parallele. Mai vista dall'alto, mai sfocato.
 - **Scala**: coerente con casa e deposito di `alpha/assets/e1_b.webp` (porte, finestre, botti della stessa grandezza). Tela 192×240 con appoggio (96,184) per 1-2 caselle, 280×300 con appoggio (140,220) per 3 caselle; base sul rombo della sua impronta.
-- **Ombre**: disegnate nel PNG, luce da in alto a sinistra, ombra verso destra-basso, marrone quasi nero trasparente al 35-45%, bordi morbidi ma non sfocati, dentro la tela. Le unità no: l'ombra la disegna il gioco.
+- **Ombre**: disegnate nel PNG, luce da in alto a sinistra, ombra verso destra-basso, marrone quasi nero trasparente al 35-45%, bordi morbidi ma non sfocati, dentro la tela. Le unità no: l'ombra la disegna il gioco. Valori di riferimento dall'alpha 37: colore `rgb(31,19,11)`, 45% al centro (alfa 115), stessa direzione per edifici, luoghi, alberi, rocce e cespugli. Le caselle di `res.webp` e `vres.webp` sono 176×204 (28 px sotto per l'ombra). `tools/prep_ombre.py` è lo script usato (da non rilanciare sugli atlanti già convertiti).
 - **Niente** oro lucido, bagliori, aloni, "isolette" di terreno sotto gli oggetti, effetto cartolina. Il magenta `#ff00ff` resta puro (colore del giocatore).
 - **Interfacce**: legno scuro, ferro opaco e carta, come `ui2_*.webp`; scritte Georgia/serif color carta `#f4e6c8` o oro chiaro `#ffe9b0` con ombra `#3a2410`.
 - **File di riferimento**: `alpha/assets/e1_b.webp` (edifici), `e1_u_uomo.webp` (unità), `res.webp`/`vres.webp` (alberi e rocce), `icons.webp` (icone), `ui2_*.webp` (interfacce), `hr_*.webp` (ritratti). Dettagli in `docs/CODEX-GRAFICA.md`.
@@ -50,8 +50,8 @@ Ogni novità va **prima in alpha**. Quando Carlo dice ok passa in **beta** (poch
 
 ### Stato attuale (13/12/2026, da `version.json`)
 - Stabile: **1.6.2** (APK in `releases/latest`).
-- Beta: **1.6.2 build 8** (`BETA_N=8`), cache sw `encusen-beta-43`: tutto l'alpha 36 tranne il profilo online (`online.js`).
-- Alpha: **1.6.2 build 36** (`BETA_N=36` in `alpha/index.html`), cache sw `encusen-alpha-21`. Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere. Scheda Eroi: solo i gettoni delle leggende più il gettone "+" (Crea il tuo eroe); le azioni della carta (Forgia con gloria, Usa in partita) sono nella scheda della leggenda.
+- Beta: **1.6.2 build 9** (`BETA_N=9`), cache sw `encusen-beta-44`: tutto l'alpha 37 tranne il profilo online (`online.js`).
+- Alpha: **1.6.2 build 37** (`BETA_N=37` in `alpha/index.html`), cache sw `encusen-alpha-22`. Forgia delle Leggende con la grafica di Codex (ombre nei PNG, case 108 px, fattorie larghe 189 px con capanno piccolo, texture dei menu), luoghi della missione selezionabili e vie d'accesso sempre libere. Scheda Eroi: solo i gettoni delle leggende più il gettone "+" (Crea il tuo eroe); le azioni della carta (Forgia con gloria, Usa in partita) sono nella scheda della leggenda.
 - Il nome **"Encusen: Anvil of Heroes"** è già nei testi di alpha e beta; la stabile 1.6.2 mostra ancora il vecchio nome finché non si rilascia.
 Aggiorna questa sezione quando cambi una build.
 
