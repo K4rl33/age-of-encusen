@@ -480,7 +480,7 @@ function genHero(civ){let r=Math.random(),ri=0;for(;ri<3;ri++){if(r<RAR[ri].p)br
 const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spada','ascia','martello','lancia','arco','fionda','bastone'];
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=39;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=40;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -1444,7 +1444,7 @@ const FG=(()=>{
   const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);corridors(c.cx,c.cy+2);Object.assign(players[0].res,{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}
   for(let k=0;k<4;k++){const t=freeNear(c.cx+2+k%2,c.cy+2+(k>>1));addU('villager',0,t[0]+.5,t[1]+.5)}
   for(let k=0;k<4;k++){const t=freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}for(let k=0;k<2;k++){const t=freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
-  setupFoes();finishStart();$('#tip').hidden=true;running=false;intro()};
+  setupFoes();finishStart();$('#tip').hidden=true;running=false;if(F.seen[n])intro();else{F.seen[n]=1;F.pre(n,intro)}};
  const spot2=(cx,cy)=>{for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;for(let j=y-1;j<=y+2&&ok;j++)for(let i=x-1;i<=x+2;i++)if(!pas(i,j)||(inb(i,j)&&bAt[j*MW+i])){ok=false;break}if(ok)return[x,y]}return null};
  const guard=(type,x,y,r)=>{const t=freeNear(x|0,y|0),u=addU(type,1,t[0]+.5,t[1]+.5);u.fgR=r||'g';u.fgH=[u.x,u.y];return u};
  function setupFoes(){const[mi,,ga]=PR;
@@ -1541,6 +1541,16 @@ const FG=(()=>{
   let gave=false;if(!PROF.cards[n]){PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';gave=true}saveProf();try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ckMem=null;S('win');
   F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
    $('#fgB').onclick=()=>{ovlX();F.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}})}
+ /* --- filmato d'introduzione (prima del pannello della missione): video locale se c'e', altrimenti si passa oltre --- */
+ F.seen={};F.pre=(n,after)=>{const m=MIS[n];let fin=false,url=null;
+  const end=()=>{if(fin)return;fin=true;const b=document.getElementById('fgFilm');if(b)b.remove();if(url)URL.revokeObjectURL(url);if(after)after()};
+  if(!/^https?:/.test(location.protocol)){end();return}
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><button class="sec fgskip">Salta ›</button></div>');
+  const box=$('#fgFilm'),v=box.querySelector('.fgv');box.querySelector('.fgskip').onclick=end;
+  fetch(A+'video/'+m.st+'-intro.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(bl=>{if(fin)return;url=URL.createObjectURL(bl);
+   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=end;
+   vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
+  }).catch(end)};
  /* --- filmato finale: video locale se esiste (anche offline dopo la prima volta), altrimenti finale animato --- */
  F.film=(n,after)=>{const m=MIS[n],h=HERO[n];let fin=false,url=null;
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><div class="fgn"><b>'+h.n+'</b><span>'+h.t+'</span></div><button class="sec fgskip">Salta ›</button></div>');
@@ -1563,10 +1573,10 @@ const FG=(()=>{
   b.querySelector('.fgo').innerHTML='<button class="fgX" aria-label="Chiudi">✕</button><div class="fgc"><div class="fgcl"><img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgspr'+(reveal?' rv':'')+'">'+'<canvas width="200" height="150"></canvas>'+(reveal?'<img class="fgf1" src="'+A+'interfaccia/forgiare.png" alt=""><img class="fgf2" src="'+A+'interfaccia/forgiato.png" alt=""><i class="fgsp"></i>':'')+'</div></div>'
    +'<div class="fgx"><span class="fgk">'+CIVS[n].name+' · '+h.t+'</span><h1>'+h.n+'</h1><p class="lore">'+h.lore+'</p><p><b>La leggenda:</b> '+m.seq+'</p>'+(st?'<ol class="fgl">'+st+'</ol>':'')
    +(P&&P.done?'<p class="help">Leggenda compiuta'+(P.best<1e9?' · miglior tempo '+fmtT(P.best):'')+(P.runs>1?' · giocata '+P.runs+' volte':'')+'. Rigiocarla non dà altri premi'+(PROF.cards[n]?'':', ma ti ridà la carta persa')+'.</p>':m.play?'<p class="help">Vincendo la missione ottieni la carta dell\'eroe. Per usarlo in partita servono comunque 10 vittorie.</p>':'')
-   +'<div class="fgact"></div><div class="row">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il filmato</button>':'')+'</div></div></div>';
+   +'<div class="fgact"></div><div class="row">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+(m.play&&m.st==='fabbro'?'<button class="sec" data-fgiv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi l\'introduzione</button>':'')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il filmato</button>':'')+'</div></div></div>';
   b.hidden=false;b.querySelector('.fgo').scrollTop=0;
   {const cs=[...document.querySelectorAll('#cards>.hc:not(#mkCard)')],c=cs[n],a=b.querySelector('.fgact');if(c&&a)for(const x of c.querySelectorAll('.act>*:not([data-fg])')){if(x.tagName!=='BUTTON'&&!/^(In uso|Si usa)/.test(x.textContent))continue;const y=x.cloneNode(true);if(y.tagName==='BUTTON'){y.removeAttribute('data-f');y.removeAttribute('data-use');y.onclick=()=>{x.click();setTimeout(()=>F.open(n),60)}}a.append(y)}}
-  b.querySelector('.fgX').onclick=closeCard;const pb=b.querySelector('[data-fgp]');if(pb)pb.onclick=()=>F.start(n);const vb=b.querySelector('[data-fgv]');if(vb)vb.onclick=()=>F.film(n,null);
+  b.querySelector('.fgX').onclick=closeCard;const pb=b.querySelector('[data-fgp]');if(pb)pb.onclick=()=>F.start(n);const vb=b.querySelector('[data-fgv]');if(vb)vb.onclick=()=>F.film(n,null);const ib=b.querySelector('[data-fgiv]');if(ib)ib.onclick=()=>F.pre(n,null);
   if(reveal)setTimeout(()=>S('clang'),500),setTimeout(()=>S('ageup'),1500);
   const cv2=b.querySelector('.fgspr canvas');cancelAnimationFrame(fgAn);if(cv2){const t0=performance.now(),sp=m.st;hzImg('h_'+sp+'_i');hzImg('h_'+sp);
    const fr=tm=>{if(b.hidden||!cv2.isConnected)return;fgAn=requestAnimationFrame(fr);const g=cv2.getContext('2d');g.clearRect(0,0,200,150);const t=(tm-t0)/1000;if(reveal&&t<2.2)return;
