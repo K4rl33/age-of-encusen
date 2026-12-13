@@ -482,7 +482,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=14;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=15;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -785,7 +785,22 @@ function updU(u,dt){const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=false;u.wor
   else if(!u.path.length||now-u.lp>1.2){const R=Math.max(rng+(rng<2?.3:0),.8);
    goTo(u,e.kind==='u'?(i,j)=>Math.hypot(i+.5-e.x,j+.5-e.y)<=R:(i,j)=>distRect(i+.5,j+.5,e.x,e.y,e.w,e.h)<=Math.max(R,.75),u.x+fdx,u.y+fdy)}break}
  }
+ if(u.exp)expTick(u,dt);
  if(u.type==='villager'){if(u.mv||u.work||u.st==='idle'||u.st==='move'||u.st==='attack'||u.wst!==u.st){u.wk=now;u.wst=u.st}else if(now-(u.wk||0)>8){u.wk=now;u.path=[];if(u.carry>0&&u.st!=='ret'&&nearestDrop(u)){u.prev=null;u.st='ret'}else{u.st='idle';u.tgt=null;u.prev=null}u.wst=u.st}}}
+/* ESPLORA */
+function exGrid(o){if(o===ME)return vis;const p=players[o];if(!p.exg){p.exg=new Uint8Array(N);for(const u of units)if(u.ow===o)exMark(p.exg,u.x,u.y,sightOf(u));for(const b of blds)if(b.ow===o)exMark(p.exg,b.x+b.w/2,b.y+b.h/2,sightOf(b))}return p.exg}
+function exMark(g,x,y,r){const r2=r*r;for(let j=Math.max(0,Math.floor(y-r));j<=Math.min(MH-1,Math.ceil(y+r));j++)for(let i=Math.max(0,Math.floor(x-r));i<=Math.min(MW-1,Math.ceil(x+r));i++){const dx=i+.5-x,dy=j+.5-y;if(dx*dx+dy*dy<=r2&&!g[j*MW+i])g[j*MW+i]=1}}
+function expTick(u,dt){u.exc=(u.exc||0)-dt;if(u.exc>0)return;u.exc=.4;const g=exGrid(u.ow);if(g!==vis)exMark(g,u.x,u.y,sightOf(u));
+ if(u.st==='attack'&&u.tgt&&u.tgt.kind==='b'){u.st='idle';u.tgt=null;u.path=[]}
+ if(u.st!=='idle'&&u.st!=='move')return;
+ if(UT[u.type].mil&&u.st==='move'){const e=findEnemy(u.x,u.y,u.ow,sightOf(u),false);if(e){setAttack(u,e);return}}
+ const t=u.exT;if(u.st==='move'&&u.path.length&&t&&!g[t[1]*MW+t[0]])return;
+ const q=expPick(u,g);if(!q){u.exp=0;u.exT=null;if(u.st==='move'&&!u.path.length)u.st='idle';say(u.ow,'Non c\'è altro da esplorare qui');return}
+ u.exT=q;moveU(u,q[0]+.5,q[1]+.5);if(!u.path.length)(u.exS||(u.exS={}))[q[1]*MW+q[0]]=1}
+function expPick(u,g){const si=Math.max(0,Math.min(MW-1,u.x|0)),sj=Math.max(0,Math.min(MH-1,u.y|0)),dist=new Int16Array(N).fill(-1),Q=new Int32Array(N);let h=0,n=0;const s0=sj*MW+si;dist[s0]=0;Q[n++]=s0;const C=[];
+ while(h<n&&C.length<240){const k=Q[h++],i=k%MW,j=(k/MW)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(!pas(a,b))continue;if(di&&dj&&(!pas(i+di,j)||!pas(i,j+dj)))continue;const kk=b*MW+a;if(dist[kk]>=0)continue;dist[kk]=dist[k]+1;Q[n++]=kk;if(!g[kk]&&!(u.exS&&u.exS[kk]))C.push(kk)}}
+ if(!C.length)return null;const oth=units.filter(x=>x!==u&&!x.dead&&x.ow===u.ow&&x.exp&&x.exT),hx=u.exT?u.exT[0]+.5-u.x:0,hy=u.exT?u.exT[1]+.5-u.y:0,hl=Math.hypot(hx,hy)||1;let best=null,bs=1e9;
+ for(const k of C){const i=k%MW,j=(k/MW)|0;let sc=dist[k];for(const x of oth){const d=Math.hypot(x.exT[0]-i,x.exT[1]-j);if(d<12)sc+=(12-d)*2}if(u.exT){const dx=i+.5-u.x,dy=j+.5-u.y,dl=Math.hypot(dx,dy)||1;sc-=(dx*hx+dy*hy)/(dl*hl)*3}if(sc<bs){bs=sc;best=[i,j]}}return best}
 function spawnFrom(b,type){if(b.ow===ME)S('trained');const t=freeNear(b.x+b.w,b.y+b.h);const u=addU(type,b.ow,t[0]+.5,t[1]+.5);if(type==='hero'){u.hi=players[b.ow].ci;u.hd=heroDefFor(b.ow)||baseDef(u.hi);u.rng=u.hd.rng;u.maxhp=u.hp=u.hd.hp;u.acd=now+5;fxs.push({k:'ring',x:u.x,y:u.y,t:0,dur:1,r:2.5,c:'#ffd76a'});say(b.ow,u.hd.n+' scende in campo!')}if(b.ow===ME&&type==='villager')M.vill=(M.vill||0)+1;if(b.rally){const r=resAt[(b.rally[1]|0)*MW+(b.rally[0]|0)];if(r&&type==='villager')setGather(u,r);else moveU(u,b.rally[0],b.rally[1])}}
 function updB(b,dt){if(b.built<1)return;const p=players[b.ow];
  if(b.queue.length){const q=b.queue[0],tm=q.type==='age'?q.tm:UT[q.type].time;
@@ -954,13 +969,13 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead);const p=players[ME];if(!p
  const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.kind==='f'?FG.sig(e):'');
  const btns=[];
  if(placing||moving)btns.push({a:'cancel',l:'Annulla',c:moving?'Tocca il nuovo posto':'Tocca la mappa',hi:1});
- else if(e&&e.kind==='u'){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:costStr(c),no:!afford(p,c)})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
+ else if(e&&e.kind==='u'){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:costStr(c),no:!afford(p,c)})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}{const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
  else if(e&&e.kind==='b'){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:costStr(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!e.queue.some(q=>q.type==='hero')){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':costStr(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!e.queue.some(q=>q.type==='age'))btns.push({a:'age',l:EP[p.age].n,c:costStr(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
   if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:costStr(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
   if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:costStr(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type!=='tc'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:costStr(c),no:!afford(p,c)||e.queue.length>0})}}}}
  if(s.length)btns.unshift({a:'desel',l:'✕',c:'deseleziona'});
- sig+='|'+btns.map(b=>b.a+(b.no?0:1)).join(',')+'|'+(e&&e.kind==='b'&&needRep(e)?'r':'')+'|'+(e&&e.kind==='b'?e.built>=1:'');
+ sig+='|'+btns.map(b=>b.a+(b.no?0:1)+(b.hi?1:0)).join(',')+'|'+(e&&e.kind==='b'&&needRep(e)?'r':'')+'|'+(e&&e.kind==='b'?e.built>=1:'');
  let info='';
  if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';
  else if(e.kind==='f')info=FG.info(e);
@@ -978,6 +993,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='mvb'){const c=movCost(e);if(e.queue.length){toast('Prima svuota la coda');S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{moving=e;placing=null;toast('Tocca il nuovo posto per: '+bName(e.type,p))}}
  else if(a==='desel'){sel=[]}
  else if(a==='stop'){issue({c:'stop',u:ids(sel.filter(u=>u.kind==='u'))})}
+ else if(a==='expl'){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);if(us.length&&issue({c:'explore',u:ids(us)})){S('click');toast(us.length>1?'Esplorano la nebbia finché non dai un altro ordine':'Esplora la nebbia finché non dai un altro ordine')}}
  else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;toast('Tocca la mappa dove costruire: '+bName(t,p))}}
  else if(a==='abil'){const hz=sel.find(x=>x.type==='hero'&&x.ow===ME);if(hz)issue({c:'ability',u:hz.id})}
  else if(a.startsWith('t:')){issue({c:'train',b:e.id,t:a.slice(2)})}
@@ -1071,10 +1087,12 @@ const byId=id=>units.find(u=>u.id===id)||blds.find(b=>b.id===id)||null;
 function issue(cmd){if(NET.role==='guest'){if(NET.send)NET.send(cmd);return true}const err=applyCmd(cmd,ME);if(err){toast(err);S('error')}return !err}
 function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  const us=(cmd.u?[].concat(cmd.u):[]).map(byId).filter(u=>u&&u.kind==='u'&&u.ow===o&&!u.dead);
+ if(cmd.c!=='explore'&&cmd.c!=='ability')for(const u of us)u.exp=0;
  const b=cmd.b!=null?byId(cmd.b):null,ob=b&&b.kind==='b'&&b.ow===o&&!b.dead?b:null;
  switch(cmd.c){
  case 'move':{const f=formation(cmd.x,cmd.y,us.length);us.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
  case 'stop':for(const u of us){u.st='idle';u.path=[];u.tgt=null}return;
+ case 'explore':for(const u of us){u.exp=1;u.exT=null;u.exc=0;u.st='idle';u.path=[];u.tgt=null;u.prev=null}return;
  case 'rally':if(ob)ob.rally=[cmd.x,cmd.y];return;
  case 'attack':{const e=byId(cmd.t);if(e&&!e.dead&&foe(e.ow,o))for(const u of us){setAttack(u,e);u.kill=e.type==='hero'&&e.kind==='u'&&e.hp<=e.maxhp*.1}return}
  case 'gather':{const r=resAt[cmd.y*MW+cmd.x];if(!r)return;const mil=[];for(const u of us){if(u.type==='villager')setGather(u,r);else mil.push(u)}const f=formation(r.x+.5,r.y+1.5,mil.length);mil.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
