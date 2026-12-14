@@ -1,7 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 13/12/2026: stabile 1.7.2 · beta 1.7.2 build 1 · alpha 1.7.2 build 49.
+Stato al 14/12/2026: stabile 1.7.2 · beta 1.7.2 build 1 · alpha 1.7.2 build 50.
+
+## 2026-12-14
+- Alpha 1.7.2 build 50 (Claude, cache 36), su richiesta di Carlo: nella Forgia la **casella dell'eroe diventa dorata** quando l'eroe si può evocare in partita (leggenda vinta + carta posseduta + 10 vittorie, o profilo alpha). Nessuna scritta aggiunta: sotto resta il nome del paese. Oro opaco sopra la venatura del legno, senza bagliori (classe `.fgm.oro`, solo CSS, nessun file grafico nuovo). Script `tools/patch_oro.py <cartella>` (aggiorna anche `tools/forgia.js`). Prova Playwright in alpha: a 9 vittorie casella normale e niente tasto Evoca; a 10 casella dorata e tasto Evoca; a 10 senza carta casella normale. Nessun errore. Beta e stabile non toccate (Carlo: «per ora non rilasciamo»).
 
 ## 2026-12-13
 - **Stabile 1.7.2** (Claude, cache `encusen-v58`, versionCode 16), beta 1.7.2 build 1 (cache 58), alpha 1.7.2 build 49 (cache 35), su ok di Carlo: la stabile prende la correzione della riparazione (radice = beta). Nessun'altra modifica.
