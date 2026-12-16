@@ -228,7 +228,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 /* HZS css fine */
 
 /* REBRAND inizio */
-@media (orientation:landscape){#endImg{width:min(100%,640px)!important}#end #endImg{max-width:58vw!important;width:auto!important;object-position:left center!important}#end .ez{margin-left:-6vw!important}}@media (orientation:landscape){#splash .lb{top:96.4%;height:1.3%}#splash small{bottom:auto;top:calc(6px + env(safe-area-inset-top))}}#splash .f.v .lb{top:92%!important}
+@media (orientation:landscape){#endImg{width:min(100%,640px)!important}#end #endImg{max-width:max(58vw,calc(104vh + 6vw))!important;width:auto!important;object-position:left center!important;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 6vw),#0000)!important;mask:linear-gradient(90deg,#000 calc(100% - 6vw),#0000)!important}#end .ez{margin-left:-6vw!important}}@media (orientation:landscape) and (max-aspect-ratio:31/20){#end #endImg{height:auto!important;width:58vw!important;max-width:none!important;align-self:center;-webkit-mask:none!important;mask:none!important}#end .ez{margin-left:6px!important}}@media (orientation:landscape){#splash .lb{top:96.4%;height:1.3%}#splash small{bottom:auto;top:calc(6px + env(safe-area-inset-top))}}#splash .f.v .lb{top:92%!important}
 /* REBRAND fine */
 </style>
 <div id="top">
@@ -483,7 +483,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=50;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=51;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -494,7 +494,7 @@ function onlRev(h,t){$('#revCard').innerHTML=t+heroCardHTML(h,'<button class="go
 let sched=[],HL=[];
 const hasTr=(u,t)=>u.hd&&u.hd.tr.includes(t);
 function heroDefFor(ow){const p=players[ow];if(p.ai)return baseDef(p.ci);if(p.hdef!==undefined)return p.hdef;if(!(PROF.wins>=10||PROF.adm))return null;const a=PROF.active[p.ci];if(a&&a!=='base'){const h=PROF.heroes.find(x=>x.id===a);if(h)return customDef(h)}if(PROF.cards[p.ci]&&FG.unl(p.ci))return baseDef(p.ci);const h2=PROF.heroes.find(x=>x.civ===p.ci);return h2?customDef(h2):null}
-const APP_VERSION='1.7.2',UPDATE_URL='https://k4rl33.github.io/age-of-encusen/'+(CH?CH+'/':'')+'version.json';
+const APP_VERSION='1.7.3',UPDATE_URL='https://k4rl33.github.io/age-of-encusen/'+(CH?CH+'/':'')+'version.json';
 /* statistiche anonime: codice casuale del dispositivo, nessun dato personale (vedi server/schema4.sql) */
 const STAT=(()=>{const U='https://utbttuexxugelfqkjfjo.supabase.co/rest/v1/rpc/stat_log',K='sb_publishable_mP-dP47ggS1FxtHOGzt9kQ_7CkCsKzh',QK='enc-statq',DK='enc-statid';
  const off=navigator.webdriver||/[?&]nostat/.test(location.search);let dev='';
@@ -521,7 +521,7 @@ ensureDay();
 let M={};let curDiff='normale',curFoes=1,matchStart=0;
 function commitMatch(win){ensureDay();const out=[];M.win=win?1:0;
  for(const m of PROF.mis){if(m.done)continue;const def=MPOOL.find(x=>x.id===m.id);m.p=Math.min(def.g,m.p+(M[m.id]||0));if(m.p>=def.g){m.done=true;PROF.xp+=60;out.push('Missione completata: '+def.d+' (+60 XP)')}}
- if(PROF.mis.every(m=>m.done)&&!PROF.chest&&!PROF.chestOpened){PROF.chest=true;out.push('Tutte le missioni di oggi completate: lo scrigno ti aspetta nel menu!')}
+ if(PROF.mis.every(m=>m.done)&&!PROF.chest&&!PROF.chestOpened){PROF.chest=true;out.push('Tutte le missioni di oggi completate: apri lo scrigno qui sotto (oppure dopo, dal Profilo)!')}
  if(win!==null){let xp;const mins=(now-matchStart)/60;
   if(win){PROF.streak++;PROF.loss[curDiff]=0;xp=Math.round(120*DM[curDiff]*(1+.15*(curFoes-1))*(1+Math.min(.5,.1*(PROF.streak-1))));out.unshift('Vittoria: +'+xp+' XP'+(PROF.streak>1?' (serie di '+PROF.streak+')':''))}
   else{PROF.streak=0;PROF.loss[curDiff]=(PROF.loss[curDiff]||0)+1;xp=Math.round(40+Math.min(60,mins*5));out.unshift('Partita giocata: +'+xp+' XP')}
@@ -1239,7 +1239,7 @@ function checkWin(){if(FG.on){FG.check();return}for(const p of players){const al
  if(!meDone&&done(ME)){meDone=true;showEnd()}
  if(players.every(p=>p.ai||done(p.id))){if(!over&&NET.role==='host')netSnapAll();over=true;running=false}}
 function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');STAT('fine',win?'vittoria':'sconfitta');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
-  $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter usare gli eroi.':'Gli eroi si sbloccano vincendo la loro leggenda nella Forgia.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';$('#endL').innerHTML=profHTML()}$('#end').hidden=false}}
+  $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter usare gli eroi.':'Gli eroi si sbloccano vincendo la loro leggenda nella Forgia.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';endProf()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
 function setupMatch(cfg){FG.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
  genMap();decals=[];if(MAPK==='vc')for(const d of VDEC)decals.push({k:'stump',name:'v-'+VDN[d[0]]+'--piena',x:d[1]+.5,y:d[2]+.5,t:0});sched=[];computeTiles();players=cfg.civs.map((c,n)=>mkPlayer(n,CIVS[c],!!cfg.ai[n]));{const G=AGG[cfg.ag]||AGG.equilibrata,mk=x=>{const d0=DIFF[x]||DIFF[cfg.dk]||DIFF.normale;return{...d0,first:Math.round(d0.first*G.f),every:Math.round(d0.every*G.e),army:Math.max(2,Math.round(d0.army*G.a))}};let k=0;players.forEach((ai,n)=>{ai.team=cfg.teams[n];if(!ai.ai)return;const d=mk(cfg.dks&&cfg.dks[n]);ai.dv=d;ai.gm=d.gm;ai.next=d.first+(k++)*45;for(const r in ai.res)ai.res[r]+=d.bonus})}vis=new Uint8Array(N)}
@@ -1856,9 +1856,10 @@ function profHTML(){ensureDay();const need=XPN(PROF.lvl),av=PROF.glory-PROF.spen
  <div class="mi">${PROF.mis.map(m=>{const d=MPOOL.find(x=>x.id===m.id);return `<span class="${m.done?'ok':''}">${m.done?'✓ ':''}${d.d}</span><span>${Math.floor(m.p)}/${d.g}</span><div class="mb"><i style="width:${Math.min(100,m.p/d.g*100)}%"></i></div>`}).join('')}</div>
  ${PROF.chest?'<button class="go" id="chestGo" style="margin-top:8px">Apri lo scrigno</button>':'<div class="help">Completa le 3 missioni di oggi per aprire lo scrigno. Domani arrivano missioni nuove.</div>'}</div>`}
 function renderProf(){updSaveBtn();$('#prof').innerHTML=profHTML();const c=$('#chestGo');if(c)c.onclick=openChest}
+function endProf(){const e=$('#endL');e.innerHTML=profHTML();const c=e.querySelector('#chestGo');if(c){c.id='chestEnd';c.onclick=openChest}}
 function openChest(){const ks=['food','wood','gold','stone'],k=ks[(Math.random()*4)|0];PROF.chest=false;PROF.chestOpened=true;PROF.glory+=1;PROF.xp+=100;PROF.supply={[k]:150};
  while(PROF.xp>=XPN(PROF.lvl)){PROF.xp-=XPN(PROF.lvl);PROF.lvl++;const r=LV[PROF.lvl]||{glory:1};if(r.glory)PROF.glory+=r.glory}saveProf();if(ONLN())ONL.act('open_chest',{});
- $('#chestR').innerHTML='+1 gloria · +100 XP · rifornimento di 150 '+RN[k]+' per la prossima partita';$('#chestBox').hidden=false;renderProf();renderCards()}
+ $('#chestR').innerHTML='+1 gloria · +100 XP · rifornimento di 150 '+RN[k]+' per la prossima partita';$('#chestBox').hidden=false;renderProf();renderCards();if(!$('#end').hidden)endProf()}
 $('#chestOk').onclick=()=>{$('#chestBox').hidden=true};
 renderProf();
 const verGt=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
@@ -1896,5 +1897,5 @@ resize();requestAnimationFrame(loop);
 .ab small{font-size:10.5px;line-height:1.1;white-space:normal}
 .ab .ic{width:24px;height:24px;margin-bottom:1px}
 @media (orientation:landscape){#panel{width:min(1100px,calc(100vw - 16px));min-height:72px}}
-</style>
+#chestBox{z-index:30}#chestGo,#chestEnd{display:block;margin:8px auto 0!important}</style>
 </body></html>

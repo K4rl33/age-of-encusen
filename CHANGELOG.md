@@ -1,7 +1,17 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 14/12/2026: stabile 1.7.2 · beta 1.7.2 build 1 · alpha 1.7.2 build 50.
+Stato al 16/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 51.
+
+## 2026-12-16
+- **Stabile 1.7.3** (Claude, cache `encusen-v59`, versionCode 17), beta 1.7.3 build 1 (cache 59), alpha 1.7.3 build 51 (cache 37), su richiesta di Carlo («portare tutte le correzioni in stabile»):
+  - **Scrigno a fine partita** (bug segnalato da un amico di Carlo): nella schermata di vittoria il tasto «Apri lo scrigno» non era collegato a nulla, e la finestra dello scrigno sarebbe rimasta sotto la schermata di fine partita. Ora il tasto apre lo scrigno (funzione `endProf`, id `chestEnd`) e la finestra sta sopra a tutto (`#chestBox{z-index:30}`). In tutti e tre i canali. Script `tools/patch_scrigno.py <cartella>`.
+  - **Casella dorata della Forgia** (alpha 50) anche in beta e stabile (`tools/patch_oro.py beta` e `.`).
+  - **Nome**: su PC/orizzontale la schermata iniziale della stabile mostrava ancora «Age of Encusen» (scritto nell'immagine `splash.jpg` della radice, mai aggiornata col rebrand). Ora la radice usa lo `splash.jpg` orizzontale della beta/alpha (secondo pacchetto rebrand, commit d81ac01: «Encusen – Anvil of Heroes»); il verticale `assets/splash-v.jpg` e `menu.jpg` erano già quelli nuovi. Pagina `gioca/`: titolo e intestazione «Encusen: Anvil of Heroes». Il file dell'APK resta `Age-of-Encusen.apk` per non rompere i link.
+  - **Tasto dello scrigno centrato** (fine partita e Profilo) e frase della vittoria «apri lo scrigno qui sotto (oppure dopo, dal Profilo)!».
+  - **Schermata di vittoria/sconfitta su PC**: il pannello copriva l'ultima A di «VITTORIA» (immagine tagliata a 58vw e pannello sovrapposto di 6vw). Ora l'immagine è larga almeno `104vh + 6vw` e la sfumatura copre solo i 6vw sotto il pannello. Sugli schermi quasi quadrati (rapporto fino a 1,55, es. 4:3) l'immagine intera sta a sinistra al 58% della larghezza e il pannello a destra non si sovrappone.
+  - **Icona dell'APK** (Carlo: tenere quella attuale ma larga come il cerchio di Android): icona adattiva `res/drawable-anydpi-v26/icon.xml` (sfondo verde `icon_bg.png`, primo piano `icon_fg.png` 432 px col disco di pietra di 300 px, il cerchio visibile è 288 px); per Android 7 e precedenti `drawable/icon.png` è il disco a tutta larghezza con angoli trasparenti. Le icone del sito restano quelle di prima.
+  - Prove Playwright (file://): vittoria vera con missioni fatte → tasto scrigno a fine partita, finestra sopra, premi dati, tasto sparito dopo «Raccogli» (stabile, beta, alpha); Forgia a 9 vittorie casella normale, a 10 dorata; splash e menu su PC 1366×768. Nessun errore della pagina.
 
 ## 2026-12-14
 - Alpha 1.7.2 build 50 (Claude, cache 36), su richiesta di Carlo: nella Forgia la **casella dell'eroe diventa dorata** quando l'eroe si può evocare in partita (leggenda vinta + carta posseduta + 10 vittorie, o profilo alpha). Nessuna scritta aggiunta: sotto resta il nome del paese. Oro opaco sopra la venatura del legno, senza bagliori (classe `.fgm.oro`, solo CSS, nessun file grafico nuovo). Script `tools/patch_oro.py <cartella>` (aggiorna anche `tools/forgia.js`). Prova Playwright in alpha: a 9 vittorie casella normale e niente tasto Evoca; a 10 casella dorata e tasto Evoca; a 10 senza carta casella normale. Nessun errore. Beta e stabile non toccate (Carlo: «per ora non rilasciamo»).
