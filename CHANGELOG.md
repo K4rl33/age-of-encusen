@@ -4,11 +4,11 @@ Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, c
 Stato al 22/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 54.
 
 ## 2026-12-22
-- Alpha 1.7.3 build 54 (Claude, cache 40): **account, primi lavori per la migrazione**. Non pubblicata. **Prima del push va applicato `server/schema5.sql`** dall'editor SQL di Supabase.
+- Alpha 1.7.3 build 54 (Claude, cache 40): **account, primi lavori per la migrazione**. `server/schema5.sql` applicato su Supabase il 22/12/2026, prima della pubblicazione.
   - **Unione dei progressi**: se l'account è già usato altrove, vittorie, gloria, eroi e carte fatti su questo dispositivo prima dell'accesso si sommano a quelli online (funzione `merge_local`, una volta per dispositivo, al massimo 5). Livello, leggende e record: vale il migliore, anche a ogni avvio. Se la rete cade si ritenta senza contare due volte.
   - **Un altro account sullo stesso dispositivo** parte dal suo profilo: prima ereditava i progressi di quello precedente.
   - **Elimina account** nella scheda Profilo, con conferma (funzione `delete_account`): cancella subito i dati online; sul dispositivo resta la copia locale.
-  - Prove Playwright con server simulato: 10 casi, nessun errore. L'SQL non è ancora stato provato su un database vero.
+  - Prove Playwright con server simulato: 10 casi, nessun errore. SQL provato su PGlite e poi su Supabase con utenti finti, in una transazione annullata.
 - Alpha 1.7.3 build 53 (Claude, cache 39), su richiesta di Carlo: **menu riordinato su telefono** e **targhetta del profilo**. Costruita sopra la 52 (Resistenza).
   - **Gioca**: ogni tendina accanto alla sua etichetta, una per riga; la seconda «Avversari» ora si chiama «Aggressività»; paesi e avversari su due colonne uguali; «Partite salvate» e «Inizia la partita» affiancati (su telefono senza la riga «ultima: …»).
   - **Tutte le schede**: stessi margini, tasti della stessa altezza, scritte delle schede intere, nomi degli eroi non tagliati, comandi dell'Aiuto in paragrafi separati, sfondo fino in fondo. La bacheca non copre più il nome del gioco nelle finestre verticali larghe.
