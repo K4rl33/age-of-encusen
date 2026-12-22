@@ -250,10 +250,10 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <h1>Encusen: Anvil of Heroes</h1>
  <div class="tabs"><button class="tb on" data-t="tabPlay">Gioca</button><button class="tb" data-t="tabCards">Eroi</button><button class="tb" data-t="tabMp">Multiplayer</button><button class="tb" data-t="tabProf">Profilo</button><button class="tb" data-t="tabHelp">Aiuto</button></div>
  <div class="mzb">
- <div id="tabPlay"><h2>La tua civiltà</h2>
+ <div id="tabPlay"><h2>Tipo di partita</h2><div id="rzSel"><button data-k="c" class="on">Classica</button><button data-k="r">Resistenza</button></div><div id="rzOpt" hidden><p class="help">Le orde arrivano dall'Aprica e dal Tonale, ogni volta più forti, con un capo ogni 5 ondate. Difendi il Centro del villaggio il più a lungo possibile. Vale solo per il record: non conta per le vittorie.</p><p id="rzRec"></p></div><h2>La tua civiltà</h2>
  <div class="civs" id="civs"></div>
- <h2>Avversari</h2><p class="help" style="margin:0">Tocca i paesi contro cui vuoi giocare (fino a 6).</p><div class="foes" id="foes"></div>
- <div class="row"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option></select><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select><label for="agg">Avversari</label><select id="agg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div><p class="help" style="margin:2px 0 0">Difficoltà: quanto sono bravi gli avversari. Avversari: quanto presto e quanto spesso ti attaccano.</p></div>
+ <div id="clOpt"><h2>Avversari</h2><p class="help" style="margin:0">Tocca i paesi contro cui vuoi giocare (fino a 6).</p><div class="foes" id="foes"></div>
+ <div class="row"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option></select><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select><label for="agg">Avversari</label><select id="agg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div><p class="help" style="margin:2px 0 0">Difficoltà: quanto sono bravi gli avversari. Avversari: quanto presto e quanto spesso ti attaccano.</p></div></div>
  <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2>I tuoi eroi</h2><div class="forge" id="forge"></div><div class="cards" id="mycards"></div></div>
  <div id="tabMp" hidden><h2>Multiplayer</h2><p class="help" style="margin:0">Uno crea la stanza e manda il codice, gli amici entrano (fino a 6). Ognuno sceglie prima il suo paese nella scheda Gioca: due giocatori non possono avere lo stesso. Chi crea la stanza può aggiungere anche giocatori del computer e decide le squadre: chi ha lo stesso numero di squadra è alleato.</p><p class="help" style="margin:6px 0 0"><b style="color:#ffd76a">Cattura degli eroi</b> (solo in multiplayer): quando un eroe nemico scende sotto il 10% di vita i tuoi soldati smettono di colpirlo. Se 3 tuoi soldati restano fermi accanto a lui per 15 secondi senza subire colpi, lo catturi e la sua carta eroe diventa tua (chi lo perde perde la carta). Ogni colpo azzera il conto. Per finirlo invece di catturarlo, ridai l'ordine di attacco.</p><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div><div id="mpBox" class="mpr" hidden><div><h3 class="mph">La stanza</h3>
  <div id="mpHostV"><p class="help">Manda questo codice agli amici:</p><div id="mpCode" style="font:800 34px monospace;letter-spacing:5px;text-align:center;margin:6px 0">······</div><div class="row" style="justify-content:center"><button class="sec" id="mpShare">Condividi il codice</button></div>
@@ -276,7 +276,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <li><b>Attacca.</b> Tocca «Esercito» per selezionare tutti i soldati, poi tocca un nemico o un suo edificio. Vinci quando gli altri paesi non hanno più edifici.</li>
  </ol>
  <h2>Comandi</h2>
- <p class="help"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.<br><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.<br><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.<br><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.<br><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
+ <p class="help"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.<br><b>Resistenza:</b> nella scheda Gioca scegli Resistenza: le orde arrivano dall'Aprica e dal Tonale, sempre più forti, e conta fino a che ondata resisti.<br><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.<br><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.<br><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.<br><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
  <div class="mzf" id="mzf"><button class="sec" id="bLoad" hidden></button><button class="go" id="bStart">Inizia la partita</button></div>
 </div></div>
@@ -483,7 +483,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=51;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=52;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -727,7 +727,7 @@ function dmg(e,a,src){if(e.dead)return;if(MAPK==='vc'){if(e.kind==='u'&&T[(e.y|0
  if(e.ow===ME&&now-lastAlert>20){lastAlert=now;toast('Sei sotto attacco!');S('alarm')}else if(players[e.ow].remote&&now-(players[e.ow].la||-99)>20){players[e.ow].la=now;say(e.ow,'Sei sotto attacco!')}
  if(e.hp<=0){if(src&&src.ow===ME&&foe(e.ow,ME)){if(e.kind==='u')M.kills=(M.kills||0)+1;else M.bk=(M.bk||0)+1}kill(e);return}
  if(e.kind==='u'&&src&&src.kind==='u'&&(e.st==='idle'||(UT[e.type].mil&&e.st!=='attack')))setAttack(e,src)}
-function kill(e){{const v=e.kind==='u'?onScr(e.x,e.y):onScr(e.x+e.w/2,e.y+e.h/2);if(v)S(e.kind==='u'?'death':'crumble',v)}if(e.type==='hero'&&e.kind==='u'){players[e.ow].heroCd=now+90;if(isHum(e.ow))say(e.ow,'Il tuo eroe è caduto: potrai evocarlo di nuovo tra 90 s');else if(players[ME].alive)toast(e.hd.n+' è caduto')}if(e.kind==='u')decals.push({k:'corpse',set:uSet(e),ep:drawEp(players[e.ow].age),ow:e.ow,north:e.north,flip:e.flip,x:e.x,y:e.y,t:0});else if(e.type==='wall')decals.push({k:'ruin',mw:(e.gate===2?'portacitta-rovina-':'rovina-')+(wallDir(e)==='i'?'b':'a'),x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});else decals.push({k:'ruin',ep:drawEp(players[e.ow].age),name:BN[e.type]+'--distrutto',x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});e.dead=true;sel=sel.filter(s=>s!==e);fxs.push({x:e.kind==='u'?e.x:e.x+e.w/2,y:e.kind==='u'?e.y:e.y+e.h/2,t:0,k:'puff',big:e.kind==='b'});
+function kill(e){{const v=e.kind==='u'?onScr(e.x,e.y):onScr(e.x+e.w/2,e.y+e.h/2);if(v)S(e.kind==='u'?'death':'crumble',v)}if(e.type==='hero'&&e.kind==='u'){players[e.ow].heroCd=now+90;if(isHum(e.ow))say(e.ow,'Il tuo eroe è caduto: potrai evocarlo di nuovo tra 90 s');else if(players[ME].alive)toast(e.hd.n+' è caduto')}if(e.kind==='u')decals.push({k:'corpse',set:uSet(e),ep:drawEp(players[e.ow].age),ow:e.ow,north:e.north,flip:e.flip,x:e.x,y:e.y,t:0});else if(e.type==='wall')decals.push({k:'ruin',mw:(e.gate===2?'portacitta-rovina-':'rovina-')+(wallDir(e)==='i'?'b':'a'),x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});else decals.push({k:'ruin',ep:drawEp(players[e.ow].age),name:(BN[e.type]||BN.barracks)+'--distrutto',x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});e.dead=true;sel=sel.filter(s=>s!==e);fxs.push({x:e.kind==='u'?e.x:e.x+e.w/2,y:e.kind==='u'?e.y:e.y+e.h/2,t:0,k:'puff',big:e.kind==='b'});
  if(e.kind==='u'){units.splice(units.indexOf(e),1)}else{blds.splice(blds.indexOf(e),1);for(let j=e.y;j<e.y+e.h;j++)for(let i=e.x;i<e.x+e.w;i++)bAt[j*MW+i]=null}}
 function killRes(r){if(r.rt!=='berry'&&decals.length<600)decals.push({k:'stump',name:r.rt==='tree'?'ceppo--piena':'miniera-esaurita--piena',x:r.x+.5,y:r.y+.5,t:0});r.dead=true;resAt[r.y*MW+r.x]=null;resGone.push(r.y*MW+r.x);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
 function hit(u,e){{const v=onScr(u.x,u.y);if(v)S((u.rng||UT[u.type].range)>2?(players[u.ow].age>=5?'shot':'bow'):'clang',v*(u.ow===ME||e.ow===ME?1:.6))}if((u.rng||UT[u.type].range)>2)proj.push({x0:u.x,y0:u.y,x1:e.kind==='u'?e.x:e.x+e.w/2,y1:e.kind==='u'?e.y:e.y+e.h/2,t:0});dmg(e,atkOf(u),u)}
@@ -915,7 +915,7 @@ const BN={tc:'centro-villaggio',house:'casa',depot:'deposito',farm:'fattoria',ba
 /* eroe delle leggende non ancora sbloccato da questo profilo (IA, multiplayer): in partita si vede solo l'eroe generico della sua arma */
 const hSpr=s=>{const i=HSPR.indexOf(s);return i>=0&&i<7&&FG&&FG.unl&&!FG.unl(i)?HSPR[7+[0,2,0,6,4,2,6][i]]:s};
 const uSet=u=>{if(u.type!=='hero')return u.type==='villager'?(u.id%2?'donna':'uomo'):UN[u.type];const s=u.hd.spr&&hSpr(u.hd.spr);return s&&IMG['h_'+s]&&IMG['h_'+s].ok?'h_'+s:u.hd.base};
-function drawB(b,x,y){if(b.type==='wall'){drawWall(b,x,y);return}const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=bSpr(drawEp(players[b.ow].age),nm,b.ow);
+function drawB(b,x,y){if(b.type==='wall'){drawWall(b,x,y);return}if(b.type==='rocca'){RZ.drawRocca(b,x,y);return}const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=bSpr(drawEp(players[b.ow].age),nm,b.ow);
  if(im)ctx.drawImage(im,x-d[4],y-d[5]);
  if(sel.includes(b)){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],null,'#a6ff8f')}
  const ty=Math.max(y-d[5]+18,y-BT[b.type].H-10);
@@ -981,7 +981,7 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;ctx.setTransform(1,0,0,1,
  if(MR.length)for(const[,e,x,y]of L){if(e.kind!=='u')continue;if(MR.some(r=>r[0]>e._li&&x>r[1]+8&&x<r[3]-8&&y-20>r[2]&&y-20<r[4])){ctx.save();ctx.globalAlpha=.6;drawU(e,x,y);ctx.restore()}}
  for(const u of units){if(u.type!=='hero'||!(u.cp>0))continue;if(u.ow!==ME&&!visTo(u,ME))continue;const[x,y]=iso(u.x,u.y);ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.beginPath();ctx.arc(x,y-78,13,0,7);ctx.stroke();ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y-78,13,-Math.PI/2,-Math.PI/2+u.cp*Math.PI*2);ctx.stroke();ctx.font='700 13px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd76a';ctx.fillText('⛓',x,y-73)}
  for(const p of proj){const t=Math.min(1,p.t/.35),x=p.x0+(p.x1-p.x0)*t,y=p.y0+(p.y1-p.y0)*t,z=(p.z0||28)*(1-t)+20+Math.sin(Math.PI*t)*32;const a=P(x,y,z),b=P(p.x0+(p.x1-p.x0)*Math.max(0,t-.12),p.y0+(p.y1-p.y0)*Math.max(0,t-.12),(p.z0||28)*(1-t)+20+Math.sin(Math.PI*Math.max(0,t-.12))*32);ctx.strokeStyle='#2b1d12';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(a[0],a[1]);ctx.stroke()}
- if(FG.on)FG.over();
+ if(FG.on||RZ.on)FG.over();
  // nebbia
 
  for(const lv of[0,1]){ctx.beginPath();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*MW+i;if(vis[k]!==lv)continue;const lf=LIFT[k]+(lv===0?2:0),a=iso(i,j),b=iso(i+1,j),cc=iso(i+1,j+1),dd=iso(i,j+1);if(a[0]<vx0-60||a[0]>vx1+60||a[1]<vy0-60||a[1]>vy1)continue;ctx.moveTo(a[0],a[1]-lf-1);ctx.lineTo(b[0]+1,b[1]-lf);ctx.lineTo(cc[0],cc[1]+1);ctx.lineTo(dd[0]-1,dd[1]-lf)}ctx.fillStyle=lv===0?'#0b1512':'rgba(8,16,13,.42)';ctx.fill()}
@@ -999,7 +999,7 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;ctx.setTransform(1,0,0,1,
  if(placing==='wall')wallGhost();else if(placing&&hover){const[fx,fy]=inv(cam.x+hover[0]/Z,cam.y+hover[1]/Z),sz=BT[placing].size,x=Math.round(fx-sz/2),y=Math.round(fy-sz/2),ok=valid(x,y,sz,ME);ctx.globalAlpha=.55;poly([P(x,y),P(x+sz,y),P(x+sz,y+sz),P(x,y+sz)],ok?'#7ee36a':'#e5533d','#fff');ctx.globalAlpha=1}
  ctx.font='600 18px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
  for(const c of CIVS){const p=P(c.cx+.5,c.cy+.5,175);const act=players.find(pl=>pl.civ===c);ctx.lineWidth=5;ctx.strokeStyle='#0d1c18cc';ctx.strokeText(c.name,p[0],p[1]);ctx.fillStyle=act?PC[act.id][2]:'#f4f2eabb';ctx.fillText(c.name,p[0],p[1])}
- ctx.setTransform(dpr,0,0,dpr,0,0);FG.hud(cv.clientWidth,cv.clientHeight);
+ ctx.setTransform(dpr,0,0,dpr,0,0);FG.hud(cv.clientWidth,cv.clientHeight);RZ.hud();
  if(drag&&drag.moved&&!drag.pinch&&!isPan(drag)){ctx.strokeStyle='#a6ff8f';ctx.lineWidth=1.5;ctx.fillStyle='#a6ff8f22';const x=Math.min(drag.sx,drag.x),y=Math.min(drag.sy,drag.y),w=Math.abs(drag.x-drag.sx),h=Math.abs(drag.y-drag.sy);ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h)}}
 
 /* ---------- minimappa ---------- */
@@ -1039,7 +1039,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead);const p=players[ME];if(!p
  else if(e&&e.kind==='b'){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:costStr(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!e.queue.some(q=>q.type==='hero')){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':costStr(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!e.queue.some(q=>q.type==='age'))btns.push({a:'age',l:EP[p.age].n,c:costStr(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
   if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:costStr(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
-  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:costStr(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:costStr(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:costStr(c),no:!afford(p,c)||e.queue.length>0})}}}}
+  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:costStr(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:costStr(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:costStr(c),no:!afford(p,c)||e.queue.length>0})}}}}
  if(s.length)btns.unshift({a:'desel',l:'✕',c:'deseleziona'});
  sig+='|'+btns.map(b=>b.a+(b.no?0:1)+(b.hi?1:0)).join(',')+'|'+(e&&e.kind==='b'&&needRep(e)?'r':'')+'|'+(e&&e.kind==='b'?e.built>=1:'');
  let info='';
@@ -1048,7 +1048,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead);const p=players[ME];if(!p
  else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info='<b>'+s.length+' unità</b><small>'+Object.entries(c).map(([k,v])=>v+' '+k.toLowerCase()).join(', ')+'</small>'}
   else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b><small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+' · attacco '+atkOf(e)+'</small>'}
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
- else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+(e.type==='wall'?'<small>'+wallUse(e)+'</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length?'<div class="pb"><i id="qpb"></i></div>':'');
+ else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+(e.type==='wall'?'<small>'+wallUse(e)+'</small>':e.type==='rocca'?'<small>Se cade, la missione è persa. I villici possono ripararla.</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length?'<div class="pb"><i id="qpb"></i></div>':'');
  if(sig===panelSig&&!force){const ih=$('#ihp');if(ih&&e)ih.textContent=e.kind==='r'?Math.ceil(e.amt):e.kind==='b'&&e.built<1?Math.round(e.built*100):Math.ceil(e.hp);return}
  panelSig=sig;$('#info').innerHTML=info+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=btns.map(b=>{const k=b.a.split(':')[1],ic=b.a==='age'?'eta-successiva':k==='hero'||b.a==='abil'?'guerriero':ICB[k];const pa=players[ME].age,est=b.st?b.st:b.ep?epIc(b.ep,0,26):EIC[k]&&k!=='hero'?epIc(pa,k==='villager'?'uomo':EIC[k],26):ic?icSt(ic,26):'';return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}" data-a="${b.a}">${est?`<i class="ic" style="${est}"></i>`:''}${b.l}<small>${b.c}</small></button>`}).join('')}
 function updQueueBar(){const e=sel[0],q=$('#qpb');if(q&&e&&e.queue&&e.queue.length){const it=e.queue[0],tm=it.type==='age'?it.tm:UT[it.type].time;q.style.width=Math.min(100,it.t/tm*100)+'%'}}
@@ -1085,7 +1085,7 @@ $('#bBox').onclick=()=>{boxMode=!boxMode;$('#bBox').classList.toggle('on',boxMod
 $('#bSpd').onclick=()=>{speed=speed===1?2:1;$('#bSpd').textContent='x'+speed};
 $('#bPause').onclick=()=>{if(!running)return;setPause(true)};
 $('#bResume').onclick=()=>setPause(false);
-$('#bNew').onclick=()=>{netLeave();if(!FG.on)commitMatch(null);FG.stop();renderProf();$('#pause').hidden=true;$('#menu').hidden=false};
+$('#bNew').onclick=()=>{netLeave();if(!FG.on&&!RZ.on)commitMatch(null);FG.stop();RZ.stop();RZ.menu();renderProf();$('#pause').hidden=true;$('#menu').hidden=false};
 $('#bAgain').onclick=()=>{netLeave();$('#end').hidden=true;$('#menu').hidden=false;renderProf();checkUpdate()};
 
 /* ---------- salvataggio della partita (solo in singolo, solo premendo Salva) ----------
@@ -1107,12 +1107,12 @@ function snapState(){if(NET.role!=='local'||!players.length||over||meDone)return
   if(ArrayBuffer.isView(v))o=Array.from(v);else if(Array.isArray(v))o=v.map(x=>{const y=enc(x);return y===undefined?null:y});else{o={};for(const k in v){const y=enc(v[k]);if(y!==undefined)o[k]=y}}
   seen.delete(v);return o};
  const p=players[ME],d=new Date(),info={ci:p.ci,civ:p.civ.name,age:p.age,t:Math.floor(now),dk:curDiff,foes:players.filter(q=>q.ai).length};
- const name=(FG.on?'Leggenda: '+HERO[p.ci].n:p.civ.name+' · '+(EP[p.age-1]||EP[0]).n)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+ const name=(RZ.on?RZ.saveName():FG.on?'Leggenda: '+HERO[p.ci].n:p.civ.name+' · '+(EP[p.age-1]||EP[0]).n)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
  const s={v:1,ver:APP_VERSION+'.'+BETA_N,at:Date.now(),mid:MID,name,
   cfg:{seed:SEED,mapk:MAPK,dk:curDiff,ag:'equilibrata',civs:players.map(q=>Math.max(0,q.ci)),ai:players.map(q=>!!q.ai),teams:players.map(q=>q.team),me:ME},info,
   now,tAi,nextId,M:enc(M,true),lastAlert,tipDone:enc(tipDone,true),speed,cam:{x:cam.x,y:cam.y},Z,
   P:players.map(q=>enc(q,true)),U:units.filter(u=>!u.dead).map(u=>enc(u,true)),B:blds.filter(b=>!b.dead).map(b=>enc(b,true)),R:res.filter(r=>!r.dead).map(r=>enc(r,true)),
-  DC:enc(decals,true),SC:sched.filter(q=>q.wv).map(q=>({at:q.at,a:q.wv.a.map(u=>u.id),t:enc(q.wv.t)})),vis:Array.from(vis).join(''),FG:FG.snap()};
+  DC:enc(decals,true),SC:sched.filter(q=>q.wv).map(q=>({at:q.at,a:q.wv.a.map(u=>u.id),t:enc(q.wv.t)})),vis:Array.from(vis).join(''),FG:FG.snap(),RZ:RZ.snap()};
  return s}
 function saveGame(){const s=snapState();if(!s)return false;const name=s.name,info=s.info;
  const L=saveList().filter(x=>x.id!==MID);
@@ -1134,7 +1134,7 @@ function loadState(s){
  const vs=s.vis||'';for(let k=0;k<N;k++)vis[k]=+vs[k]||0;
  for(const q of players)if(q.age>1)loadEp(q.age);setAccent();
  tipDone=s.tipDone||{};tipLast=now;$('#tip').hidden=true;$('#bSpd').hidden=false;speed=s.speed||1;$('#bSpd').textContent='x'+speed;
- resize();Z=s.Z||.8;updVis();cam.x=s.cam.x;cam.y=s.cam.y;clampCam();running=true;updTop();resize();renderPanel(true);FG.resume(s.FG);return true}
+ resize();Z=s.Z||.8;updVis();cam.x=s.cam.x;cam.y=s.cam.y;clampCam();running=true;updTop();resize();renderPanel(true);FG.resume(s.FG);RZ.resume(s.RZ);return true}
 function updSaveBtn(){const b=document.getElementById('bLoad');if(!b)return;const L=saveList();b.hidden=!L.length;if(!L.length)return;const x=L[L.length-1];
  b.innerHTML='Partite salvate ('+L.length+')<small>ultima: '+x.name+'</small>'}
 function renderSaves(){const L=saveList().slice().reverse(),el=$('#saveL');if(!L.length){$('#saveBox').hidden=true;return}
@@ -1234,14 +1234,14 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Z*
 const keys=new Set();addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key==='Escape'){placing=null;moving=null;WD=null;renderPanel(true)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 
 /* ---------- partita ---------- */
-function checkWin(){if(FG.on){FG.check();return}for(const p of players){const alive=blds.some(b=>b.ow===p.id&&b.type==='tc')||units.some(u=>u.ow===p.id);if(!alive&&p.alive){p.alive=false;if(p.id!==ME)toast(p.civ.name+' è stata sconfitta')}}
+function checkWin(){if(FG.on){FG.check();return}if(RZ.on){RZ.check();return}for(const p of players){const alive=blds.some(b=>b.ow===p.id&&b.type==='tc')||units.some(u=>u.ow===p.id);if(!alive&&p.alive){p.alive=false;if(p.id!==ME)toast(p.civ.name+' è stata sconfitta')}}
  const done=o=>!players[o].alive||!players.some(p=>p.alive&&foe(p.id,o));
  if(!meDone&&done(ME)){meDone=true;showEnd()}
  if(players.every(p=>p.ai||done(p.id))){if(!over&&NET.role==='host')netSnapAll();over=true;running=false}}
 function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');STAT('fine',win?'vittoria':'sconfitta');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter usare gli eroi.':'Gli eroi si sbloccano vincendo la loro leggenda nella Forgia.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';endProf()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
-function setupMatch(cfg){FG.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
+function setupMatch(cfg){FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
  genMap();decals=[];if(MAPK==='vc')for(const d of VDEC)decals.push({k:'stump',name:'v-'+VDN[d[0]]+'--piena',x:d[1]+.5,y:d[2]+.5,t:0});sched=[];computeTiles();players=cfg.civs.map((c,n)=>mkPlayer(n,CIVS[c],!!cfg.ai[n]));{const G=AGG[cfg.ag]||AGG.equilibrata,mk=x=>{const d0=DIFF[x]||DIFF[cfg.dk]||DIFF.normale;return{...d0,first:Math.round(d0.first*G.f),every:Math.round(d0.every*G.e),army:Math.max(2,Math.round(d0.army*G.a))}};let k=0;players.forEach((ai,n)=>{ai.team=cfg.teams[n];if(!ai.ai)return;const d=mk(cfg.dks&&cfg.dks[n]);ai.dv=d;ai.gm=d.gm;ai.next=d.first+(k++)*45;for(const r in ai.res)ai.res[r]+=d.bonus})}vis=new Uint8Array(N)}
 function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-1,c.cy-1,true);for(let n=0;n<3;n++){const t=freeNear(c.cx+2+n%2,c.cy+2);addU('villager',p.id,t[0]+.5,t[1]+.5)}const t=freeNear(c.cx-2,c.cy+2);addU('warrior',p.id,t[0]+.5,t[1]+.5)}}
 /* premi di livello e rifornimento dello scrigno del profilo locale; use=true consuma il rifornimento */
@@ -1286,7 +1286,7 @@ let sAge=0,sT=0;function sndTick(){if(!window.SND)return;const t=performance.now
 function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t-last)/1000||0);last=t;
  if(running&&!over){const dt=dtR*speed;now+=dt;
   if(NET.role==='guest')guestTick(dtR);else{HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);
-  for(const b of blds.slice())if(!b.dead)updB(b,dt)}if(FG.on)FG.tick(dt);
+  for(const b of blds.slice())if(!b.dead)updB(b,dt)}if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);
   for(const p of proj)p.t+=dt;proj=proj.filter(p=>p.t<.35);for(const f of fxs)f.t+=dt;if(sched.length){const due=sched.filter(q=>q.at<=now);sched=sched.filter(q=>q.at>now);for(const q of due)q.run()}for(const g of decals)g.t+=dt;decals=decals.filter(g=>g.k==='stump'||g.t<(g.k==='corpse'?12:40));fxs=fxs.filter(f=>f.t<(f.dur||(f.k==='mark'?.6:.7)));
   tVis+=dtR;if(tVis>.2){tVis=0;updVis()}
   tAi+=dt;if(tAi>1){tAi=0;if(NET.role!=='guest')for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin();if(!FG.on)tipTick()}if(NET.role==='host')capTick(dt)}
@@ -1495,7 +1495,9 @@ const FG=(()=>{
  const FOE={name:'Sgherri del castellano',tag:'',bonus:'',fx:{},cx:-50,cy:-50};
  /* schede delle sette leggende, nell'ordine di HERO */
  const MIS=[
-  {st:'bettinzone',seq:'Porta lo stendardo alla Rocca di Mu, resisti a tre ondate e fai evacuare il villaggio.'},
+  {st:'bettinzone',play:1,res:1,seq:'Le orde scendono dall\'Aprica e dal Tonale. Difendi la Rocca di Mu fino alla decima ondata.',/* si gioca con RZ (tools/resistenza.js) */
+   intro:"Nell'inverno del 1428 l'alta valle è quasi tutta perduta. A Edolo resta in piedi la Rocca di Mu. Le orde salgono dall'Aprica e scendono dal Tonale, ogni volta più numerose. Chi resterà sulle mura fino all'ultimo prenderà il nome di Bettinzone.",
+   steps:[{t:"Prepara la difesa: soldati, torri e mura"},{t:"Respingi le orde dall'Aprica e dal Tonale"},{t:'Resisti a 10 ondate: la rocca non deve cadere'}]},
   {st:'fabbro',play:1,seq:'Recupera il ferro alla miniera, torna alla forgia e libera i prigionieri dalla gabbia prima dei rinforzi.',
    intro:"Gli sgherri del castellano hanno portato via i migliori uomini di Incudine e li tengono in catene, chiusi in una gabbia lungo l'Oglio. Nessuna lima morde quel ferro. Serve un martello battuto col ferro della vecchia miniera, oltre il fiume. Scegli un abitante del paese: sarà lui, o lei, a diventare il Fabbro.",
    props:[{k:'miniera',x:24,y:11},{k:'forgia',x:37,y:21},{k:'gabbia',x:52,y:24}],
@@ -1539,7 +1541,8 @@ const FG=(()=>{
  F.reachW=()=>{if(typeof wallAt!=='function')return F.reach();let o;try{o=PO;PO=1;return F.reach()}finally{PO=o}};
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
- F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+ F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
+ F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
   STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
@@ -1649,14 +1652,14 @@ const FG=(()=>{
   if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
   if(ST&&ST.carry){const c=fimg('oggetti/'+ST.carry);if(c)ctx.drawImage(c,x+8,y-62,26,26)}
   if(ST&&ST.pr>0){ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.beginPath();ctx.arc(x,y-100,11,0,7);ctx.stroke();ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y-100,11,-Math.PI/2,-Math.PI/2+ST.pr*Math.PI*2);ctx.stroke()}};
- F.over=()=>{if(!F.on)return;if(MO){drawMorph();return}const u=presc();if(!u||u.ow!==ME)return;const[x,y]=iso(u.x,u.y);F.unitU(u,x,y,2)};
+ F.over=()=>{if(MO){drawMorph();return}if(!F.on)return;const u=presc();if(!u||u.ow!==ME)return;const[x,y]=iso(u.x,u.y);F.unitU(u,x,y,2)};
  /* luoghi che si illuminano (come l'albero che si taglia): quando il prescelto ci va o ci lavora */
  F.go=(us,q)=>{const u=us.find(x=>x.fgP);if(u)u.fgTo=q.k};
  F.lit=e=>{const p=e.p;if(!p||!ST||ST.won)return false;const u=presc();if(!u)return false;const s=step(),cur=s&&s.at!=null&&PR[s.at]===p,d=Math.hypot(u.x-p.x,u.y-p.y);
   if(cur&&(ST.pr>0||d<2.6))return true;if(u.fgTo===p.k&&u.path.length)return true;if(u.fgTo===p.k&&d<2.6)return true;return false};
  /* trasformazione in partita: il prescelto diventa l'eroe sulla mappa (scintille opache e polvere, niente bagliori), poi il filmato */
  let MO=null;
- function morph(n,after){const u=presc();if(!u||u.dead){after();return}MO={u,n,t0:performance.now(),after,hd:baseDef(n),P:[],tl:0};u.tfA=1;centerOn(u.x,u.y);sel=[];renderPanel(true);
+ function morph(n,u,after){if(!u||u.dead){after();return}MO={u,n,t0:performance.now(),after,hd:baseDef(n),P:[],tl:0};u.tfA=1;centerOn(u.x,u.y);sel=[];renderPanel(true);
   for(const k of[.4,.95,1.5])setTimeout(()=>S('hammer'),k*1000);setTimeout(()=>S('ageup'),1900);
   setTimeout(()=>{const m=MO;MO=null;if(m)m.u.tfA=null;after()},4300)}
  function drawMorph(){const m=MO,u=m.u,k=(performance.now()-m.t0)/1000,[x,y]=iso(u.x,u.y),dt=Math.min(.05,k-m.tl);m.tl=k;
@@ -1682,15 +1685,22 @@ const FG=(()=>{
  function intro(){const m=M_(),h=HERO[ST.id];
   const o=ovl('<img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgx"><span class="fgk">La Forgia delle Leggende · '+CIVS[ST.id].name+'</span><h1>'+h.n+'</h1><p>'+m.intro+'</p><ol class="fgl">'+m.steps.map(q=>'<li><img src="'+A+'interfaccia/aperto.png" alt="">'+q.t+'</li>').join('')+'</ol><p class="help">Se il prescelto cade puoi riprovare dall\'ultimo traguardo.</p><div class="row"><button class="go" id="fgGo">Vivi la leggenda</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
   $('#fgGo').onclick=()=>{ovlX();running=true;ST.t0=now;hud(true);toast('Tocca un abitante di Incudine e premi «Scegli»')};$('#fgQ').onclick=quit}
+ /* missione a ondate (Bettinzone): filmato, storia, poi passa a RZ */
+ function startRes(n){const m=MIS[n],h=HERO[n];netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;running=false;fimg('luoghi/rocca');
+  const go=()=>{ovl('<img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgx"><span class="fgk">La Forgia delle Leggende · '+CIVS[n].name+'</span><h1>'+h.n+'</h1><p>'+m.intro+'</p><ol class="fgl">'+m.steps.map(q=>'<li><img src="'+A+'interfaccia/aperto.png" alt="">'+q.t+'</li>').join('')+'</ol><div class="row"><button class="go" id="fgGo">Vivi la leggenda</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
+   $('#fgGo').onclick=()=>{ovlX();RZ.start(n,true)};$('#fgQ').onclick=quit};
+  if(F.seen[n])go();else{F.seen[n]=1;F.pre(n,go)}}
  function quit(){ovlX();F.stop();running=false;$('#menu').hidden=false;renderProf();renderCards()}
  function lose(){over=true;running=false;S('lose');hud(false);dropSave();
   ovl('<img class="fgs" src="'+A+'storie/'+M_().st+'.png" alt="" style="filter:grayscale(.7) brightness(.6)"><div class="fgx"><span class="fgk">'+HERO[ST.id].n+'</span><h1>Il prescelto è caduto</h1><p>La leggenda non è ancora scritta. Puoi riprovare dall\'ultimo traguardo raggiunto o ricominciare da capo.</p><div class="row"><button class="go" id="fgR">Riprova dal traguardo</button><button class="sec" id="fgN">Ricomincia</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
   const n=ST.id;$('#fgR').onclick=()=>{ovlX();if(!ckLoad()){F.start(n);return}running=true;toast('Si riparte dall\'ultimo traguardo')};$('#fgN').onclick=()=>{ovlX();F.start(n)};$('#fgQ').onclick=quit}
- function win(){const n=ST.id,t=Math.floor(now-(ST.t0||0)),P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();
+ function win(){award(ST.id,Math.floor(now-(ST.t0||0)),presc())}
+ /* vittoria: registra lo sblocco, trasforma l'unità u nell'eroe, filmato e ritorno alla Forgia (usata anche da RZ) */
+ F.award=award;function award(n,t,u){const P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();
   P[n]={done:1,at:(old&&old.at)||Date.now(),best:Math.min(t,(old&&old.best)||1e9),runs:((old&&old.runs)||0)+1};
   let gave=false;if(!PROF.cards[n]){PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';gave=true}saveProf();try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ckMem=null;S('win');
-  morph(n,()=>F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
-   $('#fgB').onclick=()=>{ovlX();F.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}}))}
+  morph(n,u,()=>F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
+   $('#fgB').onclick=()=>{ovlX();F.stop();RZ.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}}))}
  /* --- filmato d'introduzione (prima del pannello della missione): video locale se c'e', altrimenti si passa oltre --- */
  F.seen={};F.pre=(n,after)=>{const m=MIS[n];let fin=false,url=null;
   const end=()=>{if(fin)return;fin=true;const b=document.getElementById('fgFilm');if(b)b.remove();if(url)URL.revokeObjectURL(url);if(after)after()};
@@ -1787,6 +1797,117 @@ const FG=(()=>{
 `;document.head.append(st)}
 $('#winsTxt').insertAdjacentHTML('afterend','<div class="fgval"><img src="'+'assets/forgia/storie/valle.png" alt="" loading="lazy"><b>La Forgia delle Leggende</b></div><p class="help" style="margin:0">Vivi la leggenda di ogni paese con un tuo abitante: vincendo ottieni la carta dell\'eroe.</p><div class="fgrow" id="fgRow"></div>');{const h=$('#cards').previousElementSibling;if(h&&h.tagName==='H2')h.hidden=true}
 /* FORGIA fine */
+/* RESISTENZA inizio — modalità Resistenza (orde dall'Aprica e dal Tonale). Blocco gestito da tools/patch_resistenza.py: modifica tools/resistenza.js e rilancia lo script.
+   Due usi: missione di Bettinzone nella Forgia (RZ.start(0,true): difendi la Rocca di Mu per 10 ondate, poi FG.award) e modalità libera (RZ.start(paese,false): ondate senza fine, record in PROF.rz).
+   Il nemico è il giocatore 1, senza IA: lo muove RZ.tick. Agganci: setupMatch (stop), checkWin (check), loop e __dbg.step (tick), render (FG.over per la trasformazione), snapState/loadState (snap/resume), #bNew, drawB/kill (rocca). */
+BT.rocca={name:'Rocca di Mu',size:3,hp:2600,cost:{},time:90,sight:8,shoot:{range:6,atk:6,cd:2},H:120};
+const RZ=(()=>{
+ const F={on:false},ORDA={name:"L'orda",tag:'',bonus:'',fx:{},cx:-50,cy:-50};
+ /* valichi: punto della mappa da cui entrano le orde */
+ const PASS={a:{n:"dall'Aprica",x:2,y:31},t:{n:'dal Tonale',x:94,y:29}};
+ const WIN=10,GAP=80,MAXU=70;/* ondate della missione, secondi tra un'ondata e l'altra, nemici in campo al massimo */
+ let ST=null,sig='',tS=0;
+ /* prime due dall'Aprica, due dal Tonale, poi da entrambi */
+ const from=w=>w<3?['a']:w<5?['t']:['a','t'];
+ const fromT=w=>from(w).map(k=>PASS[k].n).join(' e ');
+ const count=w=>Math.min(40,Math.round(2+1.5*w)),bosses=w=>w%5?0:Math.min(3,Math.ceil(w/10));
+ const horde=()=>units.filter(u=>u.ow===1&&!u.dead),rocca=()=>blds.find(b=>b.type==='rocca'&&!b.dead);
+ F.stop=()=>{F.on=false;ST=null;sig='';hud()};
+ F.wave=()=>ST?ST.w:0;
+ /* --- avvio --- */
+ function base(c){addB('tc',0,c.cx-1,c.cy-1,true);
+  const put=(t,n,dx)=>{for(let k=0;k<n;k++){const q=freeNear(c.cx+dx,c.cy+2+(k>>1));addU(t,0,q[0]+.5,q[1]+.5)}};
+  put('villager',5,2);put('warrior',ST.m?4:2,-2);if(ST.m)put('archer',2,-3)}
+ function putB(t,cx,cy,m=1){const s=BT[t].size;for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;
+   for(let j=y-m;j<y+s+m&&ok;j++)for(let i=x-m;i<x+s+m;i++)if(!inb(i,j)||bAt[j*MW+i]||(T[j*MW+i]!==GR&&T[j*MW+i]!==FO)){ok=false;break}
+   if(!ok)continue;for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){const g=resAt[j*MW+i];if(g)unres(i,j)}return addB(t,0,x,y,true)}return null}
+ F.start=(ci,mission)=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
+  if(mission)FG.img('luoghi/rocca');
+  setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[ci,ci?0:1],ai:[false,false],teams:[0,1],me:0});
+  ST={m:mission?1:0,ci,w:0,next:mission?150:180,won:0};F.on=true;
+  const e=players[1],p=players[0],c=p.civ;e.civ=ORDA;e.ci=-1;e.fx={};
+  base(c);
+  if(mission){p.hdef=null;p.res={food:500,wood:400,gold:300,stone:250};putB('rocca',c.cx+7,c.cy-3);putB('barracks',c.cx-1,c.cy+6);putB('house',c.cx+4,c.cy+4);putB('house',c.cx+7,c.cy+4)}
+  /* modalità libera: partenza uguale per tutti (niente premi di livello), così i record si confrontano */
+  else p.res={food:400,wood:350,gold:200,stone:200};
+  for(const k in PASS)road(PASS[k],c);
+  finishStart();$('#tip').hidden=true;hud();if(mission)toast('Preparati: difendi la Rocca di Mu')};
+ /* strada sempre aperta: dal valico al centro del paese si tolgono alberi e rocce sul percorso più breve (corridoio largo 2) */
+ const unres=(i,j)=>{if(!inb(i,j))return;const g=resAt[j*MW+i];if(g){resAt[j*MW+i]=null;g.dead=true;const n=res.indexOf(g);if(n>=0)res.splice(n,1)}};
+ function road(p,c){const D=new Int32Array(N).fill(1e9),V=new Int32Array(N).fill(-1),Q=[[],[]],s=p.y*MW+p.x,e=(c.cy+3)*MW+c.cx;D[s]=0;Q[0].push(s);
+  while(Q[0].length||Q[1].length){if(!Q[0].length){Q[0]=Q[1];Q[1]=[]}const k=Q[0].shift(),i=k%MW,j=(k/MW)|0;if(k===e)break;
+   for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(!inb(a,b))continue;const m=b*MW+a,t=T[m];if(t===WA||t===RO||t===SN||(bAt[m]&&!BT[bAt[m].type].walk))continue;const d=D[k]+(resAt[m]?4:1);if(d<D[m]){D[m]=d;V[m]=k;Q[resAt[m]?1:0].push(m)}}}
+  for(let m=e;m>=0;m=V[m]){const i=m%MW,j=(m/MW)|0;unres(i,j);unres(i+1,j);unres(i,j+1)}}
+ /* n caselle libere collegate al valico: nessuno nasce in una sacca chiusa */
+ function gate(p,n){const Q=[freeNear(p.x,p.y)],S=new Set([Q[0]+'']),o=[];while(Q.length&&o.length<n){const q=Q.shift();o.push(q);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const t=[q[0]+a,q[1]+b];if(!S.has(t+'')&&pas(t[0],t[1])){S.add(t+'');Q.push(t)}}}return o}
+ /* --- ondate --- */
+ function launch(){const w=++ST.w,e=players[1],age=Math.min(NAGE,1+Math.floor((w-1)/3)),D=from(w);if(age>e.age){e.age=age;loadEp(age)}
+  if(w>10)e.fx={hp:1+.07*(w-10),atk:Math.floor((w-10)/3)};
+  const n=Math.max(0,Math.min(count(w),MAXU-horde().length));
+  const G=D.map(k=>gate(PASS[k],14));
+  for(let k=0;k<n;k++){const L=G[k%G.length],q=L[(k/G.length|0)%L.length],u=addU(w>1&&k%3===2?'archer':'warrior',1,q[0]+.5,q[1]+.5);u.rz=1}
+  for(let k=0;k<bosses(w);k++){const q=G[k%G.length][0],u=addU('hero',1,q[0]+.5,q[1]+.5),h=350+60*w;
+   u.hd={spr:'ascia',n:"Capo dell'orda",base:'guerriero',rng:.9,hp:h,atk:12+w,spd:1.35,pw:1,pm:1,pwn:'',tr:[],col:'#e5533d'};u.hi=0;u.rng=.9;u.hp=u.maxhp=h;u.acd=1e9;u.rz=1}
+  /* aiuto della valle: ogni ondata respinta (tranne la prima) porta viveri, così si può ricostruire */
+  if(w>1){const R=players[0].res,b=20+10*w;R.food+=b*2;R.wood+=b;R.gold+=b;R.stone+=b>>1}
+  ST.next=now+GAP;S('alarm');toast('Ondata '+w+' '+fromT(w)+'!'+(bosses(w)?" C'è un capo.":w>1?' La valle ti manda viveri.':''))}
+ /* bersaglio: due su tre vanno alla rocca (missione) o al centro, uno su tre saccheggia l'edificio più vicino */
+ function goal(u){const B=blds.filter(b=>b.ow===0&&!b.dead&&b.type!=='wall');if(!B.length)return units.find(q=>q.ow===0&&!q.dead);
+  const near=L=>L.reduce((a,b)=>!a||dEnt(u,b)<dEnt(u,a)?b:a,null);
+  if(u.id%3)return(ST.m&&rocca())||near(B.filter(b=>b.type==='tc'))||near(B);return near(B)}
+ F.tick=dt=>{if(!F.on||!ST||over)return;
+  if(ST.won){if(now>=ST.won)win();return}
+  if(now>=ST.next&&!(ST.m&&ST.w>=WIN))launch();
+  tS+=dt;if(tS<1)return;tS=0;
+  const H=horde();for(const u of H){if(u.hid)u.hid=0;const t=u.tgt;
+   /* bloccato lontano dal bersaglio: dopo 4 s se la prende con la costruzione più vicina, dopo 10 s si apre la strada tra gli alberi */
+   if(!t||dEnt(u,t)<(u.rng||UT[u.type].range)+1||Math.hypot(u.x-(u.qx||0),u.y-(u.qy||0))>.3)u.qn=0;else u.qn=(u.qn||0)+1;u.qx=u.x;u.qy=u.y;
+   if(u.qn>=10){u.qn=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)unres((u.x|0)+i,(u.y|0)+j)}
+   else if(u.qn===4){let g=null,d=1e9;for(const b of blds)if(b.ow===0&&!b.dead){const q=dEnt(u,b);if(q<d){d=q;g=b}}if(g&&g!==t){setAttack(u,g);continue}}
+   if(u.st==='attack'&&t&&!t.dead&&(t.kind==='u'||t.type==='wall'))continue;
+   const e=findEnemy(u.x,u.y,1,Math.max(3.5,(u.rng||UT[u.type].range)+.5),false);if(e){setAttack(u,e);continue}
+   if(u.st!=='attack'||!t||t.dead){const g=goal(u);if(g)setAttack(u,g)}}
+  if(ST.m&&ST.w>=WIN&&!H.length&&!ST.won){ST.won=now+2;toast('La Rocca di Mu ha resistito!');S('ageup')}
+  hud()};
+ F.check=()=>{if(!F.on||!ST||over||ST.won)return;if(!blds.some(b=>b.ow===0&&b.type==='tc')||(ST.m&&!rocca()))lose()};
+ /* --- fine --- */
+ const leave=()=>{FG.panel(null);F.stop();FG.stop();running=false;$('#menu').hidden=false;renderProf();renderCards();F.menu()};
+ function win(){over=true;running=false;hud();dropSave();const r=rocca(),d=q=>Math.hypot(q.x-r.x-1.5,q.y-r.y-1.5),L=units.filter(u=>u.ow===0&&!u.dead&&u.type!=='hero').sort((a,b)=>(a.type==='villager'?0:99)+d(a)-(b.type==='villager'?0:99)-d(b));
+  FG.award(0,Math.floor(now),L[0])}
+ function lose(){const w=ST.w,k=M.kills||0,t=Math.floor(now),ci=ST.ci,m=ST.m;over=true;running=false;S('lose');hud();dropSave();
+  if(m){FG.panel('<img class="fgs" src="assets/forgia/storie/bettinzone.png" alt="" style="filter:grayscale(.7) brightness(.6)"><div class="fgx"><span class="fgk">Bettinzone · ondata '+w+' di '+WIN+'</span><h1>'+(blds.some(b=>b.type==='rocca')?'Edolo è caduta':'La rocca è caduta')+'</h1><p>Le orde hanno sfondato. Prova con torri e mura sulle strade dei due valichi, e fai riparare la rocca ai villici.</p><div class="row"><button class="go" id="rzR">Riprova</button><button class="sec" id="rzQ">Torna al menu</button></div></div>')}
+  else{const o=PROF.rz,rec=!o||w>o.w||(w===o.w&&k>o.k);if(rec){PROF.rz={w,k,t,c:ci,at:Date.now()};saveProf()}
+   FG.panel('<div class="fgx"><span class="fgk">Resistenza · '+CIVS[ci].name+'</span><h1>'+(rec?'Nuovo record: ondata '+w:'Sei arrivato all\'ondata '+w)+'</h1><p>Nemici sconfitti: <b>'+k+'</b> · tempo <b>'+fmtT(t)+'</b></p>'+(rec?'':'<p>Il tuo record: ondata <b>'+o.w+'</b>, '+o.k+' nemici sconfitti.</p>')+'<div class="row"><button class="go" id="rzR">Riprova</button><button class="sec" id="rzQ">Torna al menu</button></div></div>')}
+  $('#rzR').onclick=()=>{FG.panel(null);F.start(ci,!!m)};$('#rzQ').onclick=leave}
+ /* --- salvataggio --- */
+ F.snap=()=>F.on&&ST?{...ST}:undefined;
+ F.resume=o=>{F.stop();if(!o)return;ST=o;F.on=true;if(o.m){FG.img('luoghi/rocca');players[0].hdef=null}hud()};
+ F.saveName=()=>ST.m?'Leggenda: '+HERO[0].n:'Resistenza: '+players[0].civ.name+', ondata '+ST.w;
+ /* --- rocca: edificio vero (si seleziona, si ripara, tira frecce) con il disegno della Forgia --- */
+ F.drawRocca=(b,x,y)=>{const im=FG.img('luoghi/rocca');if(im)ctx.drawImage(im,x-140,y-220);const s=sel.includes(b);
+  if(s){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+3,b.y),P(b.x+3,b.y+3),P(b.x,b.y+3)],null,'#a6ff8f')}if(s||b.hp<b.maxhp)bar(x,y-150,b.hp/b.maxhp)};
+ /* --- riquadro in partita: ondata, prossimo arrivo e direzione. Un tocco porta la visuale sul valico --- */
+ function hud(){let h=document.getElementById('rzHud');const v=F.on&&ST&&running&&!over;if(!v){if(h)h.hidden=true;return}
+  if(!h){document.body.insertAdjacentHTML('beforeend','<div id="rzHud"></div>');h=$('#rzHud');h.onclick=()=>{if(!ST)return;const L=from(ST.w&&horde().length?ST.w:ST.w+1),p=PASS[L[(ST.v=(ST.v|0)+1)%L.length]];centerOn(p.x,p.y)}}
+  h.hidden=false;const n=horde().length,last=ST.m&&ST.w>=WIN,tl=Math.max(0,Math.ceil(ST.next-now)),r=ST.m&&rocca(),rp=r?Math.ceil(r.hp/r.maxhp*100):0,s=[ST.w,n,last,tl,rp,ST.won].join('|');if(s===sig)return;sig=s;
+  h.innerHTML='<b>'+(ST.won?'Hai resistito!':ST.w?'Ondata '+ST.w+(ST.m?' di '+WIN:''):'Preparati')+'</b>'+(last?'<p>Ultima ondata: sconfiggi tutti.</p>':'<p>Prossima <em>'+fromT(ST.w+1)+'</em> tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span></p>')+(n?'<p>Nemici in campo: '+n+'</p>':'')+(r?'<p>Rocca di Mu: '+rp+'%</p>':'')}
+ F.hud=()=>{const h=document.getElementById('rzHud');if(h){const v=F.on&&running&&!over;if(h.hidden===v)hud()}};
+ /* --- menu: scelta Classica / Resistenza nella scheda Gioca --- */
+ let mode='c';
+ F.menu=()=>{for(const b of document.querySelectorAll('#rzSel button'))b.classList.toggle('on',b.dataset.k===mode);$('#clOpt').hidden=mode==='r';$('#rzOpt').hidden=mode!=='r';
+  const o=PROF.rz;$('#rzRec').innerHTML=o?'Il tuo record: <b>ondata '+o.w+'</b>, '+o.k+' nemici sconfitti ('+CIVS[o.c].name+', '+fmtT(o.t)+')':'Nessun record: gioca la prima partita.'};
+ F.go=()=>{if(mode!=='r')return false;F.start(pick,false);return true};
+ F.init=()=>{$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};
+ F.dbg={st:()=>ST,launch,pass:PASS,horde,rocca};
+ return F})();
+{const st=document.createElement('style');st.textContent=`
+#rzHud{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(210px,42vw);z-index:6;border-style:solid;border-width:10px;border-image:url(assets/ui2_carta.webp) 26 fill/10px stretch;color:#f4e6c8;text-shadow:0 1px 2px #000;padding:0 2px;font-size:12px;cursor:pointer}
+#rzHud[hidden]{display:none}#rzHud b{color:#ffe9b0;font-size:15px;display:block;font-family:Georgia,serif}#rzHud p{margin:2px 0}#rzHud em{font-style:normal;color:#ffd76a}#rzHud .rzt{font-weight:700}#rzHud .rzt.on{color:#ff9c8a}
+#rzSel{display:flex;gap:8px;margin:4px 0 6px}#rzSel button{flex:1;min-height:42px;font:700 15px Georgia,serif;color:#f4e6c8;text-shadow:0 1px 2px #3a2410;background:none;border-style:solid;border-width:9px;border-image:url(assets/ui2_carta.webp) 26 fill/9px stretch;cursor:pointer}
+#rzSel button.on{border-image-source:url(assets/ui2_carta-on.webp);color:#ffe9b0}#rzOpt p{margin:4px 0}
+`;document.head.append(st)}
+RZ.init();
+/* RESISTENZA fine */
 let tradeId=null;
 const FORGE_W=20,FORGE_G=25,UPG_G=5,TR_G=4;
 function renderCards(){renderCards0();hzSync()}
@@ -1875,9 +1996,9 @@ const SBT=[['#sMus','m','Musica'],['#sFx','e','Effetti'],['#sMus2','m','Musica']
 function sndUI(){if(!window.SND)return;for(const[id,k,l]of SBT){const b=$(id);if(!b)continue;const on=SND.get(k);b.textContent=l+': '+(on?'sì':'no');b.setAttribute('aria-pressed',on?'true':'false')}}
 for(const[id,k]of SBT){const b=$(id);if(b)b.onclick=()=>{if(!window.SND)return;SND.set(k,!SND.get(k));sndUI()}}sndUI();
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)S('click')},true);
-$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};
+$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};
 try{const v=localStorage.getItem(KP+'diff');if(v&&DIFF[v])$('#diff').value=v;const a=localStorage.getItem(KP+'agg');if(a&&AGG[a])$('#agg').value=a}catch(e){}
-window.__dbg={fg:()=>FG,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
+window.__dbg={fg:()=>FG,rz:()=>RZ,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
 {const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};
  const tick=()=>{if(done)return;const f=Math.min((performance.now()-t0)/1800,loaded/LIST.length,1);bi.style.width=(f*100)+'%';if(f>=1)setTimeout(fin,350);else requestAnimationFrame(tick)};
  const im=sp.querySelector('img');if(im.complete)requestAnimationFrame(tick);else{im.onload=()=>requestAnimationFrame(tick);im.onerror=fin}sp.addEventListener('click',fin)}

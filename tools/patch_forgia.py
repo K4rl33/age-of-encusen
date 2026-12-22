@@ -15,7 +15,7 @@ if '/* FORGIA inizio' in s:
                     ("if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';","if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';\n else if(e.kind==='f')info=FG.info(e);")]:
             assert s.count(a)==1,('gancio',a[:60],s.count(a));s=s.replace(a,b)
         print('ganci luoghi aggiunti')
-    open(p,'w',encoding='utf8').write(s);print('blocco aggiornato');sys.exit()
+    open(p,'w',encoding='utf8',newline='').write(s);print('blocco aggiornato');sys.exit()
 def r(a,b):
     global s
     n=s.count(a)
@@ -46,4 +46,4 @@ r("Si sblocca dopo 10 vittorie (ora '+PROF.wins+')'}</span>`)}</div></div>`}).jo
 r("function hzAnim(){const c=document.querySelector('#hzC>.hc');if(!c)return;const n=hzSprOf(c);if(!n)return;","function hzAnim(){const c=document.querySelector('#hzC>.hc');if(!c)return;const n=hzSprOf(c);if(!n)return;{const li=HSPR.indexOf(n);if(li>=0&&li<7&&hzK&&hzK[0]==='cards'&&!FG.unl(li)){FG.seal(c,li);return}}")
 r(" // nebbia\n"," if(FG.on)FG.over();\n // nebbia\n")
 r("info='<b>'+esc(e.type==='hero'?e.hd.n:uName(e.type,players[e.ow],uSet(e)))+'</b>","info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>")
-open(p,'w',encoding='utf8').write(s);print('ok')
+open(p,'w',encoding='utf8',newline='').write(s);print('ok')

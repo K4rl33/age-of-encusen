@@ -10,7 +10,9 @@ const FG=(()=>{
  const FOE={name:'Sgherri del castellano',tag:'',bonus:'',fx:{},cx:-50,cy:-50};
  /* schede delle sette leggende, nell'ordine di HERO */
  const MIS=[
-  {st:'bettinzone',seq:'Porta lo stendardo alla Rocca di Mu, resisti a tre ondate e fai evacuare il villaggio.'},
+  {st:'bettinzone',play:1,res:1,seq:'Le orde scendono dall\'Aprica e dal Tonale. Difendi la Rocca di Mu fino alla decima ondata.',/* si gioca con RZ (tools/resistenza.js) */
+   intro:"Nell'inverno del 1428 l'alta valle è quasi tutta perduta. A Edolo resta in piedi la Rocca di Mu. Le orde salgono dall'Aprica e scendono dal Tonale, ogni volta più numerose. Chi resterà sulle mura fino all'ultimo prenderà il nome di Bettinzone.",
+   steps:[{t:"Prepara la difesa: soldati, torri e mura"},{t:"Respingi le orde dall'Aprica e dal Tonale"},{t:'Resisti a 10 ondate: la rocca non deve cadere'}]},
   {st:'fabbro',play:1,seq:'Recupera il ferro alla miniera, torna alla forgia e libera i prigionieri dalla gabbia prima dei rinforzi.',
    intro:"Gli sgherri del castellano hanno portato via i migliori uomini di Incudine e li tengono in catene, chiusi in una gabbia lungo l'Oglio. Nessuna lima morde quel ferro. Serve un martello battuto col ferro della vecchia miniera, oltre il fiume. Scegli un abitante del paese: sarà lui, o lei, a diventare il Fabbro.",
    props:[{k:'miniera',x:24,y:11},{k:'forgia',x:37,y:21},{k:'gabbia',x:52,y:24}],
@@ -27,7 +29,7 @@ const FG=(()=>{
   {st:'ecia',seq:'Mantieni accesi tre fuochi, recupera il bastone e supera la bufera del Tonale.'}];
  let ST=null,PR=[],ckMem=null;const F={on:false};
  const fgP=()=>{const o=PROF.fg;return o&&typeof o==='object'?o:(PROF.fg={})};
- F.unl=n=>!!(PROF.cards[n]||(fgP()[n]&&fgP()[n].done));
+ F.unl=n=>!!(fgP()[n]&&fgP()[n].done);
  const presc=()=>units.find(u=>u.fgP&&!u.dead);
  const M_=()=>MIS[ST.id],step=()=>M_().steps[ST.step];
  /* --- luoghi della missione: blocco 2x2 (o 3x3 per i luoghi grandi) di terreno libero, risorse tolte intorno.
@@ -54,7 +56,8 @@ const FG=(()=>{
  F.reachW=()=>{if(typeof wallAt!=='function')return F.reach();let o;try{o=PO;PO=1;return F.reach()}finally{PO=o}};
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
- F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+ F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
+ F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
   STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
@@ -164,14 +167,14 @@ const FG=(()=>{
   if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
   if(ST&&ST.carry){const c=fimg('oggetti/'+ST.carry);if(c)ctx.drawImage(c,x+8,y-62,26,26)}
   if(ST&&ST.pr>0){ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.beginPath();ctx.arc(x,y-100,11,0,7);ctx.stroke();ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y-100,11,-Math.PI/2,-Math.PI/2+ST.pr*Math.PI*2);ctx.stroke()}};
- F.over=()=>{if(!F.on)return;if(MO){drawMorph();return}const u=presc();if(!u||u.ow!==ME)return;const[x,y]=iso(u.x,u.y);F.unitU(u,x,y,2)};
+ F.over=()=>{if(MO){drawMorph();return}if(!F.on)return;const u=presc();if(!u||u.ow!==ME)return;const[x,y]=iso(u.x,u.y);F.unitU(u,x,y,2)};
  /* luoghi che si illuminano (come l'albero che si taglia): quando il prescelto ci va o ci lavora */
  F.go=(us,q)=>{const u=us.find(x=>x.fgP);if(u)u.fgTo=q.k};
  F.lit=e=>{const p=e.p;if(!p||!ST||ST.won)return false;const u=presc();if(!u)return false;const s=step(),cur=s&&s.at!=null&&PR[s.at]===p,d=Math.hypot(u.x-p.x,u.y-p.y);
   if(cur&&(ST.pr>0||d<2.6))return true;if(u.fgTo===p.k&&u.path.length)return true;if(u.fgTo===p.k&&d<2.6)return true;return false};
  /* trasformazione in partita: il prescelto diventa l'eroe sulla mappa (scintille opache e polvere, niente bagliori), poi il filmato */
  let MO=null;
- function morph(n,after){const u=presc();if(!u||u.dead){after();return}MO={u,n,t0:performance.now(),after,hd:baseDef(n),P:[],tl:0};u.tfA=1;centerOn(u.x,u.y);sel=[];renderPanel(true);
+ function morph(n,u,after){if(!u||u.dead){after();return}MO={u,n,t0:performance.now(),after,hd:baseDef(n),P:[],tl:0};u.tfA=1;centerOn(u.x,u.y);sel=[];renderPanel(true);
   for(const k of[.4,.95,1.5])setTimeout(()=>S('hammer'),k*1000);setTimeout(()=>S('ageup'),1900);
   setTimeout(()=>{const m=MO;MO=null;if(m)m.u.tfA=null;after()},4300)}
  function drawMorph(){const m=MO,u=m.u,k=(performance.now()-m.t0)/1000,[x,y]=iso(u.x,u.y),dt=Math.min(.05,k-m.tl);m.tl=k;
@@ -197,22 +200,28 @@ const FG=(()=>{
  function intro(){const m=M_(),h=HERO[ST.id];
   const o=ovl('<img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgx"><span class="fgk">La Forgia delle Leggende · '+CIVS[ST.id].name+'</span><h1>'+h.n+'</h1><p>'+m.intro+'</p><ol class="fgl">'+m.steps.map(q=>'<li><img src="'+A+'interfaccia/aperto.png" alt="">'+q.t+'</li>').join('')+'</ol><p class="help">Se il prescelto cade puoi riprovare dall\'ultimo traguardo.</p><div class="row"><button class="go" id="fgGo">Vivi la leggenda</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
   $('#fgGo').onclick=()=>{ovlX();running=true;ST.t0=now;hud(true);toast('Tocca un abitante di Incudine e premi «Scegli»')};$('#fgQ').onclick=quit}
+ /* missione a ondate (Bettinzone): filmato, storia, poi passa a RZ */
+ function startRes(n){const m=MIS[n],h=HERO[n];netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;running=false;fimg('luoghi/rocca');
+  const go=()=>{ovl('<img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgx"><span class="fgk">La Forgia delle Leggende · '+CIVS[n].name+'</span><h1>'+h.n+'</h1><p>'+m.intro+'</p><ol class="fgl">'+m.steps.map(q=>'<li><img src="'+A+'interfaccia/aperto.png" alt="">'+q.t+'</li>').join('')+'</ol><div class="row"><button class="go" id="fgGo">Vivi la leggenda</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
+   $('#fgGo').onclick=()=>{ovlX();RZ.start(n,true)};$('#fgQ').onclick=quit};
+  if(F.seen[n])go();else{F.seen[n]=1;F.pre(n,go)}}
  function quit(){ovlX();F.stop();running=false;$('#menu').hidden=false;renderProf();renderCards()}
  function lose(){over=true;running=false;S('lose');hud(false);dropSave();
   ovl('<img class="fgs" src="'+A+'storie/'+M_().st+'.png" alt="" style="filter:grayscale(.7) brightness(.6)"><div class="fgx"><span class="fgk">'+HERO[ST.id].n+'</span><h1>Il prescelto è caduto</h1><p>La leggenda non è ancora scritta. Puoi riprovare dall\'ultimo traguardo raggiunto o ricominciare da capo.</p><div class="row"><button class="go" id="fgR">Riprova dal traguardo</button><button class="sec" id="fgN">Ricomincia</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
   const n=ST.id;$('#fgR').onclick=()=>{ovlX();if(!ckLoad()){F.start(n);return}running=true;toast('Si riparte dall\'ultimo traguardo')};$('#fgN').onclick=()=>{ovlX();F.start(n)};$('#fgQ').onclick=quit}
- function win(){const n=ST.id,t=Math.floor(now-(ST.t0||0)),P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();
+ function win(){award(ST.id,Math.floor(now-(ST.t0||0)),presc())}
+ /* vittoria: registra lo sblocco, trasforma l'unità u nell'eroe, filmato e ritorno alla Forgia (usata anche da RZ) */
+ F.award=award;function award(n,t,u){const P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();
   P[n]={done:1,at:(old&&old.at)||Date.now(),best:Math.min(t,(old&&old.best)||1e9),runs:((old&&old.runs)||0)+1};
   let gave=false;if(!PROF.cards[n]){PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';gave=true}saveProf();try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ckMem=null;S('win');
-  morph(n,()=>F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
-   $('#fgB').onclick=()=>{ovlX();F.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}}))}
+  morph(n,u,()=>F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
+   $('#fgB').onclick=()=>{ovlX();F.stop();RZ.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}}))}
  /* --- filmato d'introduzione (prima del pannello della missione): video locale se c'e', altrimenti si passa oltre --- */
  F.seen={};F.pre=(n,after)=>{const m=MIS[n];let fin=false,url=null;
   const end=()=>{if(fin)return;fin=true;const b=document.getElementById('fgFilm');if(b)b.remove();if(url)URL.revokeObjectURL(url);if(after)after()};
-  if(!/^https?:/.test(location.protocol)){end();return}
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><button class="sec fgskip">Salta ›</button></div>');
   const box=$('#fgFilm'),v=box.querySelector('.fgv');box.querySelector('.fgskip').onclick=end;
-  fetch(A+'video/'+m.st+'-intro.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(bl=>{if(fin)return;url=URL.createObjectURL(bl);
+  fetch(A+'video/'+m.st+'-intro.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(x=>URL.createObjectURL(x)).catch(()=>A+'video/'+m.st+'-intro.mp4').then(bl=>{if(fin)return;url=bl;
    v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=end;
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(end)};
@@ -222,14 +231,13 @@ const FG=(()=>{
   const box=$('#fgFilm'),v=box.querySelector('.fgv'),nm=box.querySelector('.fgn');
   const end=()=>{if(fin)return;fin=true;box.remove();if(url)URL.revokeObjectURL(url);if(after)after()};box.querySelector('.fgskip').onclick=end;
   const anim=()=>{v.innerHTML='<img class="fgbg" src="'+A+'storie/'+m.st+'.png" alt=""><img class="fgkb" src="'+A+'storie/'+m.st+'.png" alt=""><img class="fgpr" src="assets/hr_'+m.st+'.webp" alt="">';box.classList.add('fga');S('clang');setTimeout(()=>{if(!fin){nm.classList.add('on');S('ageup')}},2600);setTimeout(end,7500)};
-  if(!/^https?:/.test(location.protocol)){anim();return}
-  fetch(A+'video/'+m.st+'.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(b=>{if(fin)return;url=URL.createObjectURL(b);
+  fetch(A+'video/'+m.st+'.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(x=>URL.createObjectURL(x)).catch(()=>A+'video/'+m.st+'.mp4').then(b=>{if(fin)return;url=b;
    v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=()=>{if(!fin){v.innerHTML='';anim()}};
    vd.ontimeupdate=()=>{if(vd.duration&&vd.currentTime>vd.duration-2)nm.classList.add('on')};
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(()=>{if(!fin)anim()})};
  /* --- menu: bacheca della Forgia e scheda della leggenda --- */
- F.row=()=>{const P=fgP();return MIS.map((m,n)=>{const d=P[n]&&P[n].done,ic=d?'forgiato':m.play?'forgiare':'sigillo';return '<button class="fgm'+(d?' ok':'')+(F.unl(n)?'':' lk')+(d&&PROF.cards[n]&&(PROF.wins>=10||PROF.adm)?' oro':'')+'" data-fg="'+n+'"><span class="fgp"><img src="assets/hr_'+m.st+'.webp" alt="" loading="lazy"><img class="fgi" src="'+A+'interfaccia/'+ic+'.png" alt=""></span><b>'+HERO[n].n+'</b><i>'+CIVS[n].name+'</i></button>'}).join('')+(BETA?'<button class="fgm fgnew" data-mk="1" style="opacity:.7"><span class="fgp"><em>+</em></span><b>Il tuo eroe</b><i>In arrivo</i></button>':'')};
+ F.row=()=>{const P=fgP();return MIS.map((m,n)=>{const d=P[n]&&P[n].done,ic=d?'forgiato':m.play?'forgiare':'sigillo';return '<button class="fgm'+(d?' ok':'')+(F.unl(n)?'':' lk')+(d&&PROF.cards[n]&&(PROF.wins>=10||PROF.adm)?' oro':'')+'" data-fg="'+n+'"><span class="fgp"><img src="assets/hr_'+m.st+'.webp" alt="" loading="lazy"><img class="fgi" src="'+A+'interfaccia/'+ic+'.png" alt=""></span><b>'+HERO[n].n+'</b><i>'+CIVS[n].name+'</i></button>'}).join('')+('<button class="fgm fgnew" data-mk="1" style="opacity:.7"><span class="fgp"><em>+</em></span><b>Il tuo eroe</b><i>In arrivo</i></button>')};
  let fgAn=0;
  function closeCard(){const b=document.getElementById('fgBox');if(b)b.hidden=true;cancelAnimationFrame(fgAn);fgAn=0}
  F.open=(n,reveal)=>{const m=MIS[n],h=HERO[n],P=fgP()[n],u=F.unl(n);let b=document.getElementById('fgBox');
