@@ -16,7 +16,7 @@ public class MainActivity extends Activity{
   setContentView(w);hide();
   if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,new android.window.OnBackInvokedCallback(){public void onBackInvoked(){moveTaskToBack(true);}});
   prendi(getIntent());
-  if(b!=null&&sp.getBoolean("imp",false))w.restoreState(b);else go();}
+  if(b!=null&&sp.getBoolean("rec2",false))w.restoreState(b);else go();}
  /* accesso al profilo: il browser riapre l'app con encusen://auth?code=... e il gioco (ONL.cb in online.js) completa l'accesso.
     Se la pagina non e' ancora pronta l'indirizzo aspetta; quello di un avvio dalla cronologia e' vecchio e si ignora. */
  @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);prendi(i);consegna();}
@@ -26,7 +26,10 @@ public class MainActivity extends Activity{
   w.evaluateJavascript("(function f(n){if(window.ONL&&ONL.cb)ONL.cb("+q+");else if(n)setTimeout(function(){f(n-1)},250)})(60)",null);}
  private File migF(){return new File(getFilesDir(),"vecchia-app.json");}
  /* 1) legge i dati della vecchia app  2) li importa sul sito  3) apre il gioco */
- private void go(){if(!sp.getBoolean("mig",false))w.loadUrl("file:///android_asset/guscio-mig.html");else if(!sp.getBoolean("imp",false))w.loadUrl(SITE+"guscio-imp.html");else w.loadUrl(SITE);}
+ /* rec2 (1.9.1): rilegge sempre una volta i dati della vecchia app e li UNISCE al profilo del sito (recupero per chi li aveva persi) */
+ private boolean letto=false;private String avviso=null;
+ private void go(){if(sp.getBoolean("rec2",false))w.loadUrl(SITE);else if(!letto)w.loadUrl("file:///android_asset/guscio-mig.html");else w.loadUrl(SITE+"guscio-imp.html");}
+ private String asset(String n){try{InputStream in=getAssets().open(n);java.io.ByteArrayOutputStream o=new java.io.ByteArrayOutputStream();byte[] b=new byte[8192];int k;while((k=in.read(b))>0)o.write(b,0,k);in.close();return o.toString("UTF-8");}catch(Exception e){return null;}}
  private void hide(){if(Build.VERSION.SDK_INT>=19)getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);}
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)hide();}
  @Override protected void onSaveInstanceState(Bundle o){super.onSaveInstanceState(o);w.saveState(o);}
@@ -51,13 +54,18 @@ public class MainActivity extends Activity{
    try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}return true;}
   @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap b){pronto=false;}
   @Override public void onPageFinished(final WebView v,String url){
-   if(url.startsWith(SITE)&&!url.equals(SITE+"guscio-imp.html")){pronto=true;consegna();}
+   if(url.startsWith(SITE)&&!url.equals(SITE+"guscio-imp.html")){pronto=true;consegna();if(avviso!=null){String q=org.json.JSONObject.quote(avviso);avviso=null;
+    v.evaluateJavascript("(function(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:6%;right:6%;top:14%;z-index:2147483647;background:#2a1d12;color:#f3e2b8;border:2px solid #b8893c;border-radius:10px;padding:14px 16px;font:600 16px/1.35 sans-serif;text-align:center;box-shadow:0 6px 24px #000a';document.body.appendChild(d);d.onclick=function(){d.remove()};setTimeout(function(){d.remove()},9000)})("+q+")",null);}}
    if(!url.equals(SITE+"guscio-imp.html"))return;
    String j="{}";File f=migF();try{if(f.exists()){FileInputStream in=new FileInputStream(f);byte[] d=new byte[(int)f.length()];int o=0,n;while(o<d.length&&(n=in.read(d,o,d.length-o))>0)o+=n;in.close();j=new String(d,"UTF-8");}}catch(Exception e){}
-   v.evaluateJavascript("(function(d){var n=0;try{for(var k in d){if(localStorage.getItem(k)===null){localStorage.setItem(k,d[k]);n++}}}catch(e){}return n})("+j+")",new ValueCallback<String>(){public void onReceiveValue(String n){sp.edit().putBoolean("imp",true).apply();migF().delete();v.loadUrl(SITE);}});}
+   String u=asset("guscio-unisci.js");if(u==null)u="(function(d){var n=0;try{for(var k in d){if(localStorage.getItem(k)===null){localStorage.setItem(k,d[k]);n++}}}catch(e){}return JSON.stringify({n:n,w:0,c:0,h:0})})";
+   v.evaluateJavascript(u+"("+j+")",new ValueCallback<String>(){public void onReceiveValue(String r){
+    try{org.json.JSONObject o=new org.json.JSONObject(new org.json.JSONArray("["+r+"]").getString(0));int vw=o.optInt("w"),vc=o.optInt("c"),vh=o.optInt("h");
+     if(vw+vc+vh>0)avviso="Vecchio salvataggio recuperato: "+vw+(vw==1?" vittoria":" vittorie")+(vc>0?", "+vc+(vc==1?" carta":" carte"):"")+(vh>0?", "+vh+(vh==1?" eroe":" eroi"):"")+".";}catch(Exception e){}
+    sp.edit().putBoolean("mig",true).putBoolean("imp",true).putBoolean("rec2",true).apply();v.loadUrl(SITE);}});}
  }
  public class Bridge{
-  @JavascriptInterface public void mig(String j){try{FileOutputStream o=new FileOutputStream(migF());o.write((j==null||j.length()==0?"{}":j).getBytes("UTF-8"));o.close();}catch(Exception e){}sp.edit().putBoolean("mig",true).apply();runOnUiThread(new Runnable(){public void run(){go();}});}
+  @JavascriptInterface public void mig(String j){try{FileOutputStream o=new FileOutputStream(migF());o.write((j==null||j.length()==0?"{}":j).getBytes("UTF-8"));o.close();}catch(Exception e){}letto=true;runOnUiThread(new Runnable(){public void run(){go();}});}
   /* l'avviso "nuova versione" del sito voleva scaricare l'APK: ora basta ricaricare la pagina dal sito */
   @JavascriptInterface public void openUrl(final String u){runOnUiThread(new Runnable(){public void run(){if(u!=null&&u.toLowerCase().endsWith(".apk")){w.clearCache(false);w.loadUrl(SITE);return;}try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception e){}}});}
   @JavascriptInterface public void share(final String t){runOnUiThread(new Runnable(){public void run(){try{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(Intent.EXTRA_TEXT,t);startActivity(Intent.createChooser(i,"Condividi"));}catch(Exception e){}}});}

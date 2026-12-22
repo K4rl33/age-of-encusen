@@ -12,7 +12,7 @@ export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}; export PATH=$
 case $CH in stabile) SRC=.; PKG=it.encusen.game; LBL=Encusen;; beta) SRC=beta; PKG=it.encusen.game.beta; LBL="Encusen β";; alpha) SRC=alpha; PKG=it.encusen.game.alpha; LBL="Encusen α";; *) echo "canale?"; exit 1;; esac
 B=out/play-$CH; rm -rf "$B"; mkdir -p "$B/obj" "$B/dex" "$B/assets" "$B/base"
 # file di riserva (offline al primo avvio): copia del canale
-cp "$SRC/index.html" splash.jpg peerjs.min.js android/guscio-mig.html "$B/assets/"; cp -r "$SRC/assets" "$B/assets/assets"
+cp "$SRC/index.html" splash.jpg peerjs.min.js android/guscio-mig.html android/guscio-unisci.js "$B/assets/"; cp -r "$SRC/assets" "$B/assets/assets"
 [ -f "$SRC/online.js" ] && cp "$SRC/online.js" "$B/assets/" || true
 sed -e "s/package=\"it.encusen.game\"/package=\"$PKG\"/" -e "s/android:label=\"Encusen\"/android:label=\"$LBL\"/g" android/AndroidManifest.xml > "$B/AndroidManifest.xml"
 "$BT/aapt2" compile --dir android/res -o "$B/res.zip"
