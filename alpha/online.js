@@ -4,12 +4,12 @@
 'use strict';
 const U='https://utbttuexxugelfqkjfjo.supabase.co',K='sb_publishable_mP-dP47ggS1FxtHOGzt9kQ_7CkCsKzh';
 const E=window.ENC;if(!E)return;
-const KP=E.KP,SK=KP+'sess',PK=KP+'pend',VK=KP+'pkce',BK=KP+'prof_local';
+const KP=E.KP,SK=KP+'sess',PK=KP+'pend',VK=KP+'pkce',BK=KP+'prof_local',LK=KP+'legato',MK=KP+'unione'; /* LK: account a cui è legato questo dispositivo; MK: progressi ancora da unire */
 const APP=!!window.EncusenApp||location.protocol==='file:';
 const HOME=location.protocol==='https:'?location.origin+location.pathname:'https://k4rl33.github.io/age-of-encusen/';
 const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let S=ls.g(SK),busy=false,softT=0,lastSoft='',step='';
-const MSG={non_basta:'Non hai abbastanza gloria o vittorie',troppo_presto:'',non_valido:'Operazione non valida',codice_non_valido:'Codice non valido o già usato',non_tuo:'Questa carta non è tua',troppi_eroi:'Hai già creato troppi eroi',troppi_punti:'Troppi punti assegnati',foto_troppo_grande:'Foto troppo grande',gia_aperto:null};
+const MSG={non_basta:'Non hai abbastanza gloria o vittorie',troppo_presto:'',non_valido:'Operazione non valida',codice_non_valido:'Codice non valido o già usato',non_tuo:'Questa carta non è tua',troppi_eroi:'Hai già creato troppi eroi',troppi_punti:'Troppi punti assegnati',foto_troppo_grande:'Foto troppo grande',gia_aperto:null,troppe_unioni:'Hai già unito troppi dispositivi'};
 const on=()=>!!(S&&S.refresh_token);
 const umd=(j,k)=>{const m=j&&j.user&&j.user.user_metadata;return m&&typeof m[k]==='string'?m[k]:''};
 function setS(j){if(j&&j.access_token){S={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(S&&S.email)||'',name:umd(j,'full_name')||umd(j,'name')||(S&&S.name)||'',pic:umd(j,'avatar_url')||umd(j,'picture')||(S&&S.pic)||''};ls.s(SK,S)}else{S=null;ls.d(SK)}}
@@ -35,14 +35,35 @@ const softOf=()=>{const P=E.P,o={};for(const k of ['xp','lvl','streak','loss','d
 function dirty(){if(!on())return;clearTimeout(softT);softT=setTimeout(pushSoft,4000)}
 async function pushSoft(){if(!on())return;const s=JSON.stringify(softOf());if(s===lastSoft)return;try{await rpc('save_soft',{p_soft:JSON.parse(s)});lastSoft=s}catch(e){}}
 
-/* primo collegamento dopo l'accesso: carica i progressi del telefono (una volta sola per account) */
-async function link(){let st=await rpc('get_state');
- if(!st.profile.migrated){const P=E.P,ex={};for(const h of P.heroes||[]){const x=ls.g(KP+'hx_'+h.id);if(x&&(x.img||x.desc))ex[h.id]={img:x.img,desc:x.desc}}
-  st=await rpc('migrate_local',{p_prof:JSON.parse(JSON.stringify(P)),p_extra:ex});apply(st,false);E.toast('Progressi salvati online')}
- else{if(!ls.g(BK))ls.s(BK,E.P);apply(st,true);E.toast('Progressi caricati dal tuo profilo')}
+/* primo collegamento dopo l'accesso.
+   - account nuovo: carica i progressi di questo dispositivo;
+   - account già usato altrove: i progressi fatti qui prima dell'accesso si sommano a quelli online, una volta sola;
+   - dispositivo già legato a un altro account: qui c'è la copia dell'altro profilo, quindi non si carica. */
+const extraOf=P=>{const ex={};for(const h of P.heroes||[]){const x=ls.g(KP+'hx_'+h.id);if(x&&(x.img||x.desc))ex[h.id]={img:x.img,desc:x.desc}}return ex};
+const vuoto=P=>!(P.wins||P.glory||P.xp||(P.lvl||1)>1||(P.heroes||[]).length||Object.keys(P.cards||{}).length||Object.keys(P.fg||{}).length||P.rz);
+function azzera(){const P=E.P;for(const k of ['fg','rz','chestOpened'])delete P[k];Object.assign(P,{wins:0,glory:0,spent:0,cards:{},heroes:[],active:{},xp:0,lvl:1,streak:0,loss:{},day:'',mis:[],chest:false,bonusDay:'',supply:null,adm:false});ls.d(PK)}
+/* dati non critici di due dispositivi: livello più alto, leggende compiute da entrambi, record migliore; per il resto vale l'online */
+function uniSoft(on1,qui){const o=Object.assign({},on1||{}),q=qui||{},n=x=>+x||0;
+ if(n(q.lvl)>n(o.lvl)||(n(q.lvl)===n(o.lvl)&&n(q.xp)>n(o.xp))){o.lvl=q.lvl;o.xp=q.xp}
+ o.active=Object.assign({},q.active,o.active);
+ const f=Object.assign({},o.fg);for(const k in q.fg||{}){const a=f[k],b=q.fg[k];if(!b||!b.done)continue;f[k]=a&&a.done?{done:1,at:Math.min(a.at||1e15,b.at||1e15),best:Math.min(a.best||1e9,b.best||1e9),runs:Math.max(n(a.runs),n(b.runs))}:b}o.fg=f;
+ if(q.rz&&(!o.rz||q.rz.w>o.rz.w||(q.rz.w===o.rz.w&&q.rz.k>o.rz.k)))o.rz=q.rz;
+ return o}
+/* manda i progressi messi da parte; se la rete cade restano in MK e si riprova al prossimo avvio (stessa chiave: non contano due volte) */
+async function unisci(st){const m=ls.g(MK);if(!m||m.email!==S.email)return null;
+ try{const r=await rpc('merge_local',{p_key:m.key,p_prof:m.prof,p_extra:m.ex,p_soft:uniSoft(st.profile.soft,m.prof)});ls.d(MK);return r}
+ catch(e){if(e.message==='troppe_unioni'){ls.d(MK);E.toast(MSG.troppe_unioni)}return null}}
+async function link(){let st=await rpc('get_state');const lg=ls.g(LK),altro=!!lg&&lg!==S.email;
+ if(altro)azzera();
+ if(!st.profile.migrated){const P=JSON.parse(JSON.stringify(E.P));st=await rpc('migrate_local',{p_prof:P,p_extra:extraOf(P)});ls.s(LK,S.email);apply(st,false);E.toast('Progressi salvati online')}
+ else{if(!lg&&!vuoto(E.P)&&!ls.g(MK)){const P=JSON.parse(JSON.stringify(E.P));ls.s(BK,P);
+   ls.s(MK,{key:'u'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join(''),email:S.email,prof:P,ex:extraOf(P)})}
+  ls.s(LK,S.email);const u=await unisci(st);apply(u||st,true);
+  E.toast(u?'Progressi di questo dispositivo uniti al tuo profilo':ls.g(MK)?'Profilo caricato: unisco i progressi di qui appena possibile':'Progressi caricati dal tuo profilo')}
  lastSoft='';dirty();flush()}
 /* aggiornamento a ogni avvio */
-async function sync(){if(!on())return;try{apply(await rpc('get_state'),false);await flush()}catch(e){}ui()}
+async function sync(){if(!on())return;if(!ls.g(LK)&&S.email)ls.s(LK,S.email);
+ try{if(ls.g(MK))await pushSoft();const st=await rpc('get_state'),u=await unisci(st);if(u){apply(u,true);E.toast('Progressi di questo dispositivo uniti al tuo profilo')}else{const m=uniSoft(st.profile.soft,softOf());for(const k of ['lvl','xp','fg','rz'])if(m[k]!==undefined)E.P[k]=m[k];apply(st,false);dirty()}await flush()}catch(e){}ui()}
 /* partite finite senza rete: le manda appena può (il server ne accetta una ogni 2 minuti) */
 let flT=0;
 async function flush(){if(!on())return;const q=pend();if(!q.w&&!q.l){lvl();return}
@@ -74,11 +95,19 @@ async function checkCode(x){const c=(x||'').replace(/\D/g,'');if(c.length<6){E.t
  try{setS(await http('/auth/v1/verify',{type:'email',email:mail,token:c}));step='';gate();await link()}catch(e){E.toast(on()?'Accesso fatto, ma non riesco a caricare il profilo: riprova':'Codice sbagliato o scaduto')}ui()}
 async function out(){clearTimeout(softT);await pushSoft();try{await http('/auth/v1/logout',{},S&&S.access_token)}catch(e){}setS(null);step='';ui();gate();E.toast('Sei uscito: i progressi restano salvati online')}
 
+/* elimina account: il server cancella tutto subito; su questo dispositivo resta la copia locale per giocare senza account */
+async function elimina(){if(busy)return;if(!navigator.onLine){E.toast('Serve la connessione a internet');return}busy=true;clearTimeout(softT);clearTimeout(flT);
+ try{await rpc('delete_account');for(const k of [LK,MK,PK,BK,GK])ls.d(k);const P=E.P;if(P.adm){P.adm=false;P.cards={};P.active={}}E.store();setS(null);step='';lastSoft='';E.redraw();gate();E.toast('Account eliminato')}
+ catch(e){E.toast('Non riesco a eliminare l\'account: riprova')}
+ finally{busy=false;ui()}}
+
 /* riquadro di accesso: nella scheda Profilo (#onl) e, sui canali riservati, nel cancello (#gate) */
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const IN='width:100%;box-sizing:border-box;font:16px inherit;border-radius:10px;padding:10px;margin:6px 0;background:#0b1714;color:#fff;border:1px solid #fff4';
 function draw(b){const q=s=>b.querySelector(s);
- if(on()){const p=pend();b.innerHTML='<h2>Profilo online</h2><div class="help">Connesso come <b>'+esc(S.email||'giocatore')+'</b>'+(E.P.adm?' · <b style="color:#ffd76a">profilo speciale</b>':'')+'<br>'+(p.w||p.l?'Partite da inviare: '+(p.w+p.l):'Progressi salvati online ✓')+'</div><div class="row"><button class="sec" data-o="out">Esci</button></div>';
+ if(on()&&step==='del'){b.innerHTML='<h2>Elimina account</h2><div class="help">Cancello subito e per sempre da internet: email, vittorie, gloria, carte ed eroi di <b>'+esc(S.email||'questo account')+'</b>. Non si può annullare.<br>Su questo dispositivo restano i progressi per giocare senza account.</div><div class="row"><button class="sec" data-o="back">Annulla</button><button class="sec" data-o="del" style="color:#ff9d8a">Elimina per sempre</button></div>';
+  q('[data-o=back]').onclick=()=>{step='';ui()};q('[data-o=del]').onclick=e=>{e.target.disabled=true;elimina()};return}
+ if(on()){const p=pend();b.innerHTML='<h2>Profilo online</h2><div class="help">Connesso come <b>'+esc(S.email||'giocatore')+'</b>'+(E.P.adm?' · <b style="color:#ffd76a">profilo speciale</b>':'')+'<br>'+(p.w||p.l?'Partite da inviare: '+(p.w+p.l):'Progressi salvati online ✓')+'</div><div class="row"><button class="sec" data-o="out">Esci</button><button class="sec" data-o="del">Elimina account</button></div>';q('[data-o=del]').onclick=()=>{step='del';ui()};
   q('[data-o=out]').onclick=out;return}
  if(step==='wait'){b.innerHTML='<h2>Profilo online</h2><div class="help">Completa l\'accesso nel browser: poi torni qui da solo.</div><div class="row"><button class="sec" data-o="back">Annulla</button></div>';q('[data-o=back]').onclick=()=>{step='';ui()};return}
  if(step==='code'){b.innerHTML='<h2>Profilo online</h2><div class="help">Ho scritto a <b>'+esc(mail)+'</b>. Apri la mail e tocca il link per entrare. Se nella mail trovi un codice, scrivilo qui sotto.</div><input data-o="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Codice" style="'+IN+';letter-spacing:4px;text-align:center"><div class="row"><button class="go" data-o="go">Entra</button><button class="sec" data-o="back">Indietro</button></div>';
