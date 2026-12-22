@@ -17,7 +17,7 @@ cp "$SRC/index.html" splash.jpg peerjs.min.js android/guscio-mig.html "$B/assets
 sed -e "s/package=\"it.encusen.game\"/package=\"$PKG\"/" -e "s/android:label=\"Encusen\"/android:label=\"$LBL\"/g" android/AndroidManifest.xml > "$B/AndroidManifest.xml"
 "$BT/aapt2" compile --dir android/res -o "$B/res.zip"
 javac -nowarn -source 8 -target 8 -bootclasspath "$J" -classpath "$J" -d "$B/obj" android/src/it/encusen/game/MainActivity.java 2>&1 | grep -v "^warning\|^Note\|^1 warning" || true
-"$BT/d8" --release --min-api 23 --lib "$J" --output "$B/dex" $(find "$B/obj" -name '*.class')
+"$BT/d8" --release --min-api 24 --lib "$J" --output "$B/dex" $(find "$B/obj" -name '*.class')
 # APK
 "$BT/aapt2" link -I "$J" --manifest "$B/AndroidManifest.xml" -A "$B/assets" -o "$B/u.apk" "$B/res.zip"
 (cd "$B/dex" && zip -q ../u.apk classes.dex)
