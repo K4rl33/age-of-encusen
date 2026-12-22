@@ -6,6 +6,8 @@ const U='https://utbttuexxugelfqkjfjo.supabase.co',K='sb_publishable_mP-dP47ggS1
 const E=window.ENC;if(!E)return;
 const KP=E.KP,SK=KP+'sess',PK=KP+'pend',VK=KP+'pkce',BK=KP+'prof_local',LK=KP+'legato',MK=KP+'unione'; /* LK: account a cui è legato questo dispositivo; MK: progressi ancora da unire */
 const APP=!!window.EncusenApp||location.protocol==='file:';
+/* le app Android prima della 1.9 non sanno tornare dal browser dopo l'accesso: lì si chiede di aggiornare */
+const VECCHIA=!!window.EncusenApp&&(()=>{try{return !(+EncusenApp.guscio()>=2)}catch(e){return true}})();
 const HOME=location.protocol==='https:'?location.origin+location.pathname:'https://k4rl33.github.io/age-of-encusen/';
 const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let S=ls.g(SK),busy=false,softT=0,lastSoft='',step='';
@@ -80,8 +82,8 @@ async function act(fn,args,ok){if(busy)return;if(!navigator.onLine){E.toast('Ser
 
 /* accesso */
 const b64u=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-async function google(){const v=b64u(crypto.getRandomValues(new Uint8Array(48)));ls.s(VK,v);
- const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+async function pkce(){const v=b64u(crypto.getRandomValues(new Uint8Array(48)));ls.s(VK,v);return b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))}
+async function google(){const ch=await pkce();
  const url=U+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(APP?'encusen://auth':HOME)+'&code_challenge='+ch+'&code_challenge_method=s256';
  if(APP&&window.EncusenApp&&EncusenApp.openUrl){EncusenApp.openUrl(url);step='wait';ui()}else location.href=url}
 async function code(c){const v=ls.g(VK);if(!c||!v)return;ls.d(VK);
@@ -90,7 +92,8 @@ async function code(c){const v=ls.g(VK);if(!c||!v)return;ls.d(VK);
 function cb(u){try{const m=String(u).match(/[?&#]code=([^&#]+)/);if(m)code(decodeURIComponent(m[1]));else{step='';ui();E.toast('Accesso annullato')}}catch(e){}}
 let mail='';
 async function sendMail(x){const v=(x||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){E.toast('Scrivi la tua email');return}
- try{await http('/auth/v1/otp?redirect_to='+encodeURIComponent(HOME),{email:v,create_user:true});mail=v;step='code';ui();E.toast('Ti ho mandato una mail')}catch(e){E.toast(e.status===429?'Troppe richieste: riprova tra qualche minuto':'Non riesco a mandare la mail: riprova')}}
+ try{const b={email:v,create_user:true};if(APP){b.code_challenge=await pkce();b.code_challenge_method='s256'} /* nell'app il link della mail deve riaprire l'app, non il sito */
+  await http('/auth/v1/otp?redirect_to='+encodeURIComponent(APP?'encusen://auth':HOME),b);mail=v;step='code';ui();E.toast('Ti ho mandato una mail')}catch(e){E.toast(e.status===429?'Troppe richieste: riprova tra qualche minuto':'Non riesco a mandare la mail: riprova')}}
 async function checkCode(x){const c=(x||'').replace(/\D/g,'');if(c.length<6){E.toast('Scrivi il codice ricevuto');return}
  try{setS(await http('/auth/v1/verify',{type:'email',email:mail,token:c}));step='';gate();await link()}catch(e){E.toast(on()?'Accesso fatto, ma non riesco a caricare il profilo: riprova':'Codice sbagliato o scaduto')}ui()}
 async function out(){clearTimeout(softT);await pushSoft();try{await http('/auth/v1/logout',{},S&&S.access_token)}catch(e){}setS(null);step='';ui();gate();E.toast('Sei uscito: i progressi restano salvati online')}
@@ -112,6 +115,7 @@ function draw(b){const q=s=>b.querySelector(s);
  if(step==='wait'){b.innerHTML='<h2>Profilo online</h2><div class="help">Completa l\'accesso nel browser: poi torni qui da solo.</div><div class="row"><button class="sec" data-o="back">Annulla</button></div>';q('[data-o=back]').onclick=()=>{step='';ui()};return}
  if(step==='code'){b.innerHTML='<h2>Profilo online</h2><div class="help">Ho scritto a <b>'+esc(mail)+'</b>. Apri la mail e tocca il link per entrare. Se nella mail trovi un codice, scrivilo qui sotto.</div><input data-o="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Codice" style="'+IN+';letter-spacing:4px;text-align:center"><div class="row"><button class="go" data-o="go">Entra</button><button class="sec" data-o="back">Indietro</button></div>';
   q('[data-o=go]').onclick=()=>checkCode(q('[data-o=code]').value);q('[data-o=back]').onclick=()=>{step='';ui()};return}
+ if(VECCHIA){b.innerHTML='<h2>Profilo online</h2><div class="help">Per accedere serve la versione nuova dell\'app. Aggiornala e torna qui: i tuoi progressi restano.</div>';return}
  b.innerHTML='<h2>Profilo online</h2><div class="help">Accedi per non perdere mai vittorie, gloria ed eroi: li ritrovi su ogni telefono e dopo ogni reinstallazione.</div><div class="row"><button class="go" data-o="g">Accedi con Google</button></div><input data-o="mail" type="email" autocomplete="email" placeholder="oppure la tua email" style="'+IN+'"><div class="row"><button class="sec" data-o="m">Mandami il link</button></div>';
  q('[data-o=g]').onclick=()=>{google().catch(()=>E.toast('Accesso non riuscito: riprova'))};q('[data-o=m]').onclick=()=>sendMail(q('[data-o=mail]').value)}
 /* targhetta del profilo nel menu: legno come i pulsanti, medaglione con foto o iniziale, nome e stato. Un tocco apre la scheda Profilo */

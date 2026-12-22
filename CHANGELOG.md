@@ -1,9 +1,14 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 22/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 54.
+Stato al 22/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 55.
 
 ## 2026-12-22
+- Alpha 1.7.3 build 55 (Claude, cache 41) e **guscio Android 1.9** (versionCode 19). Non pubblicati. Il ramo unisce `main` e `claude/play-store`.
+  - **Accesso dall'app Android**: il browser torna all'app con `encusen://auth?code=…` (nuovo `intent-filter`, `onNewIntent`, consegna a `ONL.cb` quando la pagina è pronta). Vale per Google e per il link nella mail. Le app più vecchie mostrano «Per accedere serve la versione nuova dell'app».
+  - **Pagina `account/`** (come eliminare l'account, richiesta dal Play Store) e **`privacy/`** aggiornata per gli account aperti a tutti.
+  - Da fare prima della pubblicazione: `encusen://auth` tra gli indirizzi di ritorno ammessi in Supabase, prova su un telefono vero, APK/AAB firmati con la chiave vera, modulo «Sicurezza dei dati» del Play Store.
+  - Prove: Playwright con ponte Android finto (7 casi) e gli 11 casi degli account, nessun errore; APK alpha compilato con una chiave di prova.
 - Alpha 1.7.3 build 54 (Claude, cache 40): **account, primi lavori per la migrazione**. `server/schema5.sql` applicato su Supabase il 22/12/2026, prima della pubblicazione.
   - **Unione dei progressi**: se l'account è già usato altrove, vittorie, gloria, eroi e carte fatti su questo dispositivo prima dell'accesso si sommano a quelli online (funzione `merge_local`, una volta per dispositivo, al massimo 5). Livello, leggende e record: vale il migliore, anche a ogni avvio. Se la rete cade si ritenta senza contare due volte.
   - **Un altro account sullo stesso dispositivo** parte dal suo profilo: prima ereditava i progressi di quello precedente.
@@ -34,6 +39,9 @@ Stato al 22/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 54
 
 ## 2026-12-14
 - Alpha 1.7.2 build 50 (Claude, cache 36), su richiesta di Carlo: nella Forgia la **casella dell'eroe diventa dorata** quando l'eroe si può evocare in partita (leggenda vinta + carta posseduta + 10 vittorie, o profilo alpha). Nessuna scritta aggiunta: sotto resta il nome del paese. Oro opaco sopra la venatura del legno, senza bagliori (classe `.fgm.oro`, solo CSS, nessun file grafico nuovo). Script `tools/patch_oro.py <cartella>` (aggiorna anche `tools/forgia.js`). Prova Playwright in alpha: a 9 vittorie casella normale e niente tasto Evoca; a 10 casella dorata e tasto Evoca; a 10 senza carta casella normale. Nessun errore. Beta e stabile non toccate (Carlo: «per ora non rilasciamo»).
+
+## 2026-12-14
+- **App Android "guscio" e Play Store** (Claude, ramo `claude/play-store`, non ancora su `main`): l'app (versionCode 18, versionName 1.8, **target API 36**, minSdk 24, richiesto dalla protezione automatica di Play) non usa più i file interni ma carica il gioco dal sito (`https://k4rl33.github.io/age-of-encusen/`, o `/alpha/` `/beta/` per i pacchetti `.alpha`/`.beta`). Le correzioni pubblicate sul sito arrivano da sole, senza nuovo APK; il service worker tiene la copia per giocare offline. Se il sito non risponde e non c'è ancora una copia, l'app serve i file interni allo stesso indirizzo (stessi salvataggi). Al primo avvio copia i dati della vecchia app (`file://`: profilo, carte, salvataggi) sul sito, senza sovrascrivere (`android/guscio-mig.html`). L'avviso «nuova versione» non scarica più l'APK: ricarica il gioco dal sito. Tasto indietro con OnBackInvokedCallback (Android 13+). Nuovo script `tools/build-play.sh [stabile|beta|alpha]` (WSL, SDK in `~/android-sdk`, build-tools 36.1.0, bundletool): APK firmato e, per la stabile, **AAB firmato** per il Play Store, stessa chiave. Pagina `privacy/` (informativa per il Play Store). Materiale dello store nella cartella di progetto `play-store/`.
 
 ## 2026-12-13
 - **Stabile 1.7.2** (Claude, cache `encusen-v58`, versionCode 16), beta 1.7.2 build 1 (cache 58), alpha 1.7.2 build 49 (cache 35), su ok di Carlo: la stabile prende la correzione della riparazione (radice = beta). Nessun'altra modifica.
