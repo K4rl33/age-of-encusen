@@ -1,9 +1,15 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 22/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 52.
+Stato al 22/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 53.
 
 ## 2026-12-22
+- Alpha 1.7.3 build 53 (Claude, cache 39), su richiesta di Carlo: **menu riordinato su telefono** e **targhetta del profilo**. Costruita sopra la 52 (Resistenza). Non ancora pubblicata.
+  - **Gioca**: ogni tendina accanto alla sua etichetta, una per riga; la seconda «Avversari» ora si chiama «Aggressività»; paesi e avversari su due colonne uguali; «Partite salvate» e «Inizia la partita» affiancati (su telefono senza la riga «ultima: …»).
+  - **Tutte le schede**: stessi margini, tasti della stessa altezza, scritte delle schede intere, nomi degli eroi non tagliati, comandi dell'Aiuto in paragrafi separati, sfondo fino in fondo. La bacheca non copre più il nome del gioco nelle finestre verticali larghe.
+  - **Targhetta**: legno, medaglione, nome su una riga, sempre al centro (in orizzontale sotto il paesaggio). Se il nome è una sola iniziale si usa la prima parte dell'email.
+  - Script riapplicabili: `tools/patch_menu_telefono.py <cartella>` e `tools/patch_targhetta.py <cartella>`.
+  - Prove Playwright (Chrome) su 7 misure, da 320×568 a 1366×768, e partite simulate Classica e Resistenza avviate dal menu su telefono: nessun errore della pagina. Non provato su un telefono vero.
 - Alpha 1.7.3 build 52 (Claude, cache 38), su richiesta di Carlo: **modalità Resistenza** e seconda leggenda della Forgia, **Bettinzone** (Edolo).
   - **Missione**: si difende la Rocca di Mu per 10 ondate. Le prime due arrivano dall'Aprica, le due dopo dal Tonale, poi da entrambi; un capo ogni 5. La rocca è un edificio vero (`BT.rocca`): si seleziona, tira frecce, i villici la riparano gratis. Se cade la rocca o il Centro si perde. Vittoria: stesso percorso del Fabbro (`FG.award`: sblocco, trasformazione, filmato se c'è, ritorno alla Forgia). Uso dell'eroe sempre dopo 10 vittorie.
   - **Modalità libera**: scheda Gioca, «Tipo di partita» Classica / Resistenza, con qualsiasi paese. Ondate senza fine, partenza uguale per tutti (senza premi di livello), record in `PROF.rz` (ondata, nemici sconfitti, tempo, paese). Non conta per le vittorie né per le missioni del giorno.
