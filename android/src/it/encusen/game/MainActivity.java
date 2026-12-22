@@ -61,7 +61,8 @@ public class MainActivity extends Activity{
    String u=asset("guscio-unisci.js");if(u==null)u="(function(d){var n=0;try{for(var k in d){if(localStorage.getItem(k)===null){localStorage.setItem(k,d[k]);n++}}}catch(e){}return JSON.stringify({n:n,w:0,c:0,h:0})})";
    v.evaluateJavascript(u+"("+j+")",new ValueCallback<String>(){public void onReceiveValue(String r){
     try{org.json.JSONObject o=new org.json.JSONObject(new org.json.JSONArray("["+r+"]").getString(0));int vw=o.optInt("w"),vc=o.optInt("c"),vh=o.optInt("h");
-     if(vw+vc+vh>0)avviso="Vecchio salvataggio recuperato: "+vw+(vw==1?" vittoria":" vittorie")+(vc>0?", "+vc+(vc==1?" carta":" carte"):"")+(vh>0?", "+vh+(vh==1?" eroe":" eroi"):"")+".";}catch(Exception e){}
+     if(vw+vc+vh>0)avviso="Vecchio salvataggio recuperato: "+vw+(vw==1?" vittoria":" vittorie")+(vc>0?", "+vc+(vc==1?" carta":" carte"):"")+(vh>0?", "+vh+(vh==1?" eroe":" eroi"):"")+".";
+     else if(o.optInt("k")>0)avviso="Vecchio salvataggio controllato"+(o.optInt("o")>=0?" ("+o.optInt("o")+(o.optInt("o")==1?" vittoria":" vittorie")+")":"")+": niente da recuperare.";}catch(Exception e){}
     sp.edit().putBoolean("mig",true).putBoolean("imp",true).putBoolean("rec2",true).apply();v.loadUrl(SITE);}});}
  }
  public class Bridge{

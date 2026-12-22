@@ -3,7 +3,7 @@
    Unione: si parte dal profilo con piu' vittorie; dall'altro si aggiungono carte, eroi e livello se piu' alto.
    Restituisce {n: chiavi copiate, w: vittorie in piu', c: carte in piu', h: eroi in piu'}. */
 (function(d){
- var R={n:0,w:0,c:0,h:0};
+ var R={n:0,w:0,c:0,h:0,k:Object.keys(d).length,o:-1};
  function P(s){try{var v=JSON.parse(s);return v&&typeof v==='object'&&typeof v.wins==='number'?v:null}catch(e){return null}}
  function unisci(o,c){
   var a=(o.wins||0)>(c.wins||0)?o:c, b=a===o?c:o, r=JSON.parse(JSON.stringify(a)), i, k;
@@ -17,6 +17,7 @@
   for(k in (b.active||{}))if(!(k in r.active))r.active[k]=b.active[k];
   if(b.fg&&typeof b.fg==='object'){r.fg=r.fg&&typeof r.fg==='object'?r.fg:{};for(k in b.fg)if(!(k in r.fg))r.fg[k]=b.fg[k]}
   return r}
+ try{var op=P(d["enc-prof"]||"");if(op)R.o=op.wins||0}catch(e){}
  try{for(var k in d){var cur=localStorage.getItem(k);
   if(cur===null){localStorage.setItem(k,d[k]);R.n++;var p=/-prof$/.test(k)&&P(d[k]);if(p){R.w+=p.wins||0;R.c+=Object.keys(p.cards||{}).length;R.h+=(p.heroes||[]).length}continue}
   if(!/-prof$/.test(k)||cur===d[k])continue;
