@@ -1,7 +1,16 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 22/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 56.
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 57 (da pubblicare).
+
+## 2026-12-24
+- Alpha 1.7.3 build 57 (Claude, cache 43), su richiesta di Carlo. Codice in `tools/conquista.js` e `tools/recupero.js`, inserito da `tools/patch_conquista.py <cartella>`.
+  - **Multiplayer, chi esce non ferma gli altri.** Prima un ospite che usciva bloccava la partita finché l'host non toccava un tasto, e se usciva l'host finiva per tutti. Ora il paese di chi esce passa subito al computer e si continua. Se esce l'host, il primo ospite ancora collegato diventa host (`netPromote`): circa 1-2 secondi se l'host esce dal gioco, circa 20 se sparisce senza salutare (telefono bloccato, rete caduta). Chi è uscito rientra con lo stesso codice e riprende il suo paese, anche se era l'host.
+  - **I paesi si conquistano**: il Centro a zero vita non si distrugge, passa a chi lo ha sconfitto con il 40% della vita. Si può riprendere. Quando il paese non ha più né Centro né abitanti è sconfitto e anche i suoi altri edifici passano al conquistatore. Vale in singolo e in multiplayer; non nelle missioni della Forgia e nella Resistenza. Con più Centri resta una sola epoca alla volta e un solo eroe.
+  - **Tenere premuto 2 secondi** con un dito, senza trascinare, toglie la selezione.
+  - **Toccare un personaggio o un edificio altrui** ne apre la scheda con paese e «nemico» o «alleato» (cerchio rosso o azzurro). Con proprie unità selezionate il tocco dà l'ordine come prima e la stessa informazione compare in una scritta.
+  - Corretto anche: in multiplayer gli ospiti vedevano le porte delle mura come mura normali.
+  - Prove Playwright con server PeerJS locale: 2 e 3 giocatori, uscita di ospite e host, due cambi di host di seguito, host bloccato 45 s e ospite bloccato 14 s con rientro, conquista vista da tutti; partite tra computer con 7 paesi, salvataggio e ripresa, Forgia, Resistenza. Nessun errore della pagina. Non provato su telefoni veri né su rete mobile.
 
 ## 2026-12-22
 - **Guscio Android 1.9.1** (versionCode 20, Claude): **recupero del vecchio salvataggio**. Alcuni amici, aggiornando da Play sopra l'APK 1.7.3, avevano perso vittorie ed eroi col guscio 1.8 (causa prima non trovata: sull'emulatore la copia funzionava). Al primo avvio la 1.9.1 rilegge una volta i dati della vecchia app (`file://`) e li unisce al profilo del sito senza cancellare niente (`android/guscio-unisci.js`: si tiene il profilo con più vittorie, dall'altro si aggiungono carte, eroi e livello se più alto); avviso a schermo «recuperato» o «controllato»; nessun avviso per chi non aveva la vecchia app. `vecchia-app.json` non viene più cancellato. Pubblicata il 22/12 nel test interno e nel test chiuso di Play; provata su emulatore e su due telefoni veri (Lukebe: 11 vittorie + eroe tornati).

@@ -89,6 +89,10 @@ Aggiorna questa sezione quando cambi una build.
 - Orde dall'Aprica e dal Tonale: missione di Bettinzone (10 ondate) e modalità libera (scheda Gioca). Codice in `tools/resistenza.js` (blocco `/* RESISTENZA inizio */…/* RESISTENZA fine */`, oggetto `RZ`); si applica con `python tools/patch_resistenza.py alpha`, **dopo** `patch_forgia.py`.
 - Il nemico è il giocatore 1 senza IA, mosso da `RZ.tick`. Record in `PROF.rz={w,k,t,c}`. Prove: `__dbg.rz().dbg` (`st()`, `launch()`, `horde()`, `rocca()`).
 
+### Conquista e multiplayer che continua (solo alpha per ora)
+- `tools/conquista.js` (Centro che passa al vincitore, scheda di unità ed edifici altrui, pressione lunga) e `tools/recupero.js` (uscita di un giocatore, cambio di host). Per modificarli cambia quei file e lancia `python tools/patch_conquista.py alpha`: aggiorna i blocchi `CONQUISTA` e `RECUPERO`.
+- Dopo un cambio di host `ME` dell'host **non è più 0**: usare sempre `ME`, mai 0, nel codice del multiplayer. Ogni dato nuovo che serve all'host per simulare va aggiunto all'istantanea (`netSnap`) o al promemoria (`netBack`).
+
 ### Come è fatto index.html (ordine nel file)
 Costanti e dati (`CIVS`, `UT`, `BT`, `DIFF`, `HERO`, generatore eroi, profilo `PROF` in localStorage) → mappa (`genMap`, `computeTiles`) → entità (`addU`, `addB`) → percorsi (`astar`) → logica (`updU`, `updB`, `useAbility`) → IA (`aiTick`) → disegno (`render`, `drawU`, `drawB`) → minimappa → interfaccia e comandi → partita (`start`, `checkWin`, `loop`) → menu, carte eroe, scambi, aggiornamenti.
 Giocatore locale = `ME`. I comandi passano da `issue(cmd)` → `applyCmd(cmd,giocatore)`. `foe(a,b)` decide chi è nemico (squadre).
