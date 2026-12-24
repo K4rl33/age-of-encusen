@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sagoma dell'edificio da trascinare col dito, tasto Cancella per gli edifici, tieni premuto 1 s (deseleziona) e trascina (riquadro).
+"""Sagoma dell'edificio da trascinare col dito, tasto Cancella per gli edifici, tieni premuto 1/3 di s (deseleziona) e trascina (riquadro).
 Uso: python tools/patch_piazza.py <cartella canale>   (dopo patch_conquista.py)
 Il codice sta in tools/piazza.js: se il blocco c'è già viene solo aggiornato, altrimenti si collegano anche i ganci."""
 import io,re,sys,os
@@ -7,6 +7,7 @@ H=os.path.dirname(os.path.abspath(__file__));p=sys.argv[1]+'/index.html'
 s=io.open(p,encoding='utf-8',newline='').read()
 PZ=io.open(os.path.join(H,'piazza.js'),encoding='utf-8').read().strip()
 if '/* PIAZZA inizio' in s:
+    if 'mkTint' in s[s.index('/* PIAZZA inizio'):s.index('/* PIAZZA fine */')]:sys.exit('il blocco contiene modifiche di patch_mercato.py: rilanciare toglierebbe la sagoma del mercato. Modifica a mano sia tools/piazza.js sia index.html')
     s=re.sub(r'/\* PIAZZA inizio.*?/\* PIAZZA fine \*/',lambda m:PZ,s,flags=re.S)
     io.open(p,'w',encoding='utf-8',newline='').write(s);print('blocco aggiornato');sys.exit()
 def r(a,b,n=1):
@@ -56,6 +57,6 @@ r("if(d.wall){wallUp(e,d);return}\n","if(d.wall){wallUp(e,d);return}if(d.gh&&d.m
 r("else if(!isPan(d))boxSelect(d.sx,d.sy,d.x,d.y)}","else if(!isPan(d)){if(ghOn())handleTap(e.clientX,e.clientY,false,false);else boxSelect(d.sx,d.sy,d.x,d.y)}}")
 
 # --- guida
-r("Tieni premuto 2 secondi con un dito per togliere la selezione.","Tieni fermo il dito 1 secondo per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo.")
+r("Tieni premuto 2 secondi con un dito per togliere la selezione.","Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo.")
 r("<p class=\"help\"><b>Mouse:</b>","<p class=\"help\"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = occupato) e premi «Costruisci qui». Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo.</p>\n <p class=\"help\"><b>Mouse:</b>")
 io.open(p,'w',encoding='utf-8',newline='').write(s);print('fatto')

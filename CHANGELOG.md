@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 61.
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 62.
 
 ## 2026-12-24
+- Alpha 1.7.3 build 62 (Claude, cache 48), su richiesta di Carlo: **dito fermo un terzo di secondo** (prima 1 secondo) per togliere la selezione e, trascinando senza alzare il dito, per il riquadro (`HOLD_MS=333` in `tools/piazza.js`). Era l'unica azione a tempo del gioco. Se nel frattempo il dito si sposta di oltre 9 px (prima 18) scorre la mappa, così lo scorrimento lento non diventa un riquadro. Prove Playwright con tocco simulato a 412×915 e 915×412: nessun errore della pagina. Non provato su telefoni veri.
 - Alpha 1.7.3 build 61 (Claude, cache 47), su richiesta di Carlo. Codice in `tools/mercato.js`, inserito da `tools/patch_mercato.py <cartella>` (dopo `patch_rapidi.py`).
   - **Mercato** (`BT.market`, 2×2, 150 legno, dall'Età del Ferro) e **carretto** (`UT.cart`, 60 legno e 40 oro, al massimo 3 per paese, porta 100): scambi e regali tra paesi alleati. L'alleato accetta o rifiuta con un tocco; il carretto fa davvero andata e ritorno, è lento e non combatte; se viene distrutto il nemico prende metà del carico. Gli scambi si possono ripetere in automatico. Lo stato del viaggio è in `u.dl`; comandi `deal`, `dealr`, `dstop`, `cgo`.
   - **Modalità in singolo «Con un alleato»**: un paese gestito dal computer sta con te; accetta uno scambio se gli restano almeno 50 della risorsa chiesta.
