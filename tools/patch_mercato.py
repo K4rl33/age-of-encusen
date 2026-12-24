@@ -11,6 +11,10 @@ JS=io.open(os.path.join(H,'mercato.js'),encoding='utf-8').read().strip()
 if '/* MERCATO inizio' in s:
     s=re.sub(r'/\* MERCATO inizio.*?/\* MERCATO fine \*/',lambda m:JS,s,flags=re.S)
     s=s.replace(AIUTO0,AIUTO1)
+    # un mezzo e un mercato per ogni epoca (alpha 65)
+    for a,b in (("'Massimo '+TRMAX+' carretti'","'Massimo '+TRMAX+' '+cP(o)"),("mk:e.type==='market'?1:0","mk:e.type==='market'?mkA(e.ow):0"),("mkTint('mercato-rovina',g.ow)","mkEp(g.mk,'mercato-rovina',g.ow)"),("im=mk?mkTint('mercato',ME)","im=mk?mkEp(mkA(ME),'mercato',ME)"),("epOf(p).r:UT[t].name;","epOf(p).r:t==='cart'?cM(p.id):UT[t].name;")):
+        if s.count(a)+s.count(b)<1:sys.exit('gancio per epoca non trovato: '+a)
+        s=s.replace(a,b)
     if 'conquistato (100' not in s:sys.exit('aiuto non aggiornato')
     io.open(p,'w',encoding='utf-8',newline='').write(s);print('blocco aggiornato');sys.exit()
 def r(a,b,n=1):
@@ -36,8 +40,9 @@ r("' spostata':' completata')","(b.type==='market'?' spostato':' spostata'):b.ty
 r(" const b=cmd.b!=null?byId(cmd.b):null,ob="," for(const u of us)if(u.type==='cart'){u.hold=cmd.c==='stop'?1:0;u.iw=0}\n const b=cmd.b!=null?byId(cmd.b):null,ob=")
 r(" case 'unq':{const e=ob;"," case 'deal':return newDeal(p,cmd);\n case 'dealr':return ansDeal(o,cmd.id,cmd.y);\n case 'dstop':return stopDeal(o,cmd.id);\n case 'cgo':for(const u of us)if(u.type==='cart'&&(u.dl||u.carry>0))trGo(u);return;\n case 'unq':{const e=ob;")
 r("if(!BT[t]||t==='tc')return;const c=costOf(t,p);","if(!BT[t]||t==='tc')return;if(BT[t].age>p.age)return 'Serve: '+EP[BT[t].age-1].n;const c=costOf(t,p);")
-r("t==='warrior'||t==='archer':false;if(!okT)return;","t==='warrior'||t==='archer':e.type==='market'?t==='cart':false;if(!okT)return;if(t==='cart'&&cartsOf(o).length+cartQ(o)>=TRMAX)return 'Massimo '+TRMAX+' carretti';")
+r("t==='warrior'||t==='archer':false;if(!okT)return;","t==='warrior'||t==='archer':e.type==='market'?t==='cart':false;if(!okT)return;if(t==='cart'&&cartsOf(o).length+cartQ(o)>=TRMAX)return 'Massimo '+TRMAX+' '+cP(o);")
 # --- pannello
+r("epOf(p).r:UT[t].name;","epOf(p).r:t==='cart'?cM(p.id):UT[t].name;")
 r("{const ex=s.some(x=>x.ow===ME&&x.exp);btns.push(","if(s.some(x=>x.type==='villager'))mkBuildBtn(btns,p);cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push(")
 r("  if(e.type==='barracks')for(const t of","  if(e.type==='market')mkBtns(btns,p);\n  if(e.type==='barracks')for(const t of")
 r("(e&&e.kind==='f'?FG.sig(e):'');\n","(e&&e.kind==='f'?FG.sig(e):'')+cartSig(e);\n")
@@ -47,11 +52,11 @@ r("const t=a.slice(2),c=costOf(t,p);if(!afford(p,c)){","const t=a.slice(2),c=cos
 r("tUi=0;updTop();renderPanel()}","tUi=0;updTop();renderPanel();mkTick()}")
 # --- disegno
 r("if(b.type==='rocca'){RZ.drawRocca(b,x,y);return}","if(b.type==='rocca'){RZ.drawRocca(b,x,y);return}if(b.type==='market'){drawMarket(b,x,y);return}")
-r("k:'ruin',ep:drawEp(","k:'ruin',mk:e.type==='market'?1:0,ep:drawEp(")
-r(" else if(g.k==='ruin'){const d="," else if(g.k==='ruin'&&g.mk){const im=mkTint('mercato-rovina',g.ow);ctx.globalAlpha=Math.max(0,Math.min(1,(40-g.t)/5));if(im)ctx.drawImage(im,x-96,y-184);ctx.globalAlpha=1}\n else if(g.k==='ruin'){const d=")
+r("k:'ruin',ep:drawEp(","k:'ruin',mk:e.type==='market'?mkA(e.ow):0,ep:drawEp(")
+r(" else if(g.k==='ruin'){const d="," else if(g.k==='ruin'&&g.mk){const im=mkEp(g.mk,'mercato-rovina',g.ow);ctx.globalAlpha=Math.max(0,Math.min(1,(40-g.t)/5));if(im)ctx.drawImage(im,x-96,y-184);ctx.globalAlpha=1}\n else if(g.k==='ruin'){const d=")
 r("function drawU(u,x,y){","function drawU(u,x,y){if(u.type==='cart'){drawCart(u,x,y);return}")
 r("if(e.dead)continue;rx=e.type==='hero'?13:11;","if(e.dead)continue;if(e.type==='cart'){cartShd(e,x,y);continue}rx=e.type==='hero'?13:11;")
-r("im=d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);\n if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-d[4],c[1]-d[5])}","mk=type==='market',im=mk?mkTint('mercato',ME):d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);\n if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-(mk?96:d[4]),c[1]-(mk?184:d[5]))}")
+r("im=d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);\n if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-d[4],c[1]-d[5])}","mk=type==='market',im=mk?mkEp(mkA(ME),'mercato',ME):d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);\n if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-(mk?96:d[4]),c[1]-(mk?184:d[5]))}")
 # --- istantanee multiplayer
 r("if(u.cp)ex.cp=r2(u.cp)}if(ex)a.push(ex)","if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(ex)a.push(ex)")
 r("for(const k of TMR)u[k]=0;u.cp=0;const ex=a[13];","for(const k of TMR)u[k]=0;u.cp=0;u.dl=null;u.hold=0;const ex=a[13];")

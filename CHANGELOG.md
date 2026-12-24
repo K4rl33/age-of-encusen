@@ -1,9 +1,13 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 65.
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 66.
 
 ## 2026-12-24
+- Alpha 1.7.3 build 66 (Claude, cache 52), su richiesta di Carlo: **un mezzo e un mercato per ogni epoca** (`tools/mercato.js`, `python tools/patch_mercato.py alpha`). Ferro: carretto con l'asino; romana: carro coi buoi; Medioevo: carro coperto col mulo; moderna: carro col cavallo; Ottocento: carro con due cavalli; Grande Guerra: autocarro. Conta l'epoca del paese che lo possiede (`mkA`); se il disegno non è ancora arrivato si usa quello del Ferro (`mkEp`). Stesse regole e stesse velocità di prima.
+  - Grafica di Astra (skill `encusen-mattonella-3d`) in `alpha/assets/mercato/eN-*`: mezzo in due viste (8 fotogrammi 224x160, appoggio 112,108), mercato, cantiere, rovina (192x240, appoggio 96,184), icone. Passo e ruote ricavati dai disegni 4x con `tools/mercato_passo.py`; ombre dal codice (`CSHD`).
+  - Pulsanti e messaggi dicono «carretto», «carro» o «autocarro» secondo l'epoca (`cV`, `cM`, `cI`, `cU`, `cP`).
+  - Prove Playwright: tutte le epoche nella scena di gioco, cantiere e rovina, scambi, bilanciamento, multiplayer a due, Valle grande, telefono 360 px. Non provato su telefoni veri.
 - Alpha 1.7.3 build 65 (Claude, cache 51), su richiesta di Carlo. **Ponti sui fiumi**: con un villico selezionato, tasto «Ponte» (100 legno, 40 pietra, dall'Età del Bronzo). Si trascina lungo il fiume e si aggancia da solo alle due rive, fino a 7 caselle; non sui guadi e non dove le due rive sono la stessa sponda. Finito, ci passano tutti, anche i nemici, a velocità piena (i guadi rallentano).
   - Si ripara, si cancella (rende metà del costo) e si abbatte solo con un ordine d'attacco. Se cade, chi è sopra finisce sulla riva più vicina. Non si costruisce nelle missioni della Forgia. Il computer li usa e li costruisce (vedi sotto).
   - **Pochi guadi, diversi a ogni partita**, perché i ponti contino: 3 sulla Valcamonica (erano 12), 5 sulla Valle grande (erano 20; i torrenti laterali si attraversano ancora ovunque). Uno per ogni tratto di fiume, solo dove si arriva davvero a piedi da un paese, mai a meno di 5 caselle da un Centro. Dipendono dal seme (`cfg.gv=1`): uguali per tutti in multiplayer e dopo un salvataggio. Forgia, Resistenza e salvataggi vecchi tengono i guadi di prima.
