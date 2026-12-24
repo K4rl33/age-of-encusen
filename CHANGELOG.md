@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 63.
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 64.
 
 ## 2026-12-24
+- Alpha 1.7.3 build 64 (Claude, cache 50), su richiesta di Carlo: **il carretto commercia anche con un Centro conquistato** (`tools/mercato.js`, `colsOf`, `colDeal`, `python tools/patch_mercato.py alpha`). Il Centro è già del giocatore, quindi il viaggio cambia una risorsa in un'altra: 100 all'andata, 80 al ritorno (`TRCQ`), una volta o in automatico. Con «Bilancia da solo» (`balPick`) il carretto sceglie a ogni giro la risorsa più abbondante per la più scarsa, si ferma sotto 200 di differenza (`TRBAL`) e riparte da solo. Parte dal mercato più lontano dal Centro, almeno 10 caselle (`TRFAR`). Chi ha un Centro conquistato può costruire il mercato anche senza alleati. Se il Centro si perde, il carretto torna a casa. Prove Playwright: da solo, salvataggio e ripresa, Centro perso, ospite in multiplayer, scambi con alleati come prima. Non provato su telefoni veri.
 - Alpha 1.7.3 build 63 (Claude, cache 49), su richiesta di Carlo: **mappa Valle grande** (`mapk` = `'vg'`), scelta nel menu della partita classica in singolo; la mappa di prima resta quella iniziale. Codice in `tools/vg.js`, inserito da `tools/patch_vg.py <cartella>` (dopo `patch_mercato.py`); dati in `alpha/assets/vg/` (circa 1,6 MB, scaricati solo quando si sceglie la mappa), prodotti dagli script in `tools/valle-grande/`.
   - 192x128 caselle, terreno a livelli interi (30 px) con ripiani piani: la casella resta 96x48. `MW`, `MH`, `N`, `OY` e gli array cambiano con `setMap(k)`; `iso`/`inv` tengono conto dell'altezza (`VG.up`, `VG.inv`).
   - Terreno, acqua e ombre in WebGL2 su `#gw` sotto `#g`; alberi, rocce, edifici e unità sempre su `#g`. Se il telefono fatica si abbassa da sola la risoluzione del solo terreno. Senza WebGL2 la mappa non si può scegliere.

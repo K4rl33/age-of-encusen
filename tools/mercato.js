@@ -1,19 +1,35 @@
-/* MERCATO inizio — mercato, carretto e scambi tra paesi alleati. Blocco gestito da tools/patch_mercato.py: modifica tools/mercato.js e rilancia lo script.
+/* MERCATO inizio — mercato, carretto e scambi tra paesi alleati o con un Centro conquistato. Blocco gestito da tools/patch_mercato.py: modifica tools/mercato.js e rilancia lo script.
    Un patto sta sul carretto: u.dl={to,g,w,r,ok,t,ph,n}. to = alleato, g = risorsa mandata, w = risorsa chiesta ('' = regalo), r = si ripete da solo,
-   ok = accettato, t = quando è stato proposto, n = giri fatti, ph: load (carica a casa) → go → give (carica dall'alleato) → back. Il carico è u.carry/u.ck. */
-const TRQ=100,TRMAX=3,TRASK=60,TRWAIT=20,RKS=['food','wood','gold','stone'],RIC={food:'cibo',wood:'legno',gold:'oro',stone:'pietra'};
+   ok = accettato, t = quando è stato proposto, n = giri fatti, ph: load (carica a casa) → go → give (carica dall'alleato) → back. Il carico è u.carry/u.ck.
+   Con un proprio Centro conquistato: to = sé stesso, c = id del Centro, h = id del mercato di partenza, nm = nome del paese; si danno 100 e se ne riportano TRCQ.
+   Con a:1 (bilancia da solo) g e w si scelgono a ogni giro: la risorsa più abbondante per la più scarsa, se tra le due c'è almeno TRBAL. */
+const TRQ=100,TRCQ=80,TRBAL=200,TRFAR=10,TRMAX=3,TRASK=60,TRWAIT=20,RKS=['food','wood','gold','stone'],RIC={food:'cibo',wood:'legno',gold:'oro',stone:'pietra'};
 const alliesOf=o=>players.filter(p=>p.id!==o&&p.alive&&!foe(p.id,o));
+/* Centri conquistati (non quello del proprio paese) e mercato da cui partire: il più lontano dal Centro, almeno TRFAR caselle */
+const colsOf=o=>FG.on||RZ.on?[]:blds.filter(b=>{const c=b.ow===o&&!b.dead&&b.built>=1&&tcCiv(b);return c&&c!==players[o].civ});
+const canTrade=o=>alliesOf(o).length>0||colsOf(o).length>0;
+function colMkt(o,c){let best=null,bd=TRFAR;for(const b of blds){if(b.ow!==o||b.type!=='market'||b.built<1||b.dead)continue;const d=Math.hypot(b.x-c.x,b.y-c.y);if(d>=bd){bd=d;best=b}}return best}
+/* bilanciamento: conta anche quello che gli altri carretti stanno già riportando; null = risorse già pari */
+function balPick(o){const e={...players[o].res};for(const u of cartsOf(o)){const d=u.dl;if(u.carry>0&&!(d&&d.c&&d.ph==='go'))e[u.ck]+=u.carry;else if(d&&d.c&&d.ph==='go')e[d.w]+=TRCQ}
+ const L=RKS.slice().sort((a,b)=>e[b]-e[a]),g=L[0],w=L[3];return e[g]-e[w]>=TRBAL&&players[o].res[g]>=TRQ?{g,w}:null}
+const own=(o,id)=>{const b=byId(id);return b&&!b.dead&&b.ow===o&&b.built>=1?b:null};
+const dNm=d=>d.nm||players[d.to].civ.name;
 const cartsOf=o=>units.filter(u=>u.ow===o&&u.type==='cart'&&!u.dead);
 const cartQ=o=>blds.reduce((n,b)=>n+(b.ow===o?b.queue.filter(q=>q.type==='cart').length:0),0);
 const freeCart=o=>cartsOf(o).find(u=>!u.dl&&!(u.carry>0));
 /* dove si carica e si scarica: il mercato più vicino di quel paese, altrimenti il suo Centro */
 function trStop(o,x,y){for(const t of['market','tc']){let best=null,bd=1e9;for(const b of blds){if(b.ow!==o||b.type!==t||b.built<1||b.dead)continue;const d=distRect(x,y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}if(best)return best}return null}
-const dealTxt=d=>d.w?TRQ+' '+RN[d.g]+' per '+TRQ+' '+RN[d.w]:TRQ+' '+RN[d.g]+' in regalo';
+const dealTxt=d=>d.a?'bilancia le risorse':d.w?TRQ+' '+RN[d.g]+' per '+(d.c?TRCQ:TRQ)+' '+RN[d.w]:TRQ+' '+RN[d.g]+' in regalo';
 function trGo(u){u.st='trade';u.path=[];u.tgt=null;u.lp=-9;u.hold=0;u.iw=0;u.nb=0}
 function trOk(u){const d=u.dl;d.ok=1;d.ph='load';d.wt=0;trGo(u)}
 /* il computer accetta se gli restano almeno 50 della risorsa chiesta */
 const aiYes=(p,d)=>!d.w||p.res[d.w]>=TRQ+50;
-function newDeal(p,m){const o=p.id,q=players[m.to];if(!q||!alliesOf(o).includes(q))return 'Non è un paese alleato';
+function colDeal(p,m){const o=p.id,b=colsOf(o).find(b=>b.id===m.b);if(!b)return 'Quel Centro non è più tuo';
+ if(!m.a&&(!RKS.includes(m.g)||!RKS.includes(m.w)||m.g===m.w))return 'Scegli due risorse diverse';
+ if(!blds.some(b=>b.ow===o&&b.type==='market'&&b.built>=1))return 'Serve un mercato';const h=colMkt(o,b);if(!h)return 'Serve un mercato più lontano da '+tcCiv(b).name;
+ const u=freeCart(o);if(!u)return 'Serve un carretto libero';if(!m.a&&p.res[m.g]<TRQ)return 'Ti servono '+TRQ+' '+RN[m.g];
+ u.dl={to:o,c:b.id,h:h.id,nm:tcCiv(b).name,g:m.a?'wood':m.g,w:m.a?'gold':m.w,r:m.a||m.r?1:0,...(m.a?{a:1}:{}),ok:0,t:now,ph:'load',n:0,wt:0};trOk(u);say(o,'Carretto per '+u.dl.nm+': '+dealTxt(u.dl))}
+function newDeal(p,m){if(m.b!=null)return colDeal(p,m);const o=p.id,q=players[m.to];if(!q||!alliesOf(o).includes(q))return 'Non è un paese alleato';
  if(!RKS.includes(m.g)||(m.w&&!RKS.includes(m.w))||m.g===m.w)return 'Scegli due risorse diverse';
  if(!blds.some(b=>b.ow===o&&b.type==='market'&&b.built>=1))return 'Serve un mercato';const u=freeCart(o);if(!u)return 'Serve un carretto libero';
  if(p.res[m.g]<TRQ)return 'Ti servono '+TRQ+' '+RN[m.g];
@@ -24,20 +40,24 @@ function ansDeal(o,id,y){const u=byId(id),d=u&&u.dl;if(!d||d.ok||d.to!==o||u.dea
 /* ferma: prima di consegnare il carretto torna indietro; uno scambio già a metà finisce il giro */
 function stopDeal(o,id){const u=byId(id),d=u&&u.dl;if(!d||u.dead||(u.ow!==o&&d.to!==o))return;const other=u.ow===o?d.to:u.ow;
  if(!d.ok||d.ph==='load'||(d.ph==='go'&&!d.r)){u.dl=null;if(u.carry>0)trGo(u);else{u.st='idle';u.path=[]}}else d.r=0;
- say(other,players[o].civ.name+' ferma lo scambio: '+dealTxt(d))}
+ if(other!==o)say(other,players[o].civ.name+' ferma lo scambio: '+dealTxt(d))}
 function trEnd(u,m){u.dl=null;u.path=[];if(!(u.carry>0))u.st='idle';if(m)say(u.ow,m)}
 /* un passo del carretto in viaggio (solo host o partita in singolo) */
 function updTrade(u,dt){const p=players[u.ow],d=u.dl;if(d&&!d.ok){u.st='idle';return}
  if(!d&&!(u.carry>0)){u.st='idle';return}
- const out=d&&(d.ph==='go'||d.ph==='give'),q=d&&players[d.to];
+ const out=d&&(d.ph==='go'||d.ph==='give'),q=d&&players[d.to],nm=d?dNm(d):'';
+ if(d&&d.c&&!own(u.ow,d.c)){trEnd(u,nm+' non è più tuo: il carretto torna a casa');return}
  if(d&&(!q.alive||foe(q.id,u.ow))){trEnd(u,q.civ.name+' non può più ricevere: il carretto torna indietro');return}
- const b=trStop(out?q.id:u.ow,u.x,u.y);if(!b){if(out)trEnd(u,q.civ.name+' non ha più un mercato né un Centro');else{u.st='idle';u.hold=1}return}
+ const b=d&&d.c?own(u.ow,out?d.c:d.h)||(out?null:colMkt(u.ow,byId(d.c))):trStop(out?q.id:u.ow,u.x,u.y);
+ if(!b&&d&&d.c){trEnd(u,'Il carretto non ha più un mercato da cui partire');return}if(!b){if(out)trEnd(u,q.civ.name+' non ha più un mercato né un Centro');else{u.st='idle';u.hold=1}return}
  if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)>1.05){if(u.mv)u.nb=0;else if(!u.path.length){u.nb=(u.nb||0)+dt;goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);
-   if(u.nb>12){u.nb=0;if(out)trEnd(u,'Strada bloccata verso '+q.civ.name+': il carretto torna indietro');else{u.st='idle';u.hold=1;say(u.ow,'Il carretto non trova la strada di casa')}}}return}
+   if(u.nb>12){u.nb=0;if(out)trEnd(u,'Strada bloccata verso '+nm+': il carretto torna indietro');else{u.st='idle';u.hold=1;say(u.ow,'Il carretto non trova la strada di casa')}}}return}
  u.path=[];u.nb=0;
  if(!d){p.res[u.ck]+=u.carry;u.carry=0;u.st='idle';return}
  if(d.ph==='load'){if(u.carry>0){p.res[u.ck]+=u.carry;u.carry=0}
+  if(d.a){const k=balPick(u.ow);if(!k){d.wt=d.wt||now;return}d.g=k.g;d.w=k.w}
   if(p.res[d.g]>=TRQ){p.res[d.g]-=TRQ;u.carry=TRQ;u.ck=d.g;d.ph='go';d.wt=0}else if(!d.wt){d.wt=now;say(u.ow,'Il carretto aspetta: servono '+TRQ+' '+RN[d.g])}return}
+ if(d.c&&out){u.carry=TRCQ;u.ck=d.w;d.ph='back';d.wt=0;return}
  if(d.ph==='go'){q.res[u.ck]+=u.carry;say(q.id,'Da '+p.civ.name+' arrivano '+Math.floor(u.carry)+' '+RN[u.ck]);u.carry=0;d.ph=d.w?'give':'back';d.wt=now;return}
  if(d.ph==='give'){const h=Math.min(TRQ,Math.floor(q.res[d.w]));if(h<TRQ&&now-d.wt<TRWAIT)return;q.res[d.w]-=h;u.carry=h;u.ck=d.w;d.ph='back';if(h<TRQ){say(u.ow,q.civ.name+' aveva solo '+h+' '+RN[d.w]);say(q.id,'Il carretto di '+p.civ.name+' ha trovato solo '+h+' '+RN[d.w])}return}
  if(u.carry>0){p.res[u.ck]+=u.carry;if(!d.r||!d.n)say(u.ow,'Il carretto è tornato con '+Math.floor(u.carry)+' '+RN[u.ck])}
@@ -72,37 +92,40 @@ function drawCart(u,x,y){const s=sel.includes(u);if(s){ctx.strokeStyle=selC(u);c
  if(s||u.hp<u.maxhp)bar(x,y-68,u.hp/u.maxhp)}
 
 /* ---------- mercato: comandi e finestra degli scambi ---------- */
-let MKS={to:-1,g:'wood',w:'gold',r:0},mkSigL='';
+let MKS={to:-1,g:'wood',w:'gold',r:0,a:0},mkSigL='';
 const mkBld=()=>blds.find(b=>b.ow===ME&&b.type==='market'&&b.built>=1);
-function mkBuildBtn(btns,p){if(FG.on||RZ.on||!alliesOf(ME).length)return;const c=costOf('market',p),lk=p.age<BT.market.age;btns.push({a:'b:market',l:BT.market.name,c:lk?'2ª epoca':cIc(c),no:lk||!afford(p,c),st:mkIc('mercato')})}
+function mkBuildBtn(btns,p){if(FG.on||RZ.on||!canTrade(ME))return;const c=costOf('market',p),lk=p.age<BT.market.age;btns.push({a:'b:market',l:BT.market.name,c:lk?'2ª epoca':cIc(c),no:lk||!afford(p,c),st:mkIc('mercato')})}
 const mkIc=n=>'background:url(assets/mercato/'+n+'.png) 50% 60%/contain no-repeat';
 const MKSV='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f4e6c8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h15M15 4.500l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 function mkBtns(btns,p){const n=cartsOf(ME).length+cartQ(ME),f=n>=TRMAX;btns.push({a:'mktr',l:'Scambi',c:n+' su '+TRMAX,hi:1,sv:MKSV},{a:'t:cart',l:UT.cart.name,c:f?'massimo':cIc(UT.cart.cost),st:mkIc('icona-carretto'),no:f||!afford(p,UT.cart.cost)})}
 function cartBtns(btns,s){const c=s.filter(u=>u.type==='cart');if(!c.length)return;if(c.some(u=>u.hold&&(u.dl||u.carry>0)))btns.push({a:'cgo',l:'Riprendi',c:'',hi:1,sv:MKSV});if(mkBld())btns.push({a:'mktr',l:'Scambi',c:'',sv:MKSV})}
-function cartTxt(u){const d=u.dl,q=d&&players[d.to].civ.name;if(u.hold&&(d||u.carry>0))return 'Fermo';if(!d)return u.carry>0?'Torna a casa':'Libero';if(!d.ok)return 'Aspetta '+q;
- return d.ph==='load'?(d.wt?'Aspetta '+TRQ+' '+RN[d.g]:'Va a caricare'):d.ph==='go'?'Verso '+q:d.ph==='give'?'Carica da '+q:'Torna da '+q}
+function cartTxt(u){const d=u.dl,q=d&&dNm(d);if(u.hold&&(d||u.carry>0))return 'Fermo';if(!d)return u.carry>0?'Torna a casa':'Libero';if(!d.ok)return 'Aspetta '+q;
+ return (d.ph==='load'?(d.a&&d.wt?'Risorse già bilanciate, aspetta':d.wt?'Aspetta '+TRQ+' '+RN[d.g]:'Va a caricare'):d.ph==='go'?'Verso '+q:d.ph==='give'?'Carica da '+q:'Torna da '+q)+(d.a&&d.ph==='go'?': '+RN[d.g]+' per '+RN[d.w]:'')}
 const cartInfo=u=>u.ow===ME?'<br>'+esc(cartTxt(u))+(u.carry>0?' · '+Math.floor(u.carry)+' '+RN[u.ck]:''):'';
 const cartSig=u=>u&&u.type==='cart'?'c'+(u.hold||0)+cartInfo(u):'';
-function mkOpen(){const L=alliesOf(ME);if(!L.length){toast('Non hai alleati in questa partita');return}if(!L.some(p=>p.id===MKS.to))MKS.to=L[0].id;$('#trBox').hidden=false;mkDraw()}
+/* con chi: un alleato (numero) o un Centro conquistato ('c'+id) */
+function mkWho(){const L=[...alliesOf(ME).map(q=>({k:q.id,n:q.civ.name,c:q.color})),...colsOf(ME).map(b=>({k:'c'+b.id,n:tcCiv(b).name,c:players[ME].color,b:b.id}))];if(L.length&&!L.some(q=>q.k===MKS.to))MKS.to=L[0].k;const q=L.find(q=>q.k===MKS.to);if(q&&q.b!=null&&!MKS.w)MKS.w=RKS.find(k=>k!==MKS.g);return L}
+function mkOpen(){if(!mkWho().length){toast('Ti serve un paese alleato o un Centro conquistato');return}$('#trBox').hidden=false;mkDraw()}
 const mkRes=(k,cur,at)=>'<button data-'+at+'="'+k+'" class="mkr'+(cur===k?' on':'')+'"><i class="ic" style="'+icSt(RIC[k],22)+'"></i>'+RN[k]+'</button>';
-function mkDraw(){const p=players[ME],s=MKS,cs=cartsOf(ME),free=!!freeCart(ME),nc=cs.length+cartQ(ME),en=p.res[s.g]>=TRQ;
+function mkDraw(){const L=mkWho(),p=players[ME],s=MKS,col=(L.find(q=>q.k===s.to)||{}).b!=null,cs=cartsOf(ME),free=!!freeCart(ME),nc=cs.length+cartQ(ME),bal=col&&s.a,en=bal||p.res[s.g]>=TRQ;
  const inc=units.filter(u=>u.type==='cart'&&!u.dead&&u.ow!==ME&&u.dl&&u.dl.ok&&u.dl.to===ME);
- const row=(u,mine)=>{const d=u.dl;return '<li><span><b>'+esc(players[mine?d.to:u.ow].civ.name)+'</b> · '+(mine?'dai ':'ricevi ')+dealTxt(d)+(d.r?' · automatico':'')+'<small>'+esc(mine?cartTxt(u):'Il suo carretto è in viaggio')+(d.n?' · giri fatti: '+d.n:'')+'</small></span>'+(!d.ok||d.r||d.ph==='load'||d.ph==='go'?'<button class="sec" data-x="'+u.id+'">Ferma</button>':'')+'</li>'};
- $('#trIn').innerHTML='<h2>Scambi con gli alleati</h2><div class="mkl">Con chi</div><div class="mkc c2">'+alliesOf(ME).map(q=>'<button data-to="'+q.id+'" class="mkr'+(q.id===s.to?' on':'')+'"><i class="dot" style="background:'+q.color+'"></i>'+esc(q.civ.name)+'</button>').join('')+'</div>'
- +'<div class="mkl">Mando '+TRQ+'</div><div class="mkc">'+RKS.map(k=>mkRes(k,s.g,'g')).join('')+'</div><div class="mkl">In cambio di '+TRQ+'</div><div class="mkc">'+RKS.filter(k=>k!==s.g).map(k=>mkRes(k,s.w,'w')).join('')+'<button data-w="" class="mkr'+(s.w?'':' on')+'">regalo</button></div>'
- +'<div class="mkl">Quante volte</div><div class="mkc c2"><button data-r="0" class="mkr'+(s.r?'':' on')+'">Una volta</button><button data-r="1" class="mkr'+(s.r?' on':'')+'">Automatico</button></div>'
- +(free?'<button class="go" data-go="1"'+(en?'':' disabled')+'>'+(en?(s.w?'Proponi lo scambio':'Manda il regalo'):'Ti servono '+TRQ+' '+RN[s.g])+'</button>':nc<TRMAX&&mkBld()?'<button class="go" data-buy="1"'+(afford(p,UT.cart.cost)?'':' disabled')+'>'+(cartQ(ME)?'Compra un altro carretto':'Compra un carretto')+'<small>'+costStr(UT.cart.cost)+'</small></button>':'<p class="help">Tutti i carretti sono già in viaggio.</p>')
+ const row=(u,mine)=>{const d=u.dl;return '<li><span><b>'+esc(mine?dNm(d):players[u.ow].civ.name)+'</b> · '+(d.a?'':mine?'dai ':'ricevi ')+dealTxt(d)+(d.r&&!d.a?' · automatico':'')+'<small>'+esc(mine?cartTxt(u):'Il suo carretto è in viaggio')+(d.n?' · giri fatti: '+d.n:'')+'</small></span>'+(!d.ok||d.r||d.ph==='load'||d.ph==='go'?'<button class="sec" style="flex:none;min-width:92px;padding:4px 0;text-align:center;justify-content:center" data-x="'+u.id+'">Ferma</button>':'')+'</li>'};
+ $('#trIn').innerHTML='<h2>Scambi</h2><div class="mkl">Con chi</div><div class="mkc c2">'+L.map(q=>'<button data-to="'+q.k+'" class="mkr'+(q.k===s.to?' on':'')+'"><i class="dot" style="background:'+q.c+'"></i><span>'+esc(q.n)+(q.b!=null?'<small style="display:block;font-size:11px">conquistato</small>':'')+'</span></button>').join('')+'</div>'
+ +(col?'<div class="mkl">Che cosa fa</div><div class="mkc c2"><button data-a="0" class="mkr'+(s.a?'':' on')+'">Cambia risorse</button><button data-a="1" class="mkr'+(s.a?' on':'')+'">Bilancia da solo</button></div>':'')
+ +(bal?'<p class="help">A ogni viaggio porta '+TRQ+' della risorsa che hai di più e torna con '+TRCQ+' di quella che hai di meno. Si ferma quando sono quasi pari e riparte da solo.</p>':'<div class="mkl">Mando '+TRQ+'</div><div class="mkc">'+RKS.map(k=>mkRes(k,s.g,'g')).join('')+'</div><div class="mkl">In cambio di '+(col?TRCQ:TRQ)+'</div><div class="mkc">'+RKS.filter(k=>k!==s.g).map(k=>mkRes(k,s.w,'w')).join('')+(col?'':'<button data-w="" class="mkr'+(s.w?'':' on')+'">regalo</button>')+'</div>'
+ +'<div class="mkl">Quante volte</div><div class="mkc c2"><button data-r="0" class="mkr'+(s.r?'':' on')+'">Una volta</button><button data-r="1" class="mkr'+(s.r?' on':'')+'">Automatico</button></div>')
+ +(free?'<button class="go" data-go="1"'+(en?'':' disabled')+'>'+(en?(col?'Scambia':s.w?'Proponi lo scambio':'Manda il regalo'):'Ti servono '+TRQ+' '+RN[s.g])+'</button>':nc<TRMAX&&mkBld()?'<button class="go" data-buy="1"'+(afford(p,UT.cart.cost)?'':' disabled')+'>'+(cartQ(ME)?'Compra un altro carretto':'Compra un carretto')+'<small>'+costStr(UT.cart.cost)+'</small></button>':'<p class="help">Tutti i carretti sono già in viaggio.</p>')
  +'<ul>'+cs.filter(u=>u.dl).map(u=>row(u,true)).join('')+inc.map(u=>row(u,false)).join('')+'</ul><button class="sec" data-cl="1">Chiudi</button>'}
 $('#trBox').addEventListener('click',e=>{if(e.target.id==='trBox'){$('#trBox').hidden=true;return}const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,s=MKS;
  if(d.cl){$('#trBox').hidden=true;return}
- if(d.to!=null)s.to=+d.to;else if(d.g){if(s.w===d.g)s.w=s.g;s.g=d.g}else if(d.w!=null)s.w=d.w;else if(d.r!=null)s.r=+d.r;
+ if(d.to!=null)s.to=d.to[0]==='c'?d.to:+d.to;else if(d.a!=null)s.a=+d.a;else if(d.g){if(s.w===d.g)s.w=s.g;s.g=d.g}else if(d.w!=null)s.w=d.w;else if(d.r!=null)s.r=+d.r;
  else if(d.x)issue({c:'dstop',id:+d.x});else if(d.buy){const m=mkBld();if(m)issue({c:'train',b:m.id,t:'cart'})}
- else if(d.go)issue({c:'deal',to:s.to,g:s.g,w:s.w,r:s.r});
+ else if(d.go)issue({c:'deal',...(typeof s.to==='string'?{b:+s.to.slice(1)}:{to:s.to}),g:s.g,w:s.w,r:s.r,...(s.a&&typeof s.to==='string'?{a:1}:{})});
  mkDraw()});
 $('#trReq').addEventListener('click',e=>{const b=e.target.closest('button');if(b){issue({c:'dealr',id:+b.dataset.id,y:+b.dataset.y});$('#trReq').hidden=true}});
 /* ogni quarto di secondo: aggiorna la finestra aperta e mostra le proposte degli alleati */
 function mkTick(){const box=$('#trBox'),rq=$('#trReq');if(!players[ME]||over||meDone||!players[ME].alive||!$('#menu').hidden){box.hidden=true;rq.hidden=true;return}
- if(!box.hidden){if(!alliesOf(ME).length)box.hidden=true;else{const p=players[ME],g=cartsOf(ME).map(u=>u.id+cartSig(u)+(u.dl?u.dl.r+'n'+u.dl.n:'')).join()+units.filter(u=>u.type==='cart'&&u.dl&&u.dl.to===ME).map(u=>u.id+'k'+u.dl.ok+u.dl.r+u.dl.ph+u.dl.n).join()+cartQ(ME)+(p.res[MKS.g]>=TRQ)+afford(p,UT.cart.cost)+alliesOf(ME).length;if(g!==mkSigL){mkSigL=g;mkDraw()}}}
+ if(!box.hidden){if(!canTrade(ME))box.hidden=true;else{const p=players[ME],g=cartsOf(ME).map(u=>u.id+cartSig(u)+(u.dl?u.dl.r+'n'+u.dl.n:'')).join()+units.filter(u=>u.type==='cart'&&u.dl&&u.dl.to===ME).map(u=>u.id+'k'+u.dl.ok+u.dl.r+u.dl.ph+u.dl.n).join()+cartQ(ME)+(p.res[MKS.g]>=TRQ)+afford(p,UT.cart.cost)+alliesOf(ME).length+colsOf(ME).map(b=>b.id);if(g!==mkSigL){mkSigL=g;mkDraw()}}}
  const u=units.find(u=>u.type==='cart'&&!u.dead&&u.ow!==ME&&u.dl&&!u.dl.ok&&u.dl.to===ME);if(!u){rq.hidden=true;return}
  if(rq.hidden||rq.dataset.id!==String(u.id)){const d=u.dl;rq.dataset.id=u.id;rq.innerHTML='<span><b>'+esc(players[u.ow].civ.name)+'</b> ti manda '+TRQ+' '+RN[d.g]+' e vuole '+TRQ+' '+RN[d.w]+(d.r?', in automatico':'')+'</span><button class="go" data-id="'+u.id+'" data-y="1">Accetta</button><button class="sec" data-id="'+u.id+'" data-y="0">No</button>';rq.hidden=false;S('select')}}
 /* menu: modalità «Con un alleato» */

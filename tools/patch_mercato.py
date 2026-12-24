@@ -5,9 +5,13 @@ Il codice sta in tools/mercato.js: se il blocco c'è già viene solo aggiornato,
 import io,re,sys,os
 H=os.path.dirname(os.path.abspath(__file__));p=sys.argv[1]+'/index.html'
 s=io.open(p,encoding='utf-8',newline='').read()
+AIUTO0="<li><b>Scambia.</b> Se hai un alleato, dall'Età del Ferro costruisci un Mercato e compra un carretto: porta 100 risorse all'alleato e torna con quelle che chiedi, una volta o in automatico. I nemici possono assalirlo e prendere metà del carico: scortalo.</li>"
+AIUTO1="<li><b>Scambia.</b> Dall'Età del Ferro, se hai un alleato o hai conquistato un Centro, costruisci un Mercato e compra un carretto. Con un alleato scambi 100 per 100 o fai un regalo; con un Centro conquistato (100 contro 80) cambi una risorsa in un'altra, oppure lasci che il carretto le tenga bilanciate da solo. Una volta o in automatico. I nemici possono assalirlo e prendere metà del carico: scortalo.</li>"
 JS=io.open(os.path.join(H,'mercato.js'),encoding='utf-8').read().strip()
 if '/* MERCATO inizio' in s:
     s=re.sub(r'/\* MERCATO inizio.*?/\* MERCATO fine \*/',lambda m:JS,s,flags=re.S)
+    s=s.replace(AIUTO0,AIUTO1)
+    if 'conquistato (100' not in s:sys.exit('aiuto non aggiornato')
     io.open(p,'w',encoding='utf-8',newline='').write(s);print('blocco aggiornato');sys.exit()
 def r(a,b,n=1):
     global s
@@ -73,5 +77,5 @@ r("</head>","""<style id="mkCss">/* MERCATO: finestra degli scambi e proposta de
 @media (max-width:460px) and (orientation:portrait){.r2:has(.ab:nth-child(7)) .ab{font-size:9.5px;padding:0;border-width:3px 1px;min-width:0}.r2:has(.ab:nth-child(7)) .ab small{font-size:9.5px;gap:1px}.r2:has(.ab:nth-child(7)) .ci{gap:0}}
 .fo.al.alon{box-shadow:inset 0 0 0 2px #7fc8ff;color:#cfeaff}</style>
 </head>""")
-r(" <li><b>Attacca.</b>"," <li><b>Scambia.</b> Se hai un alleato, dall'Età del Ferro costruisci un Mercato e compra un carretto: porta 100 risorse all'alleato e torna con quelle che chiedi, una volta o in automatico. I nemici possono assalirlo e prendere metà del carico: scortalo.</li>\n <li><b>Attacca.</b>")
+r(" <li><b>Attacca.</b>"," <li><b>Scambia.</b> Dall'Età del Ferro, se hai un alleato o hai conquistato un Centro, costruisci un Mercato e compra un carretto. Con un alleato scambi 100 per 100 o fai un regalo; con un Centro conquistato (100 contro 80) cambi una risorsa in un'altra, oppure lasci che il carretto le tenga bilanciate da solo. Una volta o in automatico. I nemici possono assalirlo e prendere metà del carico: scortalo.</li>\n <li><b>Attacca.</b>")
 io.open(p,'w',encoding='utf-8',newline='').write(s);print('ganci e blocco inseriti')
