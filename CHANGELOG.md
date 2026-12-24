@@ -1,9 +1,14 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 60.
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 61.
 
 ## 2026-12-24
+- Alpha 1.7.3 build 61 (Claude, cache 47), su richiesta di Carlo. Codice in `tools/mercato.js`, inserito da `tools/patch_mercato.py <cartella>` (dopo `patch_rapidi.py`).
+  - **Mercato** (`BT.market`, 2×2, 150 legno, dall'Età del Ferro) e **carretto** (`UT.cart`, 60 legno e 40 oro, al massimo 3 per paese, porta 100): scambi e regali tra paesi alleati. L'alleato accetta o rifiuta con un tocco; il carretto fa davvero andata e ritorno, è lento e non combatte; se viene distrutto il nemico prende metà del carico. Gli scambi si possono ripetere in automatico. Lo stato del viaggio è in `u.dl`; comandi `deal`, `dealr`, `dstop`, `cgo`.
+  - **Modalità in singolo «Con un alleato»**: un paese gestito dal computer sta con te; accetta uno scambio se gli restano almeno 50 della risorsa chiesta.
+  - Grafica di Astra in `alpha/assets/mercato/` (skill `encusen-mattonella-3d`), approvata da Carlo: un solo disegno per tutte le epoche. Il passo del carretto (8 fotogrammi 224×160, appoggio 112,108) è ricavato dallo stesso disegno; l'ombra del carretto la disegna il codice (`cartShd`).
+  - Prove Playwright: scambio, regalo, rifiuto, automatico, assalto, salvataggio e ripresa, alleato sconfitto, barra a 360 e 412 px, due giocatori con uscita dell'host. Nessun errore della pagina. Non provato su telefoni veri né su rete mobile.
 - Alpha 1.7.3 build 60 (Claude, cache 46), su richiesta di Carlo. **Trailer della Resistenza all'inizio del gioco**: `alpha/assets/promo/resistenza.mp4` (montaggio e musica di Astra, verticale 720×1280, 36 s, 11 MB). Parte da solo una volta per dispositivo, dopo la schermata iniziale e a cancello dell'account chiuso; «Salta» lo chiude; si rivede con «Guarda il trailer» in Gioca > Resistenza. Se il file manca o la rete è lenta (10 s) si passa al menu. Non parte con un invito multiplayer né con `?nostat` (prove). Codice: `RZ.trailer` e `RZ.promo` in `tools/resistenza.js`. Il file non è nell'elenco del sw. Prove: telefono orizzontale e verticale, primo e secondo avvio, partita di Resistenza simulata, nessun errore.
 - Alpha 1.7.3 build 59 (Claude, cache 45), su richiesta di Carlo. Codice in `tools/rapidi.js` e `tools/rapidi.css`, inserito da `tools/patch_rapidi.py <cartella>` (dopo `patch_piazza.py`).
   - **Tasti rapidi dei villici** (comando `seek`): Cibo, Legno, Oro, Pietra. Ogni villico va alla risorsa conosciuta più comoda: conta la strada vera, la distanza dal deposito e quanti ci lavorano già. Il cibo comprende le proprie fattorie libere. Se porta già altro, prima lo consegna. Il tasto resta acceso mentre raccolgono.

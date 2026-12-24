@@ -38,6 +38,16 @@ button:focus-visible{outline:2px solid var(--mus);outline-offset:2px}
 </style>
 <style id="whoCss">#info .who{display:block}#info .who b{display:inline;font-size:inherit}#info .who i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;border:1px solid #0008}</style>
 <style id="piazzaCss">.ab[data-a^="dem2"]{color:#ff8a75;border-image-source:url(assets/ui2_puls-on.webp)}.ab[data-a="ghok"]{min-width:112px;max-width:140px;font-size:15px;font-weight:700}.ab[data-a="ghok"]:not(.no){color:#b9f58f;filter:brightness(1.25)}</style>
+<style id="mkCss">/* MERCATO: finestra degli scambi e proposta dell'alleato */
+#trBox{background:#120c0799}#trIn{width:min(400px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+#trIn h2{margin:0 0 2px;font-size:18px}.mkl{font-size:13px;margin:8px 0 3px;color:#ffe9b0}#trIn .mkc{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#trIn .mkc.c2{grid-template-columns:1fr 1fr}
+#trIn .mkr{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:0;min-height:40px;margin:0;padding:2px 4px;font-size:13px;line-height:1.1;background:#2b1d12;color:#f4e6c8;border:2px solid #6b4a2a;border-radius:8px}#trIn .mkr.on{border-color:#ffd76a;background:#5a3b1c}
+.mkr .ic{width:22px;height:22px;margin:0}.mkr .dot{width:11px;height:11px;border-radius:50%;border:1px solid #0008}
+#trIn .go small{display:block;font-size:12px;font-weight:500}#trIn .go,#trIn .sec[data-cl]{display:block;width:100%;margin:8px 0 0;font-size:15px;min-height:44px}#trIn li .sec{width:auto;margin:0;min-height:40px;font-size:13px;padding:4px 10px}#trIn button:disabled{opacity:.55}
+#trIn ul{list-style:none;margin:8px 0 0;padding:0}#trIn li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #6b4a2a;padding:6px 0;font-size:14px}#trIn li small{display:block;opacity:.85}
+#trReq{position:fixed;left:8px;right:8px;bottom:calc(var(--pb,90px) + 6px);z-index:8;max-width:440px;margin:auto;display:flex;align-items:center;gap:6px;padding:7px 10px;background:#2b1d12f2;color:#f4e6c8;border:2px solid #6b4a2a;border-radius:10px;font-size:14px}#trReq span{flex:1}#trReq button{min-height:40px;padding:4px 10px;margin:0}
+@media (max-width:460px) and (orientation:portrait){.r2:has(.ab:nth-child(7)) .ab{font-size:9.5px;padding:0;border-width:3px 1px;min-width:0}.r2:has(.ab:nth-child(7)) .ab small{font-size:9.5px;gap:1px}.r2:has(.ab:nth-child(7)) .ci{gap:0}}
+.fo.al.alon{box-shadow:inset 0 0 0 2px #7fc8ff;color:#cfeaff}</style>
 </head><body>
 <canvas id="g"></canvas>
 <style>
@@ -271,7 +281,8 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <div id="tabPlay"><h2>Tipo di partita</h2><div id="rzSel"><button data-k="c" class="on">Classica</button><button data-k="r">Resistenza</button></div><div id="rzOpt" hidden><p class="help">Le orde arrivano dall'Aprica e dal Tonale, ogni volta più forti, con un capo ogni 5 ondate. Difendi il Centro del villaggio il più a lungo possibile. Vale solo per il record: non conta per le vittorie.</p><p id="rzRec"></p></div><h2>La tua civiltà</h2>
  <div class="civs" id="civs"></div>
  <div id="clOpt"><h2>Avversari</h2><p class="help" style="margin:0">Tocca i paesi contro cui vuoi giocare (fino a 6).</p><div class="foes" id="foes"></div>
- <div class="set"><div class="sf"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option></select></div><div class="sf"><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select></div><div class="sf"><label for="agg">Aggressività</label><select id="agg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div></div><p class="help" style="margin:6px 0 0"><b>Difficoltà:</b> quanto sono bravi gli avversari.<br><b>Aggressività:</b> quanto presto e quanto spesso ti attaccano.</p></div></div>
+ <div id="alBox" hidden><h2>Il tuo alleato</h2><div class="foes" id="allyL"></div></div>
+ <div class="set"><div class="sf"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option><option value="ally">Con un alleato</option></select></div><div class="sf"><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select></div><div class="sf"><label for="agg">Aggressività</label><select id="agg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div></div><p class="help" style="margin:6px 0 0"><b>Difficoltà:</b> quanto sono bravi gli avversari.<br><b>Aggressività:</b> quanto presto e quanto spesso ti attaccano.</p></div></div>
  <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2>I tuoi eroi</h2><div class="forge" id="forge"></div><div class="cards" id="mycards"></div></div>
  <div id="tabMp" hidden><h2>Multiplayer</h2><p class="help" style="margin:0">Uno crea la stanza e manda il codice, gli amici entrano (fino a 6). Ognuno sceglie prima il suo paese nella scheda Gioca: due giocatori non possono avere lo stesso. Chi crea la stanza può aggiungere anche giocatori del computer e decide le squadre: chi ha lo stesso numero di squadra è alleato.</p><p class="help" style="margin:6px 0 0"><b style="color:#ffd76a">Cattura degli eroi</b> (solo in multiplayer): quando un eroe nemico scende sotto il 10% di vita i tuoi soldati smettono di colpirlo. Se 3 tuoi soldati restano fermi accanto a lui per 15 secondi senza subire colpi, lo catturi e la sua carta eroe diventa tua (chi lo perde perde la carta). Ogni colpo azzera il conto. Per finirlo invece di catturarlo, ridai l'ordine di attacco.</p><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div><div id="mpBox" class="mpr" hidden><div><h3 class="mph">La stanza</h3>
  <div id="mpHostV"><p class="help">Manda questo codice agli amici:</p><div id="mpCode" style="font:800 34px monospace;letter-spacing:5px;text-align:center;margin:6px 0">······</div><div class="row" style="justify-content:center"><button class="sec" id="mpShare">Condividi il codice</button></div>
@@ -291,6 +302,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <li><b>Fai crescere il villaggio.</b> Dal Centro addestra altri villici. Con un villico selezionato costruisci Case (più popolazione), Fattorie (cibo che non finisce) e Depositi vicino a boschi e miniere.</li>
  <li><b>Avanza di epoca.</b> Quando hai le risorse, tocca il Centro e il pulsante della nuova epoca: edifici e truppe migliorano e gli edifici vedono più lontano, dall'Età del Bronzo alla Grande Guerra.</li>
  <li><b>Prepara l'esercito.</b> Costruisci una Caserma e addestra guerrieri e arcieri. Le torri difendono il villaggio.</li>
+ <li><b>Scambia.</b> Se hai un alleato, dall'Età del Ferro costruisci un Mercato e compra un carretto: porta 100 risorse all'alleato e torna con quelle che chiedi, una volta o in automatico. I nemici possono assalirlo e prendere metà del carico: scortalo.</li>
  <li><b>Attacca.</b> Tocca «Esercito» per selezionare tutti i soldati, poi tocca un nemico o un suo edificio. Il Centro di un paese non si distrugge: quando lo sconfiggi diventa tuo. Vinci quando i paesi nemici non hanno più né Centro né abitanti.</li>
  </ol>
  <h2>Comandi</h2>
@@ -320,6 +332,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div class="row"><button class="go" id="mkOk">Crea l'eroe</button><button class="sec" id="mkNo">Annulla</button></div></div></div>
 <div class="ov ovc" id="nameBox" hidden><div class="buybox"><h2 style="margin-top:0">Nome dell'eroe</h2><input id="nameIn" maxlength="28" style="font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid #fff4;background:#0b1714;color:#fff"><div class="row"><button class="go" id="nameOk">Salva</button><button class="sec" id="nameNo">Annulla</button></div></div></div>
 <div id="upd" hidden><span id="updT"></span><button class="go" id="updGo">Installa</button><button class="sec" id="updNo">Più tardi</button></div>
+<div class="ov ovc" id="trBox" hidden><div class="buybox" id="trIn"></div></div><div id="trReq" hidden></div>
 <div class="ov ovc" id="mpLost" hidden><div class="buybox"><h2 style="margin-top:0">Collegamento</h2><p id="mpLT"></p><div class="row"><button class="go" id="mpL1"></button><button class="sec" id="mpL2"></button></div></div></div>
 <div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bSave">Salva ed esci</button><button class="sec" id="bNew">Nuova partita</button></div></div></div>
 <div class="ov" id="end" hidden><img id="endImg" src="assets/vittoria.jpg" alt="Vittoria" hidden><div class="ez"><h1 id="endT"></h1><p id="endP"></p><ul class="sum" id="endS"></ul><div id="endL"></div><div class="row"><button class="go" id="bAgain">Nuova partita</button></div></div></div>
@@ -460,6 +473,7 @@ const UT={
  villager:{name:'Villico',hp:30,atk:3,range:.9,cd:1.5,speed:1.7,sight:4,cost:{food:50},time:12,mil:false},
  warrior:{name:'Guerriero',hp:60,atk:7,range:.9,cd:1.4,speed:1.5,sight:5,cost:{food:60,gold:20},time:15,mil:true},
  archer:{name:'Arciere',hp:35,atk:5,range:5,cd:1.8,speed:1.6,sight:6,cost:{wood:40,gold:40},time:15,mil:true,age:2},
+ cart:{name:'Carretto',hp:70,atk:0,range:.9,cd:9,speed:1.15,sight:3,cost:{wood:60,gold:40},time:18,mil:false},
  hero:{name:'Eroe',hp:450,atk:18,range:.9,cd:1.3,speed:1.75,sight:7,cost:{food:150,gold:150},time:25,mil:true},
 };
 const BT={
@@ -468,6 +482,7 @@ const BT={
  depot:{name:'Deposito',size:2,hp:500,cost:{wood:75},time:18,drop:true,sight:4,H:28},
  farm:{name:'Fattoria',size:2,hp:150,cost:{wood:60},time:10,walk:true,sight:2,H:4},
  barracks:{name:'Caserma',size:3,hp:900,cost:{wood:150},time:30,sight:4,H:32},
+ market:{name:'Mercato',size:2,hp:600,cost:{wood:150},time:25,sight:4,H:60,age:2},
  wall:{name:'Mura',size:1,hp:300,cost:{wood:6},time:5,sight:2,H:40},
  tower:{name:'Torre',size:1,hp:600,cost:{wood:30,stone:120},time:35,sight:7,shoot:{range:6,atk:6,cd:2},H:170},
 };
@@ -508,7 +523,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=60;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=61;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -721,7 +736,7 @@ function moveB(b,x,y){const dx=x-b.x,dy=y-b.y;for(let j=b.y;j<b.y+b.h;j++)for(le
  b.built=Math.min(b.built,.5);b.mvg=1;b.queue=[];fxs.push({x:b.x+b.w/2,y:b.y+b.h/2,t:0,k:'puff',big:true})}
 function setGather(u,r){u.st='gather';u.gk=r?r.rk:u.gk;u.tgt=r;u.path=[];u.lp=-9}
 function setFarm(u,f){u.st='farm';u.tgt=f;f.worker=u;if(u.ck!=='food')u.carry=0;u.path=[];u.lp=-9}
-function setAttack(u,e){u.st='attack';u.tgt=e;u.path=[];u.lp=-9;u.kill=false}
+function setAttack(u,e){if(u.type==='cart')return;u.st='attack';u.tgt=e;u.path=[];u.lp=-9;u.kill=false}
 /* cattura degli eroi (solo multiplayer): eroe nemico sotto il 10%, 3 soldati dello stesso giocatore fermi accanto per 15 s senza colpi */
 const CAP_T=15,CAP_N=3,CAP_R=1.8;
 const capOn=()=>NET.role==='host'&&NET.started;
@@ -768,9 +783,9 @@ const whoTxt=e=>nameOf(e)+' · '+players[e.ow].civ.name+' ('+relOf(e)+')';
 /* ---------- logica ---------- */
 function dmg(e,a,src){if(e.dead)return;if(MAPK==='vc'){if(e.kind==='u'&&T[(e.y|0)*MW+(e.x|0)]===FD)a*=1.25;if(src&&(src.kind!=='u'||(src.rng||UT[src.type].range)>2)&&vH(src.x,src.y)-vH(e.x,e.y)>=40)a*=1.2}if(e.prot>now)a*=.4;if(hasTr(e,'stone'))a*=.8;e.hp-=a;
  if(e.ow===ME&&now-lastAlert>20){lastAlert=now;toast('Sei sotto attacco!');S('alarm')}else if(players[e.ow].remote&&now-(players[e.ow].la||-99)>20){players[e.ow].la=now;say(e.ow,'Sei sotto attacco!')}
- if(e.hp<=0){if(src&&src.ow===ME&&foe(e.ow,ME)){if(e.kind==='u')M.kills=(M.kills||0)+1;else M.bk=(M.bk||0)+1}if(canConq(e,src))conquer(e,src.ow);else kill(e);return}
+ if(e.hp<=0){if(src&&src.ow===ME&&foe(e.ow,ME)){if(e.kind==='u')M.kills=(M.kills||0)+1;else M.bk=(M.bk||0)+1}if(canConq(e,src))conquer(e,src.ow);else{cartLoot(e,src);kill(e)}return}
  if(e.kind==='u'&&src&&src.kind==='u'&&(e.st==='idle'||(UT[e.type].mil&&e.st!=='attack')))setAttack(e,src)}
-function kill(e){{const v=e.kind==='u'?onScr(e.x,e.y):onScr(e.x+e.w/2,e.y+e.h/2);if(v)S(e.kind==='u'?'death':'crumble',v)}if(e.type==='hero'&&e.kind==='u'){players[e.ow].heroCd=now+90;if(isHum(e.ow))say(e.ow,'Il tuo eroe è caduto: potrai evocarlo di nuovo tra 90 s');else if(players[ME].alive)toast(e.hd.n+' è caduto')}if(e.kind==='u')decals.push({k:'corpse',set:uSet(e),ep:drawEp(players[e.ow].age),ow:e.ow,north:e.north,flip:e.flip,x:e.x,y:e.y,t:0});else if(e.type==='wall')decals.push({k:'ruin',mw:(e.gate===2?'portacitta-rovina-':'rovina-')+(wallDir(e)==='i'?'b':'a'),x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});else decals.push({k:'ruin',ep:drawEp(players[e.ow].age),name:(BN[e.type]||BN.barracks)+'--distrutto',x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});e.dead=true;sel=sel.filter(s=>s!==e);fxs.push({x:e.kind==='u'?e.x:e.x+e.w/2,y:e.kind==='u'?e.y:e.y+e.h/2,t:0,k:'puff',big:e.kind==='b'});
+function kill(e){{const v=e.kind==='u'?onScr(e.x,e.y):onScr(e.x+e.w/2,e.y+e.h/2);if(v)S(e.kind==='u'?'death':'crumble',v)}if(e.type==='hero'&&e.kind==='u'){players[e.ow].heroCd=now+90;if(isHum(e.ow))say(e.ow,'Il tuo eroe è caduto: potrai evocarlo di nuovo tra 90 s');else if(players[ME].alive)toast(e.hd.n+' è caduto')}if(e.kind==='u'&&e.type==='cart')fxs.push({k:'dust',x:e.x,y:e.y,t:0,dur:1,r:.8});else if(e.kind==='u')decals.push({k:'corpse',set:uSet(e),ep:drawEp(players[e.ow].age),ow:e.ow,north:e.north,flip:e.flip,x:e.x,y:e.y,t:0});else if(e.type==='wall')decals.push({k:'ruin',mw:(e.gate===2?'portacitta-rovina-':'rovina-')+(wallDir(e)==='i'?'b':'a'),x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});else decals.push({k:'ruin',mk:e.type==='market'?1:0,ep:drawEp(players[e.ow].age),name:(BN[e.type]||BN.barracks)+'--distrutto',x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});e.dead=true;sel=sel.filter(s=>s!==e);fxs.push({x:e.kind==='u'?e.x:e.x+e.w/2,y:e.kind==='u'?e.y:e.y+e.h/2,t:0,k:'puff',big:e.kind==='b'});
  if(e.kind==='u'){units.splice(units.indexOf(e),1)}else{blds.splice(blds.indexOf(e),1);for(let j=e.y;j<e.y+e.h;j++)for(let i=e.x;i<e.x+e.w;i++)bAt[j*MW+i]=null}}
 function killRes(r){if(r.rt!=='berry'&&decals.length<600)decals.push({k:'stump',name:r.rt==='tree'?'ceppo--piena':'miniera-esaurita--piena',x:r.x+.5,y:r.y+.5,t:0});r.dead=true;resAt[r.y*MW+r.x]=null;resGone.push(r.y*MW+r.x);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
 function hit(u,e){{const v=onScr(u.x,u.y);if(v)S((u.rng||UT[u.type].range)>2?(players[u.ow].age>=5?'shot':'bow'):'clang',v*(u.ow===ME||e.ow===ME?1:.6))}if((u.rng||UT[u.type].range)>2)proj.push({x0:u.x,y0:u.y,x1:e.kind==='u'?e.x:e.x+e.w/2,y1:e.kind==='u'?e.y:e.y+e.h/2,t:0});dmg(e,atkOf(u),u)}
@@ -791,7 +806,7 @@ function useAbility(u){if(now<(u.acd||0))return false;const h=u.hd.pw,o=u.ow,x=u
  else{for(const e of enemiesNear(x,y,o,6))e.slow=now+4;fxs.push({k:'snow',x,y,t:0,dur:3,r:6});for(let n=0;n<5;n++)sched.push({at:now+.2+n*.45,run:()=>{if(u.dead)return;const es=enemiesNear(u.x,u.y,o,6);if(!es.length)return;const e=es[(Math.random()*es.length)|0];fxs.push({k:'bolt',x:e.x,y:e.y,t:0,dur:.35});dmg(e,40*K,u)}})}
  {const v=onScr(x,y);if(v)S('magic',v)}
  if(o===ME){toast(u.hd.pwn+'!');M.abil=(M.abil||0)+1}else say(o,u.hd.pwn+'!');return true}
-function onBuilt(b){if(b.type==='wall'&&blds.some(x=>x.type==='wall'&&x.ow===b.ow&&x.built<1&&!x.dead)){b.mvg=0;return}if(b.ow===ME)S('built');say(b.ow,BT[b.type].name+(b.mvg?' spostata':' completata'));b.mvg=0}
+function onBuilt(b){if(b.type==='wall'&&blds.some(x=>x.type==='wall'&&x.ow===b.ow&&x.built<1&&!x.dead)){b.mvg=0;return}if(b.ow===ME)S('built');say(b.ow,BT[b.type].name+(b.mvg?(b.type==='market'?' spostato':' spostata'):b.type==='market'?' completato':' completata'));b.mvg=0}
 
 function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=false;u.work=false;
  if(u.type==='hero'){if(u.capBy==null)u.hp=Math.min(u.maxhp,u.hp+(hasTr(u,'regen')?4.5:1.5)*dt);if(p.ai&&now>=(u.acd||0)&&heroWants(u))useAbility(u)}
@@ -800,7 +815,9 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
   setDir(u,dx,dy);
   if(dist<=step){u.x=px;u.y=py;u.path.shift()}else{u.x+=dx/dist*step;u.y+=dy/dist*step}u.mv=true;
   if(u.path.length&&!pas(u.path[0][0]|0,u.path[0][1]|0)){u.path=[];u.lp=-9}}
+ if(u.type==='cart')updCart(u,dt);
  switch(u.st){
+ case 'trade':updTrade(u,dt);break;
  case 'idle':u.sc-=dt;if(u.sc<=0){u.sc=.5;if(d.mil){const e=findEnemy(u.x,u.y,u.ow,sightOf(u),true);if(e)setAttack(u,e)}}break;
  case 'move':if(!u.path.length)u.st='idle';break;
  case 'gather':{let r=u.tgt;if(!r||r.dead){r=nearestRes(u.x,u.y,u.gk,12);u.tgt=r;if(!r){u.st=u.carry>0?'ret':'idle';u.prev=null;break}}
@@ -945,6 +962,7 @@ function aiTick(p){const o=p.id,my=units.filter(u=>u.ow===o),vill=my.filter(u=>u
  if(p.dv.tower&&now>p.dv.tower&&has('tower').length<2&&vill.length>=12&&afford(p,BT.tower.cost))aiBuild(p,'tower',cx,cy,null,5);
  for(const b of has('barracks'))if(b.built>=1&&b.queue.length<p.dv.bq&&pop<cap&&army.length<p.dv.cap&&(!saving||army.length<p.dv.army)){const t=p.age>1&&Math.random()<.4?'archer':'warrior';if(afford(p,UT[t].cost)){pay(p,UT[t].cost);b.queue.push({type:t,t:0})}}
  if(p.dv.hero&&now>p.dv.hero&&now>p.heroCd&&!my.some(u=>u.type==='hero')&&!tc.queue.some(q=>q.type==='hero')&&afford(p,UT.hero.cost)){pay(p,UT.hero.cost);tc.queue.push({type:'hero',t:0})}
+ aiMarket(p,mb,vill.length,cx,cy);
  const threat=units.find(u=>foe(u.ow,o)&&Math.hypot(u.x-cx,u.y-cy)<14);
  if(!threat&&vill.length>=4){const db=mb.find(b=>needRep(b)&&b.hp<b.maxhp*.75&&!vill.some(v=>v.st==='repair'&&v.tgt===b));if(db&&afford(p,repLeft(db))){const v=vill.filter(v=>v.st!=='build'&&v.st!=='repair').sort((a,c)=>dEnt(a,db)-dEnt(c,db))[0];if(v)setRepair(v,db)}}
  if(threat){for(const a of army)if(a.st!=='attack')setAttack(a,threat)}
@@ -954,17 +972,17 @@ function aiTick(p){const o=p.id,my=units.filter(u=>u.ow===o),vill=my.filter(u=>u
 function P(x,y,z=0){const a=iso(x,y);return[a[0],a[1]-z]}
 function poly(pts,fill,stroke){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let n=1;n<pts.length;n++)ctx.lineTo(pts[n][0],pts[n][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function bar(x,y,f,c){ctx.fillStyle='#000a';ctx.fillRect(x-18,y,36,5);ctx.fillStyle=c||(f>.5?'#6ee36a':f>.25?'#f2c14e':'#e5533d');ctx.fillRect(x-18,y,36*Math.max(0,f),5)}
-const BN={tc:'centro-villaggio',house:'casa',depot:'deposito',farm:'fattoria',barracks:'caserma',tower:'torre'},UN={warrior:'guerriero',archer:'arciere'};
+const BN={tc:'centro-villaggio',house:'casa',depot:'deposito',farm:'fattoria',barracks:'caserma',tower:'torre',market:'mercato'},UN={warrior:'guerriero',archer:'arciere'};
 /* eroe delle leggende non ancora sbloccato da questo profilo (IA, multiplayer): in partita si vede solo l'eroe generico della sua arma */
 const hSpr=s=>{const i=HSPR.indexOf(s);return i>=0&&i<7&&FG&&FG.unl&&!FG.unl(i)?HSPR[7+[0,2,0,6,4,2,6][i]]:s};
 const uSet=u=>{if(u.type!=='hero')return u.type==='villager'?(u.id%2?'donna':'uomo'):UN[u.type];const s=u.hd.spr&&hSpr(u.hd.spr);return s&&IMG['h_'+s]&&IMG['h_'+s].ok?'h_'+s:u.hd.base};
-function drawB(b,x,y){if(b.type==='wall'){drawWall(b,x,y);return}if(b.type==='rocca'){RZ.drawRocca(b,x,y);return}const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=bSpr(drawEp(players[b.ow].age),nm,b.ow);
+function drawB(b,x,y){if(b.type==='wall'){drawWall(b,x,y);return}if(b.type==='rocca'){RZ.drawRocca(b,x,y);return}if(b.type==='market'){drawMarket(b,x,y);return}const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=bSpr(drawEp(players[b.ow].age),nm,b.ow);
  if(im)ctx.drawImage(im,x-d[4],y-d[5]);
  if(sel.includes(b)){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],null,selC(b))}
  const ty=Math.max(y-d[5]+18,y-BT[b.type].H-10);
  if(b.built<1)bar(x,ty,b.built,'#f2c14e');else if(b.hp<b.maxhp||sel.includes(b))bar(x,ty,b.hp/b.maxhp);
  if(b.queue.length&&b.ow===ME){const q=b.queue[0],tm=q.type==='age'?q.tm:UT[q.type].time;bar(x,ty+8,q.t/tm,'#7fc8ff')}}
-function drawU(u,x,y){const set=uSet(u),seqs=D.u[set],dir=u.north?'nord-ovest':'sud-est';let act='cammina',fs,n=0;
+function drawU(u,x,y){if(u.type==='cart'){drawCart(u,x,y);return}const set=uSet(u),seqs=D.u[set],dir=u.north?'nord-ovest':'sud-est';let act='cammina',fs,n=0;
  if(u.mv){act=u.type==='villager'&&u.carry>0?'trasporta':'cammina';fs=seqs[dir+'|'+act];n=Math.floor(now*8+u.id)%fs.length}
  else if(u.work){act=u.st==='build'||u.st==='repair'?'costruisce':u.st==='farm'?'raccoglie':u.tgt&&u.tgt.rt==='tree'?'taglia-legna':u.tgt&&u.tgt.rt==='berry'?'raccoglie':'scava';fs=seqs[dir+'|'+act];n=Math.floor(now*6+u.id)%fs.length}
  else if(now-u.atkT<.5&&u.type!=='villager'){act=u.type==='archer'?'tiro':'attacco';fs=seqs[dir+'|'+act];n=Math.min(fs.length-1,Math.floor((now-u.atkT)*6))}
@@ -980,6 +998,7 @@ function drawU(u,x,y){const set=uSet(u),seqs=D.u[set],dir=u.north?'nord-ovest':'
  if(isSel||u.hp<u.maxhp||u.type==='hero'||u.fgP)bar(x,y-(u.type==='hero'?62:46),u.hp/u.maxhp);if(u.fgP)FG.unitU(u,x,y,0)}
 function drawDecal(g,x,y){if(g.k==='corpse'){const fs=D.u[g.set][(g.north?'nord-ovest':'sud-est')+'|morte'],f=fs[g.t<.3?0:fs.length-1];ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,(12-g.t)/3));ctx.translate(x,y);if(g.flip)ctx.scale(-1,1);const ci=uImg(g.ep||1,g.set,g.ow);if(ci){if(g.set[1]==='_')ctx.drawImage(ci,f[0],f[1],112,96,-31,-47,62,53);else ctx.drawImage(ci,f[0],f[1],112,96,-28,-40,56,48)}ctx.restore()}
  else if(g.k==='ruin'&&g.mw){const im=mTint(g.mw,g.ow),big=g.mw[5]==='c';ctx.globalAlpha=Math.max(0,Math.min(1,(40-g.t)/5));if(im)ctx.drawImage(im,x-(big?140:96),y-(big?220:184));ctx.globalAlpha=1}
+ else if(g.k==='ruin'&&g.mk){const im=mkTint('mercato-rovina',g.ow);ctx.globalAlpha=Math.max(0,Math.min(1,(40-g.t)/5));if(im)ctx.drawImage(im,x-96,y-184);ctx.globalAlpha=1}
  else if(g.k==='ruin'){const d=D.b1[g.name],ri=bSpr(g.ep||1,g.name,g.ow);ctx.globalAlpha=Math.max(0,Math.min(1,(40-g.t)/5));if(ri)ctx.drawImage(ri,x-d[4],y-d[5]);ctx.globalAlpha=1}
  else{const d=D.res[g.name];ctx.drawImage(d[6]?IMG.vres:IMG.res,d[0],d[1],d[2],d[3],x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2)}}
 
@@ -996,7 +1015,7 @@ function silOf(im){let r=SIL.get(im);if(r)return r;const P=6,c=document.createEl
 function castB(b,x,y){const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=d&&bSpr(drawEp(players[b.ow].age),nm,b.ow);if(!im)return;const s=silOf(im),bx=x-d[4],by=y-d[5]+s.bot;
  ctx.save();ctx.globalAlpha=b.built<1?.22:.36;ctx.translate(bx,by);ctx.transform(1,0,-.62,.3,0,0);ctx.drawImage(s.c,-s.P,-s.bot-s.P);ctx.restore()}
 function drawShadows(L){for(const[,e,x,y]of L){if(e.kind!=='u')continue;/* edifici e risorse hanno l'ombra disegnata nel PNG (alpha 32): qui solo l'ombra di contatto delle unità */let rx,ry,ox,oy,a;
- if(e.kind==='u'){if(e.dead)continue;rx=e.type==='hero'?13:11;ry=rx*.42;ox=3;oy=1.5;a=.64/* 45% al centro e verso destra-basso, come le ombre nei PNG */}
+ if(e.kind==='u'){if(e.dead)continue;if(e.type==='cart'){cartShd(e,x,y);continue}rx=e.type==='hero'?13:11;ry=rx*.42;ox=3;oy=1.5;a=.64/* 45% al centro e verso destra-basso, come le ombre nei PNG */}
  else if(e.kind==='b'){const w=e.w;rx=w*51;ry=w*25.5;ox=0;oy=0;a=e.built<1?.4:.65}
  else{const t=e.rt==='tree';rx=t?20:18;ry=rx*.45;ox=t?2:1;oy=t?2:1;a=t?.75:.6}
  ctx.globalAlpha=a;ctx.drawImage(SHD,x+ox-rx,y+oy-ry,rx*2,ry*2)}ctx.globalAlpha=1}
@@ -1075,11 +1094,12 @@ function epIc(a,n,sz){const k=sz/64;let x,y;if(n){const q=EIP[n];if(!q)return ''
 function icSt(n,sz){const p=D.icons[n];if(!p)return '';const k=sz/64;return `background-position:${-p[0]*k}px ${-p[1]*k}px;background-size:${288*k}px ${288*k}px`}
 for(const e of document.querySelectorAll('[data-ic]'))e.style.cssText=icSt(e.dataset.ic,22);
 function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||visTo(e,ME)));const p=players[ME];if(!p)return;
- const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.ow!=null?'o'+e.ow:'')+(e&&e.kind==='f'?FG.sig(e):'');
+ const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.ow!=null?'o'+e.ow:'')+(e&&e.kind==='f'?FG.sig(e):'')+cartSig(e);
  let btns=[];
  if(placing||moving)btns.push(...ghBtns(p));
- else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}{const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
+ else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}if(s.some(x=>x.type==='villager'))mkBuildBtn(btns,p);cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
  else if(e&&e.kind==='b'&&e.ow===ME){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:cIc(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='hero'))){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':cIc(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='age')))btns.push({a:'age',l:EP[p.age].n,c:cIc(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
+  if(e.type==='market')mkBtns(btns,p);
   if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
   if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
@@ -1091,7 +1111,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';
  else if(e.kind==='f')info=FG.info(e);
  else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info=rpInfo(s,c)}
-  else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>'+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+'<br>attacco '+atkOf(e)+'</small>'}
+  else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>'+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+(e.type==='cart'?cartInfo(e):'<br>attacco '+atkOf(e))+'</small>'}
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
  else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+whoTag(e)+(e.type==='wall'&&e.ow===ME?'<small>'+wallUse(e)+'</small>':e.type==='rocca'?'<small>Se cade, la missione è persa. I villici possono ripararla.</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length&&e.ow===ME?'<div class="pb"><i id="qpb"></i></div>':'');
  if(sig===panelSig&&!force){const ih=$('#ihp');if(ih&&e)ih.textContent=e.kind==='r'?Math.ceil(e.amt):e.kind==='b'&&e.built<1?Math.round(e.built*100):Math.ceil(e.hp);return}
@@ -1114,9 +1134,11 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='mvb'){const c=movCost(e);if(e.queue.length){toast('Prima svuota la coda');S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{moving=e;placing=null;GP=null;toast('Trascina l\'edificio nel nuovo posto, poi premi «Sposta qui»')}}
  else if(a==='gate'){issue({c:'gate',b:e.id})}
  else if(a==='hunt'||a==='defend'||a==='gath'||a.startsWith('g:'))rpTap(a);
+ else if(a==='mktr'){mkOpen()}
+ else if(a==='cgo'){issue({c:'cgo',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='stop'){issue({c:'stop',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='expl'){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);if(us.length&&issue({c:'explore',u:ids(us)})){S('click');toast(us.length>1?'Esplorano la nebbia finché non dai un altro ordine':'Esplora la nebbia finché non dai un altro ordine')}}
- else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast('Trascina l\'edificio dove vuoi, poi premi «Costruisci qui»')}}}
+ else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(BT[t].age>p.age){toast('Serve: '+EP[BT[t].age-1].n);S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast('Trascina l\'edificio dove vuoi, poi premi «Costruisci qui»')}}}
  else if(a==='abil'){const hz=sel.find(x=>x.type==='hero'&&x.ow===ME);if(hz)issue({c:'ability',u:hz.id})}
  else if(a.startsWith('t:')){issue({c:'train',b:e.id,t:a.slice(2)})}
  else if(a==='age'){issue({c:'age',b:e.id})}
@@ -1153,7 +1175,7 @@ function snapState(){if(NET.role!=='local'||!players.length||over||meDone)return
   if(seen.has(v))return null;seen.add(v);let o;
   if(ArrayBuffer.isView(v))o=Array.from(v);else if(Array.isArray(v))o=v.map(x=>{const y=enc(x);return y===undefined?null:y});else{o={};for(const k in v){const y=enc(v[k]);if(y!==undefined)o[k]=y}}
   seen.delete(v);return o};
- const p=players[ME],d=new Date(),info={ci:p.ci,civ:p.civ.name,age:p.age,t:Math.floor(now),dk:curDiff,foes:players.filter(q=>q.ai).length};
+ const p=players[ME],d=new Date(),info={ci:p.ci,civ:p.civ.name,age:p.age,t:Math.floor(now),dk:curDiff,foes:players.filter(q=>q.ai&&foe(q.id,ME)).length};
  const name=(RZ.on?RZ.saveName():FG.on?'Leggenda: '+HERO[p.ci].n:p.civ.name+' · '+(EP[p.age-1]||EP[0]).n)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
  const s={v:1,ver:APP_VERSION+'.'+BETA_N,at:Date.now(),mid:MID,name,
   cfg:{seed:SEED,mapk:MAPK,dk:curDiff,ag:'equilibrata',civs:players.map(q=>Math.max(0,q.ci)),ai:players.map(q=>!!q.ai),teams:players.map(q=>q.team),me:ME},info,
@@ -1210,6 +1232,7 @@ function issue(cmd){if(NET.role==='guest'){if(NET.send)NET.send(cmd);return true
 function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  const us=(cmd.u?[].concat(cmd.u):[]).map(byId).filter(u=>u&&u.kind==='u'&&u.ow===o&&!u.dead);
  if(cmd.c!=='ability')for(const u of us){u.hunt=0;if(cmd.c!=='explore')u.exp=0}
+ for(const u of us)if(u.type==='cart'){u.hold=cmd.c==='stop'?1:0;u.iw=0}
  const b=cmd.b!=null?byId(cmd.b):null,ob=b&&b.kind==='b'&&b.ow===o&&!b.dead?b:null;
  switch(cmd.c){
  case 'move':{const f=formation(cmd.x,cmd.y,us.length);us.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
@@ -1221,12 +1244,12 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  case 'gather':{const r=resAt[cmd.y*MW+cmd.x];if(!r)return;const mil=[];for(const u of us){if(u.type==='villager')setGather(u,r);else mil.push(u)}const f=formation(r.x+.5,r.y+1.5,mil.length);mil.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
  case 'use':{const e=ob;if(!e)return;let err;for(const u of us){if(u.type!=='villager'){const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5);continue}
    if(e.built<1)setBuild(u,e);else if(needRep(e)&&!(BT[e.type].drop&&u.carry>0))setRepair(u,e);else if(e.type==='farm'){if(!e.worker||e.worker.dead||e.worker.tgt!==e||e.worker===u)setFarm(u,e);else err='Fattoria già occupata'}else if(BT[e.type].drop&&u.carry>0){u.prev=u.gk?'gather':null;u.tgt=null;u.st='ret';u.path=[];u.lp=-9}else{const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5)}}return err}
- case 'place':{const t=cmd.t;if(!BT[t]||t==='tc')return;const c=costOf(t,p);if(!valid(cmd.x,cmd.y,BT[t].size,o))return 'Qui non si può costruire';if(!afford(p,c))return 'Risorse insufficienti';
+ case 'place':{const t=cmd.t;if(!BT[t]||t==='tc')return;if(BT[t].age>p.age)return 'Serve: '+EP[BT[t].age-1].n;const c=costOf(t,p);if(!valid(cmd.x,cmd.y,BT[t].size,o))return 'Qui non si può costruire';if(!afford(p,c))return 'Risorse insufficienti';
    pay(p,c);const nb=addB(t,o,cmd.x,cmd.y,false);for(const u of us)if(u.type==='villager')setBuild(u,nb);return}
  case 'wall':{const c=costOf('wall',p);let n=0,first=null;for(const q of(cmd.pts||[]).slice(0,48)){const i=q[0]|0,j=q[1]|0;if(!valid(i,j,1,o))continue;if(!afford(p,c))break;pay(p,c);const nb=addB('wall',o,i,j,false);if(!first)first=nb;n++}if(!n)return 'Qui non si possono fare mura';for(const u of us)if(u.type==='villager')setBuild(u,first);return}
  case 'gate':{if(!ob||ob.type!=='wall')return;const g=gatePlan(ob);if(!g)return 'Qui non si può mettere una porta';if(!afford(p,g.cost))return 'Risorse insufficienti';pay(p,g.cost);makeGate(ob,g);return}
  case 'ability':{const h=us.find(u=>u.type==='hero');if(h&&!useAbility(h))return 'Potere non ancora pronto';return}
- case 'train':{const e=ob,t=cmd.t,d=UT[t];if(!e||e.built<1||!d)return;const okT=e.type==='tc'?t==='villager'||t==='hero':e.type==='barracks'?t==='warrior'||t==='archer':false;if(!okT)return;
+ case 'train':{const e=ob,t=cmd.t,d=UT[t];if(!e||e.built<1||!d)return;const okT=e.type==='tc'?t==='villager'||t==='hero':e.type==='barracks'?t==='warrior'||t==='archer':e.type==='market'?t==='cart':false;if(!okT)return;if(t==='cart'&&cartsOf(o).length+cartQ(o)>=TRMAX)return 'Massimo '+TRMAX+' carretti';
    if(t==='hero'&&(units.some(u=>u.ow===o&&u.type==='hero')||blds.some(x=>x.ow===o&&x.queue.some(q=>q.type==='hero'))))return;
    if(t==='hero'&&!p.ai&&!heroDefFor(o))return 'Gli eroi si usano dopo 10 vittorie';if(t==='hero'&&p.heroCd>now)return 'Eroe non ancora disponibile';if(d.age>p.age)return 'Serve: '+EP[d.age-1].n;if(!afford(p,d.cost))return 'Risorse insufficienti: '+costStr(d.cost);if(e.queue.length>=5)return 'Coda piena';pay(p,d.cost);e.queue.push({type:t,t:0});return}
  case 'age':{const e=ob,ac=AGEC[p.age];if(!e||e.type!=='tc'||e.built<1||!ac||blds.some(x=>x.ow===o&&x.queue.some(q=>q.type==='age')))return;if(!afford(p,ac.cost))return 'Risorse insufficienti: '+costStr(ac.cost);pay(p,ac.cost);e.queue.push({type:'age',t:0,c:ac.cost,tm:ac.time});return}
@@ -1234,6 +1257,10 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  case 'moveb':{const e=ob;if(!e||e.built<1||e.type==='tc')return;if(e.queue.length)return 'Prima svuota la coda';if(!validMove(e,cmd.x,cmd.y,o))return 'Qui non si può spostare';const c=movCost(e);if(!afford(p,c))return 'Risorse insufficienti: '+costStr(c);
    pay(p,c);moveB(e,cmd.x,cmd.y);let L=us.filter(u=>u.type==='villager');if(!L.length)L=units.filter(u=>u.ow===o&&u.type==='villager'&&u.st!=='build').sort((a,b)=>dEnt(a,e)-dEnt(b,e)).slice(0,2);for(const u of L)setBuild(u,e);return}
  case 'demol':{if(!canDem(ob,o))return 'Questo edificio non si può cancellare';demol(ob,p);return}
+ case 'deal':return newDeal(p,cmd);
+ case 'dealr':return ansDeal(o,cmd.id,cmd.y);
+ case 'dstop':return stopDeal(o,cmd.id);
+ case 'cgo':for(const u of us)if(u.type==='cart'&&(u.dl||u.carry>0))trGo(u);return;
  case 'unq':{const e=ob;if(!e)return;const q=e.queue.pop();if(q)pay(p,q.type==='age'?q.c:UT[q.type].cost,-1);return}
  }}
 /* bersaglio dell'ultimo ordine (risorsa o nemico): si illumina per 2 s */
@@ -1277,8 +1304,8 @@ function ghDraw(){if(!ghOn())return;if(!GP)ghStart();const s=ghSz(),[x,y]=ghAt()
  const free=(i,j)=>inb(i,j)&&(valid(i,j,1,ME)||(!!moving&&bAt[j*MW+i]===moving));
  ctx.lineWidth=1;ctx.globalAlpha=.3;for(let j=y-2;j<y+s+2;j++)for(let i=x-2;i<x+s+2;i++){if(i>=x&&i<x+s&&j>=y&&j<y+s)continue;if(free(i,j))poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],null,'#fff')}
  ctx.globalAlpha=.6;for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],home?'#f2c14e':free(i,j)?'#7ee36a':'#e5533d','#fff');
- const nm=(BN[type]||BN.house)+'--completo',d=D.b1[nm],im=d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);
- if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-d[4],c[1]-d[5])}
+ const nm=(BN[type]||BN.house)+'--completo',d=D.b1[nm],mk=type==='market',im=mk?mkTint('mercato',ME):d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);
+ if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-(mk?96:d[4]),c[1]-(mk?184:d[5]))}
  ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=home?'#f2c14e':ok?'#a6ff8f':'#ff6b5a';ctx.beginPath();[P(x,y),P(x+s,y),P(x+s,y+s),P(x,y+s)].forEach((q,n)=>n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
 function ghBtns(p){if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
  const ok=ghOk(),c=moving?movCost(moving):costOf(placing,p),af=afford(p,c);
@@ -1414,14 +1441,14 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Z*
 const keys=new Set();addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key==='Escape'){placing=null;moving=null;WD=null;renderPanel(true)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 
 /* ---------- partita ---------- */
-function checkWin(){if(FG.on){FG.check();return}if(RZ.on){RZ.check();return}for(const p of players){const alive=blds.some(b=>b.ow===p.id&&b.type==='tc')||units.some(u=>u.ow===p.id);if(!alive&&p.alive){p.alive=false;takeRest(p);if(p.id!==ME)toast(p.civ.name+' è stata sconfitta')}}
+function checkWin(){if(FG.on){FG.check();return}if(RZ.on){RZ.check();return}for(const p of players){const alive=blds.some(b=>b.ow===p.id&&b.type==='tc')||units.some(u=>u.ow===p.id&&u.type!=='cart');if(!alive&&p.alive){p.alive=false;cartsDie(p);takeRest(p);if(p.id!==ME)toast(p.civ.name+' è stata sconfitta')}}
  const done=o=>!players[o].alive||!players.some(p=>p.alive&&foe(p.id,o));
  if(!meDone&&done(ME)){meDone=true;showEnd()}
  if(players.every(p=>p.ai||done(p.id))){if(!over&&NET.role==='host')netSnapAll();over=true;running=false}}
 function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');STAT('fine',win?'vittoria':'sconfitta');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter usare gli eroi.':'Gli eroi si sbloccano vincendo la loro leggenda nella Forgia.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';endProf()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
-function setupMatch(cfg){PO=-1;FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
+function setupMatch(cfg){PO=-1;FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter((a,n)=>a&&(NET.role!=='local'||cfg.teams[n]!==cfg.teams[cfg.me])).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
  genMap();decals=[];if(MAPK==='vc')for(const d of VDEC)decals.push({k:'stump',name:'v-'+VDN[d[0]]+'--piena',x:d[1]+.5,y:d[2]+.5,t:0});sched=[];computeTiles();players=cfg.civs.map((c,n)=>mkPlayer(n,CIVS[c],!!cfg.ai[n]));{const G=AGG[cfg.ag]||AGG.equilibrata,mk=x=>{const d0=DIFF[x]||DIFF[cfg.dk]||DIFF.normale;return{...d0,first:Math.round(d0.first*G.f),every:Math.round(d0.every*G.e),army:Math.max(2,Math.round(d0.army*G.a))}};let k=0;players.forEach((ai,n)=>{ai.team=cfg.teams[n];if(!ai.ai)return;const d=mk(cfg.dks&&cfg.dks[n]);ai.dv=d;ai.gm=d.gm;ai.next=d.first+(k++)*45;for(const r in ai.res)ai.res[r]+=d.bonus})}vis=new Uint8Array(N)}
 function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-1,c.cy-1,true);for(let n=0;n<3;n++){const t=freeNear(c.cx+2+n%2,c.cy+2);addU('villager',p.id,t[0]+.5,t[1]+.5)}const t=freeNear(c.cx-2,c.cy+2);addU('warrior',p.id,t[0]+.5,t[1]+.5)}}
 /* premi di livello e rifornimento dello scrigno del profilo locale; use=true consuma il rifornimento */
@@ -1450,9 +1477,9 @@ function finishStart(){tipDone={};tipLast=-99;$('#tip').hidden=true;$('#bSpd').h
  resize();Z=innerWidth<700?.8:.8;matchStart=0;updVis();centerOn(players[ME].civ.cx+.5,players[ME].civ.cy+1.5);running=true;updTop();resize();renderPanel(true);
  if(!TIPS)toast('Tocca un villico e poi Legno o Cibo per iniziare')}
 function start(ci,fo,dk,mode,ag){STAT('inizio','pc');const seed=(Math.random()*9999)|0,mapk='vc';
- setupMatch({seed,mapk,dk,ag:ag||'equilibrata',civs:[ci,...fo],ai:[false,...fo.map(()=>true)],teams:[0,...fo.map((f,n)=>mode==='coal'?1:n+1)],me:0});spawnStart();
+ setupMatch({seed,mapk,dk,ag:ag||'equilibrata',civs:[ci,...fo],ai:[false,...fo.map(()=>true)],teams:[0,...fo.map((f,n)=>mode==='coal'?1:mode==='ally'?n:n+1)],me:0});spawnStart();
  {const p=players[ME];applyBonus(p,profBonus(true));
-  if((PROF.loss[dk]||0)>=2){for(const k in p.res)p.res[k]+=100;players.forEach(a=>{if(a.id)a.gm*=.9});setTimeout(()=>toast('Aiuto della valle: +100 di ogni risorsa e avversari un po\' più lenti'),2800)}}
+  if((PROF.loss[dk]||0)>=2){for(const k in p.res)p.res[k]+=100;players.forEach(a=>{if(foe(a.id,ME))a.gm*=.9});setTimeout(()=>toast('Aiuto della valle: +100 di ogni risorsa e avversari un po\' più lenti'),2800)}}
  finishStart()}
 function updVis(){for(let k=0;k<N;k++)if(vis[k]===2)vis[k]=1;const mark=(x,y,r)=>{const r2=r*r;for(let j=Math.max(0,Math.floor(y-r));j<=Math.min(MH-1,Math.ceil(y+r));j++)for(let i=Math.max(0,Math.floor(x-r));i<=Math.min(MW-1,Math.ceil(x+r));i++){const dx=i+.5-x,dy=j+.5-y;if(dx*dx+dy*dy<=r2)vis[j*MW+i]=2}};
  for(const u of units)if(u.ow===ME)mark(u.x,u.y,sightOf(u));for(const b of blds)if(b.ow===ME)mark(b.x+b.w/2,b.y+b.h/2,sightOf(b))}
@@ -1472,7 +1499,7 @@ function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t
   tAi+=dt;if(tAi>1){tAi=0;if(NET.role==='host')rpKnow();if(NET.role!=='guest')for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin();if(!FG.on&&!placing&&!moving)tipTick()}if(NET.role==='host')capTick(dt)}
  if(NET.role!=='local')netTick(dtR);
  if(keys.size){const v=700*dtR/Z;if(keys.has('a')||keys.has('arrowleft'))cam.x-=v;if(keys.has('d')||keys.has('arrowright'))cam.x+=v;if(keys.has('w')||keys.has('arrowup'))cam.y-=v;if(keys.has('s')||keys.has('arrowdown'))cam.y+=v;clampCam()}
- ghTick(dtR);render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
+ ghTick(dtR);render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel();mkTick()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
 
 /* ---------- multiplayer (host autorevole, PeerJS) ----------
    L'host simula tutto e manda all'ospite un'istantanea ogni SNAP_DT secondi; l'ospite manda solo comandi (issue → NET.send).
@@ -1485,7 +1512,7 @@ const r2=v=>Math.round((+v||0)*100)/100;
 const TMR=['prot','hid','slow','weak','stun','root','haste'];
 function snapU(u){const f=(u.mv?1:0)|(u.work?2:0)|(u.north?4:0)|(u.flip?8:0);
  const a=[u.id,u.type,u.ow,r2(u.x),r2(u.y),Math.ceil(u.hp),u.maxhp,u.st,f,r2(u.carry),u.ck||0,r2(u.atkT),u.tgt&&u.tgt.rt||0];
- let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(ex)a.push(ex);return a}
+ let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(ex)a.push(ex);return a}
 const snapB=b=>[b.id,b.type,b.ow,b.x,b.y,Math.ceil(b.hp),b.maxhp,r2(b.built),b.queue.map(q=>[q.type,r2(q.t),q.tm||0]),b.rally?[r2(b.rally[0]),r2(b.rally[1])]:0,b.gate?[b.gate,b.w,b.h]:0];
 const plain=o=>{const r={};for(const k in o)if(k!=='sn')r[k]=o[k]&&typeof o[k]==='object'&&k==='u'?o[k].id:o[k];return r};
 /* istantanea per il collegamento c (full: tutto, anche risorse esaurite e resti dall'inizio) */
@@ -1503,7 +1530,7 @@ function applySnap(s){now=s.n;
   if(!u){u={id:a[0],kind:'u',type:a[1],ow:a[2],x:nx,y:ny,path:[],tgt:null,cd:0,lp:-9,sc:0,face:1,dead:false,sx:nx,sy:ny,tx:nx,ty:ny,it:1};units.push(u)}
   else{const far=Math.abs(nx-u.x)+Math.abs(ny-u.y)>3;if(far){u.x=nx;u.y=ny}u.sx=u.x;u.sy=u.y;u.tx=nx;u.ty=ny;u.it=far?1:0}
   u.type=a[1];u.ow=a[2];u.hp=a[5];u.maxhp=a[6];u.st=a[7];const f=a[8];u.mv=!!(f&1);u.work=!!(f&2);u.north=!!(f&4);u.flip=!!(f&8);u.carry=a[9];u.ck=a[10]||null;u.atkT=a[11];u.tgt=a[12]?{rt:a[12]}:null;
-  for(const k of TMR)u[k]=0;u.cp=0;const ex=a[13];if(ex){for(const k in ex)u[k]=ex[k];if(ex.hd)u.rng=ex.hd.rng}ku.add(u.id)}
+  for(const k of TMR)u[k]=0;u.cp=0;u.dl=null;u.hold=0;const ex=a[13];if(ex){for(const k in ex)u[k]=ex[k];if(ex.hd)u.rng=ex.hd.rng}ku.add(u.id)}
  for(const u of units)if(!ku.has(u.id))u.dead=true;units=units.filter(u=>!u.dead);HL=units.filter(u=>u.type==='hero');
  const bm=new Map(blds.map(b=>[b.id,b])),kb=new Set();
  for(const a of s.B){let b=bm.get(a[0]);if(!b){const d=BT[a[1]];b={id:a[0],kind:'b',type:a[1],ow:a[2],x:a[3],y:a[4],w:d.size,h:d.size,queue:[],cd:0,rally:null,worker:null,dead:false};blds.push(b);for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b}
@@ -1698,7 +1725,8 @@ const SK=['edolo','incudine','monno','vezza-d-oglio','vione','temu','ponte-di-le
 $('#civs').innerHTML=CIVS.map((c,n)=>{const p=D.stemmi[SK[n]],k=52/128;return `<button class="civ${n===0?' sel':''}" data-n="${n}"><i class="em" style="background-position:${-p[0]*k}px ${-p[1]*k}px;background-size:${528*k}px ${264*k}px"></i><div><b>${c.name}</b><i>${c.tag}</i><span>${c.bonus}</span></div></button>`}).join('');
 $('#civs').addEventListener('click',e=>{const b=e.target.closest('.civ');if(!b)return;pick=+b.dataset.n;for(const x of document.querySelectorAll('.civ'))x.classList.toggle('sel',x===b);fillFoe();if(NET.role==='host')roomUpd()});
 const foes=new Set();$('#foes').addEventListener('click',e=>{const b=e.target.closest('.fo');if(!b)return;const n=+b.dataset.n;if(foes.has(n)){if(foes.size>1)foes.delete(n)}else foes.add(n);fillFoe()});
-function fillFoe(){foes.delete(pick);if(!foes.size)foes.add(pick===0?1:pick-1);$('#foes').innerHTML=CIVS.map((c,n)=>{if(n===pick)return '';const p=D.stemmi[SK[n]],k=34/128;return `<button class="fo${foes.has(n)?' on':''}" data-n="${n}"><i class="em" style="background-position:${-p[0]*k}px ${-p[1]*k}px;background-size:${528*k}px ${264*k}px"></i>${c.name}</button>`}).join('')}
+function fillFoe(){fillFoe0();allyFill()}
+function fillFoe0(){foes.delete(pick);if(!foes.size)foes.add(pick===0?1:pick-1);$('#foes').innerHTML=CIVS.map((c,n)=>{if(n===pick)return '';const p=D.stemmi[SK[n]],k=34/128;return `<button class="fo${foes.has(n)?' on':''}" data-n="${n}"><i class="em" style="background-position:${-p[0]*k}px ${-p[1]*k}px;background-size:${528*k}px ${264*k}px"></i>${c.name}</button>`}).join('')}
 fillFoe();
 function emSt(n,sz){const p=D.stemmi[SK[n]],k=sz/128;return `width:${sz}px;height:${sz}px;background-position:${-p[0]*k}px ${-p[1]*k}px;background-size:${528*k}px ${264*k}px`}
 function heroCardHTML(h,acts){const d=customDef(h),R=RAR[h.rar],X=hxGet(h.id);return `<div class="hc" style="border-color:${R.c};box-shadow:0 0 18px ${R.c}44"><img class="hp" src="${X.img||'assets/hr_'+HSPR[7+h.wpn]+'.webp'}" alt="" loading="lazy"><div class="top"><i class="em" style="${emSt(h.civ,46)}"></i><div><b>${esc(h.name)}</b><span class="rar" style="color:${R.c}">${R.n} · livello ${h.lvl}</span> <span class="tt">· ${CIVS[h.civ].name}</span></div></div><div class="pw">Arma: ${WPN[h.wpn].n}</div><div class="st"><span>Vita ${d.hp}</span><span>Attacco ${d.atk}</span><span>Velocità ${d.spd}</span></div><div class="pw"><em>${PWN[h.pw]}</em>: ${PWD[h.pw]} (forza ×${d.pm.toFixed(2)})</div>${h.tr.map(t=>`<div class="pw"><em>${TRAIT[t].n}</em>: ${TRAIT[t].d}</div>`).join('')}${X.desc?`<div class="lore">${esc(X.desc)}</div>`:''}${acts?`<div class="act">${acts}</div>`:''}</div>`}
@@ -2254,8 +2282,122 @@ const SBT=[['#sMus','m','Musica'],['#sFx','e','Effetti'],['#sMus2','m','Musica']
 function sndUI(){if(!window.SND)return;for(const[id,k,l]of SBT){const b=$(id);if(!b)continue;const on=SND.get(k);b.textContent=l+': '+(on?'sì':'no');b.setAttribute('aria-pressed',on?'true':'false')}}
 for(const[id,k]of SBT){const b=$(id);if(b)b.onclick=()=>{if(!window.SND)return;SND.set(k,!SND.get(k));sndUI()}}sndUI();
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)S('click')},true);
-$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};
+$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};
 try{const v=localStorage.getItem(KP+'diff');if(v&&DIFF[v])$('#diff').value=v;const a=localStorage.getItem(KP+'agg');if(a&&AGG[a])$('#agg').value=a}catch(e){}
+/* MERCATO inizio — mercato, carretto e scambi tra paesi alleati. Blocco gestito da tools/patch_mercato.py: modifica tools/mercato.js e rilancia lo script.
+   Un patto sta sul carretto: u.dl={to,g,w,r,ok,t,ph,n}. to = alleato, g = risorsa mandata, w = risorsa chiesta ('' = regalo), r = si ripete da solo,
+   ok = accettato, t = quando è stato proposto, n = giri fatti, ph: load (carica a casa) → go → give (carica dall'alleato) → back. Il carico è u.carry/u.ck. */
+const TRQ=100,TRMAX=3,TRASK=60,TRWAIT=20,RKS=['food','wood','gold','stone'],RIC={food:'cibo',wood:'legno',gold:'oro',stone:'pietra'};
+const alliesOf=o=>players.filter(p=>p.id!==o&&p.alive&&!foe(p.id,o));
+const cartsOf=o=>units.filter(u=>u.ow===o&&u.type==='cart'&&!u.dead);
+const cartQ=o=>blds.reduce((n,b)=>n+(b.ow===o?b.queue.filter(q=>q.type==='cart').length:0),0);
+const freeCart=o=>cartsOf(o).find(u=>!u.dl&&!(u.carry>0));
+/* dove si carica e si scarica: il mercato più vicino di quel paese, altrimenti il suo Centro */
+function trStop(o,x,y){for(const t of['market','tc']){let best=null,bd=1e9;for(const b of blds){if(b.ow!==o||b.type!==t||b.built<1||b.dead)continue;const d=distRect(x,y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}if(best)return best}return null}
+const dealTxt=d=>d.w?TRQ+' '+RN[d.g]+' per '+TRQ+' '+RN[d.w]:TRQ+' '+RN[d.g]+' in regalo';
+function trGo(u){u.st='trade';u.path=[];u.tgt=null;u.lp=-9;u.hold=0;u.iw=0;u.nb=0}
+function trOk(u){const d=u.dl;d.ok=1;d.ph='load';d.wt=0;trGo(u)}
+/* il computer accetta se gli restano almeno 50 della risorsa chiesta */
+const aiYes=(p,d)=>!d.w||p.res[d.w]>=TRQ+50;
+function newDeal(p,m){const o=p.id,q=players[m.to];if(!q||!alliesOf(o).includes(q))return 'Non è un paese alleato';
+ if(!RKS.includes(m.g)||(m.w&&!RKS.includes(m.w))||m.g===m.w)return 'Scegli due risorse diverse';
+ if(!blds.some(b=>b.ow===o&&b.type==='market'&&b.built>=1))return 'Serve un mercato';const u=freeCart(o);if(!u)return 'Serve un carretto libero';
+ if(p.res[m.g]<TRQ)return 'Ti servono '+TRQ+' '+RN[m.g];
+ const d={to:q.id,g:m.g,w:m.w||'',r:m.r?1:0,ok:0,t:now,ph:'load',n:0,wt:0};
+ if(q.ai&&!aiYes(q,d))return q.civ.name+' rifiuta: ha poco '+RN[d.w];
+ u.dl=d;if(q.ai||!d.w){trOk(u);say(o,q.civ.name+(d.w?' accetta: ':' riceverà ')+dealTxt(d));if(!d.w)say(q.id,p.civ.name+' ti manda '+dealTxt(d))}else say(o,'Proposta mandata a '+q.civ.name)}
+function ansDeal(o,id,y){const u=byId(id),d=u&&u.dl;if(!d||d.ok||d.to!==o||u.dead)return;if(y){trOk(u);say(u.ow,players[o].civ.name+' accetta: '+dealTxt(d))}else{u.dl=null;say(u.ow,players[o].civ.name+' rifiuta lo scambio')}}
+/* ferma: prima di consegnare il carretto torna indietro; uno scambio già a metà finisce il giro */
+function stopDeal(o,id){const u=byId(id),d=u&&u.dl;if(!d||u.dead||(u.ow!==o&&d.to!==o))return;const other=u.ow===o?d.to:u.ow;
+ if(!d.ok||d.ph==='load'||(d.ph==='go'&&!d.r)){u.dl=null;if(u.carry>0)trGo(u);else{u.st='idle';u.path=[]}}else d.r=0;
+ say(other,players[o].civ.name+' ferma lo scambio: '+dealTxt(d))}
+function trEnd(u,m){u.dl=null;u.path=[];if(!(u.carry>0))u.st='idle';if(m)say(u.ow,m)}
+/* un passo del carretto in viaggio (solo host o partita in singolo) */
+function updTrade(u,dt){const p=players[u.ow],d=u.dl;if(d&&!d.ok){u.st='idle';return}
+ if(!d&&!(u.carry>0)){u.st='idle';return}
+ const out=d&&(d.ph==='go'||d.ph==='give'),q=d&&players[d.to];
+ if(d&&(!q.alive||foe(q.id,u.ow))){trEnd(u,q.civ.name+' non può più ricevere: il carretto torna indietro');return}
+ const b=trStop(out?q.id:u.ow,u.x,u.y);if(!b){if(out)trEnd(u,q.civ.name+' non ha più un mercato né un Centro');else{u.st='idle';u.hold=1}return}
+ if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)>1.05){if(u.mv)u.nb=0;else if(!u.path.length){u.nb=(u.nb||0)+dt;goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);
+   if(u.nb>12){u.nb=0;if(out)trEnd(u,'Strada bloccata verso '+q.civ.name+': il carretto torna indietro');else{u.st='idle';u.hold=1;say(u.ow,'Il carretto non trova la strada di casa')}}}return}
+ u.path=[];u.nb=0;
+ if(!d){p.res[u.ck]+=u.carry;u.carry=0;u.st='idle';return}
+ if(d.ph==='load'){if(u.carry>0){p.res[u.ck]+=u.carry;u.carry=0}
+  if(p.res[d.g]>=TRQ){p.res[d.g]-=TRQ;u.carry=TRQ;u.ck=d.g;d.ph='go';d.wt=0}else if(!d.wt){d.wt=now;say(u.ow,'Il carretto aspetta: servono '+TRQ+' '+RN[d.g])}return}
+ if(d.ph==='go'){q.res[u.ck]+=u.carry;say(q.id,'Da '+p.civ.name+' arrivano '+Math.floor(u.carry)+' '+RN[u.ck]);u.carry=0;d.ph=d.w?'give':'back';d.wt=now;return}
+ if(d.ph==='give'){const h=Math.min(TRQ,Math.floor(q.res[d.w]));if(h<TRQ&&now-d.wt<TRWAIT)return;q.res[d.w]-=h;u.carry=h;u.ck=d.w;d.ph='back';if(h<TRQ){say(u.ow,q.civ.name+' aveva solo '+h+' '+RN[d.w]);say(q.id,'Il carretto di '+p.civ.name+' ha trovato solo '+h+' '+RN[d.w])}return}
+ if(u.carry>0){p.res[u.ck]+=u.carry;if(!d.r||!d.n)say(u.ow,'Il carretto è tornato con '+Math.floor(u.carry)+' '+RN[u.ck])}
+ u.carry=0;d.n++;d.wt=0;if(d.r)d.ph='load';else trEnd(u,d.w?'':'Regalo consegnato a '+q.civ.name)}
+/* carretto fermo: riparte da solo 4 s dopo uno spostamento, le proposte scadono */
+function updCart(u,dt){const d=u.dl;if(d&&!d.ok){const q=players[d.to];if(!q.alive||now-d.t>TRASK){trEnd(u,q.civ.name+' non ha risposto alla proposta');return}
+  if(q.ai){if(aiYes(q,d))trOk(u);else trEnd(u,q.civ.name+' rifiuta lo scambio')}return}
+ if(u.st!=='idle'||u.hold||!(d||u.carry>0)){u.iw=0;return}u.iw=(u.iw||0)+dt;if(u.iw>4)trGo(u)}
+/* carretto distrutto: chi l'ha colpito prende metà del carico */
+function cartLoot(e,src){if(e.kind!=='u'||e.type!=='cart')return;const c=e.carry||0,g=src&&foe(src.ow,e.ow)?Math.floor(c/2):0;
+ if(g>0){players[src.ow].res[e.ck]+=g;say(src.ow,'Carretto assalito: prendi '+g+' '+RN[e.ck])}
+ say(e.ow,'Carretto distrutto'+(c>0?': persi '+Math.floor(c)+' '+RN[e.ck]:''));if(e.dl&&e.dl.ok)say(e.dl.to,'Il carretto di '+players[e.ow].civ.name+' è stato distrutto')}
+function cartsDie(p){for(const u of units.slice())if(u.ow===p.id&&u.type==='cart'&&!u.dead)kill(u)}
+/* il computer con un alleato costruisce un mercato, così il carretto non deve arrivare fino al Centro */
+function aiMarket(p,mb,nv,cx,cy){if(FG.on||RZ.on||p.age<BT.market.age||nv<10||p.res.wood<300||mb.some(b=>b.type==='market')||!alliesOf(p.id).length)return;aiBuild(p,'market',cx,cy,null,4)}
+
+/* ---------- mercato: disegno ---------- */
+const MKI={};function mkImg(n){let i=MKI[n];if(!i){i=MKI[n]=new Image();i.onload=()=>{i.ok=1};i.src='assets/mercato/'+n+'.png'}return i.ok?i:null}
+function mkTint(n,ow){const k='mk'+n+ow;if(TINT[k])return TINT[k];const im=mkImg(n);return im?TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color):null}
+function drawMarket(b,x,y){const im=mkTint(b.built<1?'mercato-cantiere':'mercato',b.ow),q=[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
+ if(im)ctx.drawImage(im,x-96,y-184);else poly(q,'#7a5530',players[b.ow].color);
+ if(sel.includes(b)){ctx.lineWidth=2;poly(q,null,selC(b))}
+ const ty=y-104;if(b.built<1)bar(x,ty,b.built,'#f2c14e');else if(b.hp<b.maxhp||sel.includes(b))bar(x,ty,b.hp/b.maxhp);
+ if(b.queue.length&&b.ow===ME)bar(x,ty+8,b.queue[0].t/UT[b.queue[0].type].time,'#7fc8ff')}
+/* ombra di contatto: carro, asino e mercante, girata come il disegno */
+function cartShd(u,x,y){const q=u.north?-1:1,f=u.flip?-1:1;ctx.globalAlpha=.64;for(const[dx,dy,rx]of[[-13,-7,19],[9,4,13],[33,8,9]])ctx.drawImage(SHD,x+dx*q*f+3-rx,y+dy*q+1.5-rx*.42,rx*2,rx*.84)}
+function drawCart(u,x,y){const s=sel.includes(u);if(s){ctx.strokeStyle=selC(u);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,30,15,0,0,7);ctx.stroke()}
+ const im=mkTint('carretto-'+(u.north?'nord-ovest':'sud-est'),u.ow),W=224,H=160;ctx.save();ctx.translate(x,y);if(u.flip)ctx.scale(-1,1);
+ if(im){const n=Math.max(1,Math.round(im.width/W));ctx.drawImage(im,(u.mv?Math.floor(now*11+u.id*3)%n:n>3?3:0)*W,0,W,H,-56,-54,112,80)}else{ctx.fillStyle='#7a5530';ctx.fillRect(-22,-22,44,14);ctx.fillStyle=players[u.ow].color;ctx.fillRect(-22,-26,44,4)}ctx.restore();
+ if(u.carry>0){ctx.fillStyle=RC[u.ck];ctx.strokeStyle='#2b1d12';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y-56,5,0,7);ctx.fill();ctx.stroke()}
+ if(s||u.hp<u.maxhp)bar(x,y-68,u.hp/u.maxhp)}
+
+/* ---------- mercato: comandi e finestra degli scambi ---------- */
+let MKS={to:-1,g:'wood',w:'gold',r:0},mkSigL='';
+const mkBld=()=>blds.find(b=>b.ow===ME&&b.type==='market'&&b.built>=1);
+function mkBuildBtn(btns,p){if(FG.on||RZ.on||!alliesOf(ME).length)return;const c=costOf('market',p),lk=p.age<BT.market.age;btns.push({a:'b:market',l:BT.market.name,c:lk?'2ª epoca':cIc(c),no:lk||!afford(p,c),st:mkIc('mercato')})}
+const mkIc=n=>'background:url(assets/mercato/'+n+'.png) 50% 60%/contain no-repeat';
+const MKSV='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f4e6c8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h15M15 4.500l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
+function mkBtns(btns,p){const n=cartsOf(ME).length+cartQ(ME),f=n>=TRMAX;btns.push({a:'mktr',l:'Scambi',c:n+' su '+TRMAX,hi:1,sv:MKSV},{a:'t:cart',l:UT.cart.name,c:f?'massimo':cIc(UT.cart.cost),st:mkIc('icona-carretto'),no:f||!afford(p,UT.cart.cost)})}
+function cartBtns(btns,s){const c=s.filter(u=>u.type==='cart');if(!c.length)return;if(c.some(u=>u.hold&&(u.dl||u.carry>0)))btns.push({a:'cgo',l:'Riprendi',c:'',hi:1,sv:MKSV});if(mkBld())btns.push({a:'mktr',l:'Scambi',c:'',sv:MKSV})}
+function cartTxt(u){const d=u.dl,q=d&&players[d.to].civ.name;if(u.hold&&(d||u.carry>0))return 'Fermo';if(!d)return u.carry>0?'Torna a casa':'Libero';if(!d.ok)return 'Aspetta '+q;
+ return d.ph==='load'?(d.wt?'Aspetta '+TRQ+' '+RN[d.g]:'Va a caricare'):d.ph==='go'?'Verso '+q:d.ph==='give'?'Carica da '+q:'Torna da '+q}
+const cartInfo=u=>u.ow===ME?'<br>'+esc(cartTxt(u))+(u.carry>0?' · '+Math.floor(u.carry)+' '+RN[u.ck]:''):'';
+const cartSig=u=>u&&u.type==='cart'?'c'+(u.hold||0)+cartInfo(u):'';
+function mkOpen(){const L=alliesOf(ME);if(!L.length){toast('Non hai alleati in questa partita');return}if(!L.some(p=>p.id===MKS.to))MKS.to=L[0].id;$('#trBox').hidden=false;mkDraw()}
+const mkRes=(k,cur,at)=>'<button data-'+at+'="'+k+'" class="mkr'+(cur===k?' on':'')+'"><i class="ic" style="'+icSt(RIC[k],22)+'"></i>'+RN[k]+'</button>';
+function mkDraw(){const p=players[ME],s=MKS,cs=cartsOf(ME),free=!!freeCart(ME),nc=cs.length+cartQ(ME),en=p.res[s.g]>=TRQ;
+ const inc=units.filter(u=>u.type==='cart'&&!u.dead&&u.ow!==ME&&u.dl&&u.dl.ok&&u.dl.to===ME);
+ const row=(u,mine)=>{const d=u.dl;return '<li><span><b>'+esc(players[mine?d.to:u.ow].civ.name)+'</b> · '+(mine?'dai ':'ricevi ')+dealTxt(d)+(d.r?' · automatico':'')+'<small>'+esc(mine?cartTxt(u):'Il suo carretto è in viaggio')+(d.n?' · giri fatti: '+d.n:'')+'</small></span>'+(!d.ok||d.r||d.ph==='load'||d.ph==='go'?'<button class="sec" data-x="'+u.id+'">Ferma</button>':'')+'</li>'};
+ $('#trIn').innerHTML='<h2>Scambi con gli alleati</h2><div class="mkl">Con chi</div><div class="mkc c2">'+alliesOf(ME).map(q=>'<button data-to="'+q.id+'" class="mkr'+(q.id===s.to?' on':'')+'"><i class="dot" style="background:'+q.color+'"></i>'+esc(q.civ.name)+'</button>').join('')+'</div>'
+ +'<div class="mkl">Mando '+TRQ+'</div><div class="mkc">'+RKS.map(k=>mkRes(k,s.g,'g')).join('')+'</div><div class="mkl">In cambio di '+TRQ+'</div><div class="mkc">'+RKS.filter(k=>k!==s.g).map(k=>mkRes(k,s.w,'w')).join('')+'<button data-w="" class="mkr'+(s.w?'':' on')+'">regalo</button></div>'
+ +'<div class="mkl">Quante volte</div><div class="mkc c2"><button data-r="0" class="mkr'+(s.r?'':' on')+'">Una volta</button><button data-r="1" class="mkr'+(s.r?' on':'')+'">Automatico</button></div>'
+ +(free?'<button class="go" data-go="1"'+(en?'':' disabled')+'>'+(en?(s.w?'Proponi lo scambio':'Manda il regalo'):'Ti servono '+TRQ+' '+RN[s.g])+'</button>':nc<TRMAX&&mkBld()?'<button class="go" data-buy="1"'+(afford(p,UT.cart.cost)?'':' disabled')+'>'+(cartQ(ME)?'Compra un altro carretto':'Compra un carretto')+'<small>'+costStr(UT.cart.cost)+'</small></button>':'<p class="help">Tutti i carretti sono già in viaggio.</p>')
+ +'<ul>'+cs.filter(u=>u.dl).map(u=>row(u,true)).join('')+inc.map(u=>row(u,false)).join('')+'</ul><button class="sec" data-cl="1">Chiudi</button>'}
+$('#trBox').addEventListener('click',e=>{if(e.target.id==='trBox'){$('#trBox').hidden=true;return}const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,s=MKS;
+ if(d.cl){$('#trBox').hidden=true;return}
+ if(d.to!=null)s.to=+d.to;else if(d.g){if(s.w===d.g)s.w=s.g;s.g=d.g}else if(d.w!=null)s.w=d.w;else if(d.r!=null)s.r=+d.r;
+ else if(d.x)issue({c:'dstop',id:+d.x});else if(d.buy){const m=mkBld();if(m)issue({c:'train',b:m.id,t:'cart'})}
+ else if(d.go)issue({c:'deal',to:s.to,g:s.g,w:s.w,r:s.r});
+ mkDraw()});
+$('#trReq').addEventListener('click',e=>{const b=e.target.closest('button');if(b){issue({c:'dealr',id:+b.dataset.id,y:+b.dataset.y});$('#trReq').hidden=true}});
+/* ogni quarto di secondo: aggiorna la finestra aperta e mostra le proposte degli alleati */
+function mkTick(){const box=$('#trBox'),rq=$('#trReq');if(!players[ME]||over||meDone||!players[ME].alive||!$('#menu').hidden){box.hidden=true;rq.hidden=true;return}
+ if(!box.hidden){if(!alliesOf(ME).length)box.hidden=true;else{const p=players[ME],g=cartsOf(ME).map(u=>u.id+cartSig(u)+(u.dl?u.dl.r+'n'+u.dl.n:'')).join()+units.filter(u=>u.type==='cart'&&u.dl&&u.dl.to===ME).map(u=>u.id+'k'+u.dl.ok+u.dl.r+u.dl.ph+u.dl.n).join()+cartQ(ME)+(p.res[MKS.g]>=TRQ)+afford(p,UT.cart.cost)+alliesOf(ME).length;if(g!==mkSigL){mkSigL=g;mkDraw()}}}
+ const u=units.find(u=>u.type==='cart'&&!u.dead&&u.ow!==ME&&u.dl&&!u.dl.ok&&u.dl.to===ME);if(!u){rq.hidden=true;return}
+ if(rq.hidden||rq.dataset.id!==String(u.id)){const d=u.dl;rq.dataset.id=u.id;rq.innerHTML='<span><b>'+esc(players[u.ow].civ.name)+'</b> ti manda '+TRQ+' '+RN[d.g]+' e vuole '+TRQ+' '+RN[d.w]+(d.r?', in automatico':'')+'</span><button class="go" data-id="'+u.id+'" data-y="1">Accetta</button><button class="sec" data-id="'+u.id+'" data-y="0">No</button>';rq.hidden=false;S('select')}}
+/* menu: modalità «Con un alleato» */
+let ally=-1;
+function allyFill(){const on=$('#mode').value==='ally';$('#alBox').hidden=!on;if(!on)return;if(ally<0||ally===pick)ally=CIVS.findIndex((c,n)=>n!==pick&&!foes.has(n));if(ally<0)ally=CIVS.findIndex((c,n)=>n!==pick);
+ foes.delete(ally);if(!foes.size)foes.add(CIVS.findIndex((c,n)=>n!==pick&&n!==ally));
+ $('#allyL').innerHTML=CIVS.map((c,n)=>{if(n===pick)return '';const p=D.stemmi[SK[n]],k=34/128;return '<button class="fo al'+(n===ally?' alon':'')+'" data-al="'+n+'"><i class="em" style="background-position:'+-p[0]*k+'px '+-p[1]*k+'px;background-size:'+528*k+'px '+264*k+'px"></i>'+c.name+'</button>'}).join('');
+ const f=document.querySelector('#foes .fo[data-n="'+ally+'"]');if(f)f.remove();for(const b of document.querySelectorAll('#foes .fo'))b.classList.toggle('on',foes.has(+b.dataset.n))}
+$('#allyL').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(b){ally=+b.dataset.al;fillFoe()}});$('#mode').addEventListener('change',()=>fillFoe());
+/* MERCATO fine */
 window.__dbg={fg:()=>FG,rz:()=>RZ,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
 {const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;bi.style.width='100%';sp.classList.add('out');setTimeout(()=>{sp.remove();RZ.promo()},700)};
  const tick=()=>{if(done)return;const f=Math.min((performance.now()-t0)/1800,loaded/LIST.length,1);bi.style.width=(f*100)+'%';if(f>=1)setTimeout(fin,350);else requestAnimationFrame(tick)};
