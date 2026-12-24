@@ -57,10 +57,11 @@ function aiMarket(p,mb,nv,cx,cy){if(FG.on||RZ.on||p.age<BT.market.age||nv<10||p.
 /* ---------- mercato: disegno ---------- */
 const MKI={};function mkImg(n){let i=MKI[n];if(!i){i=MKI[n]=new Image();i.onload=()=>{i.ok=1};i.src='assets/mercato/'+n+'.png'}return i.ok?i:null}
 function mkTint(n,ow){const k='mk'+n+ow;if(TINT[k])return TINT[k];const im=mkImg(n);return im?TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color):null}
-function drawMarket(b,x,y){const im=mkTint(b.built<1?'mercato-cantiere':'mercato',b.ow),q=[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
- if(im)ctx.drawImage(im,x-96,y-184);else poly(q,'#7a5530',players[b.ow].color);
+const mkZ=()=>MAPK==='vg'?.75:1;/* sulla Valle grande gli edifici sono al 75% */
+function drawMarket(b,x,y){const z=mkZ(),im=mkTint(b.built<1?'mercato-cantiere':'mercato',b.ow),q=[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
+ if(im)ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z);else poly(q,'#7a5530',players[b.ow].color);
  if(sel.includes(b)){ctx.lineWidth=2;poly(q,null,selC(b))}
- const ty=y-104;if(b.built<1)bar(x,ty,b.built,'#f2c14e');else if(b.hp<b.maxhp||sel.includes(b))bar(x,ty,b.hp/b.maxhp);
+ const ty=y-104*z;if(b.built<1)bar(x,ty,b.built,'#f2c14e');else if(b.hp<b.maxhp||sel.includes(b))bar(x,ty,b.hp/b.maxhp);
  if(b.queue.length&&b.ow===ME)bar(x,ty+8,b.queue[0].t/UT[b.queue[0].type].time,'#7fc8ff')}
 /* ombra di contatto: carro, asino e mercante, girata come il disegno */
 function cartShd(u,x,y){const q=u.north?-1:1,f=u.flip?-1:1;ctx.globalAlpha=.64;for(const[dx,dy,rx]of[[-13,-7,19],[9,4,13],[33,8,9]])ctx.drawImage(SHD,x+dx*q*f+3-rx,y+dy*q+1.5-rx*.42,rx*2,rx*.84)}

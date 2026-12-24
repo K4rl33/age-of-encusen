@@ -1,0 +1,157 @@
+/* VALLE GRANDE inizio — mappa 'vg' (192x128 caselle, territorio vero, terreno a livelli). Blocco gestito da tools/patch_vg.py: modifica tools/vg.js e rilancia lo script.
+   Dati in assets/vg/ (caricati solo quando si sceglie la mappa), prodotti da tools/valle-grande/gioco.py. Terreno e ombre in WebGL2 su #gw, sotto #g; alberi, rocce, edifici e unità restano su #g.
+   mappa.bin: caselle [192*128] (0 prato 1 bosco 2 acqua 3 roccia 4 neve 5 guado o torrente 7 riva 8 pianura di montagna 9 alpeggio), livelli ai vertici ×8 [193*129], bosco a mezza casella [bit 384*256], oggetti.
+   Regole: pareti, rocce e acqua fonda bloccano; nei boschi si passa a metà velocità; si costruisce solo in piano e sul terreno libero; oro e pietra ricchi nelle pianure di montagna. */
+const VG=(()=>{
+const F={ok:false,err:''},W=192,H=128,F12=12;let M0=null,I={},COD,LV,WOOD,O=[],CE,XS,YS,LMAX=0,G=null,cvw=null,cb=[],loading=false,FLATI=false,cut=null,R0=null;
+const $s=i=>document.getElementById(i);
+F.sup=()=>{try{if(F._s==null){const g=document.createElement('canvas').getContext('webgl2');F._s=!!g;const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}return F._s}catch(e){return F._s=false}};
+/* carica i file; poi chiama f(true) o f(false) */
+F.need=f=>{if(F.ok){f(true);return}cb.push(f);if(loading)return;loading=true;const end=v=>{loading=false;const l=cb;cb=[];for(const q of l)q(v)};
+ const im=n=>new Promise((ok,ko)=>{const i=new Image;i.onload=()=>ok([n,i]);i.onerror=()=>ko(new Error(n));i.src='assets/vg/'+n+'.webp'});
+ Promise.all([fetch('assets/vg/mappa.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('assets/vg/mappa.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),...['a','b','c','m-prato','m-sottobosco','m-alpeggio','m-roccia','m-greto','acqua','atlas'].map(im)])
+ .then(([m,b,...l])=>{M0=m;for(const[n,i]of l)I[n]=i;dati(new Uint8Array(b));gl0();F.ok=true;end(true)}).catch(e=>{F.err=String(e&&e.message||e);end(false)})};
+const fz=q=>q-Math.floor(q);
+function dati(b){const N0=W*H,NV=(W+1)*(H+1),n=M0.n;COD=b.slice(0,N0);LV=new Float32Array(NV);for(let i=0;i<NV;i++){LV[i]=b[N0+i]/8;if(LV[i]>LMAX)LMAX=LV[i]}
+ const wb=b.subarray(N0+NV,N0+NV+W*H/2);WOOD=(u,v)=>{const k=(v*2|0)*W*2+(u*2|0);return wb[k>>3]>>(7-(k&7))&1};
+ const ob=b.slice(N0+NV+W*H/2),d=new DataView(ob.buffer),g=(a,i)=>d.getUint16(2*(a*n+i),true);O=[];CE=new Map();
+ const cc=Object.values(M0.paesi);
+ for(let i=0;i<n;i++){const ki=ob[n*6+i],m=M0.meta[ki],s=ob[n*7+i]/250,x=g(0,i)/4,y=g(1,i)/4,t=g(2,i)/200,dx=(x-6144)/48,u=(t+dx)/2,v=(t-dx)/2,ro=M0.rocce[ki];
+  if(cc.some(c=>Math.max(Math.abs(u-c[0]),Math.abs(v-c[1]))<3.2))continue;const c=Math.min(H-1,v|0)*W+Math.min(W-1,u|0);
+  /* le rocce hanno 5 tinte (calda ↔ fredda) e 5 luci già pronte */const q=ro?Math.max(0,Math.min(4,Math.round((Math.sin(x*.0021+y*.0034)*.55+fz(x*.017)*.5-.25)*2.5+2))):-1;
+  O.push({kind:'o',i:O.length,k:ki,ro,q,c,x:u,y:v,t,px:x-m[6]*s,py:y-m[7]*s,w:m[4]*s,h:m[5]*s,ax:m[6]*s,ay:m[7]*s,f:1,tree:!ro&&M0.keys[ki]!=='ar'})}
+ O.sort((a,b)=>a.t-b.t);O.forEach((o,i)=>{o.i=i;o.L=[o.t,o,0,0];CE.has(o.c)?CE.get(o.c).push(o):CE.set(o.c,[o])});
+ XS=new Float32Array(NV);YS=new Float32Array(NV);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++,k++){XS[k]=48*(i-j)+6144;YS[k]=24*(i+j)+M0.oy-LV[k]*M0.passo}}
+/* altezza (in livelli) in un punto; F.up = pixel */
+F.z=(x,y)=>{x=x<0?0:x>W-.001?W-.001:x;y=y<0?0:y>H-.001?H-.001:y;const i=x|0,j=y|0,a=x-i,b=y-j,k=j*(W+1)+i;return(LV[k]*(1-a)+LV[k+1]*a)*(1-b)+(LV[k+W+1]*(1-a)+LV[k+W+2]*a)*b};
+F.up=(x,y)=>FLATI?0:F.z(x,y)*M0.passo;
+/* dal punto sullo schermo alla casella: la superficie più vicina a chi guarda */
+F.inv=(sx,sy)=>{const P=M0.passo,at=l=>{const a=(sx-OX)/48,b=(sy+l*P-OY)/24;return[(a+b)/2,(b-a)/2]};let hi=LMAX,p=at(hi);for(let l=LMAX;l>=0;l-=.125){const q=at(l);if(q[0]>=0&&q[1]>=0&&q[0]<=W&&q[1]<=H&&F.z(q[0],q[1])>=l-1e-4){let lo=l;for(let n=0;n<8;n++){const m=(lo+hi)/2,r=at(m);if(F.z(r[0],r[1])>=m)lo=m;else hi=m}return at(lo)}hi=l;p=q}return p};
+F.flat=(x,y,s)=>{const l=LV[y*(W+1)+x];for(let j=y;j<=y+s;j++)for(let i=x;i<=x+s;i++)if(LV[j*(W+1)+i]!==l)return false;return true};
+F.noB=(i,j,s)=>COD[j*W+i]===7;
+const alb=k=>{const r=resAt[k];return!!r&&r.vg===1};
+F.wood=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&WOOD(x,y)&&!cut[(y|0)*W+(x|0)];
+/* terreno, boschi e risorse di una partita: tutto dipende solo dal seme */
+F.gen=()=>{cut=new Uint8Array(N);for(let k=0;k<N;k++){const c=COD[k];T[k]=[GR,FO,WA,RO,SN,FD,GR,GR,GR,GR][c];EL[k]=[.5,.7,.3,2,3,.3,.5,.5,1.3,1.3][c]}
+ for(const c of CIVS){const p=M0.paesi[c.name];c.cx=p[0];c.cy=p[1]}
+ for(const[k,l]of CE)if(T[k]===FO&&l.some(o=>o.tree)){const r={kind:'r',rt:'tree',rk:'wood',x:k%MW,y:(k/MW)|0,amt:90,max:90,sp:'v-abete-1',vg:1};res.push(r);resAt[k]=r}else if(T[k]!==RO&&T[k]!==SN&&T[k]!==WA)for(const o of l)if(o.tree&&!resAt[k]){const r={kind:'r',rt:'tree',rk:'wood',x:k%MW,y:(k/MW)|0,amt:60,max:60,sp:'v-abete-1',vg:1};res.push(r);resAt[k]=r}
+ const ok=(k,z)=>T[k]===GR&&!resAt[k]&&COD[k]!==7&&(z==null||COD[k]===z),far=(i,j,m)=>CIVS.every(c=>Math.hypot(i-c.cx,j-c.cy)>=m);
+ /* stesse risorse per tutti: i gruppi stanno alla stessa distanza dal Centro, solo dove si arriva */
+ const clu=(rt,c,ang,dist,n,amt)=>{let best=null,bd=1e9;for(let j=c.cy-dist-4;j<=c.cy+dist+4;j++)for(let i=c.cx-dist-4;i<=c.cx+dist+4;i++){if(!inb(i,j)||!ok(j*MW+i))continue;const d=Math.hypot(i-c.cx,j-c.cy);if(d<4.2)continue;let da=Math.abs(Math.atan2(j-c.cy,i-c.cx)-ang)%6.2832;if(da>3.1416)da=6.2832-da;const s=Math.abs(d-dist)*1.6+da*d*.55;if(s<bd){bd=s;best=[i,j]}}if(best)blob(rt,best[0],best[1],n,amt,c)};
+ const blob=(rt,x,y,n,amt,c,z)=>{const q=[[x,y]],seen=new Set();let p=0;while(q.length&&p<n&&seen.size<200){const[i,j]=q.shift(),k=j*MW+i;if(!inb(i,j)||seen.has(k))continue;seen.add(k);if(ok(k,z)&&(!c||Math.hypot(i-c.cx,j-c.cy)>=4.2)){addRes(rt,i,j,amt);p++}q.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}return p};
+ for(const c of CIVS){const a=(hash(c.ix,99)*6.28)-3.14;clu('berry',c,a,5,6,160);clu('gold',c,a+2,7,4,400);clu('stone',c,a+3.6,7,3,350);clu('gold',c,a+1,13,3,400);clu('berry',c,a+4.6,11,5,160)}
+ for(let n=0,t=0;n<54&&t<20000;t++){const i=(hash(t,501)*MW)|0,j=(hash(t,502)*MH)|0;if(!ok(j*MW+i,0)||!far(i,j,14))continue;blob(n%3===0?'berry':n%3===1?'gold':'stone',i,j,n%3?3:5,n%3?400:160);n++}
+ /* pianure di montagna: giacimenti ricchi, vale la pena salire */
+ for(let n=0,t=0;n<16&&t<40000;t++){const i=(hash(t,601)*MW)|0,j=(hash(t,602)*MH)|0;if(!ok(j*MW+i,8))continue;let vic=false;for(let b=j-5;b<=j+5&&!vic;b++)for(let a=i-5;a<=i+5;a++)if(inb(a,b)&&resAt[b*MW+a]&&resAt[b*MW+a].amt>=600){vic=true;break}if(vic)continue;blob(n%2?'gold':'stone',i,j,2,700,null,8);n++}
+ R0=new Map(res.map(r=>[r.y*MW+r.x,r.amt]))};
+/* salvataggio: si scrivono solo le risorse toccate */
+F.saveR=()=>{const g=[],c=[];for(const[k,a]of R0){const r=resAt[k];if(!r)g.push(k);else if(r.amt!==a)c.push([k,Math.round(r.amt*100)/100])}return{g,c}};
+F.loadR=s=>{for(const k of s.g){const r=resAt[k];if(!r)continue;if(r.vg)cut[k]=1;resAt[k]=null}for(const[k,a]of s.c)if(resAt[k])resAt[k].amt=a;res=res.filter(r=>resAt[r.y*MW+r.x]===r)};
+F.gone=r=>{if(r.vg)cut[r.y*MW+r.x]=1};
+/* ---------- WebGL: terreno, acqua e ombre ---------- */
+const VS=`#version 300 es
+in vec3 p;uniform vec4 cam;uniform float passo,oy;out vec2 uv;out vec2 w;out float z;
+void main(){uv=p.xy;z=p.z;w=vec2(48.*(p.x-p.y)+6144.,24.*(p.x+p.y)+oy-p.z*passo);gl_Position=vec4((w-cam.xy)*cam.zw,0,1);}`,FS=`#version 300 es
+precision highp float;precision highp sampler2D;in vec2 uv;in vec2 w;in float z;out vec4 o;
+uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om;uniform vec2 vp;uniform float lod,tm,px;
+vec4 N(vec2 p,float s,float k){return texture(NN,vec2(p.x,p.y*2.)/s/256.+k*vec2(.137,.271))-.5;}
+float S(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+float mk;
+vec3 T(sampler2D t){vec2 q=w/520.;return mix(textureLod(t,q,lod).rgb,textureLod(t,q+vec2(.61,.43),lod).rgb,mk);}
+void main(){
+ vec4 a1=N(w,120.,1.),a2=N(w,40.,2.),a3=N(w,12.,3.),a4=N(w,9.,4.),big=N(w,260.,5.);
+ vec4 nn=a1*.7+a2*.45+a3*.2;float n1=nn.r,n2=nn.g,fine=a4.r;mk=S((N(w,170.,6.).r+a2.b*.4)*3.+.5);
+ vec2 k=(uv+nn.rg*1.1)/vec2(192.,128.);vec4 b=texture(B,k),c=texture(C,k),a=texture(A,uv/vec2(192.,128.));
+ vec3 pr=T(m0),al=T(m2),ro=T(m3)*1.08;
+ vec3 g=mix(pr,al,S((b.g-c.b-b.r*.5+fine*.5)*2.2+.5));g=mix(g,al*vec3(1.04,1.05,.92),S(big.r*2.2-.35)*.55);
+ float fk=S((b.r-.5+fine*.35)*3.2+.5)*.9;if(fk>.01)g=mix(g,mix(pr*.8,T(m1)*1.12,S(a1.b*2.4+.55)),fk);
+ g=mix(g,ro,S((b.b-.47+fine*.45)*4.+.5));g=mix(g,vec3(.91,.933,.965)*(1.+fine*.05),S((c.r-.47+fine*.4+n1*.35)*5.+.5));
+ g*=1.+N(w,420.,7.).r*.16+a1.a*.12;
+ vec2 cu=(uv+vec2(n1*.22+fine*.1,n2*.22-fine*.1))/vec2(192.,128.);float bl=texture(A,cu).b*1.012;
+ float b2=texture(A,cu-vec2(.46,.12)/vec2(192.,128.)).b,cmp=1.-S((length(dFdy(uv))*px-.040)/.03);
+ if(bl>.05||b2>.05){
+  bl+=(a4.g*.10+N(w,20.,8.).r*.16)*S(bl*8.);float bu=texture(A,cu-vec2(.3)/vec2(192.,128.)).b,bd=texture(A,cu+vec2(.3)/vec2(192.,128.)).b;
+  float up=S((bd-bu)*3.+.5),F=S((bl-.42)*26.);float col=cmp*N(vec2(w.x+w.y*.12,w.y*.1),7.,9.).r*.8+N(vec2(w.x-w.y*.2,w.y*.16),19.,10.).r*1.1;
+  float sr=fract(z*4.2+N(vec2(w.x,w.y*1.6),46.,11.).r*1.5+a3.b*.45),gd=.70+.42*S(sr*1.5)+.5*S((sr-.8)*12.)*S((.99-sr)*40.);
+  float lu=dot(ro,vec3(.3333));vec3 rk=(ro*.45+lu*vec3(1.06,1.,.9)*.55)*1.22*clamp(1.+.42*col,.5,1.5)*gd;
+  gd=mix(.95,gd,cmp);rk=mix(rk,pr*.95,S((sr-.74)*10.)*S((.93-sr)*16.)*S(a2.a*5.-.1)*.75);
+  g*=1.-.55*S((b2-.44)*14.)*(1.-F);g=mix(g,rk,F);float ed=cmp*S((bl-.40)*26.)*S((.50-bl)*18.);
+  g=mix(g,vec3(.87,.83,.70)*(1.+fine*.4),ed*up*.62);g*=1.-.55*ed*(1.-up)*.7;}
+ g*=1.+(a.r*255./255.-.498);
+ float f=texture(A,(uv+nn.rg*.16)/vec2(192.,128.)).g*2.55-1.;
+ if(f<1.3){float br=.30+a1.b*.75+fine*.12;vec3 gr=T(m4);g*=1.-.14*S((br+.16-f)/.12);g=mix(g,gr*.98,S((br-f)/.07));
+  if(f<.1){float dp=S(-f/.55);vec3 wa=texture(wt,uv/2.+vec2(tm*.012,0.)).rgb*(1.12-.30*dp)+vec3(.04,.08,.03)*(1.-dp);
+   vec3 gb=gr*.62+vec3(0.,.10,.133);wa=mix(wa,gb,(1.-S(-f/.2))*.55);
+   float gu=texture(C,uv/vec2(192.,128.)).g;wa=mix(wa,gr*.8+vec3(.016,.08,.086),S(gu+n1*.6)*(.62+.3*S(a3.a*5.)));
+   vec2 q=vec2(w.x+w.y*.6-tm*26.,w.y*1.3-w.x*.25);float fl=N(q,26.,12.).r+N(q,8.,13.).r*.6;
+   float fo=S((fl-.40)/.1)*.5+S(1.-abs(f+.05)/.035)*S((N(w+vec2(tm*4.,0.),22.,14.).r+.12)*5.)*.75;wa=mix(wa,vec3(.84,.91,.91),clamp(fo,0.,1.)*.8);
+   g*=1.-.38*S(1.-abs(f-.015)/.05)*.8;g=mix(g,wa,S(.5-f/.03));}}
+ g=pow(clamp(g,0.,1.),vec3(.9))*1.03;
+ g*=mix(vec3(1.),vec3(.40,.44,.50),texture(om,gl_FragCoord.xy/vp).r);
+ o=vec4(g,1.);}`,VO=`#version 300 es
+in vec2 q;in vec4 r;in vec4 t;in vec2 e;uniform vec4 cam;uniform vec2 as;out vec2 uv;
+void main(){uv=(t.xy+q*t.zw)/as;vec2 p=r.xy+q*r.zw,a=r.xy+e;float h=a.y-p.y;p=vec2(a.x+(p.x-a.x)*.9+h*.62,a.y+h*.30);gl_Position=vec4((p-cam.xy)*cam.zw,0,1);}`,FO2=`#version 300 es
+precision mediump float;in highp vec2 uv;uniform sampler2D at;out vec4 o;void main(){o=vec4(texture(at,uv).a);}`;
+function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{antialias:false,alpha:false});if(!gl)throw Error('webgl2');
+ if(lost){cvw.addEventListener('webglcontextlost',e=>{e.preventDefault();if(G)G.lost=true});cvw.addEventListener('webglcontextrestored',()=>{gl0()})}
+ const prog=(v,f)=>{const p=gl.createProgram();for(const[t,x]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(t);gl.shaderSource(s,x);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s)||'shader');gl.attachShader(p,s)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'link');return p};
+ const tex=(u,src,rep,mip,pre)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pre);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+  if(src instanceof Uint8Array)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  if(mip)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w)};
+ const ns=new Uint8Array(262144);let sd=1918;for(let i=0;i<ns.length;i++){sd=(sd*1664525+1013904223)>>>0;ns[i]=sd>>>24}
+ tex(0,I.a);tex(1,I.b);tex(2,I.c);tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
+ const PG=prog(VS,FS),PO=prog(VO,FO2),U=(p,n)=>gl.getUniformLocation(p,n);
+ gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);
+ const nv=(W+1)*(H+1),vb=new Float32Array(nv*3);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++){vb[k++]=i;vb[k++]=j;vb[k++]=LV[j*(W+1)+i]}
+ const ib=new Uint16Array(W*H*6);let q=0;for(let s=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++){const a=(s-i)*(W+1)+i;ib.set([a,a+1,a+W+1,a+1,a+W+2,a+W+1],q);q+=6}
+ const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);const lp=gl.getAttribLocation(PG,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);
+ const vo=gl.createVertexArray(),dyn=new Float32Array(O.length*F12);gl.bindVertexArray(vo);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const lq=gl.getAttribLocation(PO,'q');gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);
+ const db=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,dyn.byteLength,gl.DYNAMIC_DRAW);for(const[nm,sz,of]of[['r',4,0],['t',4,16],['e',2,32]]){const l=gl.getAttribLocation(PO,nm);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,F12*4,of);gl.vertexAttribDivisor(l,1)}
+ gl.bindVertexArray(null);G={gl,PG,PO,va,vo,db,dyn,n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,uo:U(PO,'cam'),u:Object.fromEntries(['cam','lod','tm','vp','px'].map(n=>[n,U(PG,n)])),lost:false}}
+/* risoluzione del solo terreno: scende da sola se il telefono fatica */
+let RS=1,ft=0,fn=0,fl=0;function ritmo(){const t=performance.now(),d=t-fl;fl=t;if(d>250||d<=0)return;ft+=d;if(++fn<90)return;const m=ft/fn;ft=fn=0;if(m>27&&RS>.5)RS=RS>.8?.7:.5}
+F.q=()=>RS;
+F.show=v=>{const c=$s('gw');if(c)c.style.display=v?'block':'none'};
+function terra(sh){if(!G||G.lost)return;const{gl,u}=G,w=Math.round(cv.width*RS),h=Math.round(cv.height*RS);if(cvw.width!==w||cvw.height!==h){cvw.width=w;cvw.height=h}
+ const vw=cv.width/dpr/Z,vh=cv.height/dpr/Z,c4=[cam.x+vw/2,cam.y+vh/2,2/vw,-2/vh],px=Z*dpr*RS,sw=w>>1,s2=h>>1;
+ if(sw!==G.fw||s2!==G.fh){G.fw=sw;G.fh=s2;gl.activeTexture(gl.TEXTURE11);gl.bindTexture(gl.TEXTURE_2D,G.ft);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,sw,s2,0,gl.RED,gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.ft,0)}
+ let m=0;for(const o of sh){const a=M0.meta[o.k],b=m*F12,D0=G.dyn;D0[b]=o.px;D0[b+1]=o.py;D0[b+2]=o.w;D0[b+3]=o.h;D0[b+4]=a[0];D0[b+5]=a[1];D0[b+6]=a[2];D0[b+7]=a[3];D0[b+8]=o.ax;D0[b+9]=o.ay;m++}
+ gl.bindBuffer(gl.ARRAY_BUFFER,G.db);if(m)gl.bufferSubData(gl.ARRAY_BUFFER,0,G.dyn,0,m*F12);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,sw,s2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(m){gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(G.PO);gl.uniform4f(G.uo,...c4);gl.bindVertexArray(G.vo);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,m);gl.blendEquation(gl.FUNC_ADD);gl.disable(gl.BLEND)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.PG);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null)}
+/* ---------- oggetti sul canvas del gioco ---------- */
+const TINTE=new Map();function roccia(k,q){const id=k*8+q;let c=TINTE.get(id);if(c)return c;const m=M0.meta[k],s=q===2?0:(q-2)/2*.75;c=document.createElement('canvas');c.width=m[2];c.height=m[3];const g=c.getContext('2d');g.drawImage(I.atlas,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
+ try{const d=g.getImageData(0,0,m[2],m[3]),a=d.data,t=s>0?[1.12,1,.82]:[.93,1,1.05],w=Math.abs(s),l=[.94,1.05,1,.97,1.06][q];for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const y=(a[i]+a[i+1]+a[i+2])/3;for(let n=0;n<3;n++)a[i+n]=(a[i+n]*(1-w)+y*t[n]*w)*l}g.putImageData(d,0,0)}catch(e){}
+ TINTE.set(id,c);return c}
+F.draw=o=>{const m=M0.meta[o.k];if(o.f<1)ctx.globalAlpha=o.f;if(o.ro)ctx.drawImage(roccia(o.k,o.q),o.px,o.py,o.w,o.h);else ctx.drawImage(I.atlas,m[0],m[1],m[2],m[3],o.px,o.py,o.w,o.h);if(o.f<1)ctx.globalAlpha=1};
+const viva=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]};
+let HOT=new Set();
+/* mette in L gli oggetti visibili e disegna il terreno; torna i limiti di caselle da guardare */
+F.scene=(L,vx0,vy0,vx1,vy1)=>{ritmo();const sh=[],n=O.length,x1=vx1-60,y1=vy1-60,x0=vx0+60,y0=vy0+20;for(let i=0;i<n;i++){const o=O[i];if(o.px>x1||o.px+o.w<x0||o.py>y1||o.py+o.h<y0||!vis[o.c]||!viva(o))continue;const l=o.L;l[2]=o.px+o.ax;l[3]=o.py+o.ay;L.push(l);if(!o.ro)sh.push(o)}
+ /* chi sta dietro un albero o una roccia: l'albero si schiarisce appena e la figura si rivede in trasparenza */
+ const want=new Set();for(const u of units){if(u.dead||(u.ow!==ME&&!visTo(u,ME)))continue;const p=iso(u.x,u.y);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1){u.cop=0;continue}u.cop=0;const iu=u.x|0,iv=u.y|0,ut=u.x+u.y;
+  for(let b=-1;b<=4;b++)for(let a=-1;a<=4;a++){const l=CE.get((iv+b)*W+iu+a);if(l)for(const o of l)if(o.t>ut&&p[0]+5>o.px+o.w*.22&&p[0]-5<o.px+o.w*.78&&p[1]-8>o.py+o.h*.12&&p[1]-34<o.py+o.h*.8&&viva(o)){want.add(o);u.cop=1}}}
+ for(const o of want)HOT.add(o);for(const o of HOT){o.f+=((want.has(o)?.8:1)-o.f)*.18;if(!want.has(o)&&o.f>.99){o.f=1;HOT.delete(o)}}
+ terra(sh)};
+F.nebbia=(vx0,vy0,vx1,vy1)=>{const lim=(x,y)=>{const a=(x-OX)/48,b=(y-OY)/24;return[(a+b)/2,(b-a)/2]},P=LMAX*M0.passo,i0=Math.max(0,Math.floor(lim(vx0,vy0)[0])),i1=Math.min(W-1,Math.ceil(lim(vx1,vy1+P)[0])),j0=Math.max(0,Math.floor(lim(vx1,vy0)[1])),j1=Math.min(H-1,Math.ceil(lim(vx0,vy1+P)[1]));
+ for(const lv of[0,1]){ctx.beginPath();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(vis[j*W+i]!==lv)continue;const k=j*(W+1)+i,k2=k+W+1;if(XS[k2]>vx1||XS[k+1]<vx0||YS[k]>vy1&&YS[k2+1]>vy1||YS[k2+1]<vy0&&YS[k]<vy0)continue;const e=lv?0:1;ctx.moveTo(XS[k],YS[k]-1-e);ctx.lineTo(XS[k+1]+1+e,YS[k+1]);ctx.lineTo(XS[k2+1],YS[k2+1]+1+e);ctx.lineTo(XS[k2]-1-e,YS[k2])}ctx.fillStyle=lv?'rgba(8,16,13,.42)':'#0b1512';ctx.fill()}};
+/* ---------- minimappa (in piano) ---------- */
+const MC=[[127,156,60],[62,84,40],[63,127,154],[128,123,114],[232,236,239],[96,140,130],0,[127,156,60],[150,160,74],[163,156,82]];let mb=null,mf=null,md=null;
+const px=(f)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),d=g.createImageData(W,H);f(d.data);g.putImageData(d,0,0);return c};
+F.miniB=()=>{mb=px(a=>{for(let k=0;k<W*H;k++){const c=MC[COD[k]],s=1+Math.max(-.25,Math.min(.25,(LV[(k/W|0)*(W+1)+k%W]-LV[((k/W|0)+1)*(W+1)+k%W+1])*.3));for(let n=0;n<3;n++)a[k*4+n]=Math.min(255,c[n]*s);a[k*4+3]=255}});mf=document.createElement('canvas');mf.width=W;mf.height=H;md=mf.getContext('2d').createImageData(W,H)};
+F.mini=(g,w,h)=>{if(!mb)F.miniB();const sx=w/WW,sy=h/WH;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d1c18';g.fillRect(0,0,w,h);const a=md.data;for(let k=0;k<W*H;k++){a[k*4]=5;a[k*4+1]=10;a[k*4+2]=8;a[k*4+3]=vis[k]===2?0:vis[k]?105:245}mf.getContext('2d').putImageData(md,0,0);
+ g.setTransform(sx*48,sy*24,-sx*48,sy*24,OX*sx,OY*sy);g.imageSmoothingEnabled=true;g.drawImage(mb,0,0);g.drawImage(mf,0,0);g.setTransform(sx,0,0,sy,0,0);FLATI=true;
+ for(const b of blds){if(b.ow!==ME&&!visTo(b,ME))continue;const p=iso(b.x+b.w/2,b.y+b.h/2);g.fillStyle=players[b.ow].color;g.fillRect(p[0]-110,p[1]-110,220,220)}
+ for(const u of units){if(u.ow!==ME&&!visTo(u,ME))continue;const p=iso(u.x,u.y);g.fillStyle=PC[u.ow][2];g.fillRect(p[0]-85,p[1]-85,170,170)}FLATI=false;
+ const vw=cv.clientWidth/Z,vh=cv.clientHeight/Z,q=F.inv(cam.x+vw/2,cam.y+vh/2),d=F.z(q[0],q[1])*M0.passo;g.strokeStyle='#fff';g.lineWidth=2/sx;g.strokeRect(cam.x,cam.y+d,vw,vh)};
+F.miniPt=(wx,wy)=>{const a=(wx-OX)/48,b=(wy-OY)/24;centerOn(Math.max(0,Math.min(W,(a+b)/2)),Math.max(0,Math.min(H,(b-a)/2)))};
+F.dbg=()=>({COD,LV,O,CE,LMAX});
+/* ---------- scelta nel menu ---------- */
+let pick='vc';try{if(localStorage.getItem(KP+'mappa')==='vg')pick='vg'}catch(e){}
+F.pick=()=>pick==='vg'&&F.sup()?'vg':'vc';
+F.menu=()=>{const v=F.pick();for(const b of document.querySelectorAll('#mapSel button'))b.classList.toggle('on',b.dataset.k===v);$s('mapTxt').hidden=v!=='vg'};
+F.init=()=>{$s('mapSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='vg'&&!F.sup()){toast('Questo telefono non può disegnare la Valle grande');return}pick=b.dataset.k;try{localStorage.setItem(KP+'mappa',pick)}catch(e){}S('click');F.menu();if(pick==='vg')F.need(()=>{})};F.menu()};
+/* prepara la mappa e poi parte */
+F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo la Valle grande…');F.need(v=>{if(v)f();else{toast('Non riesco a caricare la Valle grande: controlla la connessione');if(no)no()}})};
+return F})();
+/* VALLE GRANDE fine */

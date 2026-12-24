@@ -1,0 +1,1 @@
+Script che producono alpha/assets/vg/. Ordine: geo*.py (scaricano i dati), poi 'python lite/gioco.py <assets/vg>' dalla cartella di lavoro: usa alta.py, che richiama ripiani.py, conche.py e passo.py; export.py e gioco.py stanno in lite/. I dati di partenza e le immagini (Astra, montagne) sono in mappa-vera/sorgenti nella cartella dei file del progetto.

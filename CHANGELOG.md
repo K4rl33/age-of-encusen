@@ -1,9 +1,15 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 62.
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 63.
 
 ## 2026-12-24
+- Alpha 1.7.3 build 63 (Claude, cache 49), su richiesta di Carlo: **mappa Valle grande** (`mapk` = `'vg'`), scelta nel menu della partita classica in singolo; la mappa di prima resta quella iniziale. Codice in `tools/vg.js`, inserito da `tools/patch_vg.py <cartella>` (dopo `patch_mercato.py`); dati in `alpha/assets/vg/` (circa 1,6 MB, scaricati solo quando si sceglie la mappa), prodotti dagli script in `tools/valle-grande/`.
+  - 192x128 caselle, terreno a livelli interi (30 px) con ripiani piani: la casella resta 96x48. `MW`, `MH`, `N`, `OY` e gli array cambiano con `setMap(k)`; `iso`/`inv` tengono conto dell'altezza (`VG.up`, `VG.inv`).
+  - Terreno, acqua e ombre in WebGL2 su `#gw` sotto `#g`; alberi, rocce, edifici e unità sempre su `#g`. Se il telefono fatica si abbassa da sola la risoluzione del solo terreno. Senza WebGL2 la mappa non si può scegliere.
+  - Regole: pareti, rocce e acqua fonda bloccano; nei boschi si passa a metà velocità (il percorso li evita se conviene); si costruisce solo in piano; oro e pietra ricchi nelle pianure di montagna; valgono salite, guadi, imboscate e tiro dall'alto. Edifici al 75% (anche il mercato: `mkZ()` in `tools/mercato.js`), campi e mura a misura piena.
+  - Salvataggi: si scrivono solo le risorse toccate (circa 35 KB).
+  - Prove Playwright: 7 paesi per 16 minuti simulati, salvataggio e ripresa, tocco su 4.000 punti a ogni altezza, mappa classica, trailer all'avvio, mercato e carretto (anche da Edolo a Ponte di Legno: circa 200 s a tratta). Non provata su telefoni veri. Non disponibile in multiplayer e in Resistenza.
 - Alpha 1.7.3 build 62 (Claude, cache 48), su richiesta di Carlo: **dito fermo un terzo di secondo** (prima 1 secondo) per togliere la selezione e, trascinando senza alzare il dito, per il riquadro (`HOLD_MS=333` in `tools/piazza.js`). Era l'unica azione a tempo del gioco. Se nel frattempo il dito si sposta di oltre 9 px (prima 18) scorre la mappa, così lo scorrimento lento non diventa un riquadro. Prove Playwright con tocco simulato a 412×915 e 915×412: nessun errore della pagina. Non provato su telefoni veri.
 - Alpha 1.7.3 build 61 (Claude, cache 47), su richiesta di Carlo. Codice in `tools/mercato.js`, inserito da `tools/patch_mercato.py <cartella>` (dopo `patch_rapidi.py`).
   - **Mercato** (`BT.market`, 2×2, 150 legno, dall'Età del Ferro) e **carretto** (`UT.cart`, 60 legno e 40 oro, al massimo 3 per paese, porta 100): scambi e regali tra paesi alleati. L'alleato accetta o rifiuta con un tocco; il carretto fa davvero andata e ritorno, è lento e non combatte; se viene distrutto il nemico prende metà del carico. Gli scambi si possono ripetere in automatico. Lo stato del viaggio è in `u.dl`; comandi `deal`, `dealr`, `dstop`, `cgo`.
