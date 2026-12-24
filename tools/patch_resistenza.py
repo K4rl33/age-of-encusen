@@ -6,6 +6,8 @@ root = pathlib.Path(__file__).resolve().parent.parent
 p = root / sys.argv[1] / 'index.html'
 s = p.read_bytes().decode('utf8')
 blk = (root / 'tools/resistenza.js').read_text(encoding='utf8').rstrip() + '\n'
+SPL = ('setTimeout(()=>sp.remove(),700)};', 'setTimeout(()=>{sp.remove();RZ.promo()},700)};')  # trailer dopo la schermata iniziale
+if SPL[0] in s: s = s.replace(*SPL)
 if '/* RESISTENZA inizio' in s:
     s = re.sub(r'/\* RESISTENZA inizio.*?/\* RESISTENZA fine \*/\n', lambda m: blk, s, flags=re.S)
     p.write_bytes(s.encode('utf8')); print('blocco aggiornato'); sys.exit()

@@ -508,7 +508,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=59;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=60;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -2141,8 +2141,21 @@ const RZ=(()=>{
  let mode='c';
  F.menu=()=>{for(const b of document.querySelectorAll('#rzSel button'))b.classList.toggle('on',b.dataset.k===mode);$('#clOpt').hidden=mode==='r';$('#rzOpt').hidden=mode!=='r';
   const o=PROF.rz;$('#rzRec').innerHTML=o?'Il tuo record: <b>ondata '+o.w+'</b>, '+o.k+' nemici sconfitti ('+CIVS[o.c].name+', '+fmtT(o.t)+')':'Nessun record: gioca la prima partita.'};
+ /* --- trailer (assets/promo/resistenza.mp4, verticale, fatto da Astra): parte da solo una volta per dispositivo dopo la schermata iniziale; si rivede dalla scheda Gioca > Resistenza.
+    Senza file o con rete troppo lenta si passa oltre. Con ?nostat nell'indirizzo (prove) non parte da solo. --- */
+ const TK=KP+'tr_resistenza';
+ F.trailer=(auto)=>{if(document.getElementById('fgFilm'))return;let fin=false,slow=0;
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"><video playsinline preload="auto" src="assets/promo/resistenza.mp4"></video></div><button class="sec fgskip">Salta ›</button></div>');
+  const box=$('#fgFilm'),vd=box.querySelector('video');
+  const end=seen=>{if(fin)return;fin=true;clearTimeout(slow);vd.pause();vd.removeAttribute('src');vd.load();box.remove();if(seen)try{localStorage.setItem(TK,'1')}catch(e){}};
+  box.querySelector('.fgskip').onclick=()=>end(true);vd.onended=()=>end(true);vd.onerror=()=>end(false);
+  if(auto){slow=setTimeout(()=>end(false),10000);vd.onplaying=()=>clearTimeout(slow)}
+  vd.play().catch(()=>{if(fin)return;vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})};
+ /* avvio: aspetta che il cancello dell'account sia chiuso; se intanto si e' entrati in una partita o c'e' un invito, niente trailer */
+ F.promo=()=>{try{if(localStorage.getItem(TK))return}catch(e){return}if(/nostat|[?&](peer|room|r|join)=/.test(location.search)||location.hash.length>1)return;
+  let n=0;const iv=setInterval(()=>{const g=document.getElementById('gate');if($('#menu').hidden||++n>240){clearInterval(iv);return}if(g&&!g.hidden)return;clearInterval(iv);F.trailer(true)},500)};
  F.go=()=>{if(mode!=='r')return false;F.start(pick,false);return true};
- F.init=()=>{$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};
+ F.init=()=>{if(!$('#rzTr'))$('#rzRec').insertAdjacentHTML('afterend','<button class="sec" id="rzTr">Guarda il trailer</button>');$('#rzTr').onclick=()=>F.trailer(false);$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};
  F.dbg={st:()=>ST,launch,pass:PASS,horde,rocca};
  return F})();
 {const st=document.createElement('style');st.textContent=`
@@ -2244,7 +2257,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)S(
 $('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};
 try{const v=localStorage.getItem(KP+'diff');if(v&&DIFF[v])$('#diff').value=v;const a=localStorage.getItem(KP+'agg');if(a&&AGG[a])$('#agg').value=a}catch(e){}
 window.__dbg={fg:()=>FG,rz:()=>RZ,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
-{const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};
+{const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;bi.style.width='100%';sp.classList.add('out');setTimeout(()=>{sp.remove();RZ.promo()},700)};
  const tick=()=>{if(done)return;const f=Math.min((performance.now()-t0)/1800,loaded/LIST.length,1);bi.style.width=(f*100)+'%';if(f>=1)setTimeout(fin,350);else requestAnimationFrame(tick)};
  const im=sp.querySelector('img');if(im.complete)requestAnimationFrame(tick);else{im.onload=()=>requestAnimationFrame(tick);im.onerror=fin}sp.addEventListener('click',fin)}
 resize();requestAnimationFrame(loop);

@@ -97,8 +97,21 @@ const RZ=(()=>{
  let mode='c';
  F.menu=()=>{for(const b of document.querySelectorAll('#rzSel button'))b.classList.toggle('on',b.dataset.k===mode);$('#clOpt').hidden=mode==='r';$('#rzOpt').hidden=mode!=='r';
   const o=PROF.rz;$('#rzRec').innerHTML=o?'Il tuo record: <b>ondata '+o.w+'</b>, '+o.k+' nemici sconfitti ('+CIVS[o.c].name+', '+fmtT(o.t)+')':'Nessun record: gioca la prima partita.'};
+ /* --- trailer (assets/promo/resistenza.mp4, verticale, fatto da Astra): parte da solo una volta per dispositivo dopo la schermata iniziale; si rivede dalla scheda Gioca > Resistenza.
+    Senza file o con rete troppo lenta si passa oltre. Con ?nostat nell'indirizzo (prove) non parte da solo. --- */
+ const TK=KP+'tr_resistenza';
+ F.trailer=(auto)=>{if(document.getElementById('fgFilm'))return;let fin=false,slow=0;
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"><video playsinline preload="auto" src="assets/promo/resistenza.mp4"></video></div><button class="sec fgskip">Salta ›</button></div>');
+  const box=$('#fgFilm'),vd=box.querySelector('video');
+  const end=seen=>{if(fin)return;fin=true;clearTimeout(slow);vd.pause();vd.removeAttribute('src');vd.load();box.remove();if(seen)try{localStorage.setItem(TK,'1')}catch(e){}};
+  box.querySelector('.fgskip').onclick=()=>end(true);vd.onended=()=>end(true);vd.onerror=()=>end(false);
+  if(auto){slow=setTimeout(()=>end(false),10000);vd.onplaying=()=>clearTimeout(slow)}
+  vd.play().catch(()=>{if(fin)return;vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})};
+ /* avvio: aspetta che il cancello dell'account sia chiuso; se intanto si e' entrati in una partita o c'e' un invito, niente trailer */
+ F.promo=()=>{try{if(localStorage.getItem(TK))return}catch(e){return}if(/nostat|[?&](peer|room|r|join)=/.test(location.search)||location.hash.length>1)return;
+  let n=0;const iv=setInterval(()=>{const g=document.getElementById('gate');if($('#menu').hidden||++n>240){clearInterval(iv);return}if(g&&!g.hidden)return;clearInterval(iv);F.trailer(true)},500)};
  F.go=()=>{if(mode!=='r')return false;F.start(pick,false);return true};
- F.init=()=>{$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};
+ F.init=()=>{if(!$('#rzTr'))$('#rzRec').insertAdjacentHTML('afterend','<button class="sec" id="rzTr">Guarda il trailer</button>');$('#rzTr').onclick=()=>F.trailer(false);$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};
  F.dbg={st:()=>ST,launch,pass:PASS,horde,rocca};
  return F})();
 {const st=document.createElement('style');st.textContent=`
