@@ -1,9 +1,15 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 58 (da pubblicare; online la 57).
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 59.
 
 ## 2026-12-24
+- Alpha 1.7.3 build 59 (Claude, cache 45), su richiesta di Carlo. Codice in `tools/rapidi.js` e `tools/rapidi.css`, inserito da `tools/patch_rapidi.py <cartella>` (dopo `patch_piazza.py`).
+  - **Tasti rapidi dei villici** (comando `seek`): Cibo, Legno, Oro, Pietra. Ogni villico va alla risorsa conosciuta più comoda: conta la strada vera, la distanza dal deposito e quanti ci lavorano già. Il cibo comprende le proprie fattorie libere. Se porta già altro, prima lo consegna. Il tasto resta acceso mentre raccolgono.
+  - **Tasti rapidi delle truppe**: «Attacca» (`hunt`, campo `u.hunt`) va dal nemico conosciuto più vicino e continua fino al prossimo ordine; «Difendi» (`defend`) affronta chi è vicino ai propri edifici, altrimenti torna davanti al Centro; «Raduna» chiama tutti i soldati dove si trova quello selezionato.
+  - **Barra comandi compatta**: tasti più bassi su una o due righe, tutti in vista senza scorrere; costi con le icone delle risorse; tolto il tasto «deseleziona», doppione della ✕ nella scheda; barra nascosta se non c'è niente di selezionato. In verticale la barra in alto è più bassa e il nome di paese ed epoca sta sotto, accanto alla minimappa.
+  - Corretto anche: una missione della Forgia avviata dopo una partita con più giocatori poteva dare errore e non partire (`PO` ora si azzera in `setupMatch`).
+  - I tasti nuovi della barra passano da `barHTML`/`rpBtns`: `r:1` li mette nella seconda riga; i costi in `renderPanel` usano `cIc` (icone), non `costStr`.
 - Alpha 1.7.3 build 58 (Claude, cache 44), su richiesta di Carlo. Codice in `tools/piazza.js`, inserito da `tools/patch_piazza.py <cartella>` (dopo `patch_conquista.py`).
   - **Piazzare trascinando**: scelto l'edificio, la sua sagoma compare sulla mappa nel posto libero più vicino al centro dello schermo. Si trascina col dito (sale sopra il dito, così la base si vede), caselle verdi libere e rosse occupate; si costruisce solo con «Costruisci qui». Un tocco altrove la porta lì; trascinando fuori dalla sagoma scorre la mappa; vicino al bordo la mappa scorre da sola. Vale anche per «Sposta». Col mouse resta come prima: segue il cursore e il clic costruisce. Le mura si tracciano come prima. I consigli a schermo restano nascosti mentre si piazza.
   - **Cancella** (comando `demol`, `canDem`, `demBack`): su ogni proprio edificio tranne il Centro e la rocca, e nella scheda dei villici mentre lavorano a un cantiere. Due tocchi per confermare, il secondo vale dopo 0,45 s. Un cantiere rende tutto il costo, un edificio finito (o in trasloco, o una porta) metà; se è danneggiato rende meno in proporzione. La coda di addestramento viene rimborsata.

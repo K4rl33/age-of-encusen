@@ -299,6 +299,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <p class="help"><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.</p>
  <p class="help"><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.</p>
  <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito 1 secondo per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
+ <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Attacca» va dal nemico più vicino e continua da sola, «Difendi» torna a proteggere il paese, «Raduna» chiama lì tutti i soldati.</p>
  <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = occupato) e premi «Costruisci qui». Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo.</p>
  <p class="help"><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
@@ -507,7 +508,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=58;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=59;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -829,7 +830,7 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
   else if(!u.path.length||now-u.lp>1.2){const R=Math.max(rng+(rng<2?.3:0),.8);
    goTo(u,e.kind==='u'?(i,j)=>Math.hypot(i+.5-e.x,j+.5-e.y)<=R:(i,j)=>distRect(i+.5,j+.5,e.x,e.y,e.w,e.h)<=Math.max(R,.75),u.x+fdx,u.y+fdy)}break}
  }
- if(u.exp)expTick(u,dt);
+ if(u.exp)expTick(u,dt);if(u.hunt)rpHunt(u,dt);
  if(u.type==='villager'){if(u.mv||u.work||u.st==='idle'||u.st==='move'||u.st==='attack'||u.wst!==u.st){u.wk=now;u.wst=u.st}else if(now-(u.wk||0)>8){u.wk=now;u.path=[];if(u.carry>0&&u.st!=='ret'&&nearestDrop(u)){u.prev=null;u.st='ret'}else{u.st='idle';u.tgt=null;u.prev=null}u.wst=u.st}}}
 /* MURA inizio — palizzata e porte (grafica di Codex in assets/mura/e1). Blocco gestito da tools/patch_mura.py: modifica tools/mura.js e rilancia lo script. */
 /* tratto di mura = edificio 'wall' di una casella. Porta: b.gate=1 (porticina, 1 casella) o 2 (porta cittadina, 3 caselle in fila).
@@ -1063,7 +1064,7 @@ const costStr=c=>Object.keys(c).filter(k=>c[k]>0).map(k=>c[k]+' '+RN[k]).join(' 
 function clampCam(){const vw=cv.clientWidth/Z,vh=cv.clientHeight/Z;cam.x=Math.max(-vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(-vh/2,Math.min(WH-vh/2,cam.y))}
 function centerOn(x,y){const p=iso(x,y);cam.x=p[0]-cv.clientWidth/Z/2;cam.y=p[1]-cv.clientHeight/Z/2;clampCam()}
 function zoomAt(sx,sy,nz){nz=Math.max(.3,Math.min(1.4,nz));const wx=cam.x+sx/Z,wy=cam.y+sy/Z;Z=nz;cam.x=wx-sx/Z;cam.y=wy-sy/Z;clampCam()}
-function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;mini.style.top=(Math.round($('#top').getBoundingClientRect().bottom)+6)+'px';if(TT)buildMini();clampCam()}
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;rpFit();if(TT)buildMini();clampCam()}
 addEventListener('resize',resize);
 
 let panelSig='';
@@ -1075,35 +1076,36 @@ function icSt(n,sz){const p=D.icons[n];if(!p)return '';const k=sz/64;return `bac
 for(const e of document.querySelectorAll('[data-ic]'))e.style.cssText=icSt(e.dataset.ic,22);
 function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||visTo(e,ME)));const p=players[ME];if(!p)return;
  const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.ow!=null?'o'+e.ow:'')+(e&&e.kind==='f'?FG.sig(e):'');
- const btns=[];
+ let btns=[];
  if(placing||moving)btns.push(...ghBtns(p));
- else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:costStr(c)+(t==='wall'?' a tratto':''),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}{const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
- else if(e&&e.kind==='b'&&e.ow===ME){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:costStr(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='hero'))){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':costStr(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='age')))btns.push({a:'age',l:EP[p.age].n,c:costStr(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
-  if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:costStr(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
+ else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}{const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
+ else if(e&&e.kind==='b'&&e.ow===ME){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:cIc(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='hero'))){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':cIc(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='age')))btns.push({a:'age',l:EP[p.age].n,c:cIc(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
+  if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
-  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:costStr(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:costStr(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:costStr(c),no:!afford(p,c)||e.queue.length>0})}}}}
+  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
  if(!placing&&!moving){const q=demBtn();if(q)e.kind==='u'?btns.unshift(q):btns.push(q)}
- if(s.length&&!placing&&!moving)btns.unshift({a:'desel',l:'✕',c:'deseleziona'});
+
+ if(!placing&&!moving)btns=rpBtns(btns,s);{const P=$('#panel').classList;P.toggle('off',!s.length&&!placing&&!moving);P.toggle('bl',!!e&&e.kind!=='u')}
  sig+='|'+btns.map(b=>b.a+(b.no?0:1)+(b.hi?1:0)).join(',')+'|'+(e&&e.kind==='b'&&needRep(e)?'r':'')+'|'+(e&&e.kind==='b'?e.built>=1:'');
  let info='';
  if(!e)info='<b>Nessuna selezione</b><small>Tocca un tuo villico o edificio</small>';
  else if(e.kind==='f')info=FG.info(e);
- else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info='<b>'+s.length+' unità</b><small>'+Object.entries(c).map(([k,v])=>v+' '+k.toLowerCase()).join(', ')+'</small>'}
-  else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>'+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+' · attacco '+atkOf(e)+'</small>'}
+ else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info=rpInfo(s,c)}
+  else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>'+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+'<br>attacco '+atkOf(e)+'</small>'}
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
  else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+whoTag(e)+(e.type==='wall'&&e.ow===ME?'<small>'+wallUse(e)+'</small>':e.type==='rocca'?'<small>Se cade, la missione è persa. I villici possono ripararla.</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length&&e.ow===ME?'<div class="pb"><i id="qpb"></i></div>':'');
  if(sig===panelSig&&!force){const ih=$('#ihp');if(ih&&e)ih.textContent=e.kind==='r'?Math.ceil(e.amt):e.kind==='b'&&e.built<1?Math.round(e.built*100):Math.ceil(e.hp);return}
- panelSig=sig;$('#info').innerHTML=info+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=btns.map(b=>{const k=b.a.split(':')[1],ic=b.a==='age'?'eta-successiva':k==='hero'||b.a==='abil'?'guerriero':ICB[k];const pa=players[ME].age,est=b.st?b.st:b.ep?epIc(b.ep,0,26):EIC[k]&&k!=='hero'?epIc(pa,k==='villager'?'uomo':EIC[k],26):ic?icSt(ic,26):'';return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}" data-a="${b.a}">${est?`<i class="ic" style="${est}">${b.ch||''}</i>`:''}${b.l}<small>${b.c}</small></button>`}).join('')}
+ panelSig=sig;$('#info').innerHTML=info+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=barHTML(btns);rpFit()}
 function updQueueBar(){const e=sel[0],q=$('#qpb');if(q&&e&&e.queue&&e.queue.length){const it=e.queue[0],tm=it.type==='age'?it.tm:UT[it.type].time;q.style.width=Math.min(100,it.t/tm*100)+'%'}}
 $('#info').addEventListener('click',()=>{if(sel.length){sel=[];renderPanel(true);S('select')}});
 /* BARRA: col mouse si trascina con il tasto sinistro (come col dito) e si scorre con la rotella; un clic senza trascinare preme il pulsante */
-{const A=$('#acts');let d=null;
- A.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,s:A.scrollLeft,m:false,id:e.pointerId}});
- A.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>6){d.m=true;A.classList.add('drag');try{A.setPointerCapture(d.id)}catch(_){}}if(d.m)A.scrollLeft=d.s-dx});
+{const P=$('#acts');let A=P,d=null;P.addEventListener('pointerdown',e=>{if(!d)A=e.target.closest('.rw')||P},true);P.addEventListener('wheel',e=>{A=e.target.closest('.rw')||P},{passive:true,capture:true});
+ P.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,s:A.scrollLeft,m:false,id:e.pointerId}});
+ P.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>6){d.m=true;A.classList.add('drag');try{A.setPointerCapture(d.id)}catch(_){}}if(d.m)A.scrollLeft=d.s-dx});
  const up=e=>{if(!d)return;const m=d.m;d=null;A.classList.remove('drag');if(m){A.dataset.dr=performance.now()}};
- A.addEventListener('pointerup',up);A.addEventListener('pointercancel',up);
- A.addEventListener('click',e=>{if(A.dataset.dr&&performance.now()-A.dataset.dr<250){e.stopPropagation();e.preventDefault()}},true);
- A.addEventListener('wheel',e=>{if(A.scrollWidth<=A.clientWidth)return;e.preventDefault();A.scrollLeft+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY},{passive:false})}
+ P.addEventListener('pointerup',up);P.addEventListener('pointercancel',up);
+ P.addEventListener('click',e=>{if(A.dataset.dr&&performance.now()-A.dataset.dr<250){e.stopPropagation();e.preventDefault()}},true);
+ P.addEventListener('wheel',e=>{if(A.scrollWidth<=A.clientWidth)return;e.preventDefault();A.scrollLeft+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY},{passive:false})}
 $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if(!bt)return;const a=bt.dataset.a,p=players[ME],e=sel[0];
  if(a==='cancel'){placing=null;moving=null;WD=null}
  else if(a==='ghok')ghConfirm();
@@ -1111,7 +1113,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='rep'){issue({c:'repair',b:e.id})}
  else if(a==='mvb'){const c=movCost(e);if(e.queue.length){toast('Prima svuota la coda');S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{moving=e;placing=null;GP=null;toast('Trascina l\'edificio nel nuovo posto, poi premi «Sposta qui»')}}
  else if(a==='gate'){issue({c:'gate',b:e.id})}
- else if(a==='desel'){sel=[]}
+ else if(a==='hunt'||a==='defend'||a==='gath'||a.startsWith('g:'))rpTap(a);
  else if(a==='stop'){issue({c:'stop',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='expl'){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);if(us.length&&issue({c:'explore',u:ids(us)})){S('click');toast(us.length>1?'Esplorano la nebbia finché non dai un altro ordine':'Esplora la nebbia finché non dai un altro ordine')}}
  else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast('Trascina l\'edificio dove vuoi, poi premi «Costruisci qui»')}}}
@@ -1121,7 +1123,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='unq'){issue({c:'unq',b:e.id})}
  renderPanel(true)});
 function updTop(){const p=players[ME];if(!p)return;$('#rf').textContent=p.res.food|0;$('#rw').textContent=p.res.wood|0;$('#rg').textContent=p.res.gold|0;$('#rs').textContent=p.res.stone|0;$('#pop').textContent=popOf(ME)+'/'+capOf(ME);
- {const t=p.civ.name+' · '+epOf(p).n;if($('#agt').textContent!==t){$('#agt').textContent=t;$('#agi').style.cssText=epIc(p.age,0,20);mini.style.top=(Math.round($('#top').getBoundingClientRect().bottom)+6)+'px'}}const idle=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle').length;$('#bIdle').textContent='Inattivi '+idle}
+ {const t=p.civ.name+' · '+epOf(p).n;if($('#agt').textContent!==t){$('#agt').textContent=t;$('#agi').style.cssText=epIc(p.age,0,20);rpFit()}}const idle=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle').length;$('#bIdle').textContent='Inattivi '+idle}
 let idleIx=0;
 function setAccent(){const p=players[ME];document.documentElement.style.setProperty('--ep',p?epOf(p).a:EP[0].a)}
 $('#bIdle').onclick=()=>{const l=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}const u=l[idleIx++%l.length];sel=[u];centerOn(u.x,u.y);renderPanel(true)};
@@ -1207,12 +1209,13 @@ const byId=id=>units.find(u=>u.id===id)||blds.find(b=>b.id===id)||null;
 function issue(cmd){if(NET.role==='guest'){if(NET.send)NET.send(cmd);return true}const err=applyCmd(cmd,ME);if(err){toast(err);S('error')}return !err}
 function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  const us=(cmd.u?[].concat(cmd.u):[]).map(byId).filter(u=>u&&u.kind==='u'&&u.ow===o&&!u.dead);
- if(cmd.c!=='explore'&&cmd.c!=='ability')for(const u of us)u.exp=0;
+ if(cmd.c!=='ability')for(const u of us){u.hunt=0;if(cmd.c!=='explore')u.exp=0}
  const b=cmd.b!=null?byId(cmd.b):null,ob=b&&b.kind==='b'&&b.ow===o&&!b.dead?b:null;
  switch(cmd.c){
  case 'move':{const f=formation(cmd.x,cmd.y,us.length);us.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
  case 'stop':for(const u of us){u.st='idle';u.path=[];u.tgt=null}return;
  case 'explore':for(const u of us){u.exp=1;u.exT=null;u.exc=0;u.st='idle';u.path=[];u.tgt=null;u.prev=null}return;
+ case 'seek':case 'hunt':case 'defend':return rpCmd(cmd,us,o);
  case 'rally':if(ob)ob.rally=[cmd.x,cmd.y];return;
  case 'attack':{const e=byId(cmd.t);if(e&&!e.dead&&foe(e.ow,o))for(const u of us){setAttack(u,e);u.kill=e.type==='hero'&&e.kind==='u'&&e.hp<=e.maxhp*.1}return}
  case 'gather':{const r=resAt[cmd.y*MW+cmd.x];if(!r)return;const mil=[];for(const u of us){if(u.type==='villager')setGather(u,r);else mil.push(u)}const f=formation(r.x+.5,r.y+1.5,mil.length);mil.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
@@ -1279,7 +1282,7 @@ function ghDraw(){if(!ghOn())return;if(!GP)ghStart();const s=ghSz(),[x,y]=ghAt()
  ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=home?'#f2c14e':ok?'#a6ff8f':'#ff6b5a';ctx.beginPath();[P(x,y),P(x+s,y),P(x+s,y+s),P(x,y+s)].forEach((q,n)=>n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
 function ghBtns(p){if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
  const ok=ghOk(),c=moving?movCost(moving):costOf(placing,p),af=afford(p,c);
- return[{a:'ghok',l:moving?'Sposta qui':'Costruisci qui',c:ghHome()?'prima trascinalo':!ok?'posto non valido':af?costStr(c)||'gratis':'risorse insufficienti',no:!ok||!af},{a:'cancel',l:'Annulla',c:moving?'resta dov\'è':'non costruire'}]}
+ return[{a:'ghok',l:moving?'Sposta qui':'Costruisci qui',c:ghHome()?'prima trascinalo':!ok?'posto non valido':af?cIc(c)||'gratis':'risorse insufficienti',no:!ok||!af},{a:'cancel',l:'Annulla',c:moving?'resta dov\'è':'non costruire'}]}
 function ghConfirm(){if(!GP)return;if(ghHome()){toast('Trascina l\'edificio nel nuovo posto');return}if(moving)tryMove(GP.x,GP.y);else if(placing)tryPlace(GP.x,GP.y)}
 
 /* cancellare: un cantiere rende tutto, un edificio finito metà del costo; se è danneggiato rende meno in proporzione */
@@ -1288,7 +1291,7 @@ function demBack(b){const p=players[b.ow],c=costOf(b.type,p),site=b.built<1&&!b.
 /* edificio da cancellare: quello selezionato, oppure il cantiere a cui lavorano i villici selezionati */
 function demT(){const e=sel[0];if(!e||e.ow!==ME)return null;if(e.kind==='b')return canDem(e,ME)?e:null;const u=sel.find(x=>x.kind==='u'&&x.ow===ME&&x.st==='build'&&x.tgt&&x.tgt.built<1&&canDem(x.tgt,ME));return u?u.tgt:null}
 function demBtn(){const b=demT();if(!b)return null;const c=costStr(demBack(b)),two=DEM&&DEM.id===b.id&&performance.now()-DEM.t<4000;if(DEM&&!two)DEM=null;
- return two?{a:'dem2:'+b.id,l:'Sicuro?',c:'tocca ancora'}:{a:'dem:'+b.id,l:'Cancella',c:c?'+'+c.replace(/ · /g,' +'):'non rende nulla',st:'background:none;font:700 22px/26px Georgia,serif;color:#ff9c8a',ch:'✕'}}
+ return two?{a:'dem2:'+b.id,l:'Sicuro?',c:'tocca ancora'}:{a:'dem:'+b.id,l:'Cancella',c:c?'+'+cIc(demBack(b)):'non rende nulla',st:'background:none;font:700 22px/26px Georgia,serif;color:#ff9c8a',ch:'✕'}}
 /* due tocchi: il primo chiede conferma; il secondo vale solo dopo un attimo, così un doppio tocco non demolisce */
 function demTap(id,second){const b=byId(id);if(!canDem(b,ME)){DEM=null;return}const t=performance.now();if(!second||!DEM||DEM.id!==id){DEM={id,t};S('click');return}if(t-DEM.t<450)return;DEM=null;
  const n=b.type==='wall'?wallName(b):bName(b.type,players[ME]),c=costStr(demBack(b));if(issue({c:'demol',b:id})){sel=sel.filter(s=>s!==b);toast(n+': cancellato'+(c?' · riprendi '+c:''))}}
@@ -1301,6 +1304,82 @@ const HOLD_MS=1000;
 function holdStart(d){clearTimeout(d.ht);d.ht=setTimeout(()=>{if(drag!==d||d.far||d.gh||d.wall||ptrs.size!==1||!running||placing||moving)return;d.held=true;d.hs=sel.length>0;d.moved=false;d.sx=d.x;d.sy=d.y;if(d.hs){sel=[];renderPanel(true);S('select')}try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}},HOLD_MS)}
 function holdDraw(){const d=drag;if(!d||!d.held||d.moved)return;ctx.save();ctx.strokeStyle='#a6ff8f';ctx.lineWidth=2.5;ctx.setLineDash([9,7]);ctx.strokeRect(d.x-38,d.y-38,76,76);ctx.restore()}
 /* PIAZZA fine */
+/* RAPIDI inizio — tasti rapidi di villici (cerca cibo, legno, oro, pietra) e truppe (attacca, difendi, raduna) e barra comandi compatta. Blocco gestito da tools/patch_rapidi.py: modifica tools/rapidi.js e rilancia lo script. */
+/* terreno conosciuto: per ME è vis; per gli altri giocatori umani è exGrid, che l'host tiene aggiornata qui una volta al secondo */
+function rpKnow(){for(const p of players)if(p.remote&&p.alive){const g=exGrid(p.id);for(const u of units)if(u.ow===p.id)exMark(g,u.x,u.y,sightOf(u));for(const b of blds)if(b.ow===p.id)exMark(g,b.x+b.w/2,b.y+b.h/2,sightOf(b))}}
+const rpBusy=t=>units.reduce((n,u)=>n+(u.tgt===t&&!u.dead&&(u.st==='gather'||u.st==='ret')?1:0),0);
+const rpFree=(f,u)=>f.type==='farm'&&f.ow===u.ow&&f.built>=1&&!f.dead&&(!f.worker||f.worker===u||f.worker.dead||f.worker.tgt!==f);
+/* risorsa più comoda per il villico: visita a cerchi il terreno percorribile, quindi trova solo posti conosciuti e davvero raggiungibili.
+   Conta la strada, quanto è lontano il deposito e quanti ci lavorano già (così un gruppo si distribuisce). Per il cibo valgono anche le proprie fattorie libere. */
+function rpFind(u,rk){PO=u.ow;const g=exGrid(u.ow),s=Math.max(0,Math.min(MH-1,u.y|0))*MW+Math.max(0,Math.min(MW-1,u.x|0)),D=new Int16Array(N).fill(-1),Q=new Int32Array(N),seen=new Set();let h=0,n=0,best=null,bs=1e9;D[s]=0;Q[n++]=s;
+ const drops=blds.filter(b=>b.ow===u.ow&&b.built>=1&&BT[b.type].drop),far=(x,y)=>drops.reduce((m,b)=>Math.min(m,distRect(x,y,b.x,b.y,b.w,b.h)),40);
+ const add=(t,d,x,y)=>{if(seen.has(t))return;seen.add(t);const c=d+far(x,y)*.6+(t.kind==='r'?rpBusy(t)*2:0);if(c<bs){bs=c;best=t}};
+ while(h<n){const k=Q[h++],i=k%MW,j=(k/MW)|0,d=D[k];if(d>=bs)break;
+  if(rk==='food'){const f=bAt[k];if(f&&rpFree(f,u))add(f,d,f.x+f.w/2,f.y+f.h/2)}
+  for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){if(!inb(a,b))continue;const q=b*MW+a,r=resAt[q];if(r&&r.rk===rk&&!r.dead&&g[q])add(r,d+1,a+.5,b+.5);
+   if(D[q]>=0||!pas(a,b)||(a!==i&&b!==j&&(!pas(a,j)||!pas(i,b))))continue;D[q]=d+1;Q[n++]=q}}
+ return best}
+const rpDoing=(u,rk)=>u.type==='villager'&&((u.gk===rk&&(u.st==='gather'||(u.st==='ret'&&u.prev==='gather')))||(rk==='food'&&(u.st==='farm'||(u.st==='ret'&&u.prev==='farm'))));
+function rpSeek(us,rk){const v=us.filter(u=>u.type==='villager');if(!v.length||!RN[rk])return;let ok=0;
+ for(const u of v){if(rpDoing(u,rk)){ok++;continue}const t=rpFind(u,rk);if(!t)continue;ok++;
+  if(t.kind==='b'){setFarm(u,t);continue}
+  /* se porta già altro e il deposito è vicino, prima lo consegna: così non va perso */
+  const b=u.carry>0&&u.ck!==rk?nearestDrop(u):null;setGather(u,t);if(b&&distRect(u.x,u.y,b.x,b.y,b.w,b.h)<14){u.st='ret';u.prev='gather'}}
+ if(!ok)return rk==='food'?'Niente cibo raggiungibile: costruisci una fattoria':'Niente '+RN[rk]+' raggiungibile: prova con Esplora'}
+/* nemici che il giocatore o vede adesso (unità) o ha già scoperto (edifici) */
+function rpSees(e,o){if(!visTo(e,o))return false;if(o===ME)return true;if(e.kind==='b')return exGrid(o)[(e.y+(e.h>>1))*MW+e.x+(e.w>>1)]>0;
+ return units.some(u=>u.ow===o&&Math.hypot(u.x-e.x,u.y-e.y)<=sightOf(u))||blds.some(b=>b.ow===o&&Math.hypot(b.x+b.w/2-e.x,b.y+b.h/2-e.y)<=sightOf(b))}
+const rpFoes=o=>units.concat(blds).filter(e=>!e.dead&&e.type!=='wall'&&foe(e.ow,o)&&rpSees(e,o));
+function rpNear(u,L){let best=null,bd=1e9;for(const e of L){if(u.hx&&u.hx[e.id])continue;const d=dEnt(u,e)+(e.kind==='b'?4:0);if(d<bd){bd=d;best=e}}return best}
+/* Attacca: va dal nemico conosciuto più vicino e continua con i successivi finché non riceve un altro ordine */
+function rpHunt(u,dt){u.hc=(u.hc||0)-dt;if(u.hc>0)return;u.hc=.4;
+ if(u.st==='attack'&&u.tgt){if(u.tgt.kind==='b'){const e=findEnemy(u.x,u.y,u.ow,Math.min(5,sightOf(u)),false);if(e){setAttack(u,e);return}}
+  if(u.mv||now-u.atkT<3)u.hs=now;else if(now-(u.hs||now)>4){(u.hx||(u.hx={}))[u.tgt.id]=1;u.st='idle';u.tgt=null;u.path=[]}return}
+ if(u.st!=='idle'&&u.st!=='move')return;const e=rpNear(u,rpFoes(u.ow));if(e){u.hs=now;setAttack(u,e);return}
+ u.hunt=0;const p=players[u.ow];if(isHum(u.ow)&&now-(p.hw||-99)>5){p.hw=now;say(u.ow,'Nessun altro nemico conosciuto: usa Esplora per trovarli')}}
+/* Difendi: contro chi è vicino ai propri edifici, altrimenti si torna davanti al Centro */
+function rpDefend(us,o){const mine=blds.filter(b=>b.ow===o&&b.type!=='wall'),L=rpFoes(o).filter(e=>e.kind==='u'&&mine.some(b=>distRect(e.x,e.y,b.x,b.y,b.w,b.h)<8));
+ if(L.length){for(const u of us){const e=rpNear(u,L)||L[0];setAttack(u,e)}return}
+ const u0=us[0],T0=mine.filter(b=>b.type==='tc'||b.type==='rocca').sort((a,b)=>dEnt(u0,a)-dEnt(u0,b))[0]||mine[0];if(!T0)return 'Non hai edifici da difendere';
+ const t=freeNear(T0.x+T0.w,T0.y+T0.h),f=formation(t[0],t[1],us.length);us.forEach((u,n)=>moveU(u,f[n][0],f[n][1]))}
+function rpCmd(cmd,us,o){if(cmd.c==='seek')return rpSeek(us,cmd.k);const m=us.filter(u=>UT[u.type].mil);if(!m.length)return;
+ if(cmd.c==='defend')return rpDefend(m,o);
+ if(!rpFoes(o).length)return 'Nessun nemico conosciuto: usa Esplora per trovarli';for(const u of m){u.hunt=1;u.hc=0;u.hx=null;u.hs=now;u.st='idle';u.tgt=null;u.path=[]}}
+
+/* ---------- barra comandi ---------- */
+const rpSvg=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f4e6c8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const RPI={atk:rpSvg('<path d="M4 3.5l10.5 11M20 3.5L9.5 14.5M12.5 17l4.5-4.5M11.5 17L7 12.5M15.5 15.5L20 20.5M8.5 15.5L4 20.5"/>'),
+ def:rpSvg('<path d="M12 3l7.5 2.5v5.5c0 4.800-3 8.200-7.5 10-4.5-1.800-7.5-5.200-7.5-10V5.5z"/><path d="M12 7v9M8 11h8"/>'),
+ rad:rpSvg('<path d="M6 21V3.5M6 4.5c4-2 7 2 12.5 0v8c-5.5 2-8.5-2-12.5 0"/>'),
+ expl:rpSvg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+ stop:rpSvg('<path d="M8 3.5h8L20.5 8v8L16 20.5H8L3.5 16V8z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>')};
+/* costo con le icone delle risorse al posto delle parole */
+const cIc=c=>Object.keys(c).filter(k=>c[k]>0).map(k=>`<span class="ci"><i style="${icSt(RN[k],11)}"></i>${c[k]}</span>`).join('');
+const rpAll=()=>units.filter(u=>u.ow===ME&&!u.dead&&UT[u.type].mil);
+/* aggiunge i tasti rapidi alle unità selezionate e decide la riga di ogni tasto: r=1 è la seconda riga */
+function rpBtns(btns,s){const e=s[0];if(!e||e.ow!==ME)return btns;
+ if(e.kind==='u'){const us=s.filter(u=>u.kind==='u'&&u.ow===ME),v=us.filter(u=>u.type==='villager'),m=us.filter(u=>UT[u.type].mil),q=[],get=a=>btns.find(b=>b.a===a);
+  const ab=get('abil');if(ab&&!v.length)q.push(ab);
+  if(v.length)for(const k of['food','wood','gold','stone'])q.push({a:'g:'+k,l:RN[k][0].toUpperCase()+RN[k].slice(1),t:'Cerca '+RN[k],hi:v.every(u=>rpDoing(u,k)),st:icSt(RN[k],24)});
+  if(m.length){q.push({a:'hunt',l:'Attacca',sv:RPI.atk,hi:m.every(u=>u.hunt)});if(!v.length)q.push({a:'defend',l:'Difendi',sv:RPI.def},{a:'gath',l:'Raduna',sv:RPI.rad})}
+  const ex=get('expl'),st=get('stop');if(ex&&v.length&&m.length)btns.splice(btns.indexOf(ex),1);else if(ex){ex.sv=RPI.expl;ex.c='';q.push(ex)}if(st){st.sv=RPI.stop;st.c='';q.push(st)}
+  const rest=btns.filter(b=>!q.includes(b));for(const b of rest)b.r=v.length?1:0;return q.concat(rest)}
+ if(btns.length>3)for(const b of btns)if(/^(rep|gate|mvb|dem2?:|unq)/.test(b.a))b.r=1;return btns}
+/* riassunto di più unità: corto, perché sta in una colonna stretta */
+function rpInfo(s,c){const v=s.filter(u=>u.type==='villager').length,m=s.filter(u=>UT[u.type].mil).length,L=()=>Object.entries(c).map(([k,n])=>n+' '+k.toLowerCase()).join(', ');if(v+m<s.length)return '<b>'+s.length+' unità</b><small>'+L()+'</small>';return m?'<b>'+(v?s.length+' unità':m+' soldati')+'</b><small>'+(v?v+(v>1?' villici, ':' villico, ')+m+(m>1?' soldati':' soldato'):L())+'</small>':'<b>'+v+' villici</b>'}
+function barHTML(btns){const pa=players[ME].age,one=b=>{const z=b.c?21:24,k=b.a.split(':')[1],ic=b.a==='age'?'eta-successiva':k==='hero'||b.a==='abil'?'guerriero':ICB[k];
+  const est=b.st?b.st:b.ep?epIc(b.ep,0,z):EIC[k]&&k!=='hero'?epIc(pa,k==='villager'?'uomo':EIC[k],z):ic?icSt(ic,z):'';
+  return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}" data-a="${b.a}"${b.t?` aria-label="${b.t}" title="${b.t}"`:''}>${b.sv||(est?`<i class="ic" style="${est}">${b.ch||''}</i>`:'')}<span>${b.l}</span>${b.c?`<small>${b.c}</small>`:''}</button>`};
+ const A=btns.filter(b=>!b.r),B=btns.filter(b=>b.r);return `<div class="rw">${A.map(one).join('')}</div>`+(B.length?`<div class="rw r2">${B.map(one).join('')}</div>`:'')}
+function rpTap(a){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME),m=us.filter(u=>UT[u.type].mil);
+ if(a.startsWith('g:')){const k=a.slice(2),v=us.filter(u=>u.type==='villager');if(v.length&&issue({c:'seek',k,u:ids(v)})){S('click');toast((v.length>1?'Cercano ':'Cerca ')+RN[k])}}
+ else if(!m.length)return;
+ else if(a==='hunt'){if(issue({c:'hunt',u:ids(m)})){S('click');toast(m.length>1?'All\'attacco! Continuano finché non dai un altro ordine':'All\'attacco! Continua finché non dai un altro ordine')}}
+ else if(a==='defend'){if(issue({c:'defend',u:ids(m)})){S('click');toast('A difesa del paese')}}
+ else if(a==='gath'){const L=rpAll();if(issue({c:'move',u:ids(L),x:m[0].x,y:m[0].y})){sel=L;S('click');marker(m[0].x,m[0].y,'#a6ff8f');toast(L.length>1?L.length+' unità si radunano qui':'Non hai altre truppe da radunare')}}}
+/* altezze vere delle due barre, per minimappa, avvisi e riquadri delle missioni */
+let rpH='';function rpFit(){const t=Math.round($('#top').getBoundingClientRect().bottom),b=Math.round(innerHeight-$('#panel').getBoundingClientRect().top),off=$('#panel').classList.contains('off'),k=t+'|'+b+off;if(k===rpH)return;rpH=k;const d=document.documentElement.style;d.setProperty('--tb',t+'px');d.setProperty('--pb',(off?0:b)+'px');mini.style.top=(t+4)+'px'}
+/* RAPIDI fine */
 
 let lastTap={id:0,t:0};
 function handleTap(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
@@ -1342,7 +1421,7 @@ function checkWin(){if(FG.on){FG.check();return}if(RZ.on){RZ.check();return}for(
 function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');STAT('fine',win?'vittoria':'sconfitta');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter usare gli eroi.':'Gli eroi si sbloccano vincendo la loro leggenda nella Forgia.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';endProf()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
-function setupMatch(cfg){FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
+function setupMatch(cfg){PO=-1;FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter(Boolean).length||1;SEED=cfg.seed;MAPK=cfg.mapk;units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
  genMap();decals=[];if(MAPK==='vc')for(const d of VDEC)decals.push({k:'stump',name:'v-'+VDN[d[0]]+'--piena',x:d[1]+.5,y:d[2]+.5,t:0});sched=[];computeTiles();players=cfg.civs.map((c,n)=>mkPlayer(n,CIVS[c],!!cfg.ai[n]));{const G=AGG[cfg.ag]||AGG.equilibrata,mk=x=>{const d0=DIFF[x]||DIFF[cfg.dk]||DIFF.normale;return{...d0,first:Math.round(d0.first*G.f),every:Math.round(d0.every*G.e),army:Math.max(2,Math.round(d0.army*G.a))}};let k=0;players.forEach((ai,n)=>{ai.team=cfg.teams[n];if(!ai.ai)return;const d=mk(cfg.dks&&cfg.dks[n]);ai.dv=d;ai.gm=d.gm;ai.next=d.first+(k++)*45;for(const r in ai.res)ai.res[r]+=d.bonus})}vis=new Uint8Array(N)}
 function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-1,c.cy-1,true);for(let n=0;n<3;n++){const t=freeNear(c.cx+2+n%2,c.cy+2);addU('villager',p.id,t[0]+.5,t[1]+.5)}const t=freeNear(c.cx-2,c.cy+2);addU('warrior',p.id,t[0]+.5,t[1]+.5)}}
 /* premi di livello e rifornimento dello scrigno del profilo locale; use=true consuma il rifornimento */
@@ -1355,7 +1434,7 @@ const tipsUI=()=>{const b=$('#bTips');if(b)b.textContent='Suggerimenti in partit
 let tipDone={},tipLast=-99,tipT=0;
 function showTip(m){const t=$('#tip');t.innerHTML=m+'<i>✕</i>';t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,9000)}
 function tipTick(){if(!TIPS||over||now-tipLast<14)return;const p=players[ME];if(!p||!p.alive)return;const mu=units.filter(u=>u.ow===ME),mb=blds.filter(b=>b.ow===ME),has=t=>mb.some(b=>b.type===t),vil=mu.filter(u=>u.type==='villager'),mil=mu.filter(u=>UT[u.type].mil&&u.type!=='hero'),ac=AGEC[p.age];
- const L=[['start',now>1,'Tocca un <b>villico</b> e poi un <b>albero</b> o un <b>cespuglio</b>: inizierà a raccogliere da solo.'],
+ const L=[['start',now>1,'Tocca un <b>villico</b> e poi <b>Legno</b> o <b>Cibo</b> nella barra: va da solo al più vicino. Oppure tocca tu l\'albero o il cespuglio.'],
  ['idle',now>25&&vil.some(u=>u.st==='idle'),'Hai villici fermi: tocca <b>Inattivi</b> in alto per trovarli e mandarli a lavorare.'],
  ['vill',now>40&&vil.length<7&&!mb.some(b=>b.type==='tc'&&b.queue.length),'Tocca il <b>Centro del villaggio</b> e addestra altri villici: più villici, più risorse.'],
  ['house',now>30&&popOf(ME)>=capOf(ME)-1,'Sei al limite di popolazione: seleziona un villico e costruisci una <b>Casa</b>.'],
@@ -1363,13 +1442,13 @@ function tipTick(){if(!TIPS||over||now-tipLast<14)return;const p=players[ME];if(
  ['farm',now>150&&!has('farm'),'I cespugli finiscono: costruisci una <b>Fattoria</b> per avere cibo sempre.'],
  ['barr',now>200&&!has('barracks'),'Costruisci una <b>Caserma</b> per addestrare guerrieri e arcieri.'],
  ['age',ac&&afford(p,ac.cost),'Hai le risorse per la nuova epoca: tocca il Centro del villaggio e poi <b>'+(ac?EP[p.age].n:'')+'</b>.'],
- ['atk',now-lastAlert<6&&lastAlert>0,'Sei sotto attacco! Tocca <b>Esercito</b> per selezionare i soldati, poi tocca il nemico.'],
+ ['atk',now-lastAlert<6&&lastAlert>0,'Sei sotto attacco! Tocca <b>Esercito</b> e poi <b>Difendi</b>.'],
  ['hero',!!heroDefFor(ME)&&!mu.some(u=>u.type==='hero')&&now>p.heroCd&&afford(p,UT.hero.cost),'Puoi evocare il tuo <b>eroe</b> dal Centro del villaggio: ha un potere speciale.'],
- ['army',mil.length>=8,'Hai un buon esercito: tocca <b>Esercito</b> e poi un edificio nemico per attaccare.']];
+ ['army',mil.length>=8,'Hai un buon esercito: tocca <b>Esercito</b> e poi <b>Attacca</b>, oppure un edificio nemico.']];
  for(const[k,c,m]of L)if(!tipDone[k]&&c){tipDone[k]=1;tipLast=now;showTip(m);return}}
 function finishStart(){tipDone={};tipLast=-99;$('#tip').hidden=true;$('#bSpd').hidden=NET.role!=='local';if(NET.role!=='local'){speed=1;$('#bSpd').textContent='x1'}
  resize();Z=innerWidth<700?.8:.8;matchStart=0;updVis();centerOn(players[ME].civ.cx+.5,players[ME].civ.cy+1.5);running=true;updTop();resize();renderPanel(true);
- if(!TIPS)toast('Tocca un villico e poi un albero o un cespuglio per iniziare')}
+ if(!TIPS)toast('Tocca un villico e poi Legno o Cibo per iniziare')}
 function start(ci,fo,dk,mode,ag){STAT('inizio','pc');const seed=(Math.random()*9999)|0,mapk='vc';
  setupMatch({seed,mapk,dk,ag:ag||'equilibrata',civs:[ci,...fo],ai:[false,...fo.map(()=>true)],teams:[0,...fo.map((f,n)=>mode==='coal'?1:n+1)],me:0});spawnStart();
  {const p=players[ME];applyBonus(p,profBonus(true));
@@ -1390,7 +1469,7 @@ function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t
   for(const b of blds.slice())if(!b.dead)updB(b,dt)}if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);
   for(const p of proj)p.t+=dt;proj=proj.filter(p=>p.t<.35);for(const f of fxs)f.t+=dt;if(sched.length){const due=sched.filter(q=>q.at<=now);sched=sched.filter(q=>q.at>now);for(const q of due)q.run()}for(const g of decals)g.t+=dt;decals=decals.filter(g=>g.k==='stump'||g.t<(g.k==='corpse'?12:40));fxs=fxs.filter(f=>f.t<(f.dur||(f.k==='mark'?.6:.7)));
   tVis+=dtR;if(tVis>.2){tVis=0;updVis()}
-  tAi+=dt;if(tAi>1){tAi=0;if(NET.role!=='guest')for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin();if(!FG.on&&!placing&&!moving)tipTick()}if(NET.role==='host')capTick(dt)}
+  tAi+=dt;if(tAi>1){tAi=0;if(NET.role==='host')rpKnow();if(NET.role!=='guest')for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin();if(!FG.on&&!placing&&!moving)tipTick()}if(NET.role==='host')capTick(dt)}
  if(NET.role!=='local')netTick(dtR);
  if(keys.size){const v=700*dtR/Z;if(keys.has('a')||keys.has('arrowleft'))cam.x-=v;if(keys.has('d')||keys.has('arrowright'))cam.x+=v;if(keys.has('w')||keys.has('arrowup'))cam.y-=v;if(keys.has('s')||keys.has('arrowdown'))cam.y+=v;clampCam()}
  ghTick(dtR);render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
@@ -2239,4 +2318,33 @@ resize();requestAnimationFrame(loop);
  #menu .mzf #bLoad{flex:1 1 46%;padding:0;font-size:clamp(12px,3.6vw,14px)}#menu .mzf #bLoad small{display:none}
 }
 </style>
+<style id="rapidiCss">/* RAPIDI: barra comandi compatta. Tasti piccoli ma toccabili, tutti in vista senza scorrere */
+#panel{border-width:9px 11px;border-image-width:11px 13px;min-height:0;padding:0;margin:0 3px calc(1px + env(safe-area-inset-bottom));gap:3px 6px;display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center}
+#panel.off{visibility:hidden}#panel.bl{grid-template-columns:100px minmax(0,1fr)}
+#info,#info.on{width:auto;max-width:none;min-width:0;padding:0 13px 0 1px;align-self:center;overflow:hidden}
+#info b{font-size:12px;line-height:1.1}#info small{font-size:10.5px;line-height:1.15}#info .who{white-space:nowrap}
+#info .dx{font-size:15px;right:1px;top:50%;transform:translateY(-50%);opacity:.9}
+#acts{display:contents}
+.rw{display:flex;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}.rw::-webkit-scrollbar{display:none}
+.r2{grid-column:1/-1}
+.ab{flex:1 1 0;min-width:34px;max-width:92px;height:44px;padding:0;border-width:3px 3px;border-image-width:5px 6px;font-size:10.5px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ab>span{white-space:nowrap;flex:none}.ab:has(small)>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}.ab[data-a="abil"]{flex:0 0 68px}.ab[data-a="abil"] .ic{display:none}.ab[data-a="abil"]>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:12px;text-overflow:clip}
+.ab .ic{width:24px;height:24px;margin:0;flex:none}
+.ab svg.ic{background:none;width:24px;height:24px;filter:drop-shadow(0 1px 1px #000)}
+.ab.hi svg.ic{stroke:var(--ep)}
+.ab small{font-size:10.5px;line-height:12px;white-space:nowrap;opacity:1;display:flex;gap:3px;justify-content:center;flex:none}.ab:has(small) .ic{width:21px;height:21px;margin-bottom:-1px}
+.ci{display:inline-flex;align-items:center;gap:1px}.ci i{width:11px;height:11px;background:url(assets/icons.webp) no-repeat;flex:none}
+.rw:has(small) .ab{height:52px;max-width:128px}.r2 .ab{flex:1 1 auto;padding:0 2px}
+.ab[data-a="ghok"]{min-width:112px;max-width:170px;font-size:14px}
+#toast{width:max-content;bottom:calc(var(--pb,90px) + 8px);font-size:14px;padding:6px 12px}#tip{bottom:calc(var(--pb,90px) + 48px)}
+#fgHud,#rzHud{top:calc(var(--tb,74px) + 20px)!important}
+@media (orientation:portrait){
+#top{padding:0 2px;border-width:7px 10px;gap:4px;margin-top:calc(3px + env(safe-area-inset-top))}
+#top .chip{padding:1px 5px 1px 3px;gap:3px;font-size:14px;flex:1 1 0;min-width:0;justify-content:center}
+#age{position:absolute;left:0;top:calc(100% + 9px);font-size:12px;gap:4px;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+#tbtn{width:100%;gap:4px}#tbtn .ib{flex:1 1 auto;height:30px;min-width:38px;padding:0 4px;font-size:12.5px;border-width:4px 6px}}
+@media (orientation:landscape){
+#top{padding:0 4px;border-width:6px 11px}#tbtn .ib{height:32px}
+#panel{width:fit-content;max-width:calc(100vw - 8px);display:flex;right:auto}#info,#info.on{flex:0 0 84px}#panel.bl #info{flex-basis:100px}
+.rw{flex:0 1 auto}.rw .ab:not([data-a="abil"]){flex:0 0 auto}.rw .ab{min-width:46px;padding:0 3px;height:50px}.ab[data-a^="b:"]{min-width:52px}}</style>
 </body></html>
