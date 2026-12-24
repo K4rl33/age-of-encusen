@@ -14,7 +14,4 @@ const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:uName(e.type,players[e.ow],
 function whoTag(e){if(e.ow===ME){const c=e.kind==='b'&&tcCiv(e);return c&&c!==players[ME].civ?'<small class="who">'+esc(c.name)+' · <b style="color:#a6ff8f">conquistato</b></small>':''}
  const p=players[e.ow],r=relOf(e),c=e.kind==='b'&&tcCiv(e);return '<small class="who"><i style="background:'+p.color+'"></i>'+esc(p.civ.name)+' · <b style="color:'+selC(e)+'">'+r+'</b>'+(c&&c!==p.civ?' · ex '+esc(c.name):'')+'</small>'}
 const whoTxt=e=>nameOf(e)+' · '+players[e.ow].civ.name+' ('+relOf(e)+')';
-/* tenere premuto 2 secondi con un dito (senza trascinare) toglie la selezione */
-const HOLD_MS=2000;
-function holdStart(d){clearTimeout(d.ht);d.ht=setTimeout(()=>{if(drag!==d||d.far||ptrs.size!==1||!running||!sel.length||placing||moving)return;d.held=true;sel=[];renderPanel(true);S('select');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}},HOLD_MS)}
 /* CONQUISTA fine */

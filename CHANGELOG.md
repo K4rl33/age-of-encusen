@@ -1,9 +1,14 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 57 (da pubblicare).
+Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 58 (da pubblicare; online la 57).
 
 ## 2026-12-24
+- Alpha 1.7.3 build 58 (Claude, cache 44), su richiesta di Carlo. Codice in `tools/piazza.js`, inserito da `tools/patch_piazza.py <cartella>` (dopo `patch_conquista.py`).
+  - **Piazzare trascinando**: scelto l'edificio, la sua sagoma compare sulla mappa nel posto libero più vicino al centro dello schermo. Si trascina col dito (sale sopra il dito, così la base si vede), caselle verdi libere e rosse occupate; si costruisce solo con «Costruisci qui». Un tocco altrove la porta lì; trascinando fuori dalla sagoma scorre la mappa; vicino al bordo la mappa scorre da sola. Vale anche per «Sposta». Col mouse resta come prima: segue il cursore e il clic costruisce. Le mura si tracciano come prima. I consigli a schermo restano nascosti mentre si piazza.
+  - **Cancella** (comando `demol`, `canDem`, `demBack`): su ogni proprio edificio tranne il Centro e la rocca, e nella scheda dei villici mentre lavorano a un cantiere. Due tocchi per confermare, il secondo vale dopo 0,45 s. Un cantiere rende tutto il costo, un edificio finito (o in trasloco, o una porta) metà; se è danneggiato rende meno in proporzione. La coda di addestramento viene rimborsata.
+  - **Dito fermo 1 secondo** (prima 2) toglie la selezione; se poi si trascina senza alzare il dito si disegna il riquadro di selezione. `holdStart` è passato da `tools/conquista.js` a `tools/piazza.js`.
+  - Prove Playwright con tocco simulato, 412×915 e 915×412, più mouse 1366×768: nessun errore della pagina. Non provato su telefoni veri né in multiplayer.
 - Alpha 1.7.3 build 57 (Claude, cache 43), su richiesta di Carlo. Codice in `tools/conquista.js` e `tools/recupero.js`, inserito da `tools/patch_conquista.py <cartella>`.
   - **Multiplayer, chi esce non ferma gli altri.** Prima un ospite che usciva bloccava la partita finché l'host non toccava un tasto, e se usciva l'host finiva per tutti. Ora il paese di chi esce passa subito al computer e si continua. Se esce l'host, il primo ospite ancora collegato diventa host (`netPromote`): circa 1-2 secondi se l'host esce dal gioco, circa 20 se sparisce senza salutare (telefono bloccato, rete caduta). Chi è uscito rientra con lo stesso codice e riprende il suo paese, anche se era l'host.
   - **I paesi si conquistano**: il Centro a zero vita non si distrugge, passa a chi lo ha sconfitto con il 40% della vita. Si può riprendere. Quando il paese non ha più né Centro né abitanti è sconfitto e anche i suoi altri edifici passano al conquistatore. Vale in singolo e in multiplayer; non nelle missioni della Forgia e nella Resistenza. Con più Centri resta una sola epoca alla volta e un solo eroe.
