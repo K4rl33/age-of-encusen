@@ -303,13 +303,14 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <li><b>Avanza di epoca.</b> Quando hai le risorse, tocca il Centro e il pulsante della nuova epoca: edifici e truppe migliorano e gli edifici vedono più lontano, dall'Età del Bronzo alla Grande Guerra.</li>
  <li><b>Prepara l'esercito.</b> Costruisci una Caserma e addestra guerrieri e arcieri. Le torri difendono il villaggio.</li>
  <li><b>Scambia.</b> Dall'Età del Ferro, se hai un alleato o hai conquistato un Centro, costruisci un Mercato e compra un carretto. Con un alleato scambi 100 per 100 o fai un regalo; con un Centro conquistato (100 contro 80) cambi una risorsa in un'altra, oppure lasci che il carretto le tenga bilanciate da solo. Una volta o in automatico. I nemici possono assalirlo e prendere metà del carico: scortalo.</li>
+ <li><b>Costruisci ponti.</b> Con un villico selezionato tocca «Ponte» e trascinalo lungo il fiume: si aggancia da solo alle due rive. Ci passano tutti, anche i nemici.</li>
  <li><b>Attacca.</b> Tocca «Esercito» per selezionare tutti i soldati, poi tocca un nemico o un suo edificio. Il Centro di un paese non si distrugge: quando lo sconfiggi diventa tuo. Vinci quando i paesi nemici non hanno più né Centro né abitanti.</li>
  </ol>
  <h2>Comandi</h2>
  <p class="help"><b>Eroi:</b> se hai una carta del tuo paese (leggendaria o generata), il Centro del villaggio può evocare l'eroe in uso (uno alla volta). Selezionalo e tocca il suo potere. In Difficile ed Esperto anche il computer evoca i suoi eroi.</p>
  <p class="help"><b>Resistenza:</b> nella scheda Gioca scegli Resistenza: le orde arrivano dall'Aprica e dal Tonale, sempre più forti, e conta fino a che ondata resisti.</p>
  <p class="help"><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.</p>
- <p class="help"><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; nei guadi si va piano e si subiscono più danni; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.</p>
+ <p class="help"><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; i guadi sono pochi e cambiano a ogni partita, ci si va piano e si subiscono più danni; con i ponti ti apri una strada tua; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.</p>
  <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
  <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Attacca» va dal nemico più vicino e continua da sola, «Difendi» torna a proteggere il paese, «Raduna» chiama lì tutti i soldati.</p>
  <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = occupato) e premi «Costruisci qui». Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo.</p>
@@ -485,6 +486,7 @@ const BT={
  farm:{name:'Fattoria',size:2,hp:150,cost:{wood:60},time:10,walk:true,sight:2,H:4},
  barracks:{name:'Caserma',size:3,hp:900,cost:{wood:150},time:30,sight:4,H:32},
  market:{name:'Mercato',size:2,hp:600,cost:{wood:150},time:25,sight:4,H:60,age:2},
+ bridge:{name:'Ponte',size:1,hp:500,cost:{wood:100,stone:40},time:24,walk:true,sight:2,H:12},
  wall:{name:'Mura',size:1,hp:300,cost:{wood:6},time:5,sight:2,H:40},
  tower:{name:'Torre',size:1,hp:600,cost:{wood:30,stone:120},time:35,sight:7,shoot:{range:6,atk:6,cd:2},H:170},
 };
@@ -525,7 +527,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=64;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=65;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -633,6 +635,7 @@ F.wood=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&WOOD(x,y)&&!cut[(y|0)*W+(x|0)];
 /* terreno, boschi e risorse di una partita: tutto dipende solo dal seme */
 F.gen=()=>{cut=new Uint8Array(N);for(let k=0;k<N;k++){const c=COD[k];T[k]=[GR,FO,WA,RO,SN,FD,GR,GR,GR,GR][c];EL[k]=[.5,.7,.3,2,3,.3,.5,.5,1.3,1.3][c]}
  for(const c of CIVS){const p=M0.paesi[c.name];c.cx=p[0];c.cy=p[1]}
+ if(GV)gFords();ghiaia();
  for(const[k,l]of CE)if(T[k]===FO&&l.some(o=>o.tree)){const r={kind:'r',rt:'tree',rk:'wood',x:k%MW,y:(k/MW)|0,amt:90,max:90,sp:'v-abete-1',vg:1};res.push(r);resAt[k]=r}else if(T[k]!==RO&&T[k]!==SN&&T[k]!==WA)for(const o of l)if(o.tree&&!resAt[k]){const r={kind:'r',rt:'tree',rk:'wood',x:k%MW,y:(k/MW)|0,amt:60,max:60,sp:'v-abete-1',vg:1};res.push(r);resAt[k]=r}
  const ok=(k,z)=>T[k]===GR&&!resAt[k]&&COD[k]!==7&&(z==null||COD[k]===z),far=(i,j,m)=>CIVS.every(c=>Math.hypot(i-c.cx,j-c.cy)>=m);
  /* stesse risorse per tutti: i gruppi stanno alla stessa distanza dal Centro, solo dove si arriva */
@@ -643,6 +646,10 @@ F.gen=()=>{cut=new Uint8Array(N);for(let k=0;k<N;k++){const c=COD[k];T[k]=[GR,FO
  /* pianure di montagna: giacimenti ricchi, vale la pena salire */
  for(let n=0,t=0;n<16&&t<40000;t++){const i=(hash(t,601)*MW)|0,j=(hash(t,602)*MH)|0;if(!ok(j*MW+i,8))continue;let vic=false;for(let b=j-5;b<=j+5&&!vic;b++)for(let a=i-5;a<=i+5;a++)if(inb(a,b)&&resAt[b*MW+a]&&resAt[b*MW+a].amt>=600){vic=true;break}if(vic)continue;blob(n%2?'gold':'stone',i,j,2,700,null,8);n++}
  R0=new Map(res.map(r=>[r.y*MW+r.x,r.amt]))};
+/* la ghiaia dei guadi sta nel verde della texture C (2 punti per casella): con i guadi di partita (GV) si ridisegna a ogni inizio */
+function ghiaia(){if(GV){const w=I.c.width,h=I.c.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(I.c,0,0);const d=g.getImageData(0,0,w,h),a=d.data;
+  for(let y=0,k=1;y<h;y++)for(let x=0;x<w;x++,k+=4){let m=9;for(const f of GVF)m=Math.min(m,Math.hypot((x+.5)*W/w-f[0],(y+.5)*H/h-f[1]));a[k]=Math.round(255*Math.max(0,Math.min(1,(2.4-m)/.9)))}g.putImageData(d,0,0);I.cg=c}else I.cg=null;
+ if(G&&!G.lost){const gl=G.gl;gl.activeTexture(gl.TEXTURE2);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I.cg||I.c)}}
 /* salvataggio: si scrivono solo le risorse toccate */
 F.saveR=()=>{const g=[],c=[];for(const[k,a]of R0){const r=resAt[k];if(!r)g.push(k);else if(r.amt!==a)c.push([k,Math.round(r.amt*100)/100])}return{g,c}};
 F.loadR=s=>{for(const k of s.g){const r=resAt[k];if(!r)continue;if(r.vg)cut[k]=1;resAt[k]=null}for(const[k,a]of s.c)if(resAt[k])resAt[k].amt=a;res=res.filter(r=>resAt[r.y*MW+r.x]===r)};
@@ -698,7 +705,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
   if(src instanceof Uint8Array)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
   if(mip)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w)};
  const ns=new Uint8Array(262144);let sd=1918;for(let i=0;i<ns.length;i++){sd=(sd*1664525+1013904223)>>>0;ns[i]=sd>>>24}
- tex(0,I.a);tex(1,I.b);tex(2,I.c);tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
+ tex(0,I.a);tex(1,I.b);tex(2,I.cg||I.c);tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
  const PG=prog(VS,FS),PO=prog(VO,FO2),U=(p,n)=>gl.getUniformLocation(p,n);
  gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);
  const nv=(W+1)*(H+1),vb=new Float32Array(nv*3);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++){vb[k++]=i;vb[k++]=j;vb[k++]=LV[j*(W+1)+i]}
@@ -737,7 +744,7 @@ F.nebbia=(vx0,vy0,vx1,vy1)=>{const lim=(x,y)=>{const a=(x-OX)/48,b=(y-OY)/24;ret
 /* ---------- minimappa (in piano) ---------- */
 const MC=[[127,156,60],[62,84,40],[63,127,154],[128,123,114],[232,236,239],[96,140,130],0,[127,156,60],[150,160,74],[163,156,82]];let mb=null,mf=null,md=null;
 const px=(f)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),d=g.createImageData(W,H);f(d.data);g.putImageData(d,0,0);return c};
-F.miniB=()=>{mb=px(a=>{for(let k=0;k<W*H;k++){const c=MC[COD[k]],s=1+Math.max(-.25,Math.min(.25,(LV[(k/W|0)*(W+1)+k%W]-LV[((k/W|0)+1)*(W+1)+k%W+1])*.3));for(let n=0;n<3;n++)a[k*4+n]=Math.min(255,c[n]*s);a[k*4+3]=255}});mf=document.createElement('canvas');mf.width=W;mf.height=H;md=mf.getContext('2d').createImageData(W,H)};
+F.miniB=()=>{mb=px(a=>{for(let k=0;k<W*H;k++){const c=MC[COD[k]===5&&T[k]===WA?2:COD[k]===2&&T[k]===FD?5:COD[k]],s=1+Math.max(-.25,Math.min(.25,(LV[(k/W|0)*(W+1)+k%W]-LV[((k/W|0)+1)*(W+1)+k%W+1])*.3));for(let n=0;n<3;n++)a[k*4+n]=Math.min(255,c[n]*s);a[k*4+3]=255}});mf=document.createElement('canvas');mf.width=W;mf.height=H;md=mf.getContext('2d').createImageData(W,H)};
 F.mini=(g,w,h)=>{if(!mb)F.miniB();const sx=w/WW,sy=h/WH;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d1c18';g.fillRect(0,0,w,h);const a=md.data;for(let k=0;k<W*H;k++){a[k*4]=5;a[k*4+1]=10;a[k*4+2]=8;a[k*4+3]=vis[k]===2?0:vis[k]?105:245}mf.getContext('2d').putImageData(md,0,0);
  g.setTransform(sx*48,sy*24,-sx*48,sy*24,OX*sx,OY*sy);g.imageSmoothingEnabled=true;g.drawImage(mb,0,0);g.drawImage(mf,0,0);g.setTransform(sx,0,0,sy,0,0);FLATI=true;
  for(const b of blds){if(b.ow!==ME&&!visTo(b,ME))continue;const p=iso(b.x+b.w/2,b.y+b.h/2);g.fillStyle=players[b.ow].color;g.fillRect(p[0]-110,p[1]-110,220,220)}
@@ -767,7 +774,7 @@ function vFords(){FDO.fill(0);FDK.fill(0);const seen=new Uint8Array(N),wet=(i,j)
   for(const k of best.l){T[k]=FD;FDO[k]=best.ax;FDK[k]=n%2?0:1}n++}}
 function genMap(){
  T=new Uint8Array(N);EL=new Float32Array(N);resAt=new Array(N).fill(null);bAt=new Array(N).fill(null);res=[];
- LIFT.fill(0);if(MAPK==='vg'){VG.gen();return}if(MAPK==='vc'){for(let k=0;k<N;k++){const c=VMAP.charCodeAt(k)-48;T[k]=[GR,FO,FO,GR,RO,SN,WA,FD,FD,GR][c];EL[k]=[.5,.7,1.4,1.3,2,3,.3,.3,.3,1.3][c]}CIVS.forEach((c,n)=>{c.cx=VCIV[n][0];c.cy=VCIV[n][1]});vFords();vRelief()}else{
+ LIFT.fill(0);if(MAPK==='vg'){VG.gen();return}if(MAPK==='vc'){for(let k=0;k<N;k++){const c=VMAP.charCodeAt(k)-48;T[k]=[GR,FO,FO,GR,RO,SN,WA,FD,FD,GR][c];EL[k]=[.5,.7,1.4,1.3,2,3,.3,.3,.3,1.3][c]}CIVS.forEach((c,n)=>{c.cx=VCIV[n][0];c.cy=VCIV[n][1]});if(!GV)vFords();vRelief()}else{
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i,hw=8+2*Math.sin(i/9);const e=Math.abs(j-yc(i))/hw+(fbm(i,j)-.5)*.9;EL[k]=e;const f2=fbm(i+200,j+100);
   T[k]=e<1?(f2>.66?FO:GR):e<1.75?(f2>.42?FO:GR):e<2.5?RO:SN}
  for(const c of CIVS){const cx=c.ix,cy=Math.round(ry(c.ix)+c.off);c.cx=cx;c.cy=cy;
@@ -785,6 +792,7 @@ function genMap(){
   const h=hash(i+51,j+77);if(rock&&h<.03)addRes('gold',i,j,350);else if(rock&&h<.065)addRes('stone',i,j,350);else if(EL[k]<.8&&h<.003)cluster('berry',i,j,0,0,4,160)}
  if(MAPK==='vc')for(let n=0,t=0;n<18&&t<5000;t++){const i=(hash(t,501)*MW)|0,j=(hash(t,502)*MH)|0,k=j*MW+i;if(VMAP[k]!=='0'||resAt[k])continue;let d=99;for(const c of CIVS)d=Math.min(d,Math.hypot(i-c.cx,j-c.cy));if(d<10)continue;cluster(n%3===0?'berry':n%3===1?'gold':'stone',i,j,0,0,n%3?3:5,n%3?400:160);n++}if(MAPK==='vc')for(let n=0,t=0;n<8&&t<6000;t++){const i=2+((hash(t,601)*(MW-4))|0),j=2+((hash(t,602)*(MH-4))|0),k=j*MW+i;if(VMAP[k]!=='3'||resAt[k])continue;let tr=false;for(let b=j-2;b<=j+2&&!tr;b++)for(let a=i-2;a<=i+2;a++)if(VMAP[b*MW+a]==='9'){tr=true;break}if(!tr)continue;addRes(n%2?'gold':'stone',i,j,600);if(VMAP[k+1]==='3')addRes(n%2?'gold':'stone',i+1,j,600);n++}
  for(const c of CIVS)for(let j=c.cy-2;j<=c.cy+2;j++)for(let i=c.cx-2;i<=c.cx+2;i++){const k=j*MW+i;const r=resAt[k];if(r){res.splice(res.indexOf(r),1);resAt[k]=null}if(T[k]!==GR)T[k]=GR}
+ if(GV&&MAPK==='vc')gFords();
 }
 
 function quad(c,pts,fill){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let n=1;n<pts.length;n++)c.lineTo(pts[n][0],pts[n][1]);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=fill;c.lineWidth=.8;c.stroke()}
@@ -833,7 +841,7 @@ function bSpr(e,name,ow){const k=e+'b'+name+ow;if(TINT[k])return TINT[k];const i
 let decals=[];
 /* ---------- entità ---------- */
 function mkPlayer(id,civ,ai){const p={id,civ,ai,res:{food:200,wood:200,gold:100,stone:150},age:1,ci:CIVS.indexOf(civ),heroCd:0,color:PC[id][0],dark:PC[id][1],team:id,alive:true,fx:civ.fx,next:540,wave:0,gm:1,dv:DIFF.normale};if(civ.start)for(const k in civ.start)p.res[k]+=civ.start[k];return p}
-let PO=-1;function pas(i,j){if(!inb(i,j))return false;const k=j*MW+i,t=T[k];if(t===WA||t===RO||t===SN||(resAt[k]&&!resAt[k].vg))return false;const b=bAt[k];return !b||!!BT[b.type].walk||(b.gate>0&&PO>=0&&b.built>=1&&!foe(b.ow,PO))}
+let PO=-1;function pas(i,j){if(!inb(i,j))return false;const k=j*MW+i,t=T[k];if(t===WA&&brOn(k))return true;if(t===WA||t===RO||t===SN||(resAt[k]&&!resAt[k].vg))return false;const b=bAt[k];return !b||!!BT[b.type].walk||(b.gate>0&&PO>=0&&b.built>=1&&!foe(b.ow,PO))}
 function freeNear(i,j){const q=[[i,j]],seen=new Set();while(q.length&&seen.size<900){const[a,b]=q.shift();const k=b*MW+a;if(!inb(a,b)||seen.has(k))continue;seen.add(k);if(pas(a,b))return[a,b];q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}return[i,j]}
 function addB(type,ow,x,y,built){const d=BT[type],s=d.size,p=players[ow];const mh=Math.round(d.hp*(type==='tower'&&p.fx.tower?1.5:1));
  const b={id:nextId++,kind:'b',type,ow,x,y,w:s,h:s,maxhp:mh,hp:built?mh:1,built:built?1:0,queue:[],cd:0,rally:null,worker:null,dead:false};blds.push(b);
@@ -857,11 +865,11 @@ const accessible=r=>{for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if((di||d
 function nearestRes(x,y,rk,maxd){let best=null,bd=maxd*maxd;for(const r of res){if(r.rk!==rk)continue;const d=(r.x+.5-x)**2+(r.y+.5-y)**2;if(d<bd&&accessible(r)){bd=d;best=r}}return best}
 function nearestDrop(u){let best=null,bd=1e9;for(const b of blds){if(b.ow!==u.ow||b.built<1||!BT[b.type].drop)continue;const d=distRect(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 function findEnemy(x,y,ow,range,bldToo){let best=null,bd=range;for(const u of units){if(!foe(u.ow,ow))continue;const d=Math.hypot(u.x-x,u.y-y);if(d<bd&&visTo(u,ow)){bd=d;best=u}}
- if(!best&&bldToo){bd=range*.7;for(const b of blds){if(!foe(b.ow,ow))continue;const d=distRect(x,y,b.x,b.y,b.w,b.h);if(d<bd&&visTo(b,ow)){bd=d;best=b}}}return best}
+ if(!best&&bldToo){bd=range*.7;for(const b of blds){if(b.type==='bridge'||!foe(b.ow,ow))continue;const d=distRect(x,y,b.x,b.y,b.w,b.h);if(d<bd&&visTo(b,ow)){bd=d;best=b}}}return best}
 
 /* ---------- percorsi A* ---------- */
 let G=new Float32Array(N),GS=new Int32Array(N),CL=new Int32Array(N),CF=new Int32Array(N),stamp=0;
-function astar(fx,fy,goal,hx,hy,maxIt=MAPK==='vg'?16000:7000){const vg=MAPK==='vg';const sx=Math.max(0,Math.min(MW-1,fx|0)),sy=Math.max(0,Math.min(MH-1,fy|0));if(goal(sx,sy))return[];stamp++;const s=sy*MW+sx;
+function astar(fx,fy,goal,hx,hy,maxIt=MAPK==='vg'?25000:7000){const vg=MAPK==='vg';const sx=Math.max(0,Math.min(MW-1,fx|0)),sy=Math.max(0,Math.min(MH-1,fy|0));if(goal(sx,sy))return[];stamp++;const s=sy*MW+sx;
  const H=(i,j)=>{const dx=Math.abs(i+.5-hx),dy=Math.abs(j+.5-hy);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
  const hf=[],hk=[];
  const push=(f,k)=>{hf.push(f);hk.push(k);let n=hf.length-1;while(n>0){const p=(n-1)>>1;if(hf[p]<=hf[n])break;[hf[p],hf[n]]=[hf[n],hf[p]];[hk[p],hk[n]]=[hk[n],hk[p]];n=p}};
@@ -945,8 +953,8 @@ function dmg(e,a,src){if(e.dead)return;if(vcR()){if(e.kind==='u'&&T[(e.y|0)*MW+(
  if(e.ow===ME&&now-lastAlert>20){lastAlert=now;toast('Sei sotto attacco!');S('alarm')}else if(players[e.ow].remote&&now-(players[e.ow].la||-99)>20){players[e.ow].la=now;say(e.ow,'Sei sotto attacco!')}
  if(e.hp<=0){if(src&&src.ow===ME&&foe(e.ow,ME)){if(e.kind==='u')M.kills=(M.kills||0)+1;else M.bk=(M.bk||0)+1}if(canConq(e,src))conquer(e,src.ow);else{cartLoot(e,src);kill(e)}return}
  if(e.kind==='u'&&src&&src.kind==='u'&&(e.st==='idle'||(UT[e.type].mil&&e.st!=='attack')))setAttack(e,src)}
-function kill(e){{const v=e.kind==='u'?onScr(e.x,e.y):onScr(e.x+e.w/2,e.y+e.h/2);if(v)S(e.kind==='u'?'death':'crumble',v)}if(e.type==='hero'&&e.kind==='u'){players[e.ow].heroCd=now+90;if(isHum(e.ow))say(e.ow,'Il tuo eroe è caduto: potrai evocarlo di nuovo tra 90 s');else if(players[ME].alive)toast(e.hd.n+' è caduto')}if(e.kind==='u'&&e.type==='cart')fxs.push({k:'dust',x:e.x,y:e.y,t:0,dur:1,r:.8});else if(e.kind==='u')decals.push({k:'corpse',set:uSet(e),ep:drawEp(players[e.ow].age),ow:e.ow,north:e.north,flip:e.flip,x:e.x,y:e.y,t:0});else if(e.type==='wall')decals.push({k:'ruin',mw:(e.gate===2?'portacitta-rovina-':'rovina-')+(wallDir(e)==='i'?'b':'a'),x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});else decals.push({k:'ruin',mk:e.type==='market'?1:0,ep:drawEp(players[e.ow].age),name:(BN[e.type]||BN.barracks)+'--distrutto',x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});e.dead=true;sel=sel.filter(s=>s!==e);fxs.push({x:e.kind==='u'?e.x:e.x+e.w/2,y:e.kind==='u'?e.y:e.y+e.h/2,t:0,k:'puff',big:e.kind==='b'});
- if(e.kind==='u'){units.splice(units.indexOf(e),1)}else{blds.splice(blds.indexOf(e),1);for(let j=e.y;j<e.y+e.h;j++)for(let i=e.x;i<e.x+e.w;i++)bAt[j*MW+i]=null}}
+function kill(e){{const v=e.kind==='u'?onScr(e.x,e.y):onScr(e.x+e.w/2,e.y+e.h/2);if(v)S(e.kind==='u'?'death':'crumble',v)}if(e.type==='hero'&&e.kind==='u'){players[e.ow].heroCd=now+90;if(isHum(e.ow))say(e.ow,'Il tuo eroe è caduto: potrai evocarlo di nuovo tra 90 s');else if(players[ME].alive)toast(e.hd.n+' è caduto')}if(e.kind==='u'&&e.type==='cart')fxs.push({k:'dust',x:e.x,y:e.y,t:0,dur:1,r:.8});else if(e.kind==='u')decals.push({k:'corpse',set:uSet(e),ep:drawEp(players[e.ow].age),ow:e.ow,north:e.north,flip:e.flip,x:e.x,y:e.y,t:0});else if(e.type==='wall')decals.push({k:'ruin',mw:(e.gate===2?'portacitta-rovina-':'rovina-')+(wallDir(e)==='i'?'b':'a'),x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});else if(e.type!=='bridge')decals.push({k:'ruin',mk:e.type==='market'?1:0,ep:drawEp(players[e.ow].age),name:(BN[e.type]||BN.barracks)+'--distrutto',x:e.x+e.w/2,y:e.y+e.h/2,t:0,ow:e.ow});e.dead=true;sel=sel.filter(s=>s!==e);fxs.push({x:e.kind==='u'?e.x:e.x+e.w/2,y:e.kind==='u'?e.y:e.y+e.h/2,t:0,k:'puff',big:e.kind==='b'});
+ if(e.kind==='u'){units.splice(units.indexOf(e),1)}else{blds.splice(blds.indexOf(e),1);for(let j=e.y;j<e.y+e.h;j++)for(let i=e.x;i<e.x+e.w;i++)bAt[j*MW+i]=null;if(e.type==='bridge')brFall(e)}}
 function killRes(r){if(r.rt!=='berry'&&decals.length<600)decals.push({k:'stump',name:r.rt==='tree'?'ceppo--piena':'miniera-esaurita--piena',x:r.x+.5,y:r.y+.5,t:0});r.dead=true;if(r.vg)VG.gone(r);resAt[r.y*MW+r.x]=null;resGone.push(r.y*MW+r.x);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
 function hit(u,e){{const v=onScr(u.x,u.y);if(v)S((u.rng||UT[u.type].range)>2?(players[u.ow].age>=5?'shot':'bow'):'clang',v*(u.ow===ME||e.ow===ME?1:.6))}if((u.rng||UT[u.type].range)>2)proj.push({x0:u.x,y0:u.y,x1:e.kind==='u'?e.x:e.x+e.w/2,y1:e.kind==='u'?e.y:e.y+e.h/2,t:0});dmg(e,atkOf(u),u)}
 function afterBuild(u,b){if(u.st==='repair'&&u.rj&&backToWork(u))return;if(b.type==='wall'){const n=nextWall(u);if(n){setBuild(u,n);return}}if(b.type==='farm'&&(!b.worker||b.worker.dead||b.worker.tgt!==b)){setFarm(u,b);return}
@@ -966,7 +974,7 @@ function useAbility(u){if(now<(u.acd||0))return false;const h=u.hd.pw,o=u.ow,x=u
  else{for(const e of enemiesNear(x,y,o,6))e.slow=now+4;fxs.push({k:'snow',x,y,t:0,dur:3,r:6});for(let n=0;n<5;n++)sched.push({at:now+.2+n*.45,run:()=>{if(u.dead)return;const es=enemiesNear(u.x,u.y,o,6);if(!es.length)return;const e=es[(Math.random()*es.length)|0];fxs.push({k:'bolt',x:e.x,y:e.y,t:0,dur:.35});dmg(e,40*K,u)}})}
  {const v=onScr(x,y);if(v)S('magic',v)}
  if(o===ME){toast(u.hd.pwn+'!');M.abil=(M.abil||0)+1}else say(o,u.hd.pwn+'!');return true}
-function onBuilt(b){if(b.type==='wall'&&blds.some(x=>x.type==='wall'&&x.ow===b.ow&&x.built<1&&!x.dead)){b.mvg=0;return}if(b.ow===ME)S('built');say(b.ow,BT[b.type].name+(b.mvg?(b.type==='market'?' spostato':' spostata'):b.type==='market'?' completato':' completata'));b.mvg=0}
+function onBuilt(b){if(b.type==='wall'&&blds.some(x=>x.type==='wall'&&x.ow===b.ow&&x.built<1&&!x.dead)){b.mvg=0;return}if(b.ow===ME)S('built');say(b.ow,BT[b.type].name+(b.mvg?(b.type==='market'?' spostato':' spostata'):b.type==='market'||b.type==='bridge'?' completato':' completata'));b.mvg=0}
 
 function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=false;u.work=false;
  if(u.type==='hero'){if(u.capBy==null)u.hp=Math.min(u.maxhp,u.hp+(hasTr(u,'regen')?4.5:1.5)*dt);if(p.ai&&now>=(u.acd||0)&&heroWants(u))useAbility(u)}
@@ -998,7 +1006,7 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  case 'repair':{const b=u.tgt;if(!b||b.dead||b.built<1||b.ow!==u.ow){u.st='idle';u.tgt=null;break}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;afterBuild(u,b);break}
   if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){u.path=[];setDir(u,b.x+b.w/2-u.x,b.y+b.h/2-u.y);const bt=BT[b.type].time/(p.fx.build||1),dh=Math.min(b.maxhp-b.hp,b.maxhp*dt/bt),c=repBase(b),fr=dh/b.maxhp*.5,pc={};for(const k in c)pc[k]=c[k]*fr;
    if(!afford(p,pc)){if(isHum(u.ow)&&now-(p.rw||-99)>6){p.rw=now;say(u.ow,'Risorse insufficienti per riparare')}if(!backToWork(u)){u.st='idle';u.tgt=null}break}
-   pay(p,pc);b.hp+=dh;u.work=true;if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;if(isHum(u.ow))say(u.ow,BT[b.type].name+' riparata');afterBuild(u,b)}}
+   pay(p,pc);b.hp+=dh;u.work=true;if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;if(isHum(u.ow))say(u.ow,BT[b.type].name+(b.type==='market'||b.type==='bridge'?' riparato':' riparata'));afterBuild(u,b)}}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
  case 'attack':{const e=u.tgt;if(!e||e.dead||!foe(e.ow,u.ow)||!visTo(e,u.ow)){u.tgt=null;u.st='idle';u.sc=0;break}
   const rng=(u.rng||d.range)+(vcR()&&(u.rng||d.range)>2&&vH(u.x,u.y)-vH(e.x,e.y)>=40?1:0),dd=dEnt(u,e);
@@ -1122,11 +1130,11 @@ function aiTick(p){const o=p.id,my=units.filter(u=>u.ow===o),vill=my.filter(u=>u
  if(p.dv.tower&&now>p.dv.tower&&has('tower').length<2&&vill.length>=12&&afford(p,BT.tower.cost))aiBuild(p,'tower',cx,cy,null,5);
  for(const b of has('barracks'))if(b.built>=1&&b.queue.length<p.dv.bq&&pop<cap&&army.length<p.dv.cap&&(!saving||army.length<p.dv.army)){const t=p.age>1&&Math.random()<.4?'archer':'warrior';if(afford(p,UT[t].cost)){pay(p,UT[t].cost);b.queue.push({type:t,t:0})}}
  if(p.dv.hero&&now>p.dv.hero&&now>p.heroCd&&!my.some(u=>u.type==='hero')&&!tc.queue.some(q=>q.type==='hero')&&afford(p,UT.hero.cost)){pay(p,UT.hero.cost);tc.queue.push({type:'hero',t:0})}
- aiMarket(p,mb,vill.length,cx,cy);
+ aiMarket(p,mb,vill.length,cx,cy);aiBridge(p,mb,vill,cx,cy);
  const threat=units.find(u=>foe(u.ow,o)&&Math.hypot(u.x-cx,u.y-cy)<14);
  if(!threat&&vill.length>=4){const db=mb.find(b=>needRep(b)&&b.hp<b.maxhp*.75&&!vill.some(v=>v.st==='repair'&&v.tgt===b));if(db&&afford(p,repLeft(db))){const v=vill.filter(v=>v.st!=='build'&&v.st!=='repair').sort((a,c)=>dEnt(a,db)-dEnt(c,db))[0];if(v)setRepair(v,db)}}
  if(threat){for(const a of army)if(a.st!=='attack')setAttack(a,threat)}
- else if(now>p.next&&army.length>=p.dv.army+p.wave*p.dv.inc){p.wave++;p.next=now+p.dv.every;let tgt=null,bd=1e9;for(const b of blds){if(!foe(b.ow,o)||!players[b.ow].alive)continue;const d=Math.hypot(b.x-cx,b.y-cy);if(d<bd){bd=d;tgt=b}}if(tgt){let w=-1;if(MAPK==='vc'&&bd>22&&Math.random()<.4){const mx=(cx+tgt.x)/2,my=(cy+tgt.y)/2;let wd=1e9;for(const k of VTR){const dd=Math.hypot(k%MW-mx,((k/MW)|0)-my);if(dd<wd){wd=dd;w=k}}if(wd>16)w=-1}if(w<0)for(const a of army)setAttack(a,tgt);else{const wx=w%MW,wy=(w/MW)|0,f=formation(wx+.5,wy+.5,army.length);army.forEach((a,n)=>moveU(a,f[n][0],f[n][1]));const t=tgt;sched.push({at:now+Math.hypot(wx-cx,wy-cy)*1.1+8,wv:{a:army,t},run:()=>{for(const a of army)if(!a.dead&&a.st!=='attack'&&!t.dead&&foe(t.ow,a.ow))setAttack(a,t)}})}}}}
+ else if(now>p.next&&army.length>=p.dv.army+p.wave*p.dv.inc){p.wave++;p.next=now+p.dv.every;let tgt=null,bd=1e9;for(const b of blds){if(b.type==='bridge'||!foe(b.ow,o)||!players[b.ow].alive)continue;const d=Math.hypot(b.x-cx,b.y-cy);if(d<bd){bd=d;tgt=b}}if(tgt){let w=-1;if(MAPK==='vc'&&bd>22&&Math.random()<.4){const mx=(cx+tgt.x)/2,my=(cy+tgt.y)/2;let wd=1e9;for(const k of VTR){const dd=Math.hypot(k%MW-mx,((k/MW)|0)-my);if(dd<wd){wd=dd;w=k}}if(wd>16)w=-1}if(w<0)for(const a of army)setAttack(a,tgt);else{const wx=w%MW,wy=(w/MW)|0,f=formation(wx+.5,wy+.5,army.length);army.forEach((a,n)=>moveU(a,f[n][0],f[n][1]));const t=tgt;sched.push({at:now+Math.hypot(wx-cx,wy-cy)*1.1+8,wv:{a:army,t},run:()=>{for(const a of army)if(!a.dead&&a.st!=='attack'&&!t.dead&&foe(t.ow,a.ow))setAttack(a,t)}})}}}}
 
 /* ---------- disegno ---------- */
 function P(x,y,z=0){const a=iso(x,y);return[a[0],a[1]-z]}
@@ -1190,12 +1198,13 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;const VGM=MAPK==='vg';ctx
    if(rb<lf){ctx.fillStyle=sn?'#8b9db1':'#514d46';ctx.beginPath();ctx.moveTo(x,y+24-lf);ctx.lineTo(x+48.5,y-lf);ctx.lineTo(x+48.5,y+1-rb);ctx.lineTo(x,y+25-rb);ctx.fill();ctx.fillStyle=sn?'rgba(50,70,100,.3)':'rgba(15,12,10,.32)';for(let h=rb+4+(k%4)*2;h<lf-2;h+=7)ctx.fillRect(x+2+((k*5+h*3)%22),y+22-h-((k*5+h*3)%22)/2,14+(k+h)%14,1.5)}}
   if(r)ctx.drawImage(r[2]?IMG.vterr:ti,r[0],r[1],192,96,x-48.5,y-24.5-lf,97,49);
   if(VCM){const sh=VSH[k];if(sh>.03||sh<-.03){ctx.fillStyle=sh>0?'rgba(255,246,205,'+sh+')':'rgba(8,18,30,'+(-sh)+')';ctx.beginPath();ctx.moveTo(x-48.5,y-lf);ctx.lineTo(x,y-24.5-lf);ctx.lineTo(x+48.5,y-lf);ctx.lineTo(x,y+24.5-lf);ctx.fill()}}}
+ brDraw(vx0,vy0,vx1,vy1);
  for(const g of decals){const[x,y]=iso(g.x,g.y);if(x<vx0||x>vx1||y<vy0||y>vy1||!vis[(g.y|0)*MW+(g.x|0)])continue;drawDecal(g,x,y-(MAPK==='vc'?LIFT[(g.y|0)*MW+(g.x|0)]:0))}
  if(VCM&&IMG.vmont&&IMG.vmont.ok)for(const t of VMT.t){const tx=t[1]/2,ty=t[2]/2,[x,y]=iso(tx,ty),d=VMT.s[t[0]];if(x<vx0-260||x>vx1+260||y<vy0-140||y-d[5]>vy1||!vis[Math.min(MH-1,ty|0)*MW+Math.min(MW-1,tx|0)])continue;if(t[3])ctx.drawImage(IMG.vmont,d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3]);else L.push([tx+ty,{kind:'m',d},x,y,VMT.f[t[0]].map((v,n)=>n%2?ty+v:tx+v)])}
  if(VGM)VG.scene(L,vx0,vy0,vx1,vy1);
  for(const r of res){if(r.vg)continue;const[x,y]=iso(r.x+.5,r.y+.5);if(x<vx0||x>vx1||y<vy0||y>vy1||!vis[r.y*MW+r.x])continue;L.push([r.x+r.y+1,r,x,y,[r.x,r.y,r.x+1,r.y+1]])}
- for(const b of blds){const[x,y]=iso(b.x+b.w/2,b.y+b.h/2);if(x<vx0-60||x>vx1+60||y<vy0||y>vy1+60)continue;if(b.ow!==ME&&!visTo(b,ME))continue;L.push([b.x+b.y+(b.w+b.h)/2,b,x,y,[b.x,b.y,b.x+b.w,b.y+b.h]])}
- for(const u of units){const[x,y]=iso(u.x,u.y);if(x<vx0||x>vx1||y<vy0||y>vy1)continue;if(u.ow!==ME&&!visTo(u,ME))continue;L.push([u.x+u.y,u,x,y])}
+ for(const b of blds){if(b.type==='bridge')continue;const[x,y]=iso(b.x+b.w/2,b.y+b.h/2);if(x<vx0-60||x>vx1+60||y<vy0||y>vy1+60)continue;if(b.ow!==ME&&!visTo(b,ME))continue;L.push([b.x+b.y+(b.w+b.h)/2,b,x,y,[b.x,b.y,b.x+b.w,b.y+b.h]])}
+ for(const u of units){const[x,y]=brXY(u);if(x<vx0||x>vx1||y<vy0||y>vy1)continue;if(u.ow!==ME&&!visTo(u,ME))continue;L.push([u.x+u.y,u,x,y])}
  if(FG.on)FG.props(L,vx0,vx1,vy0,vy1);L.sort(depthCmp);drawShadows(L);
  const fl=FL&&performance.now()-FL.t0<2000?FL:null;if(FL&&!fl)FL=null;
  const MR=[];let li=0;for(const[,e,x,y]of L){li++;if(e.kind==='m'){const d=e.d;MR.push([li,x-d[4],y-d[5],x-d[4]+d[2],y-d[5]+d[3]])}}li=0;
@@ -1258,12 +1267,12 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.ow!=null?'o'+e.ow:'')+(e&&e.kind==='f'?FG.sig(e):'')+cartSig(e);
  let btns=[];
  if(placing||moving)btns.push(...ghBtns(p));
- else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}if(s.some(x=>x.type==='villager'))mkBuildBtn(btns,p);cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
+ else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}if(s.some(x=>x.type==='villager')){brBtn(btns,p);mkBuildBtn(btns,p)}cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
  else if(e&&e.kind==='b'&&e.ow===ME){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:cIc(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='hero'))){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':cIc(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='age')))btns.push({a:'age',l:EP[p.age].n,c:cIc(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
   if(e.type==='market')mkBtns(btns,p);
   if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
-  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
+  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'&&e.type!=='bridge'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
  if(!placing&&!moving){const q=demBtn();if(q)e.kind==='u'?btns.unshift(q):btns.push(q)}
 
  if(!placing&&!moving)btns=rpBtns(btns,s);{const P=$('#panel').classList;P.toggle('off',!s.length&&!placing&&!moving);P.toggle('bl',!!e&&e.kind!=='u')}
@@ -1274,7 +1283,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info=rpInfo(s,c)}
   else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>'+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+(e.type==='cart'?cartInfo(e):'<br>attacco '+atkOf(e))+'</small>'}
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
- else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+whoTag(e)+(e.type==='wall'&&e.ow===ME?'<small>'+wallUse(e)+'</small>':e.type==='rocca'?'<small>Se cade, la missione è persa. I villici possono ripararla.</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length&&e.ow===ME?'<div class="pb"><i id="qpb"></i></div>':'');
+ else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+whoTag(e)+(e.type==='wall'&&e.ow===ME?'<small>'+wallUse(e)+'</small>':e.type==='bridge'?'<small>'+brUse+'</small>':e.type==='rocca'?'<small>Se cade, la missione è persa. I villici possono ripararla.</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length&&e.ow===ME?'<div class="pb"><i id="qpb"></i></div>':'');
  if(sig===panelSig&&!force){const ih=$('#ihp');if(ih&&e)ih.textContent=e.kind==='r'?Math.ceil(e.amt):e.kind==='b'&&e.built<1?Math.round(e.built*100):Math.ceil(e.hp);return}
  panelSig=sig;$('#info').innerHTML=info+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=barHTML(btns);rpFit()}
 function updQueueBar(){const e=sel[0],q=$('#qpb');if(q&&e&&e.queue&&e.queue.length){const it=e.queue[0],tm=it.type==='age'?it.tm:UT[it.type].time;q.style.width=Math.min(100,it.t/tm*100)+'%'}}
@@ -1299,7 +1308,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='cgo'){issue({c:'cgo',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='stop'){issue({c:'stop',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='expl'){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);if(us.length&&issue({c:'explore',u:ids(us)})){S('click');toast(us.length>1?'Esplorano la nebbia finché non dai un altro ordine':'Esplora la nebbia finché non dai un altro ordine')}}
- else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(BT[t].age>p.age){toast('Serve: '+EP[BT[t].age-1].n);S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast('Trascina l\'edificio dove vuoi, poi premi «Costruisci qui»')}}}
+ else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(BT[t].age>p.age){toast('Serve: '+EP[BT[t].age-1].n);S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast(t==='bridge'?'Trascinalo lungo il fiume: si aggancia da solo alle due rive':'Trascina l\'edificio dove vuoi, poi premi «Costruisci qui»')}}}
  else if(a==='abil'){const hz=sel.find(x=>x.type==='hero'&&x.ow===ME);if(hz)issue({c:'ability',u:hz.id})}
  else if(a.startsWith('t:')){issue({c:'train',b:e.id,t:a.slice(2)})}
  else if(a==='age'){issue({c:'age',b:e.id})}
@@ -1339,7 +1348,7 @@ function snapState(){if(NET.role!=='local'||!players.length||over||meDone)return
  const p=players[ME],d=new Date(),info={ci:p.ci,civ:p.civ.name,age:p.age,t:Math.floor(now),dk:curDiff,foes:players.filter(q=>q.ai&&foe(q.id,ME)).length};
  const name=(RZ.on?RZ.saveName():FG.on?'Leggenda: '+HERO[p.ci].n:p.civ.name+' · '+(EP[p.age-1]||EP[0]).n)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
  const s={v:1,ver:APP_VERSION+'.'+BETA_N,at:Date.now(),mid:MID,name,
-  cfg:{seed:SEED,mapk:MAPK,dk:curDiff,ag:'equilibrata',civs:players.map(q=>Math.max(0,q.ci)),ai:players.map(q=>!!q.ai),teams:players.map(q=>q.team),me:ME},info,
+  cfg:{seed:SEED,gv:GV,mapk:MAPK,dk:curDiff,ag:'equilibrata',civs:players.map(q=>Math.max(0,q.ci)),ai:players.map(q=>!!q.ai),teams:players.map(q=>q.team),me:ME},info,
   now,tAi,nextId,M:enc(M,true),lastAlert,tipDone:enc(tipDone,true),speed,cam:{x:cam.x,y:cam.y},Z,
   P:players.map(q=>enc(q,true)),U:units.filter(u=>!u.dead).map(u=>enc(u,true)),B:blds.filter(b=>!b.dead).map(b=>enc(b,true)),R:MAPK==='vg'?[]:res.filter(r=>!r.dead).map(r=>enc(r,true)),RV:MAPK==='vg'?VG.saveR():0,
   DC:enc(decals,true),SC:sched.filter(q=>q.wv).map(q=>({at:q.at,a:q.wv.a.map(u=>u.id),t:enc(q.wv.t)})),vis:Array.from(vis).join(''),FG:FG.snap(),RZ:RZ.snap()};
@@ -1381,7 +1390,7 @@ $('#saveL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
 function pickAt(sx,sy){const wx=cam.x+sx/Z,wy=cam.y+sy/Z;let best=null,bd=1e9;
  for(const u of units){if(u.ow!==ME&&!visTo(u,ME))continue;const[x,y]=iso(u.x,u.y);const dx=Math.abs(wx-x),dy=wy-(y-16);if(dx<18&&Math.abs(dy)<24){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=u}}}if(best)return best;
  if(FG.on){const f=FG.hit(wx,wy);if(f)return f}
- for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off);const i=Math.floor(fx),j=Math.floor(fy);if(!inb(i,j))continue;const b=bAt[j*MW+i];if(b&&(b.ow===ME||visTo(b,ME)))return b}
+ for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off);const i=Math.floor(fx),j=Math.floor(fy);if(!inb(i,j))continue;const b=bAt[j*MW+i];if(b&&!(off&&b.type==='bridge')&&(b.ow===ME||visTo(b,ME)))return b}
  for(const off of[0,25,50]){const[fx,fy]=inv(wx,wy+off);const i=Math.floor(fx),j=Math.floor(fy);if(!inb(i,j))continue;const r=resAt[j*MW+i];if(r&&vis[j*MW+i])return r}return null}
 function marker(x,y,c){fxs.push({k:'mark',x,y,t:0,c})}
 function formation(fx,fy,n){const out=[],q=[[fx|0,fy|0]],seen=new Set();while(q.length&&out.length<n&&seen.size<500){const[i,j]=q.shift();const k=j*MW+i;if(!inb(i,j)||seen.has(k))continue;seen.add(k);if(pas(i,j))out.push([i+.5,j+.5]);q.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}while(out.length<n)out.push([fx,fy]);return out}
@@ -1405,7 +1414,7 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  case 'gather':{const r=resAt[cmd.y*MW+cmd.x];if(!r)return;const mil=[];for(const u of us){if(u.type==='villager')setGather(u,r);else mil.push(u)}const f=formation(r.x+.5,r.y+1.5,mil.length);mil.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
  case 'use':{const e=ob;if(!e)return;let err;for(const u of us){if(u.type!=='villager'){const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5);continue}
    if(e.built<1)setBuild(u,e);else if(needRep(e)&&!(BT[e.type].drop&&u.carry>0))setRepair(u,e);else if(e.type==='farm'){if(!e.worker||e.worker.dead||e.worker.tgt!==e||e.worker===u)setFarm(u,e);else err='Fattoria già occupata'}else if(BT[e.type].drop&&u.carry>0){u.prev=u.gk?'gather':null;u.tgt=null;u.st='ret';u.path=[];u.lp=-9}else{const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5)}}return err}
- case 'place':{const t=cmd.t;if(!BT[t]||t==='tc')return;if(BT[t].age>p.age)return 'Serve: '+EP[BT[t].age-1].n;const c=costOf(t,p);if(!valid(cmd.x,cmd.y,BT[t].size,o))return 'Qui non si può costruire';if(!afford(p,c))return 'Risorse insufficienti';
+ case 'place':{const t=cmd.t;if(t==='bridge')return brPlace(cmd,us,p,o);if(!BT[t]||t==='tc')return;if(BT[t].age>p.age)return 'Serve: '+EP[BT[t].age-1].n;const c=costOf(t,p);if(!valid(cmd.x,cmd.y,BT[t].size,o))return 'Qui non si può costruire';if(!afford(p,c))return 'Risorse insufficienti';
    pay(p,c);const nb=addB(t,o,cmd.x,cmd.y,false);for(const u of us)if(u.type==='villager')setBuild(u,nb);return}
  case 'wall':{const c=costOf('wall',p);let n=0,first=null;for(const q of(cmd.pts||[]).slice(0,48)){const i=q[0]|0,j=q[1]|0;if(!valid(i,j,1,o))continue;if(!afford(p,c))break;pay(p,c);const nb=addB('wall',o,i,j,false);if(!first)first=nb;n++}if(!n)return 'Qui non si possono fare mura';for(const u of us)if(u.type==='villager')setBuild(u,first);return}
  case 'gate':{if(!ob||ob.type!=='wall')return;const g=gatePlan(ob);if(!g)return 'Qui non si può mettere una porta';if(!afford(p,g.cost))return 'Risorse insufficienti';pay(p,g.cost);makeGate(ob,g);return}
@@ -1415,7 +1424,7 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
    if(t==='hero'&&!p.ai&&!heroDefFor(o))return 'Gli eroi si usano dopo 10 vittorie';if(t==='hero'&&p.heroCd>now)return 'Eroe non ancora disponibile';if(d.age>p.age)return 'Serve: '+EP[d.age-1].n;if(!afford(p,d.cost))return 'Risorse insufficienti: '+costStr(d.cost);if(e.queue.length>=5)return 'Coda piena';pay(p,d.cost);e.queue.push({type:t,t:0});return}
  case 'age':{const e=ob,ac=AGEC[p.age];if(!e||e.type!=='tc'||e.built<1||!ac||blds.some(x=>x.ow===o&&x.queue.some(q=>q.type==='age')))return;if(!afford(p,ac.cost))return 'Risorse insufficienti: '+costStr(ac.cost);pay(p,ac.cost);e.queue.push({type:'age',t:0,c:ac.cost,tm:ac.time});return}
  case 'repair':{const e=ob;if(!needRep(e))return;const busy=units.filter(u=>u.ow===o&&!u.dead&&u.st==='repair'&&u.tgt===e).length;if(!us.length&&busy>=2)return 'Già 2 villici la stanno riparando';const L=repairers(e,o,us,2-busy);if(!L.length)return 'Nessun villico disponibile';for(const u of L)setRepair(u,e);return}
- case 'moveb':{const e=ob;if(!e||e.built<1||e.type==='tc')return;if(e.queue.length)return 'Prima svuota la coda';if(!validMove(e,cmd.x,cmd.y,o))return 'Qui non si può spostare';const c=movCost(e);if(!afford(p,c))return 'Risorse insufficienti: '+costStr(c);
+ case 'moveb':{const e=ob;if(!e||e.built<1||e.type==='tc'||e.type==='bridge')return;if(e.queue.length)return 'Prima svuota la coda';if(!validMove(e,cmd.x,cmd.y,o))return 'Qui non si può spostare';const c=movCost(e);if(!afford(p,c))return 'Risorse insufficienti: '+costStr(c);
    pay(p,c);moveB(e,cmd.x,cmd.y);let L=us.filter(u=>u.type==='villager');if(!L.length)L=units.filter(u=>u.ow===o&&u.type==='villager'&&u.st!=='build').sort((a,b)=>dEnt(a,e)-dEnt(b,e)).slice(0,2);for(const u of L)setBuild(u,e);return}
  case 'demol':{if(!canDem(ob,o))return 'Questo edificio non si può cancellare';demol(ob,p);return}
  case 'deal':return newDeal(p,cmd);
@@ -1431,37 +1440,37 @@ function command(fx,fy,e){const us=sel.filter(s=>s.kind==='u'&&s.ow===ME);if(e&&
  const u=ids(us);
  if(e&&e.kind!=='r'&&foe(e.ow,ME)){issue({c:'attack',u,t:e.id});FL={e,t0:performance.now(),c:'255,80,64'};marker(e.kind==='u'?e.x:e.x+e.w/2,e.kind==='u'?e.y:e.y+e.h/2,'#ff6b5a');return}
  if(e&&e.kind==='r'&&!(e.vg&&!us.some(q=>q.type==='villager'))){issue({c:'gather',u,x:e.x,y:e.y});FL={e,t0:performance.now(),c:'255,214,80'};marker(e.x+.5,e.y+.5,'#f2c14e');return}
- if(e&&e.kind==='b'&&e.ow===ME){issue({c:'use',u,b:e.id});if(e.type==='farm'&&e.built>=1&&us.some(x=>x.type==='villager'))FL={e,t0:performance.now(),c:'255,214,80'};marker(e.x+e.w/2,e.y+e.h/2,'#a6ff8f');return}
+ if(e&&e.kind==='b'&&e.ow===ME&&!(e.type==='bridge'&&e.built>=1&&!(needRep(e)&&us.some(q=>q.type==='villager')))){issue({c:'use',u,b:e.id});if(e.type==='farm'&&e.built>=1&&us.some(x=>x.type==='villager'))FL={e,t0:performance.now(),c:'255,214,80'};marker(e.x+e.w/2,e.y+e.h/2,'#a6ff8f');return}
  issue({c:'move',u,x:fx,y:fy});marker(fx,fy,'#a6ff8f')}
 function tryMove(fx,fy){const b=moving,sz=b.w,x=Math.round(fx-sz/2),y=Math.round(fy-sz/2);if(b.dead){moving=null;return}
  if(!validMove(b,x,y,ME)){toast('Qui non si può spostare');S('error');return}
  if(issue({c:'moveb',b:b.id,x,y,u:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))})){S('place');toast('Trasloco iniziato: i villici rimontano '+bName(b.type,players[ME]))}moving=null;renderPanel(true)}
-function tryPlace(fx,fy){const t=placing,p=players[ME],sz=BT[t].size,x=Math.round(fx-sz/2),y=Math.round(fy-sz/2),c=costOf(t,p);
+function tryPlace(fx,fy){if(placing==='bridge'){brTry(fx,fy);return}const t=placing,p=players[ME],sz=BT[t].size,x=Math.round(fx-sz/2),y=Math.round(fy-sz/2),c=costOf(t,p);
  if(!valid(x,y,sz,ME)){toast('Qui non si può costruire');S('error');return}if(!afford(p,c)){toast('Risorse insufficienti');S('error');placing=null;return}
  issue({c:'place',t,x,y,u:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))});S('place');placing=null;renderPanel(true)}
 /* PIAZZA inizio — sagoma dell'edificio da trascinare, cancellare edifici, tieni premuto e trascina = riquadro. Blocco gestito da tools/patch_piazza.py: modifica tools/piazza.js e rilancia lo script. */
 /* GP = centro (in caselle) dell'edificio che si sta piazzando o spostando; resta fermo sulla mappa finché non lo si trascina */
 let GP=null,DEM=null;
-const ghOn=()=>!!moving||(!!placing&&placing!=='wall'),ghSz=()=>moving?moving.w:BT[placing].size;
+const ghOn=()=>!!moving||(!!placing&&placing!=='wall'),ghSz=()=>moving?moving.w:placing==='bridge'?3:BT[placing].size;
 const ghAt=()=>{const s=ghSz();return[Math.round(GP.x-s/2),Math.round(GP.y-s/2)]};
 const ghHome=()=>{const[x,y]=ghAt();return!!moving&&x===moving.x&&y===moving.y};
-const ghOk=()=>{const[x,y]=ghAt();return moving?!moving.dead&&validMove(moving,x,y,ME):valid(x,y,ghSz(),ME)};
+const ghOk=()=>{if(placing==='bridge')return!!brNear(GP.x,GP.y);const[x,y]=ghAt();return moving?!moving.dead&&validMove(moving,x,y,ME):valid(x,y,ghSz(),ME)};
 const ghScr=()=>{const s=ghSz(),[x,y]=ghAt(),p=iso(x+s/2,y+s/2);return[(p[0]-cam.x)*Z,(p[1]-cam.y)*Z]};
 function ghSet(sx,sy){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);GP={x:Math.max(0,Math.min(MW,fx)),y:Math.max(0,Math.min(MH,fy))}}
 /* parte dal posto libero più vicino al centro della parte di mappa visibile; un edificio da spostare parte da dov'è */
-function ghStart(){$('#tip').hidden=true;if(moving){GP={x:moving.x+moving.w/2,y:moving.y+moving.h/2};return}
+function ghStart(){$('#tip').hidden=true;if(placing==='bridge'){brStart();return}if(moving){GP={x:moving.x+moving.w/2,y:moving.y+moving.h/2};return}
  const t=$('#top').getBoundingClientRect().bottom,b=$('#panel').getBoundingClientRect().top,cx=cv.clientWidth/2,cy=(t+b)/2;ghSet(cx,cy);
  const s=ghSz(),[x0,y0]=ghAt();let best=null,bd=1e9;for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const p=iso(x0+i+s/2,y0+j+s/2),px=(p[0]-cam.x)*Z,py=(p[1]-cam.y)*Z;if(px<50||px>cv.clientWidth-50||py<t+60||py>b-40)continue;const d=Math.hypot(px-cx,py-cy);if(d<bd&&valid(x0+i,y0+j,s,ME)){bd=d;best=[x0+i,y0+j]}}
  if(best)GP={x:best[0]+s/2,y:best[1]+s/2}}
 /* il dito prende la sagoma anche se tocca poco fuori */
-function ghHit(sx,sy){if(!ghOn()||!GP)return false;const s=ghSz(),[x,y]=ghScr(),w=s*48*Z+30,h=s*24*Z+30;return Math.abs(sx-x)<w&&sy>y-h-(BT[moving?moving.type:placing].H||0)*Z*.6&&sy<y+h}
+function ghHit(sx,sy){if(!ghOn()||!GP)return false;if(placing==='bridge')brSnap();const s=ghSz(),[x,y]=ghScr(),w=s*48*Z+30,h=s*24*Z+30;return Math.abs(sx-x)<w&&sy>y-h-(BT[moving?moving.type:placing].H||0)*Z*.6&&sy<y+h}
 function ghGrab(d){const[x,y]=ghScr();d.gh=true;d.ox=x-d.sx;d.oy=y-d.sy}
 /* mentre si trascina col dito la sagoma sale sopra il dito, così la base si vede sempre */
 function ghDrag(d){const k=d.type==='mouse'?0:Math.min(1,(d.gk||0)),up=-(ghSz()*24*Z+44),oy=d.oy>up?d.oy+(up-d.oy)*k:d.oy;ghSet(d.x+d.ox,d.y+oy)}
 /* trascinando verso il bordo dello schermo la mappa scorre da sola */
 function ghTick(dt){const d=drag;if(!d||!d.gh||!d.moved||!ghOn())return;const top=$('#top').getBoundingClientRect().bottom,bot=$('#panel').getBoundingClientRect().top,m=46,v=520*dt/Z;
  if(d.x<m)cam.x-=v;else if(d.x>cv.clientWidth-m)cam.x+=v;if(d.y<top+m)cam.y-=v;else if(d.y>bot-m)cam.y+=v;clampCam();ghDrag(d)}
-function ghDraw(){if(!ghOn())return;if(!GP)ghStart();const s=ghSz(),[x,y]=ghAt(),ok=ghOk(),home=ghHome(),type=moving?moving.type:placing;
+function ghDraw(){if(!ghOn())return;if(placing==='bridge'){brGhost();return}if(!GP)ghStart();const s=ghSz(),[x,y]=ghAt(),ok=ghOk(),home=ghHome(),type=moving?moving.type:placing;
  const free=(i,j)=>inb(i,j)&&(valid(i,j,1,ME)||(!!moving&&bAt[j*MW+i]===moving));
  ctx.lineWidth=1;ctx.globalAlpha=.3;for(let j=y-2;j<y+s+2;j++)for(let i=x-2;i<x+s+2;i++){if(i>=x&&i<x+s&&j>=y&&j<y+s)continue;if(free(i,j))poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],null,'#fff')}
  ctx.globalAlpha=.6;for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],home?'#f2c14e':free(i,j)?'#7ee36a':'#e5533d','#fff');
@@ -1517,7 +1526,7 @@ function rpSeek(us,rk){const v=us.filter(u=>u.type==='villager');if(!v.length||!
 /* nemici che il giocatore o vede adesso (unità) o ha già scoperto (edifici) */
 function rpSees(e,o){if(!visTo(e,o))return false;if(o===ME)return true;if(e.kind==='b')return exGrid(o)[(e.y+(e.h>>1))*MW+e.x+(e.w>>1)]>0;
  return units.some(u=>u.ow===o&&Math.hypot(u.x-e.x,u.y-e.y)<=sightOf(u))||blds.some(b=>b.ow===o&&Math.hypot(b.x+b.w/2-e.x,b.y+b.h/2-e.y)<=sightOf(b))}
-const rpFoes=o=>units.concat(blds).filter(e=>!e.dead&&e.type!=='wall'&&foe(e.ow,o)&&rpSees(e,o));
+const rpFoes=o=>units.concat(blds).filter(e=>!e.dead&&e.type!=='wall'&&e.type!=='bridge'&&foe(e.ow,o)&&rpSees(e,o));
 function rpNear(u,L){let best=null,bd=1e9;for(const e of L){if(u.hx&&u.hx[e.id])continue;const d=dEnt(u,e)+(e.kind==='b'?4:0);if(d<bd){bd=d;best=e}}return best}
 /* Attacca: va dal nemico conosciuto più vicino e continua con i successivi finché non riceve un altro ordine */
 function rpHunt(u,dt){u.hc=(u.hc||0)-dt;if(u.hc>0)return;u.hc=.4;
@@ -1526,7 +1535,7 @@ function rpHunt(u,dt){u.hc=(u.hc||0)-dt;if(u.hc>0)return;u.hc=.4;
  if(u.st!=='idle'&&u.st!=='move')return;const e=rpNear(u,rpFoes(u.ow));if(e){u.hs=now;setAttack(u,e);return}
  u.hunt=0;const p=players[u.ow];if(isHum(u.ow)&&now-(p.hw||-99)>5){p.hw=now;say(u.ow,'Nessun altro nemico conosciuto: usa Esplora per trovarli')}}
 /* Difendi: contro chi è vicino ai propri edifici, altrimenti si torna davanti al Centro */
-function rpDefend(us,o){const mine=blds.filter(b=>b.ow===o&&b.type!=='wall'),L=rpFoes(o).filter(e=>e.kind==='u'&&mine.some(b=>distRect(e.x,e.y,b.x,b.y,b.w,b.h)<8));
+function rpDefend(us,o){const mine=blds.filter(b=>b.ow===o&&b.type!=='wall'&&b.type!=='bridge'),L=rpFoes(o).filter(e=>e.kind==='u'&&mine.some(b=>distRect(e.x,e.y,b.x,b.y,b.w,b.h)<8));
  if(L.length){for(const u of us){const e=rpNear(u,L)||L[0];setAttack(u,e)}return}
  const u0=us[0],T0=mine.filter(b=>b.type==='tc'||b.type==='rocca').sort((a,b)=>dEnt(u0,a)-dEnt(u0,b))[0]||mine[0];if(!T0)return 'Non hai edifici da difendere';
  const t=freeNear(T0.x+T0.w,T0.y+T0.h),f=formation(t[0],t[1],us.length);us.forEach((u,n)=>moveU(u,f[n][0],f[n][1]))}
@@ -1569,6 +1578,110 @@ function rpTap(a){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME),m=us.filter(u=
 let rpH='';function rpFit(){const t=Math.round($('#top').getBoundingClientRect().bottom),b=Math.round(innerHeight-$('#panel').getBoundingClientRect().top),off=$('#panel').classList.contains('off'),k=t+'|'+b+off;if(k===rpH)return;rpH=k;const d=document.documentElement.style;d.setProperty('--tb',t+'px');d.setProperty('--pb',(off?0:b)+'px');mini.style.top=(t+4)+'px'}
 /* RAPIDI fine */
 
+/* GUADI inizio — pochi guadi, diversi a ogni partita. Blocco gestito da tools/patch_guadi.py: modifica tools/guadi.js e rilancia lo script. */
+/* I guadi dipendono solo dal seme della partita: sono uguali per tutti in multiplayer e nei salvataggi. GV = 1 se la partita li usa (cfg.gv);
+   Forgia, Resistenza e salvataggi vecchi non ce l'hanno e tengono i guadi fissi di prima (vFords, COD). */
+let GV=0;const GVN={vc:3,vg:5};
+/* mappa grande: centri dei guadi fissi disegnati nei dati (texture C, verde): si richiudono e se ne aprono di nuovi */
+const GVC=[[65.9,34.3],[78.6,35.2],[53.3,36.9],[91.2,38.4],[103.7,41.6],[43.5,45.2],[115.4,46.9],[127.5,51.2],[34,54],[187.3,53.6],[139.1,56],[151.8,57.6],[22.9,60.6],[164.2,61.1],[177,61],[6.8,62.5],[15.2,70],[18.1,81.3],[11.4,92.1],[2.4,101.2]];
+let GVF=[];/* guadi della partita: [x,y] del centro */
+function gFill(s,ok,D,d8){const q=[s];D[s]=0;for(let h=0;h<q.length;h++){const k=q[h],i=k%MW,j=(k/MW)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if((!a&&!b)||(!d8&&a&&b)||!inb(i+a,j+b))continue;const n=(j+b)*MW+i+a;if(D[n]<0&&ok(n)){D[n]=D[k]+1;q.push(n)}}}return q}
+function gFords(){const vg=MAPK==='vg',n=GVN[vg?'vg':'vc'];FDO.fill(0);FDK.fill(0);GVF=[];
+ for(let k=0;k<N;k++)if(T[k]===FD&&(!vg||GVC.some(c=>Math.hypot(k%MW+.5-c[0],((k/MW)|0)+.5-c[1])<1.9)))T[k]=WA;
+ /* il fiume è lo specchio d'acqua più grande; D = distanza lungo il fiume da un capo all'altro */
+ const wet=k=>T[k]===WA;let D=new Int32Array(N).fill(-1),R=[];for(let k=0;k<N;k++)if(wet(k)&&D[k]<0){const q=gFill(k,wet,D,1);if(q.length>R.length)R=q}
+ D=new Int32Array(N).fill(-1);R=gFill(R[R.length-1],wet,D,1);const L=D[R[R.length-1]]+1;
+ /* sponde: zone dove si cammina davvero, anche con gli alberi, separate dal fiume (i torrenti si attraversano); valgono solo quelle con un paese */
+ const land=k=>T[k]!==WA&&T[k]!==RO&&T[k]!==SN&&!(resAt[k]&&!resAt[k].vg),Z0=new Int32Array(N).fill(-1),ZS=[],V=new Int32Array(N).fill(-1);for(let k=0;k<N;k++)if(land(k)&&V[k]<0){const q=gFill(k,land,V);for(const x of q)Z0[x]=ZS.length;ZS.push(0)}for(const c of CIVS){const z=Z0[c.cy*MW+c.cx];if(z>=0)ZS[z]=1}
+ const cross=(k,a)=>{let i=k%MW,j=(k/MW)|0;const di=a===1?1:0,dj=1-di,w=(x,y)=>inb(x,y)&&T[y*MW+x]===WA;while(w(i-di,j-dj)){i-=di;j-=dj}let m=1;while(w(i+di*m,j+dj*m))if(++m>4)return null;const x0=i-di,y0=j-dj,x1=i+di*m,y1=j+dj*m;if(!inb(x0,y0)||!inb(x1,y1))return null;
+  const e=y0*MW+x0,f=y1*MW+x1;if(!land(e)||!land(f)||!ZS[Z0[e]]||!ZS[Z0[f]])return null;const cx=i+(di?m/2:.5),cy=j+(dj?m/2:.5);if(CIVS.some(c=>Math.hypot(c.cx-cx,c.cy-cy)<5))return null;
+  if(Z0[e]===Z0[f]&&brSame(x0,y0,x1,y1,40))return null;return{i,j,di,dj,m,a,cx,cy}};
+ /* uno per ogni tratto di fiume; se in un tratto non ce n'è di buoni si cerca altrove */
+ const DS=[];for(let s=0;s<n*2&&DS.length<n;s++){const C=R.filter(k=>(s>=n||(D[k]>=(s+.03)/n*L&&D[k]<(s+.97)/n*L))&&DS.every(d=>Math.abs(D[k]-d)>=(s<n?.4:.25)*L/n)).map(k=>[hash(k,777),k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  for(const[,k]of C){const A=cross(k,1),B=cross(k,2),q=A&&B?(B.m<A.m?B:A):A||B;if(!q)continue;DS.push(D[k]);GVF.push([q.cx,q.cy]);
+   for(let t=0;t<q.m;t++){const x=(q.j+q.dj*t)*MW+q.i+q.di*t;T[x]=FD;FDO[x]=q.a}
+   if(vg)for(const x of R)if(Math.hypot(x%MW+.5-q.cx,((x/MW)|0)+.5-q.cy)<1.9)T[x]=FD;break}}
+ for(const k of R)if(T[k]===FD)EL[k]=.3}
+/* ---------- il computer costruisce ponti dove il fiume gli allunga troppo la strada verso il nemico ---------- */
+function aiBridge(p,mb,vill,cx,cy){if(!GV||FG.on||RZ.on||now<(p.brN||150)||vill.length<8)return;p.brN=now+20;const c=costOf('bridge',p);if(!afford(p,c)||mb.some(b=>b.type==='bridge'&&b.built<1)||mb.filter(b=>b.type==='bridge').length>=2)return;
+ let tg=null,bd=1e9;for(const b of blds){if(b.type==='bridge'||!foe(b.ow,p.id)||!players[b.ow].alive)continue;const d=Math.hypot(b.x-cx,b.y-cy);if(d<bd){bd=d;tg=b}}if(!tg)return;
+ PO=p.id;const ok=k=>pas(k%MW,(k/MW)|0),near=(x,y)=>{const t=freeNear(x|0,y|0);return t[1]*MW+t[0]},A=new Int32Array(N).fill(-1),B=new Int32Array(N).fill(-1),kt=near(tg.x+tg.w/2,tg.y+tg.h/2);gFill(near(cx,cy),ok,A);gFill(kt,ok,B);
+ const d0=A[kt]<0?1e4:A[kt],Q=[];for(let k=0;k<N;k++){if(T[k]!==WA)continue;const i=k%MW,j=(k/MW)|0;for(const a of[1,2]){const di=a===1?1:0,dj=1-di;if(!inb(i-di,j-dj)||T[k-di-dj*MW]===WA)continue;let m=1;while(inb(i+di*m,j+dj*m)&&T[k+(di+dj*MW)*m]===WA)m++;if(m>BRMAX||!inb(i+di*m,j+dj*m))continue;
+   const e=k-di-dj*MW,f=k+(di+dj*MW)*m;for(const[s,t]of[[e,f],[f,e]])if(A[s]>=0&&B[t]>=0){const d=A[s]+B[t]+m+1;if(d0-d>=18&&d0>=d*1.25)Q.push([d+m*2+A[s]*.3,i,j,a,s])}}}
+ Q.sort((x,y)=>x[0]-y[0]);for(const[,i,j,a,s]of Q.slice(0,40)){if(!brRun(i,j,a,p.id))continue;const x=s%MW,y=(s/MW)|0,v=vill.filter(v=>v.st!=='build'&&v.st!=='repair').sort((u,w)=>Math.hypot(u.x-x,u.y-y)-Math.hypot(w.x-x,w.y-y)).slice(0,2);if(!v.length)return;if(!brPlace({x:i,y:j,a},v,p,p.id)){p.brN=now+150;return}}}
+/* GUADI fine */
+
+/* PONTI inizio — ponti di legno costruibili sui fiumi. Blocco gestito da tools/patch_ponti.py: modifica tools/ponti.js e rilancia lo script. */
+/* Ponte = edificio 'bridge' largo 1 casella e lungo quanto il fiume (b.w×b.h, solo caselle d'acqua), da riva a riva. Finito, ci passano tutti,
+   amici e nemici, a velocità piena (i guadi invece rallentano). Se cade o viene cancellato chi è sopra finisce sulla riva più vicina.
+   Coordinate del ponte: s lungo il fiume da attraversare (0..L), v di traverso (0..1, 1 = lato verso chi guarda). */
+const BRMAX=7,BRZ=7,brOn=k=>{const b=bAt[k];return!!b&&b.type==='bridge'&&b.built>=1};
+/* tratto d'acqua da riva a riva che passa per la casella (i,j); a: 1 = lungo i, 2 = lungo j */
+function brRun(i,j,a,o){const di=a===1?1:0,dj=1-di,wet=(x,y)=>inb(x,y)&&T[y*MW+x]===WA;if(!wet(i,j))return null;let x=i,y=j,n=1;
+ while(wet(x-di,y-dj)){x-=di;y-=dj;if(++n>BRMAX)return null}while(wet(x+di*n,y+dj*n))if(++n>BRMAX)return null;
+ for(let k=-1;k<=n;k++){const p=x+di*k,q=y+dj*k;if(!inb(p,q)||(o===ME&&!vis[q*MW+p]))return null;if(k<0||k===n){if(T[q*MW+p]===FD||!pas(p,q))return null}else if(bAt[q*MW+p])return null}
+ if(brSame(x-di,y-dj,x+di*n,y+dj*n,2*n+8))return null;return{x,y,w:di?n:1,h:dj?n:1,n,a}}
+/* le due "rive" sono la stessa (un'ansa o un angolo di fiume): a piedi, restando sulla terra, ci si arriva in pochi passi */
+function brSame(x0,y0,x1,y1,m){const e=y1*MW+x1,S=new Set([y0*MW+x0]);let q=[y0*MW+x0];for(let d=0;d<m&&q.length;d++){const z=[];for(const k of q){const i=k%MW,j=(k/MW)|0;for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(!inb(a,b))continue;const n=b*MW+a;if(n===e)return true;if(S.has(n)||T[n]===WA||T[n]===FD)continue;S.add(n);z.push(n)}}q=z}return false}
+function brAt(i,j,o){const A=brRun(i,j,1,o),B=brRun(i,j,2,o);return A&&B?(B.n<A.n?B:A):A||B}
+/* il ponte è tutto dentro lo schermo? Mentre si trascina si preferiscono quelli in vista */
+const brSee=q=>{const p=iso(q.x+q.w/2,q.y+q.h/2),x=(p[0]-cam.x)*Z,y=(p[1]-cam.y)*Z;return x>40&&x<cv.clientWidth-40&&y>60&&y<cv.clientHeight-90};
+/* il posto buono più vicino al punto indicato: il ponte si aggancia da solo alle due rive */
+let BRC={k:''};
+function brNear(x,y,R=9){const k=[x.toFixed(1),y.toFixed(1),R,blds.length,now*2|0,ME,cam.x|0,cam.y|0,Z.toFixed(2)].join();if(BRC.k===k)return BRC.v;let best=null,bd=1e9;
+ for(let j=Math.floor(y-R);j<=y+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){if(!inb(i,j)||T[j*MW+i]!==WA)continue;const d0=Math.hypot(i+.5-x,j+.5-y);if(d0>R||(d0>bd+BRMAX/2))continue;const q=brAt(i,j,ME);if(!q)continue;const d=Math.hypot(q.x+q.w/2-x,q.y+q.h/2-y)+q.n*.4+(R<10&&!brSee(q)?20:0);if(d<bd){bd=d;best=q}}
+ BRC={k,v:best};return best}
+function brPlace(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono ponti';const q=brRun(cmd.x|0,cmd.y|0,cmd.a===2?2:1,o),c=costOf('bridge',p);if(!q)return 'Qui non si può fare un ponte';if(!afford(p,c))return 'Risorse insufficienti';
+ pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;for(const u of us)if(u.type==='villager')setBuild(u,b)}
+function brFall(b){for(const u of units)if(u.x>=b.x&&u.x<b.x+b.w&&u.y>=b.y&&u.y<b.y+b.h){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
+/* ---------- piazzamento ---------- */
+function brStart(){const x=cv.clientWidth/2,y=($('#top').getBoundingClientRect().bottom+$('#panel').getBoundingClientRect().top)/2;ghSet(x,y);const q=brNear(GP.x,GP.y)||brNear(GP.x,GP.y,30);
+ if(!q){toast('Nessun fiume conosciuto qui vicino: porta la mappa su un fiume');return}
+ GP={x:q.x+q.w/2,y:q.y+q.h/2};const[sx,sy]=ghScr();if(sx<50||sx>cv.clientWidth-50||sy<y-cv.clientHeight*.3||sy>y+cv.clientHeight*.22)centerOn(GP.x,GP.y)}
+/* prima di prenderla col dito, la sagoma torna al centro del ponte mostrato */
+function brSnap(){const q=GP&&brNear(GP.x,GP.y);if(q)GP={x:q.x+q.w/2,y:q.y+q.h/2}}
+function brTry(fx,fy){const q=brNear(fx,fy),p=players[ME];if(!q){toast('Il ponte va da una riva all\'altra: avvicinalo al fiume');S('error');return}
+ if(!afford(p,costOf('bridge',p))){toast('Risorse insufficienti');S('error');placing=null;return}
+ if(issue({c:'place',t:'bridge',x:q.x,y:q.y,a:q.a,u:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))}))S('place');placing=null;renderPanel(true)}
+function brGhost(){if(!GP)ghStart();const q=brNear(GP.x,GP.y);
+ if(!q){const i=Math.floor(GP.x),j=Math.floor(GP.y);ctx.globalAlpha=.6;poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],'#e5533d','#fff');ctx.globalAlpha=1;return}
+ const e=q.a===1?[[q.x-1,q.y],[q.x+q.n,q.y]]:[[q.x,q.y-1],[q.x,q.y+q.n]];ctx.globalAlpha=.5;for(const[i,j]of e)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],'#7ee36a','#fff');
+ ctx.globalAlpha=.85;brPaint(ctx,q,1,players[ME].color);ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle='#a6ff8f';brPath(ctx,brCorn(q));ctx.stroke();ctx.restore()}
+/* ---------- disegno: le assi sono quelle delle passerelle del gioco (terrain.webp), su pali e con il parapetto ---------- */
+const brCorn=b=>[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
+function brPath(g,l){g.beginPath();l.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
+/* punto dello schermo sul ponte: fra le due rive la quota è una retta, così va bene anche dove il terreno ha i livelli */
+function brF(b,at=iso){const I=b.w>b.h||(b.w===b.h&&T[b.y*MW+b.x-1]!==WA&&T[b.y*MW+b.x+1]!==WA),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
+ return{I,L,z:s=>BRZ*Math.max(0,Math.min(1,s/.5,(L-s)/.5)),p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
+function brPaint(g,b,built,col,at){const F=brF(b,at),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
+ /* ombra sull'acqua, verso destra-basso */
+ if(built>=1){g.fillStyle='rgba(31,19,11,.42)';brPath(g,[F.p(0,V0),F.p(L,V0),F.p(L,V1),F.p(0,V1)].map(q=>[q[0]+9,q[1]+13]));g.fill()}
+ const pile=(s,v)=>{const q=F.p(s,v);g.fillStyle='#3b2616';g.fillRect(q[0]-3,q[1],6,BRZ+7);g.fillStyle='#6d4a2b';g.fillRect(q[0]-3,q[1],2.2,BRZ+6)};
+ for(const v of[V0,V1])for(let s=v===V0?1:.5;s<L;s+=1)pile(s,v);
+ if(built<1)for(const v of[V0+.04,V1-.04])for(let s=0;s<L;s+=.5)ln(F.p(s,v),F.p(s+.5,v),4,'#5a3b20');
+ const rail=v=>{const S=[];for(let s=0;s<=L+.01;s+=.5)S.push(s);for(const s of S){const q=F.p(s,v);g.fillStyle='#3f2917';g.fillRect(q[0]-2,q[1]-14,4,15);g.fillStyle='#8a6238';g.fillRect(q[0]-2,q[1]-14,1.6,14)}
+  for(const[h,w,c]of[[12,3.4,'#3f2917'],[12.7,1.8,'#94693d'],[6,2,'#4a301b']])for(let n=1;n<S.length;n++)ln(F.p(S[n-1],v,h),F.p(S[n],v,h),w,c)};
+ if(built>=1)rail(V0);
+ /* assi: pezzi da mezza casella; in cantiere arrivano dalle due rive verso il centro */
+ const lim=built>=1?1e9:L/2*built;for(let s=-.5;s<L+.5;s+=.5){const s0=Math.max(-.3,s),s1=Math.min(L+.3,s+.5);if(Math.min(s,L-s-.5)+.25>=lim)continue;const c=Math.floor(s+1e-6),f=s-c;
+  const o=F.p(s0,0),e=F.p(s1,0),t=F.p(s0,1),k=1/(s1-s0),U=[(e[0]-o[0])*k,(e[1]-o[1])*k],Y=[t[0]-o[0],t[1]-o[1]],O=[o[0]-U[0]*(s0-c),o[1]-U[1]*(s0-c)],Di=F.I?U:Y,Dj=F.I?Y:U;
+  g.save();brPath(g,[F.p(s0-.012,V0),F.p(s1+.012,V0),F.p(s1+.012,V1),F.p(s0-.012,V1)]);g.clip();const a=(Di[0]-Dj[0])/192,m=(Di[1]-Dj[1])/192,h=(Di[0]+Dj[0])/96,n=(Di[1]+Dj[1])/96;g.transform(a,m,h,n,O[0]-96*a,O[1]-96*m);if(im&&im.ok)g.drawImage(im,d[0],d[1],192,96,0,0,192,96);else{g.fillStyle='#7a5530';g.fillRect(0,0,192,96)}g.restore();
+  if(built>=1&&s0>=0&&s1<=L){g.fillStyle='#4a301b';brPath(g,[F.p(s0,V1),F.p(s1,V1),F.p(s1,V1,-5),F.p(s0,V1,-5)]);g.fill();ln(F.p(s0,V1),F.p(s1,V1),1.4,'#a0743f')}}
+ if(built>=1){rail(V1);for(const s of[0,L]){const q=F.p(s,V1,14);g.fillStyle=col;g.beginPath();g.moveTo(q[0]+1,q[1]-7);g.lineTo(q[0]+13,q[1]-3.5);g.lineTo(q[0]+1,q[1]);g.fill();g.fillStyle='#3f2917';g.fillRect(q[0]-1,q[1]-8,2.4,9)}}
+ g.restore()}
+/* i ponti stanno sotto a tutto: si disegnano subito dopo il terreno */
+function brDraw(x0,y0,x1,y1){for(const b of blds){if(b.type!=='bridge'||(b.ow!==ME&&!visTo(b,ME)))continue;const c=P(b.x+b.w/2,b.y+b.h/2);if(c[0]<x0-250||c[0]>x1+250||c[1]<y0-150||c[1]>y1+150)continue;
+  const hl=FL&&FL.e===b;brPaint(ctx,b,b.built,players[b.ow].color);if(sel.includes(b)||hl){ctx.save();ctx.lineWidth=2;ctx.strokeStyle=hl?'rgb('+FL.c+')':selC(b);brPath(ctx,brCorn(b));ctx.stroke();ctx.restore()}
+  if(b.built<1)bar(c[0],c[1]-34,b.built,'#f2c14e');else if(b.hp<b.maxhp||sel.includes(b))bar(c[0],c[1]-34,b.hp/b.maxhp)}}
+/* posizione sullo schermo di un'unità: sul ponte sta all'altezza delle assi */
+function brXY(u){const i=u.x|0,j=u.y|0,b=inb(i,j)&&bAt[j*MW+i];if(!b||b.type!=='bridge'||b.built<1)return iso(u.x,u.y);const F=brF(b);return F.I?F.p(u.x-b.x,u.y-b.y):F.p(u.y-b.y,u.x-b.x)}
+/* ---------- tasto e scheda ---------- */
+let BRI='';
+function brIc(){if(BRI||!IMG.terrain||!IMG.terrain.ok)return BRI;const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.scale(.46,.46);brPaint(g,{x:0,y:0,w:2,h:1},1,'#b8452f',(x,y)=>[(x-y)*48+54,(x+y)*24+50]);return BRI='background:url('+c.toDataURL()+') 50% 50%/112% auto no-repeat'}
+function brBtn(btns,p){if(FG.on)return;const c=costOf('bridge',p);btns.push({a:'b:bridge',l:BT.bridge.name,c:cIc(c),no:!afford(p,c),st:brIc()})}
+const brUse='Ci passano anche i nemici.';
+/* PONTI fine */
+
 let lastTap={id:0,t:0};
 function handleTap(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
  if(moving){if(right)moving=null;else if(touch)GP={x:fx,y:fy};else tryMove(fx,fy);renderPanel(true);return}
@@ -1609,7 +1722,7 @@ function checkWin(){if(FG.on){FG.check();return}if(RZ.on){RZ.check();return}for(
 function showEnd(){if(NET.role==='local')dropSave();{const win=players[ME].alive;S(win?'win':'lose');STAT('fine',win?'vittoria':'sconfitta');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter usare gli eroi.':'Gli eroi si sbloccano vincendo la loro leggenda nella Forgia.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';endProf()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
-function setupMatch(cfg){PO=-1;FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter((a,n)=>a&&(NET.role!=='local'||cfg.teams[n]!==cfg.teams[cfg.me])).length||1;SEED=cfg.seed;MAPK=cfg.mapk;setMap(MAPK);units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
+function setupMatch(cfg){PO=-1;FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter((a,n)=>a&&(NET.role!=='local'||cfg.teams[n]!==cfg.teams[cfg.me])).length||1;SEED=cfg.seed;GV=cfg.gv|0;MAPK=cfg.mapk;setMap(MAPK);units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
  genMap();decals=[];if(MAPK==='vc')for(const d of VDEC)decals.push({k:'stump',name:'v-'+VDN[d[0]]+'--piena',x:d[1]+.5,y:d[2]+.5,t:0});sched=[];computeTiles();players=cfg.civs.map((c,n)=>mkPlayer(n,CIVS[c],!!cfg.ai[n]));{const G=AGG[cfg.ag]||AGG.equilibrata,mk=x=>{const d0=DIFF[x]||DIFF[cfg.dk]||DIFF.normale;return{...d0,first:Math.round(d0.first*G.f),every:Math.round(d0.every*G.e),army:Math.max(2,Math.round(d0.army*G.a))}};let k=0;players.forEach((ai,n)=>{ai.team=cfg.teams[n];if(!ai.ai)return;const d=mk(cfg.dks&&cfg.dks[n]);ai.dv=d;ai.gm=d.gm;ai.next=d.first+(k++)*45;for(const r in ai.res)ai.res[r]+=d.bonus})}vis=new Uint8Array(N)}
 function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-1,c.cy-1,true);for(let n=0;n<3;n++){const t=freeNear(c.cx+2+n%2,c.cy+2);addU('villager',p.id,t[0]+.5,t[1]+.5)}const t=freeNear(c.cx-2,c.cy+2);addU('warrior',p.id,t[0]+.5,t[1]+.5)}}
 /* premi di livello e rifornimento dello scrigno del profilo locale; use=true consuma il rifornimento */
@@ -1638,7 +1751,7 @@ function finishStart(){tipDone={};tipLast=-99;$('#tip').hidden=true;$('#bSpd').h
  resize();Z=innerWidth<700?.8:.8;matchStart=0;updVis();centerOn(players[ME].civ.cx+.5,players[ME].civ.cy+1.5);running=true;updTop();resize();renderPanel(true);
  if(!TIPS)toast('Tocca un villico e poi Legno o Cibo per iniziare')}
 function start(ci,fo,dk,mode,ag){STAT('inizio','pc');const seed=(Math.random()*9999)|0,mapk=VG.ok?VG.pick():'vc';
- setupMatch({seed,mapk,dk,ag:ag||'equilibrata',civs:[ci,...fo],ai:[false,...fo.map(()=>true)],teams:[0,...fo.map((f,n)=>mode==='coal'?1:mode==='ally'?n:n+1)],me:0});spawnStart();
+ setupMatch({seed,gv:1,mapk,dk,ag:ag||'equilibrata',civs:[ci,...fo],ai:[false,...fo.map(()=>true)],teams:[0,...fo.map((f,n)=>mode==='coal'?1:mode==='ally'?n:n+1)],me:0});spawnStart();
  {const p=players[ME];applyBonus(p,profBonus(true));
   if((PROF.loss[dk]||0)>=2){for(const k in p.res)p.res[k]+=100;players.forEach(a=>{if(foe(a.id,ME))a.gm*=.9});setTimeout(()=>toast('Aiuto della valle: +100 di ogni risorsa e avversari un po\' più lenti'),2800)}}
  finishStart()}
@@ -1674,7 +1787,7 @@ const TMR=['prot','hid','slow','weak','stun','root','haste'];
 function snapU(u){const f=(u.mv?1:0)|(u.work?2:0)|(u.north?4:0)|(u.flip?8:0);
  const a=[u.id,u.type,u.ow,r2(u.x),r2(u.y),Math.ceil(u.hp),u.maxhp,u.st,f,r2(u.carry),u.ck||0,r2(u.atkT),u.tgt&&u.tgt.rt||0];
  let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(ex)a.push(ex);return a}
-const snapB=b=>[b.id,b.type,b.ow,b.x,b.y,Math.ceil(b.hp),b.maxhp,r2(b.built),b.queue.map(q=>[q.type,r2(q.t),q.tm||0]),b.rally?[r2(b.rally[0]),r2(b.rally[1])]:0,b.gate?[b.gate,b.w,b.h]:0];
+const snapB=b=>[b.id,b.type,b.ow,b.x,b.y,Math.ceil(b.hp),b.maxhp,r2(b.built),b.queue.map(q=>[q.type,r2(q.t),q.tm||0]),b.rally?[r2(b.rally[0]),r2(b.rally[1])]:0,b.gate||b.w!==b.h?[b.gate|0,b.w,b.h]:0];
 const plain=o=>{const r={};for(const k in o)if(k!=='sn')r[k]=o[k]&&typeof o[k]==='object'&&k==='u'?o[k].id:o[k];return r};
 /* istantanea per il collegamento c (full: tutto, anche risorse esaurite e resti dall'inizio) */
 function netSnap(c,full){const s={t:'s',n:r2(now),P:players.map(p=>[r2(p.res.food),r2(p.res.wood),r2(p.res.gold),r2(p.res.stone),p.age,p.alive?1:0,r2(p.heroCd),p.ai?1:0]),
@@ -1770,7 +1883,7 @@ function hostStart(){NET.lob=(NET.lob||[]).filter(x=>!x.gone&&x.open&&x.info);co
  const hc=[pick,...G.map(c=>c.info.civ)];if(new Set(hc).size!==hc.length){mpStatus('Due giocatori hanno lo stesso paese: cambia il tuo nella scheda Gioca.');return}
  fixPcs();const P=NET.pcs,dk=$('#diff').value,tms=[NET.htm||1,...G.map(c=>c.tm||1),...P.map(q=>q.tm)];
  if(new Set(tms).size<2){mpStatus('Siete tutti nella stessa squadra: tocca «Squadra» e metti almeno un giocatore o un computer in un\'altra.');return}
- const cfg={seed:(Math.random()*9999)|0,mapk:'vc',dk,ag:$('#agg').value,civs:[...hc,...P.map(q=>q.civ)],ai:[...hc.map(()=>false),...P.map(()=>true)],teams:tms,dks:[...hc.map(()=>''),...P.map(q=>q.dk)]};
+ const cfg={seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk,ag:$('#agg').value,civs:[...hc,...P.map(q=>q.civ)],ai:[...hc.map(()=>false),...P.map(()=>true)],teams:tms,dks:[...hc.map(()=>''),...P.map(q=>q.dk)]};
  NET.cfg=cfg;NET.started=true;setupMatch({...cfg,me:0});STAT('inizio','amici');
  G.forEach((c,n)=>{const gp=players[n+1],g=c.info;gp.remote=true;gp.tok=g.tok;gp.hdef=heroFromMsg(g.hero,g.civ);gp.hmsg=g.hero||null});spawnStart();applyBonus(players[0],profBonus(true));G.forEach((c,n)=>applyBonus(players[n+1],c.info.bonus));
  NET.conns={};G.forEach((c,n)=>{c.o=n+1;NET.conns[n+1]=c;c.rgi=0;c.notes=[]});NET.lob=[];$('#mpBox').hidden=true;$('#menu').hidden=true;finishStart();
@@ -2286,7 +2399,7 @@ const RZ=(()=>{
   if(w>1){const R=players[0].res,b=20+10*w;R.food+=b*2;R.wood+=b;R.gold+=b;R.stone+=b>>1}
   ST.next=now+GAP;S('alarm');toast('Ondata '+w+' '+fromT(w)+'!'+(bosses(w)?" C'è un capo.":w>1?' La valle ti manda viveri.':''))}
  /* bersaglio: due su tre vanno alla rocca (missione) o al centro, uno su tre saccheggia l'edificio più vicino */
- function goal(u){const B=blds.filter(b=>b.ow===0&&!b.dead&&b.type!=='wall');if(!B.length)return units.find(q=>q.ow===0&&!q.dead);
+ function goal(u){const B=blds.filter(b=>b.ow===0&&!b.dead&&b.type!=='wall'&&b.type!=='bridge');if(!B.length)return units.find(q=>q.ow===0&&!q.dead);
   const near=L=>L.reduce((a,b)=>!a||dEnt(u,b)<dEnt(u,a)?b:a,null);
   if(u.id%3)return(ST.m&&rocca())||near(B.filter(b=>b.type==='tc'))||near(B);return near(B)}
  F.tick=dt=>{if(!F.on||!ST||over)return;

@@ -34,6 +34,7 @@ F.wood=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&WOOD(x,y)&&!cut[(y|0)*W+(x|0)];
 /* terreno, boschi e risorse di una partita: tutto dipende solo dal seme */
 F.gen=()=>{cut=new Uint8Array(N);for(let k=0;k<N;k++){const c=COD[k];T[k]=[GR,FO,WA,RO,SN,FD,GR,GR,GR,GR][c];EL[k]=[.5,.7,.3,2,3,.3,.5,.5,1.3,1.3][c]}
  for(const c of CIVS){const p=M0.paesi[c.name];c.cx=p[0];c.cy=p[1]}
+ if(GV)gFords();ghiaia();
  for(const[k,l]of CE)if(T[k]===FO&&l.some(o=>o.tree)){const r={kind:'r',rt:'tree',rk:'wood',x:k%MW,y:(k/MW)|0,amt:90,max:90,sp:'v-abete-1',vg:1};res.push(r);resAt[k]=r}else if(T[k]!==RO&&T[k]!==SN&&T[k]!==WA)for(const o of l)if(o.tree&&!resAt[k]){const r={kind:'r',rt:'tree',rk:'wood',x:k%MW,y:(k/MW)|0,amt:60,max:60,sp:'v-abete-1',vg:1};res.push(r);resAt[k]=r}
  const ok=(k,z)=>T[k]===GR&&!resAt[k]&&COD[k]!==7&&(z==null||COD[k]===z),far=(i,j,m)=>CIVS.every(c=>Math.hypot(i-c.cx,j-c.cy)>=m);
  /* stesse risorse per tutti: i gruppi stanno alla stessa distanza dal Centro, solo dove si arriva */
@@ -44,6 +45,10 @@ F.gen=()=>{cut=new Uint8Array(N);for(let k=0;k<N;k++){const c=COD[k];T[k]=[GR,FO
  /* pianure di montagna: giacimenti ricchi, vale la pena salire */
  for(let n=0,t=0;n<16&&t<40000;t++){const i=(hash(t,601)*MW)|0,j=(hash(t,602)*MH)|0;if(!ok(j*MW+i,8))continue;let vic=false;for(let b=j-5;b<=j+5&&!vic;b++)for(let a=i-5;a<=i+5;a++)if(inb(a,b)&&resAt[b*MW+a]&&resAt[b*MW+a].amt>=600){vic=true;break}if(vic)continue;blob(n%2?'gold':'stone',i,j,2,700,null,8);n++}
  R0=new Map(res.map(r=>[r.y*MW+r.x,r.amt]))};
+/* la ghiaia dei guadi sta nel verde della texture C (2 punti per casella): con i guadi di partita (GV) si ridisegna a ogni inizio */
+function ghiaia(){if(GV){const w=I.c.width,h=I.c.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(I.c,0,0);const d=g.getImageData(0,0,w,h),a=d.data;
+  for(let y=0,k=1;y<h;y++)for(let x=0;x<w;x++,k+=4){let m=9;for(const f of GVF)m=Math.min(m,Math.hypot((x+.5)*W/w-f[0],(y+.5)*H/h-f[1]));a[k]=Math.round(255*Math.max(0,Math.min(1,(2.4-m)/.9)))}g.putImageData(d,0,0);I.cg=c}else I.cg=null;
+ if(G&&!G.lost){const gl=G.gl;gl.activeTexture(gl.TEXTURE2);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I.cg||I.c)}}
 /* salvataggio: si scrivono solo le risorse toccate */
 F.saveR=()=>{const g=[],c=[];for(const[k,a]of R0){const r=resAt[k];if(!r)g.push(k);else if(r.amt!==a)c.push([k,Math.round(r.amt*100)/100])}return{g,c}};
 F.loadR=s=>{for(const k of s.g){const r=resAt[k];if(!r)continue;if(r.vg)cut[k]=1;resAt[k]=null}for(const[k,a]of s.c)if(resAt[k])resAt[k].amt=a;res=res.filter(r=>resAt[r.y*MW+r.x]===r)};
@@ -99,7 +104,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
   if(src instanceof Uint8Array)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
   if(mip)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w)};
  const ns=new Uint8Array(262144);let sd=1918;for(let i=0;i<ns.length;i++){sd=(sd*1664525+1013904223)>>>0;ns[i]=sd>>>24}
- tex(0,I.a);tex(1,I.b);tex(2,I.c);tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
+ tex(0,I.a);tex(1,I.b);tex(2,I.cg||I.c);tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
  const PG=prog(VS,FS),PO=prog(VO,FO2),U=(p,n)=>gl.getUniformLocation(p,n);
  gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);
  const nv=(W+1)*(H+1),vb=new Float32Array(nv*3);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++){vb[k++]=i;vb[k++]=j;vb[k++]=LV[j*(W+1)+i]}
@@ -138,7 +143,7 @@ F.nebbia=(vx0,vy0,vx1,vy1)=>{const lim=(x,y)=>{const a=(x-OX)/48,b=(y-OY)/24;ret
 /* ---------- minimappa (in piano) ---------- */
 const MC=[[127,156,60],[62,84,40],[63,127,154],[128,123,114],[232,236,239],[96,140,130],0,[127,156,60],[150,160,74],[163,156,82]];let mb=null,mf=null,md=null;
 const px=(f)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),d=g.createImageData(W,H);f(d.data);g.putImageData(d,0,0);return c};
-F.miniB=()=>{mb=px(a=>{for(let k=0;k<W*H;k++){const c=MC[COD[k]],s=1+Math.max(-.25,Math.min(.25,(LV[(k/W|0)*(W+1)+k%W]-LV[((k/W|0)+1)*(W+1)+k%W+1])*.3));for(let n=0;n<3;n++)a[k*4+n]=Math.min(255,c[n]*s);a[k*4+3]=255}});mf=document.createElement('canvas');mf.width=W;mf.height=H;md=mf.getContext('2d').createImageData(W,H)};
+F.miniB=()=>{mb=px(a=>{for(let k=0;k<W*H;k++){const c=MC[COD[k]===5&&T[k]===WA?2:COD[k]===2&&T[k]===FD?5:COD[k]],s=1+Math.max(-.25,Math.min(.25,(LV[(k/W|0)*(W+1)+k%W]-LV[((k/W|0)+1)*(W+1)+k%W+1])*.3));for(let n=0;n<3;n++)a[k*4+n]=Math.min(255,c[n]*s);a[k*4+3]=255}});mf=document.createElement('canvas');mf.width=W;mf.height=H;md=mf.getContext('2d').createImageData(W,H)};
 F.mini=(g,w,h)=>{if(!mb)F.miniB();const sx=w/WW,sy=h/WH;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d1c18';g.fillRect(0,0,w,h);const a=md.data;for(let k=0;k<W*H;k++){a[k*4]=5;a[k*4+1]=10;a[k*4+2]=8;a[k*4+3]=vis[k]===2?0:vis[k]?105:245}mf.getContext('2d').putImageData(md,0,0);
  g.setTransform(sx*48,sy*24,-sx*48,sy*24,OX*sx,OY*sy);g.imageSmoothingEnabled=true;g.drawImage(mb,0,0);g.drawImage(mf,0,0);g.setTransform(sx,0,0,sy,0,0);FLATI=true;
  for(const b of blds){if(b.ow!==ME&&!visTo(b,ME))continue;const p=iso(b.x+b.w/2,b.y+b.h/2);g.fillStyle=players[b.ow].color;g.fillRect(p[0]-110,p[1]-110,220,220)}
