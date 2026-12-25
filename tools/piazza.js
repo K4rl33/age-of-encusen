@@ -49,5 +49,4 @@ function demol(b,p){const c=demBack(b),site=b.built<1;for(const q of b.queue)pay
 /* tenere premuto un terzo di secondo con un dito fermo: toglie la selezione; se poi si trascina disegna il riquadro */
 const HOLD_MS=333;
 function holdStart(d){clearTimeout(d.ht);d.ht=setTimeout(()=>{if(drag!==d||d.moved||d.gh||d.wall||ptrs.size!==1||!running||placing||moving)return;d.held=true;d.hs=sel.length>0;d.moved=false;d.sx=d.x;d.sy=d.y;if(d.hs){sel=[];renderPanel(true);S('select')}try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}},HOLD_MS)}
-function holdDraw(){const d=drag;if(!d||!d.held||d.moved)return;ctx.save();ctx.strokeStyle='#a6ff8f';ctx.lineWidth=2.5;ctx.setLineDash([9,7]);ctx.strokeRect(d.x-38,d.y-38,76,76);ctx.restore()}
 /* PIAZZA fine */

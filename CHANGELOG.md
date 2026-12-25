@@ -1,7 +1,15 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 24/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 66.
+Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 67.
+
+## 2026-12-25
+- Alpha 1.7.3 build 67 (Claude, cache 53), su richiesta di Carlo. Codice in `tools/tocchi.js`, inserito da `tools/patch_tocchi.py <cartella>` (dopo `patch_guadi.py`).
+  - **Tocco su un proprio edificio = selezione**, anche con unità selezionate (prima ci andavano). Eccezione: il ponte finito, su cui si cammina. Con il mouse il clic destro comanda come prima. Nella scheda: «Costruisci» (cantiere) e «Coltiva» (fattoria libera) mandano i villici che erano selezionati, altrimenti i più comodi; «Ripara» usa anch'esso quelli che erano selezionati (`PRV`).
+  - **Ogni tocco si vede**: cerchietto nel punto toccato (mappa, tasti, menu) e lampo su ciò che si è preso (verde tuo, rosso nemico, azzurro alleato, oro risorse). `pickAt` ora guarda il disegno vero degli edifici e tra edificio e albero vince quello davanti; se il dito manca di poco si cerca intorno (`tcPick`); un tocco rapido che scivola fino a 18 px resta un tocco.
+  - **Dito fermo**: non compare più il quadrato. Toglie ancora la selezione; il riquadro si disegna solo trascinando di almeno 24 px.
+  - **Cantieri in sospeso** (`abTick`, una volta al secondo, solo giocatori umani): vanno prima gli inattivi (fino a 2 per cantiere); chi finisce passa al prossimo; se non basta si staccano al massimo 2 villici che raccolgono, che poi tornano al loro lavoro. Non parte chi è stato fermato con «Fermi»; si saltano i cantieri vicini a nemici, Centri o torri nemiche; se la strada non c'è, è un giro troppo lungo (di là dal fiume) o passa vicino a nemici, il cantiere aspetta 30 secondi e si riprova (`abWay`). In quel caso si possono mandare a mano con «Costruisci».
+  - Prove Playwright con tocco simulato a 412×915, mouse, Valle grande, Resistenza, Forgia, salvataggio: nessun errore della pagina. Non provato su telefoni veri né in una partita multiplayer vera.
 
 ## 2026-12-24
 - Alpha 1.7.3 build 66 (Claude, cache 52), su richiesta di Carlo: **un mezzo e un mercato per ogni epoca** (`tools/mercato.js`, `python tools/patch_mercato.py alpha`). Ferro: carretto con l'asino; romana: carro coi buoi; Medioevo: carro coperto col mulo; moderna: carro col cavallo; Ottocento: carro con due cavalli; Grande Guerra: autocarro. Conta l'epoca del paese che lo possiede (`mkA`); se il disegno non è ancora arrivato si usa quello del Ferro (`mkEp`). Stesse regole e stesse velocità di prima.
