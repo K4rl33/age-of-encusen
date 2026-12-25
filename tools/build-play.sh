@@ -9,12 +9,12 @@ cd "$(dirname "$0")/.."
 : "${ENC_KS:?imposta ENC_KS=percorso/key.jks}"; : "${ENC_KS_PASS:?imposta ENC_KS_PASS}"
 CH=${1:-stabile}; SDK=${ANDROID_SDK:-$HOME/android-sdk}; BT=$SDK/build-tools/36.1.0; J=$SDK/platforms/android-36/android.jar
 export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}; export PATH=$JAVA_HOME/bin:$PATH
-case $CH in stabile) SRC=.; PKG=it.encusen.game; LBL=Encusen;; beta) SRC=beta; PKG=it.encusen.game.beta; LBL="Encusen β";; alpha) SRC=alpha; PKG=it.encusen.game.alpha; LBL="Encusen α";; *) echo "canale?"; exit 1;; esac
+case $CH in stabile) SRC=.; PKG=it.encusen.game; LBL=Encüsen;; beta) SRC=beta; PKG=it.encusen.game.beta; LBL="Encüsen β";; alpha) SRC=alpha; PKG=it.encusen.game.alpha; LBL="Encüsen α";; *) echo "canale?"; exit 1;; esac
 B=out/play-$CH; rm -rf "$B"; mkdir -p "$B/obj" "$B/dex" "$B/assets" "$B/base"
 # file di riserva (offline al primo avvio): copia del canale
 cp "$SRC/index.html" splash.jpg peerjs.min.js android/guscio-mig.html android/guscio-unisci.js "$B/assets/"; cp -r "$SRC/assets" "$B/assets/assets"
 [ -f "$SRC/online.js" ] && cp "$SRC/online.js" "$B/assets/" || true
-sed -e "s/package=\"it.encusen.game\"/package=\"$PKG\"/" -e "s/android:label=\"Encusen\"/android:label=\"$LBL\"/g" android/AndroidManifest.xml > "$B/AndroidManifest.xml"
+sed -e "s/package=\"it.encusen.game\"/package=\"$PKG\"/" -e "s/android:label=\"Encüsen\"/android:label=\"$LBL\"/g" android/AndroidManifest.xml > "$B/AndroidManifest.xml"
 "$BT/aapt2" compile --dir android/res -o "$B/res.zip"
 javac -nowarn -source 8 -target 8 -bootclasspath "$J" -classpath "$J" -d "$B/obj" android/src/it/encusen/game/MainActivity.java 2>&1 | grep -v "^warning\|^Note\|^1 warning" || true
 "$BT/d8" --release --min-api 24 --lib "$J" --output "$B/dex" $(find "$B/obj" -name '*.class')

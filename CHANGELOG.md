@@ -1,9 +1,10 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 2 · alpha 1.7.3 build 70.
+Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 3 · alpha 1.7.3 build 70.
 
 ## 2026-12-25
+- **Beta 1.7.3 build 3 (cache 61) e stabile 1.7.3 (cache 60)** (Claude), su richiesta di Carlo: nome «Encüsen» come in alpha 70, anche nelle pagine `gioca/`, `privacy/`, `account/` e `statistiche/`. Nella stabile cambiano solo nome e immagini, non il gioco. Il nome sotto l'icona dell'app Android (`AndroidManifest.xml`) cambia col prossimo guscio.
 - Alpha 1.7.3 build 70 (Claude, cache 56), su richiesta di Carlo: **il nome si scrive «Encüsen», con la dieresi**, ovunque lo legga il giocatore: titolo, menu, inviti, nome della web app, cancello, immagini del menu e di avvio, scritta finale del trailer della Resistenza.
   - Nelle immagini sono stati aggiunti solo i due punti della Ü, con l'oro delle lettere stesse; il resto del disegno è quello di prima (`tools/dieresi.py`).
   - Restano senza dieresi, perché cambiarli romperebbe salvataggi e accessi: indirizzi, repository, `it.encusen.game`, `encusen://auth`, `EncusenApp`, chiavi, cache, stanze del multiplayer, nomi dei file.
