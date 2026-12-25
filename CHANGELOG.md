@@ -1,9 +1,14 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 3 · alpha 1.7.3 build 70.
+Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 4 · alpha 1.7.3 build 71.
 
 ## 2026-12-25
+- **Alpha 1.7.3 build 71 (cache 57) e Beta 1.7.3 build 4 (cache 62)** (Claude), su richiesta di Carlo: **gli edifici si piazzano con un tocco**, senza il tasto «Costruisci qui». Si sceglie l'edificio, lo si trascina, e un tocco breve sulla sagoma lo costruisce; un tocco altrove porta lì la sagoma. Vale anche per «Sposta» (senza «Sposta qui») e per i ponti. Resta «Annulla».
+  - Sopra la sagoma una scritta dice «Tocca per costruire» con il costo, oppure perché il posto non va bene (edificio, acqua, alberi o rocce, pendenza, zona non esplorata, risorse). Il tocco su un posto non valido non costruisce e lo spiega.
+  - Il dito tenuto fermo oltre 0,6 s non costruisce (`POSA_MS`); la durata è presa dagli eventi, così vale anche su telefoni lenti. Col mouse resta come prima: un clic costruisce.
+  - Codice in `tools/posa.js`, inserito da `tools/patch_posa.py <cartella>` (dopo `patch_tocchi.py`). La beta è generata con `tools/alpha_a_beta.py`.
+  - Prove Playwright con tocco simulato (alpha 412×915 e 915×412, beta 412×915) e mouse (alpha): nessun errore della pagina. Non provato su telefoni veri né in multiplayer.
 - **Beta 1.7.3 build 3 (cache 61) e stabile 1.7.3 (cache 60)** (Claude), su richiesta di Carlo: nome «Encüsen» come in alpha 70, anche nelle pagine `gioca/`, `privacy/`, `account/` e `statistiche/`. Nella stabile cambiano solo nome e immagini, non il gioco. Il nome sotto l'icona dell'app Android (`AndroidManifest.xml`) cambia col prossimo guscio.
 - Alpha 1.7.3 build 70 (Claude, cache 56), su richiesta di Carlo: **il nome si scrive «Encüsen», con la dieresi**, ovunque lo legga il giocatore: titolo, menu, inviti, nome della web app, cancello, immagini del menu e di avvio, scritta finale del trailer della Resistenza.
   - Nelle immagini sono stati aggiunti solo i due punti della Ü, con l'oro delle lettere stesse; il resto del disegno è quello di prima (`tools/dieresi.py`).

@@ -37,7 +37,7 @@ button:focus-visible{outline:2px solid var(--mus);outline-offset:2px}
 }
 </style>
 <style id="whoCss">#info .who{display:block}#info .who b{display:inline;font-size:inherit}#info .who i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;border:1px solid #0008}</style>
-<style id="piazzaCss">.ab[data-a^="dem2"]{color:#ff8a75;border-image-source:url(assets/ui2_puls-on.webp)}.ab[data-a="ghok"]{min-width:112px;max-width:140px;font-size:15px;font-weight:700}.ab[data-a="ghok"]:not(.no){color:#b9f58f;filter:brightness(1.25)}</style>
+<style id="piazzaCss">.ab[data-a^="dem2"]{color:#ff8a75;border-image-source:url(assets/ui2_puls-on.webp)}</style>
 <style id="mkCss">/* MERCATO: finestra degli scambi e proposta dell'alleato */
 #trBox{background:#120c0799}#trIn{width:min(400px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
 #trIn h2{margin:0 0 2px;font-size:18px}.mkl{font-size:13px;margin:8px 0 3px;color:#ffe9b0}#trIn .mkc{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#trIn .mkc.c2{grid-template-columns:1fr 1fr}
@@ -314,7 +314,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <p class="help"><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; i guadi sono pochi e cambiano a ogni partita, ci si va piano e si subiscono più danni; con i ponti ti apri una strada tua; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.</p>
  <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
  <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Attacca» va dal nemico più vicino e continua da sola, «Difendi» torna a proteggere il paese, «Raduna» chiama lì tutti i soldati.</p>
- <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = occupato) e premi «Costruisci qui». Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
+ <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = non si può) e toccalo per costruirlo. Se tocchi un altro punto, l'edificio si sposta lì. «Annulla» lascia perdere. Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
  <p class="help"><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
  <div class="mzf" id="mzf"><button class="sec" id="bLoad" hidden></button><button class="go" id="bStart">Inizia la partita</button></div>
@@ -528,7 +528,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=70;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=71;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -1231,7 +1231,7 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;const VGM=MAPK==='vg';ctx
  if(placing==='wall')wallGhost();
  ctx.font='600 18px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
  for(const c of CIVS){const p=P(c.cx+.5,c.cy+.5,175);const tcb=blds.find(b=>tcCiv(b)===c),act=tcb?players[tcb.ow]:players.find(pl=>pl.civ===c);ctx.lineWidth=5;ctx.strokeStyle='#0d1c18cc';ctx.strokeText(c.name,p[0],p[1]);ctx.fillStyle=act?PC[act.id][2]:'#f4f2eabb';ctx.fillText(c.name,p[0],p[1])}
- ctx.setTransform(dpr,0,0,dpr,0,0);FG.hud(cv.clientWidth,cv.clientHeight);RZ.hud();tcDraw();
+ ctx.setTransform(dpr,0,0,dpr,0,0);FG.hud(cv.clientWidth,cv.clientHeight);RZ.hud();ghLabel();tcDraw();
  if(drag&&drag.moved&&!drag.pinch&&!drag.gh&&!drag.wall&&!isPan(drag)){ctx.strokeStyle='#a6ff8f';ctx.lineWidth=1.5;ctx.fillStyle='#a6ff8f22';const x=Math.min(drag.sx,drag.x),y=Math.min(drag.sy,drag.y),w=Math.abs(drag.x-drag.sx),h=Math.abs(drag.y-drag.sy);ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h)}}
 
 /* ---------- minimappa ---------- */
@@ -1299,18 +1299,17 @@ $('#info').addEventListener('click',()=>{if(sel.length){sel=[];renderPanel(true)
  P.addEventListener('wheel',e=>{if(A.scrollWidth<=A.clientWidth)return;e.preventDefault();A.scrollLeft+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY},{passive:false})}
 $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if(!bt)return;const a=bt.dataset.a,p=players[ME],e=sel[0];
  if(a==='cancel'){placing=null;moving=null;WD=null}
- else if(a==='ghok')ghConfirm();
  else if(a.startsWith('dem:')||a.startsWith('dem2:'))demTap(+a.split(':')[1],a.startsWith('dem2:'));
  else if(a==='rep'){const v=tcPrv(e);issue(v.length?{c:'repair',b:e.id,u:ids(v)}:{c:'repair',b:e.id})}
  else if(a==='snd')tcSend(e);
- else if(a==='mvb'){const c=movCost(e);if(e.queue.length){toast('Prima svuota la coda');S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{moving=e;placing=null;GP=null;toast('Trascina l\'edificio nel nuovo posto, poi premi «Sposta qui»')}}
+ else if(a==='mvb'){const c=movCost(e);if(e.queue.length){toast('Prima svuota la coda');S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{moving=e;placing=null;GP=null;toast('Trascina l\'edificio nel nuovo posto, poi toccalo per spostarlo lì')}}
  else if(a==='gate'){issue({c:'gate',b:e.id})}
  else if(a==='hunt'||a==='defend'||a==='gath'||a.startsWith('g:'))rpTap(a);
  else if(a==='mktr'){mkOpen()}
  else if(a==='cgo'){issue({c:'cgo',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='stop'){issue({c:'stop',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='expl'){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);if(us.length&&issue({c:'explore',u:ids(us)})){S('click');toast(us.length>1?'Esplorano la nebbia finché non dai un altro ordine':'Esplora la nebbia finché non dai un altro ordine')}}
- else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(BT[t].age>p.age){toast('Serve: '+EP[BT[t].age-1].n);S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast(t==='bridge'?'Trascinalo lungo il fiume: si aggancia da solo alle due rive':'Trascina l\'edificio dove vuoi, poi premi «Costruisci qui»')}}}
+ else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(BT[t].age>p.age){toast('Serve: '+EP[BT[t].age-1].n);S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast(t==='bridge'?'Trascinalo lungo il fiume: si aggancia da solo alle due rive, poi toccalo per costruirlo':'Trascina l\'edificio dove vuoi, poi toccalo per costruirlo')}}}
  else if(a==='abil'){const hz=sel.find(x=>x.type==='hero'&&x.ow===ME);if(hz)issue({c:'ability',u:hz.id})}
  else if(a.startsWith('t:')){issue({c:'train',b:e.id,t:a.slice(2)})}
  else if(a==='age'){issue({c:'age',b:e.id})}
@@ -1475,9 +1474,30 @@ function ghDraw(){if(!ghOn())return;if(placing==='bridge'){brGhost();return}if(!
  if(im){ctx.globalAlpha=ok||home?.78:.5;const kb=MAPK==='vg'&&type!=='farm'?.75:1,q=mk?[192,240,96,184]:d.slice(2,6);ctx.drawImage(im,c[0]-q[2]*kb,c[1]-q[3]*kb,q[0]*kb,q[1]*kb)}
  ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=home?'#f2c14e':ok?'#a6ff8f':'#ff6b5a';ctx.beginPath();[P(x,y),P(x+s,y),P(x+s,y+s),P(x,y+s)].forEach((q,n)=>n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
 function ghBtns(p){if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
- const ok=ghOk(),c=moving?movCost(moving):costOf(placing,p),af=afford(p,c);
- return[{a:'ghok',l:moving?'Sposta qui':'Costruisci qui',c:ghHome()?'prima trascinalo':!ok?'posto non valido':af?cIc(c)||'gratis':'risorse insufficienti',no:!ok||!af},{a:'cancel',l:'Annulla',c:moving?'resta dov\'è':'non costruire'}]}
-function ghConfirm(){if(!GP)return;if(ghHome()){toast('Trascina l\'edificio nel nuovo posto');return}if(moving)tryMove(GP.x,GP.y);else if(placing)tryPlace(GP.x,GP.y)}
+ return[{a:'cancel',l:'Annulla',c:moving?'resta dov\'è':'non costruire'}]}
+function ghConfirm(){if(!GP)return;const w=ghWhy();if(w){toast(ghHome()?'Trascina l\'edificio nel nuovo posto':(moving?'Qui non si può spostare: ':'Qui non si può costruire: ')+w);S('error');return}if(moving)tryMove(GP.x,GP.y);else if(placing)tryPlace(GP.x,GP.y)}
+/* POSA inizio — un tocco breve sulla sagoma piazza (o sposta) l'edificio, senza tasto di conferma. Blocco gestito da tools/patch_posa.py: modifica tools/posa.js e rilancia lo script. */
+/* perché qui non si può: testo breve, vuoto se il posto va bene */
+function ghWhy(){if(!GP)return '';if(ghHome())return 'trascinalo nel nuovo posto';const p=players[ME],br=placing==='bridge';
+ if(br){if(!brNear(GP.x,GP.y))return 'avvicinalo al fiume'}
+ else if(!ghOk()){const s=ghSz(),[x,y]=ghAt(),W=new Set();for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++){const k=j*MW+i;W.add(!inb(i,j)?'fuori dalla mappa':!vis[k]?'zona non esplorata':bAt[k]&&bAt[k]!==moving?'c\'è già un edificio':T[k]===WA?'c\'è l\'acqua':resAt[k]?'ci sono alberi o rocce':T[k]!==GR&&T[k]!==FO?'terreno non adatto':'')}
+  W.delete('');return W.size?W.values().next().value:'terreno in pendenza'}
+ return afford(p,moving?movCost(moving):costOf(placing,p))?'':'risorse insufficienti'}
+/* rettangolo (in caselle) di ciò che si vede: il ponte è disegnato dove si aggancia, non sotto il dito */
+function ghRect(){if(placing==='bridge'){const q=brNear(GP.x,GP.y);if(q)return[q.x,q.y,q.w,q.h];return[Math.floor(GP.x),Math.floor(GP.y),1,1]}const s=ghSz(),[x,y]=ghAt();return[x,y,s,s]}
+const ghTall=()=>{const t=moving?moving.type:placing,s=ghSz();return t==='bridge'?s*24+14:Math.max(s*36,BT[t].H+14)};
+/* il tocco è proprio sulla sagoma (base o disegno)? */
+function ghIn(sx,sy){const[x,y,w,h]=ghRect(),[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z),m=Math.min(.6,.22/Z);if(fx>=x-m&&fx<x+w+m&&fy>=y-m&&fy<y+h+m)return true;if(placing==='bridge')return false;
+ const c=iso(x+w/2,y+h/2),cx=(c[0]-cam.x)*Z,cy=(c[1]-cam.y)*Z;return Math.abs(sx-cx)<w*30*Z&&sy<=cy&&sy>cy-ghTall()*Z}
+/* tocco breve sulla sagoma = piazza; altrove = la porta lì; dito tenuto fermo a lungo = niente */
+let POSA_T=0;const POSA_MS=600;
+function ghTap(sx,sy,fx,fy){if(!GP)ghStart();if(!ghIn(sx,sy)){GP={x:fx,y:fy};return}if(POSA_T<=POSA_MS)ghConfirm()}
+/* scritta sopra la sagoma: cosa fare, oppure perché il posto non va bene */
+function ghLabel(){if(!ghOn()||!GP)return;const why=ghWhy(),home=ghHome(),[x,y,w,h]=ghRect(),c=iso(x+w/2,y+h/2),cost=costStr(moving?movCost(moving):costOf(placing,players[ME])),t=why?why[0].toUpperCase()+why.slice(1):moving?'Tocca per spostare':'Tocca per costruire',L=why?[t]:[t,cost||'gratis'];
+ ctx.save();ctx.textAlign='center';ctx.lineJoin='round';ctx.font='700 15px Georgia,serif';const tw=ctx.measureText(t).width/2+10,W=cv.clientWidth,top=$('#top').getBoundingClientRect().bottom+22;
+ const px=Math.max(tw,Math.min(W-tw,(c[0]-cam.x)*Z)),py=Math.max(top,(c[1]-cam.y-ghTall())*Z-8-(L.length-1)*16);
+ L.forEach((s,n)=>{if(n)ctx.font='700 13px Georgia,serif';ctx.lineWidth=4;ctx.strokeStyle='#2a1a0c';ctx.strokeText(s,px,py+n*16);ctx.fillStyle=n?'#ffe9b0':home?'#ffd76a':why?'#ff9c8a':'#c8ff9f';ctx.fillText(s,px,py+n*16)});ctx.restore()}
+/* POSA fine */
 
 /* cancellare: un cantiere rende tutto, un edificio finito metà del costo; se è danneggiato rende meno in proporzione */
 const canDem=(b,o)=>!!b&&b.kind==='b'&&!b.dead&&b.ow===o&&b.type!=='tc'&&b.type!=='rocca';
@@ -1770,8 +1790,8 @@ function abStuck(u){if(u.st!=='build'||!isHum(u.ow))return false;if(u.tgt)u.tgt.
 let lastTap={id:0,t:0};
 function handleTap(sx,sy,right,touch){const e=handleTap0(sx,sy,right,touch);tcFx(sx,sy,e)}
 function handleTap0(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
- if(moving){if(right)moving=null;else if(touch)GP={x:fx,y:fy};else tryMove(fx,fy);renderPanel(true);return}
- if(placing){if(right)placing=null;else if(touch)GP={x:fx,y:fy};else tryPlace(fx,fy);renderPanel(true);return}
+ if(moving){if(right)moving=null;else if(touch)ghTap(sx,sy,fx,fy);else tryMove(fx,fy);renderPanel(true);return}
+ if(placing){if(right)placing=null;else if(touch)ghTap(sx,sy,fx,fy);else tryPlace(fx,fy);renderPanel(true);return}
  const myU=sel.some(s=>s.kind==='u'&&s.ow===ME),e=tcPick(sx,sy,touch,myU),mine=!!e&&e.kind==='b'&&e.ow===ME;
  if(right){command(fx,fy,e);S('ack');if(myU&&e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}
  if(e&&e.kind==='u'&&e.ow===ME){const tt=performance.now();if(lastTap.id===e.id&&tt-lastTap.t<400){const W=cv.clientWidth/Z,H=cv.clientHeight/Z;sel=units.filter(u=>{if(u.ow!==ME||u.type!==e.type)return false;const p=iso(u.x,u.y);return p[0]>cam.x&&p[0]<cam.x+W&&p[1]>cam.y&&p[1]<cam.y+H})}else sel=[e];lastTap={id:e.id,t:tt};S('select');renderPanel(true);return e}
@@ -1789,7 +1809,7 @@ const isPan=d=>!d.wall&&!d.gh&&!d.held&&(d.btn===1||d.btn===2||(d.type!=='mouse'
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){const a=[...ptrs.values()];drag={pinch:true,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z:Z};return}
- if(ptrs.size>2)return;drag={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,btn:e.button,type:e.pointerType,moved:false,t0:performance.now(),cx:cam.x,cy:cam.y,wall:placing==='wall'&&e.button!==1};if(e.button===0){if(ghHit(e.clientX,e.clientY)&&e.pointerType!=='mouse')ghGrab(drag);holdStart(drag)}if(drag.wall&&e.button!==2&&!(WD&&WD.fix))WD={a:tileOf(e.clientX,e.clientY),b:tileOf(e.clientX,e.clientY)}});
+ if(ptrs.size>2)return;drag={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,btn:e.button,type:e.pointerType,moved:false,t0:performance.now(),ts:e.timeStamp,cx:cam.x,cy:cam.y,wall:placing==='wall'&&e.button!==1};if(e.button===0){if(ghHit(e.clientX,e.clientY)&&e.pointerType!=='mouse')ghGrab(drag);holdStart(drag)}if(drag.wall&&e.button!==2&&!(WD&&WD.fix))WD={a:tileOf(e.clientX,e.clientY),b:tileOf(e.clientX,e.clientY)}});
 cv.addEventListener('pointermove',e=>{hover=[e.clientX,e.clientY];if(e.pointerType==='mouse'&&ghOn()&&!(e.buttons&6))ghSet(e.clientX,e.clientY);if(WD&&WD.fix&&placing==='wall')WD.b=tileOf(e.clientX,e.clientY);if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(drag.pinch){if(ptrs.size===2){const a=[...ptrs.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);zoomAt((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,drag.z*d/drag.d)}return}
  drag.x=e.clientX;drag.y=e.clientY;if(Math.hypot(drag.x-drag.sx,drag.y-drag.sy)>(drag.held?24:9))drag.moved=true;if(Math.hypot(drag.x-drag.sx,drag.y-drag.sy)>18)drag.far=true;if(drag.wall&&WD&&drag.moved)WD.b=tileOf(e.clientX,e.clientY);
@@ -1797,7 +1817,7 @@ cv.addEventListener('pointermove',e=>{hover=[e.clientX,e.clientY];if(e.pointerTy
  if(drag.moved&&isPan(drag)){cam.x=drag.cx-(drag.x-drag.sx)/Z;cam.y=drag.cy-(drag.y-drag.sy)/Z;clampCam()}});
 function endPtr(e,cancel){ptrs.delete(e.pointerId);if(!drag)return;const d=drag;clearTimeout(d.ht);if(d.held&&!d.moved&&d.hs){drag=null;return}if(d.pinch){if(!ptrs.size)drag=null;return}drag=null;if(cancel||!running)return;if(d.wall){wallUp(e,d);return}if(d.gh&&d.moved){renderPanel(true);return}
  if(d.moved&&!d.far&&!d.held&&d.btn===0&&d.type!=='mouse'&&isPan(d)&&performance.now()-d.t0<300){cam.x=d.cx;cam.y=d.cy;handleTap(d.sx,d.sy,false,true);return}
- if(!d.moved)handleTap(e.clientX,e.clientY,d.btn===2,d.type!=='mouse');else if(!isPan(d)){if(ghOn())handleTap(e.clientX,e.clientY,false,false);else boxSelect(d.sx,d.sy,d.x,d.y)}}
+ POSA_T=e.timeStamp-d.ts;if(!d.moved)handleTap(e.clientX,e.clientY,d.btn===2,d.type!=='mouse');else if(!isPan(d)){if(ghOn())handleTap(e.clientX,e.clientY,false,false);else boxSelect(d.sx,d.sy,d.x,d.y)}}
 cv.addEventListener('pointerup',e=>endPtr(e,false));cv.addEventListener('pointercancel',e=>endPtr(e,true));
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Z*(e.deltaY<0?1.12:1/1.12))},{passive:false});
 const keys=new Set();addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key==='Escape'){placing=null;moving=null;WD=null;renderPanel(true)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -2882,7 +2902,6 @@ resize();requestAnimationFrame(loop);
 .ab small{font-size:10.5px;line-height:12px;white-space:nowrap;opacity:1;display:flex;gap:3px;justify-content:center;flex:none}.ab:has(small) .ic{width:21px;height:21px;margin-bottom:-1px}
 .ci{display:inline-flex;align-items:center;gap:1px}.ci i{width:11px;height:11px;background:url(assets/icons.webp) no-repeat;flex:none}
 .rw:has(small) .ab{height:52px;max-width:128px}.r2 .ab{flex:1 1 auto;padding:0 2px}
-.ab[data-a="ghok"]{min-width:112px;max-width:170px;font-size:14px}
 #toast{width:max-content;bottom:calc(var(--pb,90px) + 8px);font-size:14px;padding:6px 12px}#tip{bottom:calc(var(--pb,90px) + 48px)}
 #fgHud,#rzHud{top:calc(var(--tb,74px) + 20px)!important}
 @media (orientation:portrait){
