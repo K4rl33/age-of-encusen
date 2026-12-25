@@ -1,9 +1,13 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 69.
+Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 2 · alpha 1.7.3 build 69.
 
 ## 2026-12-25
+- **Beta 1.7.3 build 2** (Claude, cache 60), su richiesta di Carlo: tutta l'alpha 69 **senza la modalità Resistenza, il suo trailer e Bettinzone**, con gli **account online facoltativi**. La genera `tools/alpha_a_beta.py`.
+  - Bettinzone non compare più nemmeno come sagoma nella Forgia; l'eroe di Edolo del computer si chiama «Capitano di Edolo», con gli stessi numeri e lo stesso potere. I dati nel profilo non si cancellano.
+  - `online.js` (uguale in alpha e beta): il cancello resta solo in alpha; fuori dall'alpha si entra solo con Google, perché le email non partono senza un servizio di posta. In alpha non cambia niente.
+  - Prove Playwright a 412×915 e 915×412: profilo e partita salvata della beta 1 ritrovati, partite sull'Alta Valcamonica, missione del Fabbro, accesso Google con un server finto. Nessun errore della pagina. Non provato su telefoni veri, né l'accesso vero, né una partita multiplayer vera.
 - Alpha 1.7.3 build 69 (Claude, cache 55), su richiesta di Carlo: **tolta dal menu la vecchia mappa Valcamonica; la «Valle grande» ora si chiama «Alta Valcamonica»** ed è l'unica della partita classica in singolo (`F.pick` in `tools/vg.js`, menu in `tools/patch_vg.py`). I suoi file sono nell'elenco del sw, così si gioca anche senza rete.
   - La vecchia mappa (`mapk` = `'vc'`) resta nel codice e si usa ancora in multiplayer, Resistenza e Forgia, che non funzionano ancora sulla mappa grande, nei salvataggi vecchi e sui dispositivi senza WebGL2 (il menu lo dice).
   - Prove Playwright: partita classica, Resistenza, Forgia, salvataggi delle due mappe ripresi, senza WebGL2, senza rete. Nessun errore della pagina. Non provato su telefoni veri; multiplayer non provato (codice non toccato).

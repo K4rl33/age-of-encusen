@@ -8,6 +8,9 @@ const KP=E.KP,SK=KP+'sess',PK=KP+'pend',VK=KP+'pkce',BK=KP+'prof_local',LK=KP+'l
 const APP=!!window.EncusenApp||location.protocol==='file:';
 /* le app Android prima della 1.9 non sanno tornare dal browser dopo l'accesso: lì si chiede di aggiornare */
 const VECCHIA=!!window.EncusenApp&&(()=>{try{return !(+EncusenApp.guscio()>=2)}catch(e){return true}})();
+/* RIS: canale riservato, si entra solo con un account in elenco (dal 25/12 solo l'alpha: in beta l'account è facoltativo e aperto a tutti, deciso da Carlo).
+   MAIL: accesso con email, da accendere per tutti quando Supabase ha un servizio di posta (SMTP): senza, le mail non partono */
+const RIS=E.CH==='alpha',MAIL=E.CH==='alpha';
 const HOME=location.protocol==='https:'?location.origin+location.pathname:'https://k4rl33.github.io/age-of-encusen/';
 const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let S=ls.g(SK),busy=false,softT=0,lastSoft='',step='';
@@ -116,8 +119,8 @@ function draw(b){const q=s=>b.querySelector(s);
  if(step==='code'){b.innerHTML='<h2>Profilo online</h2><div class="help">Ho scritto a <b>'+esc(mail)+'</b>. Apri la mail e tocca il link per entrare. Se nella mail trovi un codice, scrivilo qui sotto.</div><input data-o="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Codice" style="'+IN+';letter-spacing:4px;text-align:center"><div class="row"><button class="go" data-o="go">Entra</button><button class="sec" data-o="back">Indietro</button></div>';
   q('[data-o=go]').onclick=()=>checkCode(q('[data-o=code]').value);q('[data-o=back]').onclick=()=>{step='';ui()};return}
  if(VECCHIA){b.innerHTML='<h2>Profilo online</h2><div class="help">Per accedere serve la versione nuova dell\'app. Aggiornala e torna qui: i tuoi progressi restano.</div>';return}
- b.innerHTML='<h2>Profilo online</h2><div class="help">Accedi per non perdere mai vittorie, gloria ed eroi: li ritrovi su ogni telefono e dopo ogni reinstallazione.</div><div class="row"><button class="go" data-o="g">Accedi con Google</button></div><input data-o="mail" type="email" autocomplete="email" placeholder="oppure la tua email" style="'+IN+'"><div class="row"><button class="sec" data-o="m">Mandami il link</button></div>';
- q('[data-o=g]').onclick=()=>{google().catch(()=>E.toast('Accesso non riuscito: riprova'))};q('[data-o=m]').onclick=()=>sendMail(q('[data-o=mail]').value)}
+ b.innerHTML='<h2>Profilo online</h2><div class="help">Accedi per non perdere mai vittorie, gloria ed eroi: li ritrovi su ogni telefono e dopo ogni reinstallazione.</div><div class="row"><button class="go" data-o="g">Accedi con Google</button></div>'+(MAIL?'<input data-o="mail" type="email" autocomplete="email" placeholder="oppure la tua email" style="'+IN+'"><div class="row"><button class="sec" data-o="m">Mandami il link</button></div>':'');
+ q('[data-o=g]').onclick=()=>{google().catch(()=>E.toast('Accesso non riuscito: riprova'))};if(MAIL)q('[data-o=m]').onclick=()=>sendMail(q('[data-o=mail]').value)}
 /* targhetta del profilo nel menu: legno come i pulsanti, medaglione con foto o iniziale, nome e stato. Un tocco apre la scheda Profilo */
 const CSS=`#menu #onlChip{position:absolute;z-index:6;display:flex;align-items:center;gap:7px;box-sizing:border-box;height:36px;min-height:36px!important;max-width:260px!important;margin:0;padding:0 5px 0 0!important;border:0 solid;border-width:5px 8px;border-image:url(assets/ui2_puls.webp) 26 fill/5px 8px stretch;background:none;color:#f4e6c8;font-family:Georgia,'Times New Roman',serif;text-shadow:0 1px 2px #000;white-space:nowrap;cursor:pointer}
 #menu #onlChip:active{border-image-source:url(assets/ui2_puls-on.webp)}
@@ -150,7 +153,7 @@ function gateShow(why){gst=why||'';let g=document.getElementById('gate');
  g.hidden=false;g.style.display='flex';
  document.getElementById('gateMsg').textContent=gst==='no'?'Questo account non è autorizzato per questa versione di prova.':gst==='net'?'Non riesco a verificare l\'accesso: controlla la connessione e riapri.':gst==='chk'?'Controllo l\'accesso…':'Versione di prova riservata: accedi con l\'account autorizzato.';ui()}
 function gateHide(){const g=document.getElementById('gate');if(g){g.hidden=true;g.style.display='none'}}
-async function gate(){if(!E.CH)return;const known=on()&&ls.g(GK)===S.email&&!!S.email;
+async function gate(){if(!RIS)return;const known=on()&&ls.g(GK)===S.email&&!!S.email;
  if(!on()){gateShow('');return}
  if(known)gateHide();else gateShow('chk');
  try{const ok=await rpc('channel_ok',{p_ch:E.CH});if(ok){ls.s(GK,S.email);gateHide()}else{ls.d(GK);gateShow('no')}}
@@ -162,7 +165,7 @@ addEventListener('storage',e=>{if(e.key===SK){S=ls.g(SK);step='';ui();gate();if(
 /* ritorno dal link o da Google sul sito */
 (function(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));
  const clean=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}};
- if(E.CH&&!on())gateShow('');
+ if(RIS&&!on())gateShow('');
  if(q.get('code')&&ls.g(VK)){const c=q.get('code');clean();ui();code(c);return}
  if(h.get('access_token')&&h.get('refresh_token')){setS({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});clean();ui();
   fetch(U+'/auth/v1/user',{headers:{apikey:K,Authorization:'Bearer '+S.access_token}}).then(r=>r.json()).then(u=>{if(u&&u.email&&S){S.email=u.email;ls.s(SK,S)}}).catch(()=>{}).then(()=>{gate();return link()}).catch(()=>{}).then(ui);return}
