@@ -281,7 +281,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <div class="mzb">
  <div id="tabPlay"><h2>Tipo di partita</h2><div id="rzSel"><button data-k="c" class="on">Classica</button><button data-k="r">Resistenza</button></div><div id="rzOpt" hidden><p class="help">Le orde arrivano dall'Aprica e dal Tonale, ogni volta più forti, con un capo ogni 5 ondate. Difendi il Centro del villaggio il più a lungo possibile. Vale solo per il record: non conta per le vittorie.</p><p id="rzRec"></p></div><h2>La tua civiltà</h2>
  <div class="civs" id="civs"></div>
- <div id="clOpt"><h2>Mappa</h2><div id="mapSel"><button data-k="vc" class="on">Valcamonica</button><button data-k="vg">Valle grande</button></div><p class="help" id="mapTxt" hidden>Quattro volte più grande, sul territorio vero. Nei boschi si cammina, ma a metà velocità. Si costruisce solo in piano; oro e pietra abbondano nelle pianure di montagna.<br><small>Contiene dati Copernicus Sentinel 2026 modificati; quote: Terrain Tiles (AWS).</small></p><h2>Avversari</h2><p class="help" style="margin:0">Tocca i paesi contro cui vuoi giocare (fino a 6).</p><div class="foes" id="foes"></div>
+ <div id="clOpt"><h2>Mappa</h2><p class="help" id="mapTxt" style="margin:0"><b>Alta Valcamonica</b>, sul territorio vero da Edolo a Ponte di Legno. Nei boschi si cammina, ma a metà velocità. Si costruisce solo in piano; oro e pietra abbondano nelle pianure di montagna.<br><small>Contiene dati Copernicus Sentinel 2026 modificati; quote: Terrain Tiles (AWS).</small></p><h2>Avversari</h2><p class="help" style="margin:0">Tocca i paesi contro cui vuoi giocare (fino a 6).</p><div class="foes" id="foes"></div>
  <div id="alBox" hidden><h2>Il tuo alleato</h2><div class="foes" id="allyL"></div></div>
  <div class="set"><div class="sf"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option><option value="ally">Con un alleato</option></select></div><div class="sf"><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select></div><div class="sf"><label for="agg">Aggressività</label><select id="agg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div></div><p class="help" style="margin:6px 0 0"><b>Difficoltà:</b> quanto sono bravi gli avversari.<br><b>Aggressività:</b> quanto presto e quanto spesso ti attaccano.</p></div></div>
  <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2>I tuoi eroi</h2><div class="forge" id="forge"></div><div class="cards" id="mycards"></div></div>
@@ -528,7 +528,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=68;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=69;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -754,12 +754,11 @@ F.mini=(g,w,h)=>{if(!mb)F.miniB();const sx=w/WW,sy=h/WH;g.setTransform(1,0,0,1,0
 F.miniPt=(wx,wy)=>{const a=(wx-OX)/48,b=(wy-OY)/24;centerOn(Math.max(0,Math.min(W,(a+b)/2)),Math.max(0,Math.min(H,(b-a)/2)))};
 F.dbg=()=>({COD,LV,O,CE,LMAX});
 /* ---------- scelta nel menu ---------- */
-let pick='vc';try{if(localStorage.getItem(KP+'mappa')==='vg')pick='vg'}catch(e){}
-F.pick=()=>pick==='vg'&&F.sup()?'vg':'vc';
-F.menu=()=>{const v=F.pick();for(const b of document.querySelectorAll('#mapSel button'))b.classList.toggle('on',b.dataset.k===v);$s('mapTxt').hidden=v!=='vg'};
-F.init=()=>{$s('mapSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='vg'&&!F.sup()){toast('Questo telefono non può disegnare la Valle grande');return}pick=b.dataset.k;try{localStorage.setItem(KP+'mappa',pick)}catch(e){}S('click');F.menu();if(pick==='vg')F.need(()=>{})};F.menu()};
+/* dalla build 69 è l'unica mappa della partita classica; la vecchia ('vc') resta per multiplayer, Forgia, Resistenza, salvataggi vecchi e telefoni senza WebGL2 */
+F.pick=()=>F.sup()?'vg':'vc';
+F.init=()=>{if(!F.sup())$s('mapTxt').textContent="Questo dispositivo non può disegnare l'Alta Valcamonica: si gioca su una mappa più piccola."};
 /* prepara la mappa e poi parte */
-F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo la Valle grande…');F.need(v=>{if(v)f();else{toast('Non riesco a caricare la Valle grande: controlla la connessione');if(no)no()}})};
+F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo l\'Alta Valcamonica…');F.need(v=>{if(v)f();else{toast('Non riesco a caricare l\'Alta Valcamonica: controlla la connessione');if(no)no()}})};
 return F})();
 /* VALLE GRANDE fine */
 
@@ -2552,8 +2551,8 @@ const RZ=(()=>{
 {const st=document.createElement('style');st.textContent=`
 #rzHud{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(210px,42vw);z-index:6;border-style:solid;border-width:10px;border-image:url(assets/ui2_carta.webp) 26 fill/10px stretch;color:#f4e6c8;text-shadow:0 1px 2px #000;padding:0 2px;font-size:12px;cursor:pointer}
 #rzHud[hidden]{display:none}#rzHud b{color:#ffe9b0;font-size:15px;display:block;font-family:Georgia,serif}#rzHud p{margin:2px 0}#rzHud em{font-style:normal;color:#ffd76a}#rzHud .rzt{font-weight:700}#rzHud .rzt.on{color:#ff9c8a}
-#rzSel,#mapSel{display:flex;gap:8px;margin:4px 0 6px}#rzSel button,#mapSel button{flex:1;min-height:42px;font:700 15px Georgia,serif;color:#f4e6c8;text-shadow:0 1px 2px #3a2410;background:none;border-style:solid;border-width:9px;border-image:url(assets/ui2_carta.webp) 26 fill/9px stretch;cursor:pointer}
-#rzSel button.on,#mapSel button.on{border-image-source:url(assets/ui2_carta-on.webp);color:#ffe9b0}#rzOpt p{margin:4px 0}
+#rzSel{display:flex;gap:8px;margin:4px 0 6px}#rzSel button{flex:1;min-height:42px;font:700 15px Georgia,serif;color:#f4e6c8;text-shadow:0 1px 2px #3a2410;background:none;border-style:solid;border-width:9px;border-image:url(assets/ui2_carta.webp) 26 fill/9px stretch;cursor:pointer}
+#rzSel button.on{border-image-source:url(assets/ui2_carta-on.webp);color:#ffe9b0}#rzOpt p{margin:4px 0}
 `;document.head.append(st)}
 RZ.init();VG.init();
 /* RESISTENZA fine */
@@ -2731,7 +2730,7 @@ const cV=o=>mkA(o)<3?'carretto':mkA(o)<7?'carro':'autocarro',cP=o=>cV(o).slice(0
 /* disegno dell'epoca a; finché non è arrivato si usa quello dell'Età del Ferro */
 function mkEp(a,n,ow){return a>2&&mkTint('e'+a+'-'+n.replace('carretto','mezzo'),ow)||mkTint(n,ow)}
 function mkTint(n,ow){const k='mk'+n+ow;if(TINT[k])return TINT[k];const im=mkImg(n);return im?TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color):null}
-const mkZ=()=>MAPK==='vg'?.75:1;/* sulla Valle grande gli edifici sono al 75% */
+const mkZ=()=>MAPK==='vg'?.75:1;/* sull'Alta Valcamonica gli edifici sono al 75% */
 function drawMarket(b,x,y){const z=mkZ(),im=mkEp(mkA(b.ow),b.built<1?'mercato-cantiere':'mercato',b.ow),q=[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
  if(im)ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z);else poly(q,'#7a5530',players[b.ow].color);
  if(sel.includes(b)){ctx.lineWidth=2;poly(q,null,selC(b))}
@@ -2842,7 +2841,7 @@ resize();requestAnimationFrame(loop);
  #menu .mzb .hc button{width:auto}
  #menu .mzb select{width:100%;min-height:42px;font-size:15px;padding:0 4px}
  /* Gioca */
- #menu #rzSel,#menu #mapSel{gap:6px;margin:0}#menu #rzSel button,#menu #mapSel button{min-height:42px;font:700 15px Rubik,system-ui,sans-serif}
+ #menu #rzSel{gap:6px;margin:0}#menu #rzSel button{min-height:42px;font:700 15px Rubik,system-ui,sans-serif}
  #menu .civs{grid-template-columns:1fr 1fr;gap:6px;margin:0}
  #menu .civ{min-width:0;padding:2px 2px;gap:7px;align-items:flex-start}
  #menu .civ>div{min-width:0}#menu .civ .em{flex:none;margin-top:2px}

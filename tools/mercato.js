@@ -82,7 +82,7 @@ const cV=o=>mkA(o)<3?'carretto':mkA(o)<7?'carro':'autocarro',cP=o=>cV(o).slice(0
 /* disegno dell'epoca a; finché non è arrivato si usa quello dell'Età del Ferro */
 function mkEp(a,n,ow){return a>2&&mkTint('e'+a+'-'+n.replace('carretto','mezzo'),ow)||mkTint(n,ow)}
 function mkTint(n,ow){const k='mk'+n+ow;if(TINT[k])return TINT[k];const im=mkImg(n);return im?TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color):null}
-const mkZ=()=>MAPK==='vg'?.75:1;/* sulla Valle grande gli edifici sono al 75% */
+const mkZ=()=>MAPK==='vg'?.75:1;/* sull'Alta Valcamonica gli edifici sono al 75% */
 function drawMarket(b,x,y){const z=mkZ(),im=mkEp(mkA(b.ow),b.built<1?'mercato-cantiere':'mercato',b.ow),q=[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
  if(im)ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z);else poly(q,'#7a5530',players[b.ow].color);
  if(sel.includes(b)){ctx.lineWidth=2;poly(q,null,selC(b))}

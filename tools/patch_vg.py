@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valle grande: mappa 'vg' da 192x128 caselle sul territorio vero, da scegliere nel menu (partita classica in singolo).
+"""Alta Valcamonica: mappa 'vg' da 192x128 caselle sul territorio vero, l'unica della partita classica in singolo.
 Uso: python tools/patch_vg.py <cartella canale>   (dopo patch_mercato.py e le altre)
 Il codice sta in tools/vg.js, i dati in <canale>/assets/vg/. Se il blocco c'è già viene solo aggiornato, altrimenti si collegano anche i ganci."""
 import io,re,sys,os
@@ -16,9 +16,7 @@ def r(a,b,n=1):
     s=s.replace(a,b)
 # --- pagina e menu
 r('<canvas id="g"></canvas>','<canvas id="gw" style="display:none;position:fixed;inset:0;width:100%;height:100%"></canvas><canvas id="g"></canvas>')
-r('<div id="clOpt"><h2>Avversari</h2>','<div id="clOpt"><h2>Mappa</h2><div id="mapSel"><button data-k="vc" class="on">Valcamonica</button><button data-k="vg">Valle grande</button></div><p class="help" id="mapTxt" hidden>Quattro volte più grande, sul territorio vero. Nei boschi si cammina, ma a metà velocità. Si costruisce solo in piano; oro e pietra abbondano nelle pianure di montagna.<br><small>Contiene dati Copernicus Sentinel 2026 modificati; quote: Terrain Tiles (AWS).</small></p><h2>Avversari</h2>')
-r('#rzSel{display:flex;','#rzSel,#mapSel{display:flex;');r('#rzSel button{flex:1;','#rzSel button,#mapSel button{flex:1;');r('#rzSel button.on{border-image-source','#rzSel button.on,#mapSel button.on{border-image-source')
-r('#menu #rzSel{gap:6px;margin:0}#menu #rzSel button{','#menu #rzSel,#menu #mapSel{gap:6px;margin:0}#menu #rzSel button,#menu #mapSel button{')
+r('<div id="clOpt"><h2>Avversari</h2>','<div id="clOpt"><h2>Mappa</h2><p class="help" id="mapTxt" style="margin:0"><b>Alta Valcamonica</b>, sul territorio vero da Edolo a Ponte di Legno. Nei boschi si cammina, ma a metà velocità. Si costruisce solo in piano; oro e pietra abbondano nelle pianure di montagna.<br><small>Contiene dati Copernicus Sentinel 2026 modificati; quote: Terrain Tiles (AWS).</small></p><h2>Avversari</h2>')
 # --- misure della mappa: cambiano con la partita
 r('const MW=96,MH=64,N=MW*MH,TW=96,TH=48,OX=MH*TW/2,OY=150,WW=(MW+MH)*TW/2,WH=(MW+MH)*TH/2+OY+40;','''let MW=96,MH=64,N=MW*MH,OX=MH*48,OY=150,WW=(MW+MH)*48,WH=(MW+MH)*24+OY+40;const TW=96,TH=48;
 function setMap(k){const g=k==='vg';MW=g?192:96;MH=g?128:64;N=MW*MH;OX=MH*48;OY=g?480:150;WW=(MW+MH)*48;WH=(MW+MH)*24+OY+40;LIFT=new Float32Array(N);VSH=new Float32Array(N);FDO=new Uint8Array(N);FDK=new Uint8Array(N);G=new Float32Array(N);GS=new Int32Array(N);CL=new Int32Array(N);CF=new Int32Array(N);stamp=0;vis=new Uint8Array(N);VG.show(g)}

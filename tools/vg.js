@@ -152,11 +152,10 @@ F.mini=(g,w,h)=>{if(!mb)F.miniB();const sx=w/WW,sy=h/WH;g.setTransform(1,0,0,1,0
 F.miniPt=(wx,wy)=>{const a=(wx-OX)/48,b=(wy-OY)/24;centerOn(Math.max(0,Math.min(W,(a+b)/2)),Math.max(0,Math.min(H,(b-a)/2)))};
 F.dbg=()=>({COD,LV,O,CE,LMAX});
 /* ---------- scelta nel menu ---------- */
-let pick='vc';try{if(localStorage.getItem(KP+'mappa')==='vg')pick='vg'}catch(e){}
-F.pick=()=>pick==='vg'&&F.sup()?'vg':'vc';
-F.menu=()=>{const v=F.pick();for(const b of document.querySelectorAll('#mapSel button'))b.classList.toggle('on',b.dataset.k===v);$s('mapTxt').hidden=v!=='vg'};
-F.init=()=>{$s('mapSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='vg'&&!F.sup()){toast('Questo telefono non può disegnare la Valle grande');return}pick=b.dataset.k;try{localStorage.setItem(KP+'mappa',pick)}catch(e){}S('click');F.menu();if(pick==='vg')F.need(()=>{})};F.menu()};
+/* dalla build 69 è l'unica mappa della partita classica; la vecchia ('vc') resta per multiplayer, Forgia, Resistenza, salvataggi vecchi e telefoni senza WebGL2 */
+F.pick=()=>F.sup()?'vg':'vc';
+F.init=()=>{if(!F.sup())$s('mapTxt').textContent="Questo dispositivo non può disegnare l'Alta Valcamonica: si gioca su una mappa più piccola."};
 /* prepara la mappa e poi parte */
-F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo la Valle grande…');F.need(v=>{if(v)f();else{toast('Non riesco a caricare la Valle grande: controlla la connessione');if(no)no()}})};
+F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo l\'Alta Valcamonica…');F.need(v=>{if(v)f();else{toast('Non riesco a caricare l\'Alta Valcamonica: controlla la connessione');if(no)no()}})};
 return F})();
 /* VALLE GRANDE fine */
