@@ -1,9 +1,12 @@
-# Encusen: Anvil of Heroes — cronologia delle modifiche
+# Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 2 · alpha 1.7.3 build 69.
+Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 2 · alpha 1.7.3 build 70.
 
 ## 2026-12-25
+- Alpha 1.7.3 build 70 (Claude, cache 56), su richiesta di Carlo: **il nome si scrive «Encüsen», con la dieresi**, ovunque lo legga il giocatore: titolo, menu, inviti, nome della web app, cancello, immagini del menu e di avvio, scritta finale del trailer della Resistenza.
+  - Nelle immagini sono stati aggiunti solo i due punti della Ü, con l'oro delle lettere stesse; il resto del disegno è quello di prima (`tools/dieresi.py`).
+  - Restano senza dieresi, perché cambiarli romperebbe salvataggi e accessi: indirizzi, repository, `it.encusen.game`, `encusen://auth`, `EncusenApp`, chiavi, cache, stanze del multiplayer, nomi dei file.
 - **Beta 1.7.3 build 2** (Claude, cache 60), su richiesta di Carlo: tutta l'alpha 69 **senza la modalità Resistenza, il suo trailer e Bettinzone**, con gli **account online facoltativi**. La genera `tools/alpha_a_beta.py`.
   - Bettinzone non compare più nemmeno come sagoma nella Forgia; l'eroe di Edolo del computer si chiama «Capitano di Edolo», con gli stessi numeri e lo stesso potere. I dati nel profilo non si cancellano.
   - `online.js` (uguale in alpha e beta): il cancello resta solo in alpha; fuori dall'alpha si entra solo con Google, perché le email non partono senza un servizio di posta. In alpha non cambia niente.

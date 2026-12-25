@@ -19,7 +19,7 @@ rep("const BETA=/\\/beta\\//.test(location.pathname),KP=BETA?'encb-':'enc-',",
 rep("if(BETA)try{if(!localStorage.getItem('encb-prof')&&localStorage.getItem('enc-prof'))localStorage.setItem('encb-prof',localStorage.getItem('enc-prof'))}catch(e){}",
     "if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}")
 rep("+(BETA?'beta/':'')+'version.json'","+(CH?CH+'/':'')+'version.json'")
-rep("if(BETA){document.title='Encusen BETA';","if(BETA){document.title='Encusen '+CH.toUpperCase();")
+rep("if(BETA){document.title='Encüsen BETA';","if(BETA){document.title='Encüsen '+CH.toUpperCase();")
 rep("vertical-align:middle\">BETA '+APP_VERSION","vertical-align:middle\">'+CH.toUpperCase()+' '+APP_VERSION")
 # 1. salvataggio + ponte verso online.js
 rep("const saveProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};",
