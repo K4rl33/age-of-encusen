@@ -312,7 +312,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <p class="help"><b>Resistenza:</b> nella scheda Gioca scegli Resistenza: le orde arrivano dall'Aprica e dal Tonale, sempre più forti, e conta fino a che ondata resisti.</p>
  <p class="help"><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.</p>
  <p class="help"><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; i guadi sono pochi e cambiano a ogni partita, ci si va piano e si subiscono più danni; con i ponti ti apri una strada tua; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.</p>
- <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio selezioni l'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
+ <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
  <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Attacca» va dal nemico più vicino e continua da sola, «Difendi» torna a proteggere il paese, «Raduna» chiama lì tutti i soldati.</p>
  <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = occupato) e premi «Costruisci qui». Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
  <p class="help"><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
@@ -528,7 +528,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=67;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=68;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -1718,7 +1718,15 @@ let PRV=null;
 const tcSel=e=>{const v=sel.filter(u=>u.kind==='u'&&u.ow===ME&&u.type==='villager');PRV=v.length?{b:e.id,u:ids(v)}:null};
 const tcPrv=b=>PRV&&PRV.b===b.id?PRV.u.map(byId).filter(u=>u&&!u.dead&&u.ow===ME):[];
 const tcCrew=b=>units.reduce((n,u)=>n+(u.st==='build'&&u.tgt===b&&!u.dead?1:0),0);
-const tcFarmFree=b=>b.type==='farm'&&b.built>=1&&(!b.worker||b.worker.dead||b.worker.tgt!==b);
+const tcFarmFree=b=>b.type==='farm'&&b.built>=1&&(!b.worker||b.worker.dead||b.worker.tgt!==b)&&!(NET.role==='guest'&&units.some(u=>u.ow===ME&&u.st==='farm'&&distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=0));
+/* villici selezionati e tocco su un proprio edificio: se è danneggiato lo riparano, se è un cantiere lo costruiscono, se è una fattoria libera uno la coltiva.
+   Le truppe selezionate vanno lì accanto e restano selezionate; in un gruppo misto i villici senza niente da fare restano dove sono.
+   Falso se non ci sono truppe e i villici non hanno niente da farci o ci lavorano già tutti: allora il tocco seleziona l'edificio */
+function tcOwn(b){const m=sel.filter(u=>u.kind==='u'&&u.ow===ME&&UT[u.type].mil),w=tcWork(b);if(!m.length)return w;const t=freeNear(b.x+b.w,b.y+b.h);issue({c:'move',u:ids(m),x:t[0]+.5,y:t[1]+.5});if(!w)FL={e:b,t0:performance.now(),d:600,c:'166,255,143'};marker(t[0]+.5,t[1]+.5,'#a6ff8f');return true}
+function tcWork(b){const V=sel.filter(u=>u.kind==='u'&&u.ow===ME&&u.type==='villager'),w=b.built<1?'build':needRep(b)?'repair':tcFarmFree(b)?'farm':'';if(!V.length||!w)return false;
+ let L=V.filter(u=>!(u.st===w&&(u.tgt===b||(NET.role==='guest'&&dEnt(u,b)<=1.1))));if(!L.length)return false;if(w==='farm')L=[abNear(L,u=>dEnt(u,b))];
+ if(!issue({c:w==='repair'?'repair':'use',u:ids(L),b:b.id}))return true;
+ FL={e:b,t0:performance.now(),c:'255,214,80'};const n=L.length>1;toast((w==='repair'?n?'Riparano':'Ripara':w==='build'?n?'Costruiscono':'Costruisce':'Coltiva')+': '+(b.type==='wall'?wallName(b):bName(b.type,players[ME])));return true}
 function tcBtn(e){if(e.built<1){const n=tcCrew(e);return{a:'snd',l:'Costruisci',c:n?n+' al lavoro':'manda villici',st:icSt('villico',21)}}return tcFarmFree(e)?{a:'snd',l:'Coltiva',c:'manda un villico',st:icSt('villico',21)}:null}
 function tcSend(b){const n=b.type==='farm'&&b.built>=1?1:2;let L=tcPrv(b).filter(u=>!(u.st==='build'&&u.tgt===b));
  if(!L.length){const k=u=>dEnt(u,b)+(u.st==='idle'?0:12);L=units.filter(u=>u.ow===ME&&u.type==='villager'&&!u.dead&&!u.fgP&&u.st!=='build'&&u.st!=='repair').sort((x,y)=>k(x)-k(y)).slice(0,n)}
@@ -1768,6 +1776,7 @@ function handleTap0(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
  const myU=sel.some(s=>s.kind==='u'&&s.ow===ME),e=tcPick(sx,sy,touch,myU),mine=!!e&&e.kind==='b'&&e.ow===ME;
  if(right){command(fx,fy,e);S('ack');if(myU&&e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}
  if(e&&e.kind==='u'&&e.ow===ME){const tt=performance.now();if(lastTap.id===e.id&&tt-lastTap.t<400){const W=cv.clientWidth/Z,H=cv.clientHeight/Z;sel=units.filter(u=>{if(u.ow!==ME||u.type!==e.type)return false;const p=iso(u.x,u.y);return p[0]>cam.x&&p[0]<cam.x+W&&p[1]>cam.y&&p[1]<cam.y+H})}else sel=[e];lastTap={id:e.id,t:tt};S('select');renderPanel(true);return e}
+ if(touch&&mine&&myU&&!(e.type==='bridge'&&e.built>=1&&!needRep(e))&&tcOwn(e)){S('ack');return e}
  if(touch&&myU&&!(mine&&!(e.type==='bridge'&&e.built>=1))){command(fx,fy,e);S('ack');if(e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}
  if(e&&e.kind==='f'){sel=[e];S('select');renderPanel(true);return e}
  if(e&&(e.kind==='b'||e.kind==='u')){if(mine&&!sel.includes(e))tcSel(e);sel=[e];S('select');renderPanel(true);return e}

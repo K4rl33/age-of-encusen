@@ -1,9 +1,10 @@
 # Encusen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 67.
+Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 1 · alpha 1.7.3 build 68.
 
 ## 2026-12-25
+- Alpha 1.7.3 build 68 (Claude, cache 54), su richiesta di Carlo: **con dei villici selezionati, il tocco su un proprio edificio li mette al lavoro se c'è qualcosa da fare** (`tcWork` in `tools/tocchi.js`): danneggiato = lo riparano, cantiere = lo costruiscono, fattoria libera = uno la coltiva. Se non c'è niente da fare o ci lavorano già tutti si seleziona l'edificio. **Le truppe** vanno accanto all'edificio e restano selezionate (`tcOwn`). In un gruppo misto le truppe vanno lì e i villici partono solo se c'è lavoro. Con delle truppe selezionate, per aprire la scheda di un edificio prima si toglie la selezione. Prove Playwright con tocco simulato; non provato su telefoni veri.
 - Alpha 1.7.3 build 67 (Claude, cache 53), su richiesta di Carlo. Codice in `tools/tocchi.js`, inserito da `tools/patch_tocchi.py <cartella>` (dopo `patch_guadi.py`).
   - **Tocco su un proprio edificio = selezione**, anche con unità selezionate (prima ci andavano). Eccezione: il ponte finito, su cui si cammina. Con il mouse il clic destro comanda come prima. Nella scheda: «Costruisci» (cantiere) e «Coltiva» (fattoria libera) mandano i villici che erano selezionati, altrimenti i più comodi; «Ripara» usa anch'esso quelli che erano selezionati (`PRV`).
   - **Ogni tocco si vede**: cerchietto nel punto toccato (mappa, tasti, menu) e lampo su ciò che si è preso (verde tuo, rosso nemico, azzurro alleato, oro risorse). `pickAt` ora guarda il disegno vero degli edifici e tra edificio e albero vince quello davanti; se il dito manca di poco si cerca intorno (`tcPick`); un tocco rapido che scivola fino a 18 px resta un tocco.

@@ -26,8 +26,8 @@ r("const e=pickAt(sx,sy),myU=sel.some(s=>s.kind==='u'&&s.ow===ME);","const myU=s
 r("function handleTap(sx,sy,right,touch){const[fx,fy]","function handleTap(sx,sy,right,touch){const e=handleTap0(sx,sy,right,touch);tcFx(sx,sy,e)}\nfunction handleTap0(sx,sy,right,touch){const[fx,fy]")
 r("if(right){command(fx,fy,e);S('ack');if(myU&&e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return}","if(right){command(fx,fy,e);S('ack');if(myU&&e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}")
 r("lastTap={id:e.id,t:tt};S('select');renderPanel(true);return}","lastTap={id:e.id,t:tt};S('select');renderPanel(true);return e}")
-# un proprio edificio si seleziona sempre; sul ponte finito invece si cammina
-r("if(touch&&myU){command(fx,fy,e);S('ack');if(e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return}","if(touch&&myU&&!(mine&&!(e.type==='bridge'&&e.built>=1))){command(fx,fy,e);S('ack');if(e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}")
+# un proprio edificio si seleziona, tranne quando i villici hanno qualcosa da farci o ci sono truppe (tcOwn); sul ponte finito si cammina
+r("if(touch&&myU){command(fx,fy,e);S('ack');if(e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return}","if(touch&&mine&&myU&&!(e.type==='bridge'&&e.built>=1&&!needRep(e))&&tcOwn(e)){S('ack');return e}\n if(touch&&myU&&!(mine&&!(e.type==='bridge'&&e.built>=1))){command(fx,fy,e);S('ack');if(e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}")
 r("if(e&&e.kind==='f'){sel=[e];S('select');renderPanel(true);return}","if(e&&e.kind==='f'){sel=[e];S('select');renderPanel(true);return e}")
 r("if(e&&(e.kind==='b'||e.kind==='u')){sel=[e];S('select');renderPanel(true);return}","if(e&&(e.kind==='b'||e.kind==='u')){if(mine&&!sel.includes(e))tcSel(e);sel=[e];S('select');renderPanel(true);return e}")
 r("if(e&&e.kind==='r'&&!myU){sel=[e];S('select');renderPanel(true);return}\n sel=[];renderPanel(true)}","if(e&&e.kind==='r'&&!myU){sel=[e];S('select');renderPanel(true);return e}\n sel=[];S('click');renderPanel(true);return e}")
@@ -59,6 +59,6 @@ r("function kill(e){{const v=","function kill(e){if(e.ab&&e.st==='build'&&e.tgt)
 r("</style>\n</head>","</style>\n<style id=\"tocchiCss\">*{-webkit-tap-highlight-color:transparent}button:active,#info:active,#tip:active{filter:brightness(1.3)}.tcr{position:fixed;z-index:9999;width:58px;height:58px;margin:-29px 0 0 -29px;border:3px solid #ffe9b0;border-radius:50%;box-shadow:0 0 0 1.5px #2a1a0ccc,inset 0 0 0 1.5px #2a1a0ccc;pointer-events:none;animation:tcr .42s ease-out forwards}@keyframes tcr{from{transform:scale(.3);opacity:1}to{transform:scale(1);opacity:0}}</style>\n</head>")
 
 # --- guida
-r("poi tocca un albero, una miniera, un cespuglio o un punto della mappa.","poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio selezioni l'edificio.")
+r("poi tocca un albero, una miniera, un cespuglio o un punto della mappa.","poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio.")
 r("un cantiere rende tutto, un edificio finito metà del costo.</p>","un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>")
 io.open(p,'w',encoding='utf-8',newline='').write(s);print('fatto')

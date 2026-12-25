@@ -37,7 +37,15 @@ let PRV=null;
 const tcSel=e=>{const v=sel.filter(u=>u.kind==='u'&&u.ow===ME&&u.type==='villager');PRV=v.length?{b:e.id,u:ids(v)}:null};
 const tcPrv=b=>PRV&&PRV.b===b.id?PRV.u.map(byId).filter(u=>u&&!u.dead&&u.ow===ME):[];
 const tcCrew=b=>units.reduce((n,u)=>n+(u.st==='build'&&u.tgt===b&&!u.dead?1:0),0);
-const tcFarmFree=b=>b.type==='farm'&&b.built>=1&&(!b.worker||b.worker.dead||b.worker.tgt!==b);
+const tcFarmFree=b=>b.type==='farm'&&b.built>=1&&(!b.worker||b.worker.dead||b.worker.tgt!==b)&&!(NET.role==='guest'&&units.some(u=>u.ow===ME&&u.st==='farm'&&distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=0));
+/* villici selezionati e tocco su un proprio edificio: se è danneggiato lo riparano, se è un cantiere lo costruiscono, se è una fattoria libera uno la coltiva.
+   Le truppe selezionate vanno lì accanto e restano selezionate; in un gruppo misto i villici senza niente da fare restano dove sono.
+   Falso se non ci sono truppe e i villici non hanno niente da farci o ci lavorano già tutti: allora il tocco seleziona l'edificio */
+function tcOwn(b){const m=sel.filter(u=>u.kind==='u'&&u.ow===ME&&UT[u.type].mil),w=tcWork(b);if(!m.length)return w;const t=freeNear(b.x+b.w,b.y+b.h);issue({c:'move',u:ids(m),x:t[0]+.5,y:t[1]+.5});if(!w)FL={e:b,t0:performance.now(),d:600,c:'166,255,143'};marker(t[0]+.5,t[1]+.5,'#a6ff8f');return true}
+function tcWork(b){const V=sel.filter(u=>u.kind==='u'&&u.ow===ME&&u.type==='villager'),w=b.built<1?'build':needRep(b)?'repair':tcFarmFree(b)?'farm':'';if(!V.length||!w)return false;
+ let L=V.filter(u=>!(u.st===w&&(u.tgt===b||(NET.role==='guest'&&dEnt(u,b)<=1.1))));if(!L.length)return false;if(w==='farm')L=[abNear(L,u=>dEnt(u,b))];
+ if(!issue({c:w==='repair'?'repair':'use',u:ids(L),b:b.id}))return true;
+ FL={e:b,t0:performance.now(),c:'255,214,80'};const n=L.length>1;toast((w==='repair'?n?'Riparano':'Ripara':w==='build'?n?'Costruiscono':'Costruisce':'Coltiva')+': '+(b.type==='wall'?wallName(b):bName(b.type,players[ME])));return true}
 function tcBtn(e){if(e.built<1){const n=tcCrew(e);return{a:'snd',l:'Costruisci',c:n?n+' al lavoro':'manda villici',st:icSt('villico',21)}}return tcFarmFree(e)?{a:'snd',l:'Coltiva',c:'manda un villico',st:icSt('villico',21)}:null}
 function tcSend(b){const n=b.type==='farm'&&b.built>=1?1:2;let L=tcPrv(b).filter(u=>!(u.st==='build'&&u.tgt===b));
  if(!L.length){const k=u=>dEnt(u,b)+(u.st==='idle'?0:12);L=units.filter(u=>u.ow===ME&&u.type==='villager'&&!u.dead&&!u.fgP&&u.st!=='build'&&u.st!=='repair').sort((x,y)=>k(x)-k(y)).slice(0,n)}
