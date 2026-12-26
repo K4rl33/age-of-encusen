@@ -6,9 +6,13 @@ root = pathlib.Path(__file__).resolve().parent.parent
 p = root / sys.argv[1] / 'index.html'
 s = p.read_bytes().decode('utf8')
 blk = (root / 'tools/resistenza.js').read_text(encoding='utf8').rstrip() + '\n'
-SPL = ('setTimeout(()=>sp.remove(),700)};', 'setTimeout(()=>{sp.remove();RZ.promo()},700)};')  # trailer dopo la schermata iniziale
-if SPL[0] in s: s = s.replace(*SPL)
+s = s.replace('setTimeout(()=>{sp.remove();RZ.promo()},700)};', 'setTimeout(()=>sp.remove(),700)};')  # il trailer non parte più all'avvio (Carlo, 26/12)
 if '/* RESISTENZA inizio' in s:
+    # agganci messi nel blocco da patch_ponti.py e patch_vg.py: se c'erano, si rimettono
+    for x, y in [("!b.dead&&b.type!=='wall')", "!b.dead&&b.type!=='wall'&&b.type!=='bridge')"), ('\nRZ.init();', '\nRZ.init();VG.init();')]:
+        if y in s and y not in blk:
+            if blk.count(x) != 1: sys.exit('aggancio non trovato: ' + x)
+            blk = blk.replace(x, y)
     s = re.sub(r'/\* RESISTENZA inizio.*?/\* RESISTENZA fine \*/\n', lambda m: blk, s, flags=re.S)
     p.write_bytes(s.encode('utf8')); print('blocco aggiornato'); sys.exit()
 def r(a, b):

@@ -1,9 +1,10 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 15 · alpha 1.7.3 build 83.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 16 · alpha 1.7.3 build 84.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 84 (cache 70) e Beta 1.7.3 build 16 (cache 74)** (Claude), su richiesta di Carlo: **il trailer della Resistenza non parte più da solo all'avvio**. Resta il pulsante «Guarda il trailer» in Gioca > Resistenza. Tolto `RZ.promo` da `tools/resistenza.js` e dal gancio della schermata iniziale; `tools/patch_resistenza.py` ora conserva gli agganci messi nel blocco da ponti e mappa grande. Prove Playwright su alpha e beta: avvio con profilo nuovo senza trailer, pulsante e «Salta» funzionanti, nessun errore della pagina.
 - **Alpha 1.7.3 build 83 (cache 69) e Beta 1.7.3 build 15 (cache 73)** (Claude), su richiesta di Carlo: **mura, porte, strade e ponti diversi per ogni epoca, tutti disegnati da Astra**.
   - Mura: palizzata (Bronzo), pietra a secco e pali (Ferro), pietra squadrata e tetti di coppi (Romana), merli (Medioevo), bastioni intonacati (Moderna), muro con feritoie e cancello di ferro (Ottocento), sacchi di sabbia e filo spinato (Grande Guerra). Muro basso e snello, torre di guardia dentro il muro (`twArm`), porticine a misura di personaggio (passaggio di 37 px, omino 30-32) e unità disegnate sotto l'arco (`depthCmp`). Cambiano da sole con l'epoca.
   - Strade e piazze: un materiale per epoca, continuo e senza ripetizioni visibili. Ponti: legno (Bronzo, Ferro), pietra (Romana, Medioevo, Moderna), ferro (Ottocento, Grande Guerra).
