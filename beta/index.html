@@ -528,7 +528,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=7;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=8;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -1910,7 +1910,7 @@ function netSnap(c,full){const s={t:'s',n:r2(now),P:players.map(p=>[r2(p.res.foo
  const rgi=full||!c?0:(c.rgi||0);s.RG=resGone.slice(rgi);if(c)c.rgi=resGone.length;
  s.DC=decals.filter(g=>full?!(g.k==='stump'&&/^v-/.test(g.name)):!g.sn).map(plain);s.FX=fxs.filter(f=>f.k!=='mark'&&(full||!f.sn)).map(plain);
  if(c){for(const g of decals)g.sn=1;for(const f of fxs)f.sn=1;if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}}if(full)s.full=1;return s}
-function netSnapAll(full){for(const o in NET.conns){const c=NET.conns[o];if(c&&c.open)csend(c,netSnap(c,full))}}
+function netSnapAll(full){for(const o in NET.conns){const c=NET.conns[o];if(c&&c.open&&(full||!csLento(c)))csend(c,netSnap(c,full))}}
 /* ospite: applica un'istantanea mantenendo gli stessi oggetti (la selezione resta valida) */
 function applySnap(s){now=s.n;
  s.P.forEach((a,o)=>{const p=players[o];if(!p)return;p.res.food=a[0];p.res.wood=a[1];p.res.gold=a[2];p.res.stone=a[3];if(a[4]!==p.age){p.age=a[4];loadEp(p.age);if(o===ME)setAccent()}p.alive=!!a[5];p.heroCd=a[6];p.ai=!!a[7]});
@@ -1937,8 +1937,12 @@ function guestTick(dt){for(const u of units)if(u.it<1){u.it=Math.min(1,u.it+dt/S
 const NETQ=new URLSearchParams(location.search);
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>window.Peer?ok():ko(new Error('peer'));sc.onerror=()=>ko(new Error('peer'));document.head.appendChild(sc)})}
 function peerOpts(){const h=NETQ.get('peer');if(!h)return{debug:0};const[host,port]=h.split(':');return{host,port:+port||9000,path:'/',secure:false,key:'peerjs',debug:0}}
-function csend(c,m){try{if(c&&c.open)c.send(m)}catch(e){}}
-function wire(c,onMsg,onClose){c.last=performance.now();c.on('data',d=>{c.last=performance.now();if(d&&d.t&&d.t!=='ping')onMsg(d)});const cl=()=>{if(c.gone)return;c.gone=true;try{c.close()}catch(e){}onClose()};c.on('close',cl);c.on('error',cl);c.cl=cl}
+/* PeerJS chiude il collegamento se un messaggio json supera 16300 byte: quelli grandi partono a pezzi {t:'#',i,n,d} e wire li ricompone (il canale è ordinato) */
+const PEZZO=7000;
+function csend(c,m){try{if(!c||!c.open)return;const j=JSON.stringify(m);if(j.length<=PEZZO/2){c.send(m);return}const n=Math.ceil(j.length/PEZZO);for(let i=0;i<n;i++)c.send({t:'#',i,n,d:j.slice(i*PEZZO,(i+1)*PEZZO)})}catch(e){}}
+/* il collegamento è indietro: meglio saltare un'istantanea che accumulare ritardo */
+const csLento=c=>(c.dataChannel&&c.dataChannel.bufferedAmount>48000)||c.bufferSize>0;
+function wire(c,onMsg,onClose){c.last=performance.now();c.on('data',d=>{c.last=performance.now();if(!d||!d.t||d.t==='ping')return;if(d.t==='#'){if(!d.i)c.pz=[];if(!c.pz||c.pz.length!==d.i||!(d.n<=400)||typeof d.d!=='string')return;c.pz.push(d.d);if(c.pz.length<d.n)return;const j=c.pz.join('');c.pz=null;try{d=JSON.parse(j)}catch(e){return}if(!d||!d.t)return}onMsg(d)});const cl=()=>{if(c.gone)return;c.gone=true;try{c.close()}catch(e){}onClose()};c.on('close',cl);c.on('error',cl);c.cl=cl}
 const roomId=code=>'encusen-'+String(code).toLowerCase();
 const CODEA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>{let c='';for(let n=0;n<6;n++)c+=CODEA[(Math.random()*CODEA.length)|0];return c};
@@ -2020,7 +2024,7 @@ function hostLost(c){if(NET.role!=='host')return;if(!NET.started&&(NET.lob||[]).
 const roomG=(code,g)=>roomId(code)+(g?'-g'+g:''),pausa=ms=>new Promise(r=>setTimeout(r,ms));
 let tBk=0,tKR=0,tKF=0;
 /* versione dei messaggi: a partita iniziata si rientra anche con una build diversa se questo numero è uguale. Va aumentato quando cambiano istantanea, comandi o regole del multiplayer */
-const NV=1;
+const NV=2;
 function sayAll(m){for(const p of players)if(isHum(p.id))say(p.id,m)}
 function toAI(o){const p=players[o];if(!p||p.ai)return;p.remote=false;p.ai=true;p.dv=DIFF[curDiff]||DIFF.normale;p.gm=p.dv.gm;p.next=now+60;p.wave=0}
 /* attesa di chi è uscito. L: numeri dei giocatori che mancano. running dipende anche da qui */

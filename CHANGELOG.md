@@ -1,9 +1,11 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 7 · alpha 1.7.3 build 74.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 8 · alpha 1.7.3 build 75.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 75 (cache 61) e Beta 1.7.3 build 8 (cache 66)** (Claude): **nelle partite multiplayer lunghe il collegamento non cade più**. PeerJS in modalità json rifiuta i messaggi oltre 16300 byte e chiude il collegamento: con molte unità, edifici e alberi tagliati l'istantanea li superava, l'ospite cadeva con «Collegamento perso» e ogni rientro falliva allo stesso modo. Ora `csend` divide i messaggi grandi e `wire` li ricompone (`tools/patch_pezzi.py`); se la rete è lenta si salta un'istantanea. `NV` = 2.
+  - Prove Playwright con 3 browser e 372 unità: collegamento stabile, ospite caduto e rientrato, cambio di host. Prima della correzione la caduta si riproduceva con 308 unità. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 74 (cache 60) e Beta 1.7.3 build 7 (cache 65)** (Claude), su richiesta di Carlo: **se un amico esce dal multiplayer la partita si ferma per tutti e lo aspetta** («Aspettiamo…», in basso). Appena rientra si riparte. Vale anche se esce chi ospita: un altro prende l'host e si aspetta.
   - «Continua senza» (lo può toccare chiunque): il suo paese passa al computer, resta nella stessa squadra, e lui può rientrare anche dopo. Ci sono anche «Manda il codice» e «Torna al menu».
   - Chi riapre il gioco entro 15 minuti trova già aperta la scheda Multiplayer con «Rientra nella partita». Se chi ospita è in un'altra app, chi entra aspetta e viene fatto entrare da solo.
