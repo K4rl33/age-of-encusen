@@ -1,9 +1,12 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 9 · alpha 1.7.3 build 76.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 10 · alpha 1.7.3 build 77.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 77 (cache 63) e Beta 1.7.3 build 10 (cache 68)** (Claude), su segnalazione di Carlo: **Alta Valcamonica più leggera da disegnare a zoom ampio**. Alberi, rocce e nebbia passano dal canvas 2D al WebGL di `#gw` (`terra()` in `tools/vg.js`); su `#g` restano edifici, persone e risorse. `F.copri` ridisegna su `#g` solo i pezzi di albero che coprono qualcosa, `F.nebbia` solo le caselle vicine a ciò che sta su `#g`. Se il telefono fatica scende di risoluzione solo il terreno, gli alberi restano nitidi.
+  - Chi disegna una cosa nuova su `#g` nella mappa `vg` deve metterla in `L` (con il suo ingombro in `ing()`) o in `VX`, altrimenti finisce sopra agli alberi e alla nebbia.
+  - Prove Playwright 412×915: immagini prima/dopo quasi identiche a 5 inquadrature, disegni a zoom 0,3 da circa 1.600 a 400 per fotogramma, salvataggio, perdita e ritorno del WebGL, nessun errore. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 76 (cache 62) e Beta 1.7.3 build 9 (cache 67)** (Claude), su richiesta di Carlo: **chi ha il codice entra anche a partita iniziata**, pure in una partita avviata da soli contro il computer. Il codice è nella pausa, con «Invita un amico»; chi entra sceglie un paese guidato dal computer e lo prende com'è, nella sua squadra. Senza posti liberi il gioco lo dice. Escluse Forgia e Resistenza.
   - In singolo la stanza si apre alla prima pausa (`soloOpen`); la partita resta in singolo (salvataggio, x2) finché non entra qualcuno, poi diventa ospitata (`goHost`) e non si salva più. Funziona anche sull'Alta Valcamonica e in partite riprese da un salvataggio (l'istantanea intera elenca le risorse rimaste, `RK`).
   - Codice in `tools/recupero.js` (`seatOf`, `seatPick`, `seatIn`) + `tools/patch_unisciti.py` (dopo `patch_pezzi.py`). Prove Playwright con 2-4 browser, nessun errore della pagina. Non provato su telefoni veri.
