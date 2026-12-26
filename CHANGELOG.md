@@ -8,6 +8,7 @@ Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 5 · alpha 1.7.3 build 72
   - Cause trovate: con chi ospita in secondo piano l'amico rientrava e veniva buttato fuori ogni 10 s; se chi ospita perdeva la registrazione al servizio degli incontri il codice risultava «non trovato»; con rete lenta il tentativo durava solo 5 s; un amico rimasto solo apriva una partita sua; chi usciva dalla pausa lasciava gli altri in pausa.
   - Ora si riprova da soli finché non si rientra, il codice si legge nella pausa e nell'avviso, e nella scheda Multiplayer c'è «Rientra nella partita» (3 ore). Si rientra anche da un altro telefono o con una build diversa, se `NV` è uguale. Chi è rimasto solo cerca gli altri per 5 minuti e si riunisce.
   - **Vista condivisa**: si vede anche quello che vedono gli alleati, amici o computer (`updVis`).
+  - **Carretti e persone non finiscono più sotto le fattorie** (`tools/patch_fattoria_sotto.py`).
   - Prove Playwright con 2-3 browser e servizio degli incontri locale, nessun errore della pagina. Non provato su telefoni veri né su rete mobile.
 
 ## 2026-12-25
