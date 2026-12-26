@@ -204,6 +204,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 /* --- crea eroe e finestre: larghezza giusta, scorrono dentro la bacheca --- */
 .buybox.mk{max-width:560px}
 .ov.ovc{padding:10px;align-items:center}
+#pause #pzCode{margin:10px auto 0;text-align:center;color:#ffd76a;font-weight:600}#mpRoom button.seat{width:100%;background:none;border-color:#0000;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:52px}#mpRoom button.seat span{display:block}
 #mpWait{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#0000 35%,#000a)}#mpWait .buybox{width:100%;max-width:460px}#mpWait p{margin:8px 0}#mpWait .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 
 /* --- partita: barra in alto compatta, pannello comandi meno ingombrante --- */
@@ -285,7 +286,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <div id="alBox" hidden><h2>Il tuo alleato</h2><div class="foes" id="allyL"></div></div>
  <div class="set"><div class="sf"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option><option value="ally">Con un alleato</option></select></div><div class="sf"><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select></div><div class="sf"><label for="agg">Aggressività</label><select id="agg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div></div><p class="help" style="margin:6px 0 0"><b>Difficoltà:</b> quanto sono bravi gli avversari.<br><b>Aggressività:</b> quanto presto e quanto spesso ti attaccano.</p></div></div>
  <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2>I tuoi eroi</h2><div class="forge" id="forge"></div><div class="cards" id="mycards"></div></div>
- <div id="tabMp" hidden><h2>Multiplayer</h2><p class="help" style="margin:0">Uno crea la stanza e manda il codice, gli amici entrano (fino a 6). Ognuno sceglie prima il suo paese nella scheda Gioca: due giocatori non possono avere lo stesso. Chi crea la stanza può aggiungere anche giocatori del computer e decide le squadre: chi ha lo stesso numero di squadra è alleato.</p><p class="help" style="margin:6px 0 0"><b style="color:#ffd76a">Cattura degli eroi</b> (solo in multiplayer): quando un eroe nemico scende sotto il 10% di vita i tuoi soldati smettono di colpirlo. Se 3 tuoi soldati restano fermi accanto a lui per 15 secondi senza subire colpi, lo catturi e la sua carta eroe diventa tua (chi lo perde perde la carta). Ogni colpo azzera il conto. Per finirlo invece di catturarlo, ridai l'ordine di attacco.</p><div class="row"><button class="go" id="mpBack" hidden></button></div><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div><div id="mpBox" class="mpr" hidden><div><h3 class="mph">La stanza</h3>
+ <div id="tabMp" hidden><h2>Multiplayer</h2><p class="help" style="margin:0">Uno crea la stanza e manda il codice, gli amici entrano (fino a 6). Ognuno sceglie prima il suo paese nella scheda Gioca: due giocatori non possono avere lo stesso. Chi crea la stanza può aggiungere anche giocatori del computer e decide le squadre: chi ha lo stesso numero di squadra è alleato.</p><p class="help" style="margin:6px 0 0"><b style="color:#ffd76a">A partita iniziata</b>: il codice è nella pausa, anche se giochi da solo contro il computer. Chi lo scrive in «Entra con un codice» prende un paese guidato dal computer.</p><p class="help" style="margin:6px 0 0"><b style="color:#ffd76a">Cattura degli eroi</b> (solo in multiplayer): quando un eroe nemico scende sotto il 10% di vita i tuoi soldati smettono di colpirlo. Se 3 tuoi soldati restano fermi accanto a lui per 15 secondi senza subire colpi, lo catturi e la sua carta eroe diventa tua (chi lo perde perde la carta). Ogni colpo azzera il conto. Per finirlo invece di catturarlo, ridai l'ordine di attacco.</p><div class="row"><button class="go" id="mpBack" hidden></button></div><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div><div id="mpBox" class="mpr" hidden><div><h3 class="mph">La stanza</h3>
  <div id="mpHostV"><p class="help">Manda questo codice agli amici:</p><div id="mpCode" style="font:800 34px monospace;letter-spacing:5px;text-align:center;margin:6px 0">······</div><div class="row" style="justify-content:center"><button class="sec" id="mpShare">Condividi il codice</button></div>
   </div>
  <div id="mpJoinV"><p class="help">Scrivi il codice che ti hanno mandato.</p><input id="mpIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font:800 28px monospace;letter-spacing:5px;width:100%;text-align:center;border-radius:10px;padding:6px;background:#0b1714;color:#fff;border:1px solid #fff4;text-transform:uppercase"></div>
@@ -336,7 +337,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div class="ov ovc" id="trBox" hidden><div class="buybox" id="trIn"></div></div><div id="trReq" hidden></div>
 <div id="mpWait" hidden><div class="buybox"><h2 id="mpWT" style="margin-top:0"></h2><p id="mpWP"></p><div class="row"><button class="go" id="mpW1">Continua senza</button><button class="sec" id="mpW2">Manda il codice</button><button class="sec" id="mpW3">Torna al menu</button></div></div></div>
 <div class="ov ovc" id="mpLost" hidden><div class="buybox"><h2 style="margin-top:0">Collegamento</h2><p id="mpLT"></p><div class="row"><button class="go" id="mpL1"></button><button class="sec" id="mpL2"></button></div></div></div>
-<div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bSave">Salva ed esci</button><button class="sec" id="bNew">Nuova partita</button></div></div></div>
+<div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><p id="pzCode" hidden></p><div class="row"><button class="sec" id="pzInv" hidden>Invita un amico</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bSave">Salva ed esci</button><button class="sec" id="bNew">Nuova partita</button></div></div></div>
 <div class="ov" id="end" hidden><img id="endImg" src="assets/vittoria.jpg" alt="Vittoria" hidden><div class="ez"><h1 id="endT"></h1><p id="endP"></p><ul class="sum" id="endS"></ul><div id="endL"></div><div class="row"><button class="go" id="bAgain">Nuova partita</button></div></div></div>
 
 <script>
@@ -528,7 +529,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=8;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=9;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -1384,7 +1385,7 @@ function renderSaves(){const L=saveList().slice().reverse(),el=$('#saveL');if(!L
 function openSave(id){if(loaded<LIST.length){toast('Sto caricando la grafica…');return}{const q=readSave(id);if(q&&q.cfg&&q.cfg.mapk==='vg'&&!VG.ok){VG.go('vg',()=>openSave(id));return}}$('#saveBox').hidden=true;$('#menu').hidden=true;
  let ok=false;try{ok=loadGame(id)}catch(e){console.error(e)}if(ok){toast('Partita ripresa');return}
  running=false;players=[];delSave(id);$('#menu').hidden=false;renderProf();toast('Questo salvataggio non è più valido per questa versione')}
-$('#bSave').onclick=()=>{const n=saveGame();if(!n){toast('Non riesco a salvare la partita');return}running=false;$('#pause').hidden=true;$('#menu').hidden=false;renderProf();toast('Partita salvata: '+n)};
+$('#bSave').onclick=()=>{const n=saveGame();if(!n){toast('Non riesco a salvare la partita');return}netLeave();running=false;$('#pause').hidden=true;$('#menu').hidden=false;renderProf();toast('Partita salvata: '+n)};
 $('#bLoad').onclick=()=>{renderSaves();$('#saveBox').hidden=false};
 $('#saveNo').onclick=()=>{$('#saveBox').hidden=true};
 $('#saveL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)openSave(b.dataset.l);else if(b.dataset.d){const x=saveList().find(q=>q.id===b.dataset.d);if(x&&confirm('Eliminare il salvataggio «'+x.name+'»?')){delSave(x.id);renderSaves()}}};
@@ -1837,7 +1838,7 @@ function checkWin(){if(FG.on){FG.check();return}if(RZ.on){RZ.check();return}for(
 function showEnd(){if(NET.role==='local')dropSave();else mpLast('');{const win=players[ME].alive;S(win?'win':'lose');STAT('fine',win?'vittoria':'sconfitta');if(win){PROF.wins++;PROF.glory++;saveProf()}if(window.ONL)ONL.match(win);const sum=commitMatch(win);renderCards();renderProf();$('#endT').textContent=(win?'Vittoria!':'Sconfitta')+' · '+(players.find(p=>p.ai)||{dv:{n:'tra amici'}}).dv.n;{const im=$('#endImg');im.src='assets/'+(win?'vittoria':'sconfitta')+(innerWidth>innerHeight?'-o':'')+'.jpg';im.alt=win?'Vittoria':'Sconfitta';im.hidden=false}$('#endT').hidden=true;$('#end').scrollTop=0;
   $('#endP').textContent=win?players[ME].civ.name+' domina la valle.':players[ME].civ.name+' è caduta. '+(players.filter(p=>p.id!==ME&&p.alive).map(p=>p.civ.name).join(', ')||'')+' resta in piedi.';{const av=PROF.glory-PROF.spent;const nx=PROF.wins<10?'Ti mancano '+(10-PROF.wins)+' vittorie per poter usare gli eroi.':'Gli eroi si sbloccano vincendo la loro leggenda nella Forgia.';$('#endS').innerHTML=sum.map(x=>'<li>'+x+'</li>').join('')+'<li><b>'+nx+'</b></li>'+'<li>Partita: '+(M.kills||0)+' nemici sconfitti, '+(M.bk||0)+' edifici distrutti, '+Math.round((M.wood||0)+(M.food||0)+(M.gold||0)+(M.stone||0))+' risorse raccolte.</li>';endProf()}$('#end').hidden=false}}
 /* cfg: {seed,mapk,dk,civs:[indice paese per giocatore],ai:[bool],teams:[squadra],me}. Uguale su host e ospite: stessa mappa. */
-function setupMatch(cfg){PO=-1;FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter((a,n)=>a&&(NET.role!=='local'||cfg.teams[n]!==cfg.teams[cfg.me])).length||1;SEED=cfg.seed;GV=cfg.gv|0;MAPK=cfg.mapk;setMap(MAPK);units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
+function setupMatch(cfg){CFGL=cfg;PO=-1;FG.stop();RZ.stop();MID=(Math.random()*1e9|0).toString(36);M={};document.documentElement.style.setProperty('--ep',EP[0].a);ME=cfg.me;curDiff=cfg.dk;curFoes=cfg.ai.filter((a,n)=>a&&(NET.role!=='local'||cfg.teams[n]!==cfg.teams[cfg.me])).length||1;SEED=cfg.seed;GV=cfg.gv|0;MAPK=cfg.mapk;setMap(MAPK);units=[];blds=[];proj=[];fxs=[];sel=[];placing=null;moving=null;nextId=1;now=0;over=false;meDone=false;resGone=[];lastAlert=-99;panelSig='';
  genMap();decals=[];if(MAPK==='vc')for(const d of VDEC)decals.push({k:'stump',name:'v-'+VDN[d[0]]+'--piena',x:d[1]+.5,y:d[2]+.5,t:0});sched=[];computeTiles();players=cfg.civs.map((c,n)=>mkPlayer(n,CIVS[c],!!cfg.ai[n]));{const G=AGG[cfg.ag]||AGG.equilibrata,mk=x=>{const d0=DIFF[x]||DIFF[cfg.dk]||DIFF.normale;return{...d0,first:Math.round(d0.first*G.f),every:Math.round(d0.every*G.e),army:Math.max(2,Math.round(d0.army*G.a))}};let k=0;players.forEach((ai,n)=>{ai.team=cfg.teams[n];if(!ai.ai)return;const d=mk(cfg.dks&&cfg.dks[n]);ai.dv=d;ai.gm=d.gm;ai.next=d.first+(k++)*45;for(const r in ai.res)ai.res[r]+=d.bonus})}vis=new Uint8Array(N)}
 function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-1,c.cy-1,true);for(let n=0;n<3;n++){const t=freeNear(c.cx+2+n%2,c.cy+2);addU('villager',p.id,t[0]+.5,t[1]+.5)}const t=freeNear(c.cx-2,c.cy+2);addU('warrior',p.id,t[0]+.5,t[1]+.5)}}
 /* premi di livello e rifornimento dello scrigno del profilo locale; use=true consuma il rifornimento */
@@ -1909,7 +1910,7 @@ function netSnap(c,full){const s={t:'s',n:r2(now),P:players.map(p=>[r2(p.res.foo
  U:units.map(snapU),B:blds.map(snapB),PJ:proj.map(p=>[r2(p.x0),r2(p.y0),r2(p.x1),r2(p.y1),r2(p.t),p.z0||0]),RA:res.filter(r=>r.amt<r.max).map(r=>[r.y*MW+r.x,Math.ceil(r.amt)])};
  const rgi=full||!c?0:(c.rgi||0);s.RG=resGone.slice(rgi);if(c)c.rgi=resGone.length;
  s.DC=decals.filter(g=>full?!(g.k==='stump'&&/^v-/.test(g.name)):!g.sn).map(plain);s.FX=fxs.filter(f=>f.k!=='mark'&&(full||!f.sn)).map(plain);
- if(c){for(const g of decals)g.sn=1;for(const f of fxs)f.sn=1;if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}}if(full)s.full=1;return s}
+ if(c){for(const g of decals)g.sn=1;for(const f of fxs)f.sn=1;if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}}if(full){s.full=1;s.RK=res.filter(r=>!r.dead).map(r=>r.y*MW+r.x)}return s}
 function netSnapAll(full){for(const o in NET.conns){const c=NET.conns[o];if(c&&c.open&&(full||!csLento(c)))csend(c,netSnap(c,full))}}
 /* ospite: applica un'istantanea mantenendo gli stessi oggetti (la selezione resta valida) */
 function applySnap(s){now=s.n;
@@ -1926,7 +1927,8 @@ function applySnap(s){now=s.n;
   const gt=a[10]||null;b.gate=gt?gt[0]:0;if(b.x!==a[3]||b.y!==a[4]||(gt&&(b.w!==gt[1]||b.h!==gt[2]))){for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(bAt[j*MW+i]===b)bAt[j*MW+i]=null;b.x=a[3];b.y=a[4];if(gt){b.w=gt[1];b.h=gt[2]}for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b}
   b.ow=a[2];b.hp=a[5];b.maxhp=a[6];b.built=a[7];b.queue=a[8].map(q=>q[2]?{type:q[0],t:q[1],tm:q[2]}:{type:q[0],t:q[1]});b.rally=a[9]||null;kb.add(b.id)}
  for(const b of blds)if(!kb.has(b.id)){b.dead=true;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(bAt[j*MW+i]===b)bAt[j*MW+i]=null}blds=blds.filter(b=>!b.dead);
- for(const k of s.RG||[]){const r=resAt[k];if(r){r.dead=true;resAt[k]=null;resGone.push(k);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
+ if(s.RK){const K=new Set(s.RK);s.RG=res.filter(r=>!K.has(r.y*MW+r.x)).map(r=>r.y*MW+r.x)}
+ for(const k of s.RG||[]){const r=resAt[k];if(r){r.dead=true;if(r.vg)VG.gone(r);resAt[k]=null;resGone.push(k);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
  for(const[k,amt]of s.RA||[]){const r=resAt[k];if(r)r.amt=amt}
  proj=s.PJ.map(a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:a[4],z0:a[5]||undefined}));
  if(s.full)decals=decals.filter(g=>g.k==='stump'&&/^v-/.test(g.name));for(const g of s.DC||[])decals.push(g);
@@ -1948,8 +1950,8 @@ const CODEA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>{let c='';for(let n=0;n<6;n++)c+=CODEA[(Math.random()*CODEA.length)|0];return c};
 const mpStatus=t=>{$('#mpS').textContent=t};
 function netLeave(){const all=[NET.conn,...(NET.lob||[]),...Object.values(NET.conns||{})];for(const c of all)if(c){csend(c,{t:'bye'});c.gone=true;try{c.close()}catch(e){}}
- if(NET.peer)try{NET.peer.destroy()}catch(e){}Object.assign(NET,{role:'local',peer:null,conn:null,lob:[],pcs:[],conns:{},started:false,cfg:null,gen:0,bk:null,lt:0,wk:false,sp:false,sk:0,skN:0,pb:null,wl:[],rc:(NET.rc||0)+1});$('#mpRoom').innerHTML='';$('#mpLost').hidden=true;$('#mpWait').hidden=true;$('#bSpd').hidden=false}
-function setPause(on,remote){if(!players.length||over)return;running=!on&&!waiting();$('#pause').hidden=!on;$('#bSave').hidden=NET.role!=='local';if(on){const p=players[ME],mu=units.filter(u=>u.ow===ME),t=Math.floor(now);$('#pzEm').setAttribute('style',emSt(p.ci,52));$('#pzInfo').textContent=p.civ.name+' · '+EP[p.age-1].n+(NET.role!=='local'?' · Stanza '+NET.code:'');$('#pzStat').innerHTML='<span>Tempo <b>'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'</b></span><span>Villici <b>'+mu.filter(u=>u.type==='villager').length+'</b></span><span>Soldati <b>'+mu.filter(u=>UT[u.type].mil).length+'</b></span><span>Edifici <b>'+blds.filter(b=>b.ow===ME).length+'</b></span><span>Nemici sconfitti <b>'+(M.kills||0)+'</b></span>'}if(remote)toast(on?"L'amico ha messo in pausa":"Si riparte!");else if(NET.role==='host'){NET.pb=on?ME:null;tBk=99;for(const o in NET.conns)csend(NET.conns[o],{t:'pause',on})}else if(NET.role==='guest')csend(NET.conn,{t:'pause',on})}
+ if(NET.peer)try{NET.peer.destroy()}catch(e){}Object.assign(NET,{role:'local',peer:null,conn:null,lob:[],pcs:[],conns:{},started:false,cfg:null,gen:0,bk:null,lt:0,wk:false,sp:false,sk:0,skN:0,pb:null,wl:[],solo:false,solP:false,solE:false,hold:null,rc:(NET.rc||0)+1});$('#mpRoom').innerHTML='';$('#mpLost').hidden=true;$('#mpWait').hidden=true;$('#bSpd').hidden=false}
+function setPause(on,remote){if(!players.length||over)return;running=!on&&!waiting();$('#pause').hidden=!on;$('#bSave').hidden=NET.role!=='local';if(on){const p=players[ME],mu=units.filter(u=>u.ow===ME),t=Math.floor(now);$('#pzEm').setAttribute('style',emSt(p.ci,52));$('#pzInfo').textContent=p.civ.name+' · '+EP[p.age-1].n;soloOpen();pzCode();$('#pzStat').innerHTML='<span>Tempo <b>'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'</b></span><span>Villici <b>'+mu.filter(u=>u.type==='villager').length+'</b></span><span>Soldati <b>'+mu.filter(u=>UT[u.type].mil).length+'</b></span><span>Edifici <b>'+blds.filter(b=>b.ow===ME).length+'</b></span><span>Nemici sconfitti <b>'+(M.kills||0)+'</b></span>'}if(remote)toast(on?"L'amico ha messo in pausa":"Si riparte!");else if(NET.role==='host'){NET.pb=on?ME:null;tBk=99;for(const o in NET.conns)csend(NET.conns[o],{t:'pause',on})}else if(NET.role==='guest')csend(NET.conn,{t:'pause',on})}
 function netTick(dt){tPing+=dt;const t=performance.now(),gap=NET.lt?t-NET.lt:0;NET.lt=t;if(NET.role==='host'&&NET.started&&!over&&gap>NET_TO*1000){hostWoke();return}
  if(NET.role==='host'&&NET.started&&!over){tKR+=dt;tKF+=dt;if(tKF>30)keepRoom(players.some(p=>p.id!==ME&&p.tok&&!NET.conns[p.id]));else if(tKR>5)keepRoom();if(NET.sk&&(t<NET.sk||waiting())&&t>NET.skN&&!NET.sp&&!NET.wk&&alone())probe();tBk+=dt;if(tBk>2)netBackAll();}
  const cs=NET.role==='host'?[...(NET.lob||[]),...Object.values(NET.conns)]:[NET.conn];
@@ -1965,11 +1967,13 @@ function mpHost(){netLeave();NET.role='host';NET.code=newCode();NET.conns={};NET
   pr.on('connection',c=>{c.on('open',()=>wire(c,m=>hostMsg(c,m),()=>hostLost(c)))})}).catch(()=>mpStatus('Non riesco a caricare il modulo di rete. Controlla la connessione.'))}
 function heroFromMsg(m,ci){if(!m)return null;if(m.hk==='b')return baseDef(ci);if(m.hk==='c'){const h=cleanHero(m.h);if(h)return customDef(h)}return null}
 function hostMsg(c,m){
- if(m.t==='hello'){if(NET.started&&(NET.wk||performance.now()-(NET.lt||performance.now())>NET_TO*1000)){csend(c,{t:'no',wk:1,m:'Chi ospita ha il gioco in secondo piano: riprova tra poco.'});return}
+ if(m.t==='hello'){if(NET.started&&(NET.wk||performance.now()-(NET.lt||performance.now())>NET_TO*1000)||NET.solo&&document.hidden){csend(c,{t:'no',wk:1,m:'Chi ospita ha il gioco in secondo piano: riprova tra poco.'});return}
   if(NET.started&&m.pr!=null&&(NET.gen||0)>m.pr&&alone()){csend(c,{t:'no',wk:1,m:''});return}
-  if(m.ver!==MPV&&!(NET.started&&m.nv===NV)){csend(c,{t:'no',m:'Versioni diverse ('+m.ver+' e '+MPV+'): aggiornate tutti e due il gioco.'});return}
-  if(NET.started){const o=over?-1:seatOf(m);if(o<0){csend(c,{t:'no',m:over?'La partita è finita.':'La partita è già iniziata e non ci sono posti liberi. Se sei appena uscito, riprova tra qualche secondo.'});return}if(NET.sp)NET.rc++;NET.sk=0;
-   const old=NET.conns[o];if(old&&old!==c){old.gone=true;try{old.close()}catch(e){}}c.o=o;NET.conns[o]=c;c.rgi=0;c.notes=[];{const p=players[o];p.remote=true;p.ai=false;p.gm=1}csend(c,{t:'start',cfg:NET.cfg,me:o,g:NET.gen||0,re:1});csend(c,netSnap(c,true));if(!$('#pause').hidden)csend(c,{t:'pause',on:true});waitUpd();sayAll(players[o].civ.name+' è rientrato in partita');return}
+  if(m.ver!==MPV&&!(live()&&m.nv===NV)){csend(c,{t:'no',m:'Versioni diverse ('+m.ver+' e '+MPV+'): aggiornate tutti e due il gioco.'});return}
+  if(live()){if(over||NET.solo&&!soloOk()){csend(c,{t:'no',m:'La partita è finita.'});return}
+   if(CFGL&&CFGL.mapk==='vg'&&!m.vg){csend(c,{t:'no',m:'Questa partita usa la mappa grande, che il tuo dispositivo non riesce a disegnare.'});return}
+   const o=seatOf(m);if(o===-2){csend(c,{t:'no',m:'Non c\'è posto: tutti i paesi sono già guidati da un giocatore. Se sei appena uscito, riprova tra qualche secondo.'});return}
+   if(o<0){c.info=m;csend(c,seatMsg());return}seatIn(c,o,m);return}
   NET.lob=(NET.lob||[]).filter(x=>!x.gone&&x!==c);
   if(NET.lob.length+1+(NET.pcs||[]).length>=CIVS.length&&(NET.pcs||[]).length){NET.pcs.pop();toast('Tolto un computer per fare posto a un amico')}
   if(NET.lob.length>=CIVS.length-1){csend(c,{t:'no',m:'La stanza è piena: ci sono già '+CIVS.length+' giocatori.'});return}
@@ -1978,6 +1982,8 @@ function hostMsg(c,m){
   c.info=m;c.tm=NET.htm||1;NET.lob.push(c);csend(c,{t:'wait'});roomUpd();S('click');return}
  if(m.t==='cmd'){if(c.o!=null&&m.c&&typeof m.c==='object'&&players.length&&!over){const err=applyCmd(m.c,c.o);if(err)csend(c,{t:'msg',m:err})}return}
  if(m.t==='pause'){if(c.o!=null&&NET.conns[c.o]===c){NET.pb=m.on?c.o:null;tBk=99;setPause(!!m.on,true);for(const o in NET.conns)if(NET.conns[o]!==c)csend(NET.conns[o],{t:'pause',on:!!m.on})}return}
+ if(m.t==='take'){if(!c.info||c.o!=null||!live()||over)return;if(!freeSeats().includes(m.o)){csend(c,freeSeats().length?seatMsg():{t:'no',m:'Non c\'è più posto: tutti i paesi sono già guidati da un giocatore.'});return}const q=c.info;c.info=null;seatIn(c,m.o,q);return}
+ if(m.t==='full'){if(c.o!=null&&NET.conns[c.o]===c)seatFull(c);return}
  if(m.t==='go'){if(c.o!=null&&NET.conns[c.o]===c)goOn();return}
  if(m.t==='bye'){c.bye=true;c.cl()}}
 const TMC=['#2f6fd6','#c0392b','#1e9e50','#c79a0b','#8e44ad','#d35400','#138d75'];
@@ -1991,7 +1997,8 @@ function renderRoom(L,me,ed){const free=Math.max(0,Math.min(2,CIVS.length-L.leng
 function roomUpd(){if(NET.role!=='host'||NET.started)return;NET.lob=(NET.lob||[]).filter(x=>!x.gone);const L=roomList(),k=NET.lob.length;renderRoom(L,0,1);
  $('#mpOpt').hidden=false;$('#mpGo').disabled=!k;mpStatus(k?'Nella stanza siete in '+(k+1)+(NET.pcs.length?' più '+NET.pcs.length+' computer':'')+'. Quando ci sono tutti, tocca Inizia. Altri amici possono ancora entrare con il codice '+NET.code+'.':'Stanza aperta. Manda il codice '+NET.code+' agli amici: devono toccare «Entra con un codice».');
  NET.lob.forEach((c,n)=>csend(c,{t:'room',L,me:n+1}))}
-$('#mpRoom').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||NET.role!=='host'||NET.started)return;const a=b.dataset.a,k=b.dataset.k,i=+k.slice(1),P=NET.pcs||[];
+$('#mpRoom').addEventListener('click',e=>{const q=e.target.closest('[data-seat]');if(q&&NET.role==='guest'&&NET.conn){csend(NET.conn,{t:'take',o:+q.dataset.seat});mpStatus('Entro in partita…');$('#mpRoom').innerHTML='';return}
+ const b=e.target.closest('button[data-a]');if(!b||NET.role!=='host'||NET.started)return;const a=b.dataset.a,k=b.dataset.k,i=+k.slice(1),P=NET.pcs||[];
  const L=roomList(),nt=Math.max(2,L.length),nx=t=>t%nt+1;
  if(a==='tm'){if(k==='h')NET.htm=nx(NET.htm||1);else if(k[0]==='g'){const c=NET.lob.filter(x=>!x.gone)[i];if(c)c.tm=nx(c.tm||1)}else if(P[i])P[i].tm=nx(P[i].tm)}
  else if(a==='dk'&&P[i]){const K=Object.keys(DIFF);P[i].dk=K[(K.indexOf(P[i].dk)+1)%K.length]}
@@ -2051,25 +2058,53 @@ function tryRoom(ids,ms,rc,side,pr0){return new Promise(res=>{let fin=false;if(!
  pr.on('error',e=>{if(e.type!=='peer-unavailable')end(cn?'to':'net');else if(++miss>=ids.length&&!cn)end('un')});
  pr.on('open',()=>{if(up)return;up=true;for(const id of ids){const c=pr.connect(id,{reliable:true,serialization:'json'});
   c.on('open',()=>{if(fin||cn){c.close();return}cn=c;wire(c,m=>{
-    if(!fin){if(NET.rc!==rc){end('no');return}if(m.t==='no'){NET.why=m.m;end(m.wk?'un':'no');return}if(m.t!=='start')return;
+    if(!fin){if(NET.rc!==rc){end('no');return}if(m.t==='no'){NET.why=m.m;end(m.wk?'un':'no');return}if(m.t==='seats'){NET.why='Il tuo paese ora lo guida un altro giocatore. Torna al menu ed entra con il codice per sceglierne uno.';end('no');return}if(m.t!=='start')return;
      if(side){for(const o in NET.conns){NET.conns[o].gone=true;try{NET.conns[o].close()}catch(e){}}if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.conns={};NET.role='guest';NET.sk=0}
      NET.peer=pr;NET.conn=c;end('ok')}
     if(NET.conn===c)guestMsg(m)},()=>{end('to');guestLost(c)});
    csend(c,{...helloMsg(),pr:pr0})})}})})}
-const helloMsg=()=>({t:'hello',ver:MPV,nv:NV,civ:pick,hero:profHero(pick),bonus:profBonus(false),tok:myTok()});
+const helloMsg=()=>({t:'hello',ver:MPV,nv:NV,civ:pick,hero:profHero(pick),bonus:profBonus(false),tok:myTok(),vg:VG.sup()?1:0});
 function hostPeer(pr){pr.on('disconnected',()=>{if(NET.peer===pr&&!pr.destroyed)setTimeout(()=>{try{if(NET.peer===pr&&pr.disconnected)pr.reconnect()}catch(e){}},1000)});
  pr.on('connection',c=>{c.on('open',()=>wire(c,m=>hostMsg(c,m),()=>hostLost(c)))})}
 /* l'host resta rintracciabile: rinnova la registrazione, o la rifà da capo se la libreria l'ha chiusa. fresh: la registrazione sembra viva ma la rete è appena cambiata */
-function keepRoom(fresh){tKR=0;if(fresh||tKF>30)tKF=0;if(NET.role!=='host'||!NET.started||over||!NET.code||!window.Peer)return;const pr=NET.peer;
+function keepRoom(fresh){tKR=0;if(fresh||tKF>30)tKF=0;if(!(NET.role==='host'&&NET.started||NET.role==='local'&&NET.solo)||over||!NET.code||!window.Peer)return;const pr=NET.peer;
  try{if(!pr||pr.destroyed){const q=NET.peer=new Peer(roomG(NET.code,NET.gen||0),peerOpts());q.on('error',()=>{});hostPeer(q)}else if(pr.disconnected)pr.reconnect();else if(fresh&&pr.open)pr.disconnect()}catch(e){}}
 addEventListener('online',()=>{keepRoom(true);if(NET.role==='guest'&&NET.started&&!NET.conn&&!$('#mpLost').hidden)netRecover(false)});
 /* chi ospita ed è rimasto solo senza che nessuno abbia salutato cerca gli altri senza fermare la partita */
 const alone=()=>!Object.keys(NET.conns||{}).length;
 async function probe(){NET.sp=true;const g=NET.gen||0,rc=NET.rc,ids=roomsG(0,g+3).filter(id=>id!==roomG(NET.code,g));
  const r=await tryRoom(ids,12000,rc,true,g);NET.sp=false;NET.skN=performance.now()+(waiting()?8000:20000);if(r==='ok')toast('Ritrovati gli altri giocatori')}
-/* posto da ridare a chi entra con il codice a partita iniziata: lo stesso telefono, se no il paese scelto o l'unico giocatore assente */
-function seatOf(m){const o=players.findIndex(p=>p.id!==ME&&p.tok&&p.tok===m.tok);if(o>=0)return o;
- const L=players.filter(p=>p.id!==ME&&p.tok&&p.alive&&!NET.conns[p.id]),c=L.find(p=>p.ci===m.civ)||(L.length===1?L[0]:null);if(!c)return -1;c.tok=String(m.tok||'').slice(0,40);return c.id}
+/* ---- entrare a partita iniziata ----
+   Ogni partita ha un codice: in singolo (non Forgia né Resistenza) la stanza si apre alla prima pausa (soloOpen, NET.solo) e la partita resta 'local' finché non entra qualcuno (goHost).
+   Chi ha il codice sceglie un paese guidato dal computer (messaggi 'seats' e 'take') e lo prende com'è, nella sua squadra. */
+let CFGL=null;/* ultima partita preparata: serve a chi entra dopo */
+const live=()=>!!(NET.started||NET.solo)&&players.length>0;
+const soloOk=()=>NET.role==='local'&&players.length>1&&!over&&!meDone&&!FG.on&&!RZ.on;
+function pzCode(){const b=$('#pzInv'),t=$('#pzCode');const on=NET.role!=='local'||soloOk();t.hidden=!on;b.hidden=!on||!NET.code||(NET.role==='local'&&!NET.solo);if(!on)return;
+ t.textContent=NET.role!=='local'||NET.solo?'Codice della partita: '+NET.code:NET.solE?'Per far entrare un amico serve la rete.':'Preparo il codice per gli amici…'}
+function soloOpen(){if(!soloOk())return;if(NET.solo){keepRoom();return}if(NET.solP)return;NET.solP=true;NET.solE=false;const rc=NET.rc,code=newCode();
+ const ko=()=>{if(NET.rc!==rc)return;NET.solP=false;NET.solE=true;pzCode()};
+ loadPeer().then(()=>{if(NET.rc!==rc||!soloOk()){if(NET.rc===rc)NET.solP=false;return}const pr=new Peer(roomId(code),peerOpts());let ok=false;const to=setTimeout(()=>{if(!ok){try{pr.destroy()}catch(e){}ko()}},12000);
+  pr.on('error',()=>{if(!ok){clearTimeout(to);try{pr.destroy()}catch(e){}ko()}});
+  pr.on('open',()=>{if(ok)return;ok=true;clearTimeout(to);if(NET.rc!==rc||!soloOk()){pr.destroy();if(NET.rc===rc)NET.solP=false;return}NET.solP=false;NET.solo=true;NET.code=code;NET.peer=pr;hostPeer(pr);pzCode()})}).catch(ko)}
+setInterval(()=>{if(NET.solo&&NET.role==='local'){if(over||!players.length)return;keepRoom()}},15000);
+/* da partita in singolo a partita ospitata */
+function goHost(){if(NET.role!=='local')return;Object.assign(NET,{role:'host',started:true,solo:false,conns:{},lob:[],pcs:[],cfg:CFGL,gen:0,wl:[],lt:0,pb:$('#pause').hidden?null:ME});speed=1;$('#bSpd').textContent='x1';$('#bSpd').hidden=true;$('#bSave').hidden=true;mpLast(NET.code)}
+/* paesi che si possono prendere: del computer, o di chi è uscito e si sta aspettando */
+const freeSeats=()=>players.filter(p=>p.id!==ME&&p.alive&&!NET.conns?.[p.id]&&(p.ai||p.remote)).map(p=>p.id);
+/* posto di chi entra: >=0 è suo, -1 deve scegliere, -2 non c'è posto. Suo se è lo stesso telefono, o se si aspetta solo lui e non ci sono paesi del computer */
+function seatOf(m){const o=players.findIndex(p=>p.id!==ME&&p.tok&&p.tok===m.tok);if(o>=0)return o;const L=freeSeats();return!L.length?-2:L.length===1&&!players[L[0]].ai?L[0]:-1}
+const seatMsg=()=>({t:'seats',h:players[ME].ci,L:freeSeats().map(o=>{const p=players[o];return{o,civ:p.ci,age:p.age,al:foe(o,ME)?0:1,n:units.filter(u=>u.ow===o).length}})});
+/* mette il collegamento c al posto o e gli manda la partita */
+function seatIn(c,o,m){if(NET.role==='local')goHost();if(NET.sp)NET.rc++;NET.sk=0;const p=players[o],nuovo=p.tok!==m.tok;if(nuovo){p.tok=String(m.tok||'').slice(0,40);p.hdef=heroFromMsg(m.hero,p.ci);p.hmsg=m.hero||null}
+ const old=NET.conns[o];if(old&&old!==c){old.gone=true;try{old.close()}catch(e){}}c.o=o;NET.conns[o]=c;p.remote=true;p.ai=false;p.gm=1;
+ csend(c,{t:'start',cfg:NET.cfg,me:o,g:NET.gen||0,re:1});seatFull(c);waitUpd();sayAll(p.civ.name+(nuovo?': è entrato un amico':' è rientrato in partita'));if(NET.role==='host'&&!$('#pause').hidden)pzCode()}
+/* tutta la partita a chi è appena entrato, o ha appena finito di caricare la mappa */
+function seatFull(c){c.rgi=0;c.notes=[];csend(c,netSnap(c,true));if(!$('#pause').hidden)csend(c,{t:'pause',on:true});if(waiting())csend(c,{t:'wa',L:NET.wl})}
+/* ospite: elenco dei paesi da prendere, nella scheda Multiplayer */
+function seatPick(m){const L=(Array.isArray(m.L)?m.L:[]).filter(q=>q&&isI(q.o,0,6)&&isI(q.civ,0,CIVS.length-1)),h=isI(m.h,0,CIVS.length-1)?CIVS[m.h].name:'chi ospita';
+ mpStatus('Lo prendi com\'è adesso, nella sua squadra.');$('#mpGo').hidden=true;
+ $('#mpRoom').innerHTML='<p style="margin:6px 0"><b>La partita è già iniziata: scegli il paese da guidare</b></p>'+L.map(q=>`<button class="pr seat" data-seat="${q.o}"><i class="em" style="${emSt(q.civ,34)}"></i><div><b>${CIVS[q.civ].name}</b><span>${q.al?'Alleato':'Avversario'} di ${esc(h)} · ${EP[Math.max(1,Math.min(EP.length,q.age|0))-1].n} · ${q.n|0} unità</span></div></button>`).join('');$('#mpRoom').scrollIntoView({block:'center'})}
 /* esce chi aveva messo in pausa: gli altri ripartono */
 function unpause(o){if(NET.pb!==o)return;NET.pb=null;if($('#pause').hidden)return;setPause(false,true);for(const k in NET.conns)csend(NET.conns[k],{t:'pause',on:false})}
 /* ultima stanza, per il tasto "Rientra nella partita" (3 ore) */
@@ -2136,9 +2171,12 @@ function mpJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
   pr.on('open',()=>{for(let g=0;g<4;g++){const c=pr.connect(roomG(code,g),{reliable:true,serialization:'json'});
    c.on('open',()=>{if(opened){c.close();return}opened=true;clearTimeout(to);NET.conn=c;wire(c,guestMsg,()=>guestLost(c));csend(c,helloMsg())})}})}).catch(()=>fail('Non riesco a caricare il modulo di rete. Controlla la connessione.'))}
 function guestMsg(m){
- if(m.t==='no'){mpStatus(m.m);$('#mpGo').disabled=false;if(m.wk&&!NET.started){const rc=NET.rc;mpStatus('Chi ospita ha il gioco in secondo piano: ti faccio entrare appena torna.');setTimeout(()=>{if(NET.rc===rc&&NET.role==='guest'&&!NET.started&&!NET.conn)mpJoin(NET.code)},3000)}const c=NET.conn;NET.conn=null;if(c){c.gone=true;try{c.close()}catch(e){}}if(players.length&&!over&&!$('#mpLost').hidden){$('#mpLT').textContent=m.m;$('#mpL1').hidden=true}return}
+ if(m.t==='no'){mpStatus(m.m);$('#mpGo').disabled=false;$('#mpGo').hidden=false;$('#mpRoom').innerHTML='';if(m.wk&&!NET.started){const rc=NET.rc;mpStatus('Chi ospita ha il gioco in secondo piano: ti faccio entrare appena torna.');setTimeout(()=>{if(NET.rc===rc&&NET.role==='guest'&&!NET.started&&!NET.conn)mpJoin(NET.code)},3000)}const c=NET.conn;NET.conn=null;if(c){c.gone=true;try{c.close()}catch(e){}}if(players.length&&!over&&!$('#mpLost').hidden){$('#mpLT').textContent=m.m;$('#mpL1').hidden=true}return}
  if(m.t==='wait'){mpStatus('Collegato! Aspetto che chi ha creato la partita tocchi Inizia.');return}
  if(m.t==='room'){if(!Array.isArray(m.L))return;const L=m.L.filter(r=>r&&isI(r.civ,0,CIVS.length-1)).slice(0,CIVS.length).map(r=>({civ:r.civ,n:String(r.n||'').slice(0,30),tm:isI(r.tm,1,7)?r.tm:1,pc:r.pc?1:0,d:DIFF[r.d]?r.d:''}));renderRoom(L,m.me,0);mpStatus('Sei nella stanza: siete in '+L.length+'. Aspetto che chi l\'ha creata tocchi Inizia.');return}
+ if(m.t==='seats'){seatPick(m);return}
+ if(m.t==='start'&&m.cfg&&m.cfg.mapk==='vg'&&!VG.ok){const c=NET.conn;NET.hold=c;mpStatus('Carico la mappa…');VG.go('vg',()=>{if(NET.hold!==c)return;NET.hold=null;if(NET.conn!==c)return;guestMsg(m);csend(c,{t:'full'})},()=>{if(NET.hold!==c)return;netLeave();mpStatus('Non riesco a caricare la mappa: controlla la rete e riprova.');$('#mpGo').disabled=false});return}
+ if(NET.hold&&NET.hold===NET.conn&&m.t!=='bye')return;
  if(m.t==='start'){NET.wl=[];$('#mpWait').hidden=true;const re=NET.started&&players.length>0,K=re?{M,vis,meDone,x:cam.x,y:cam.y,Z}:null;NET.cfg=m.cfg;NET.gen=m.g||0;mpLast(NET.code);if(!re&&!m.re){profBonus(true);STAT('inizio','amici')}setupMatch({...m.cfg,me:m.me});NET.keep=K;if(K){M=K.M;vis=K.vis;meDone=K.meDone;$('#pause').hidden=true}NET.started=true;NET.wantFull=true;$('#mpBox').hidden=true;$('#mpLost').hidden=true;$('#menu').hidden=true;$('#end').hidden=!(K&&K.meDone);running=false;return}
  if(m.t==='s'){if(!players.length||!NET.started)return;applySnap(m);if(m.full&&NET.wantFull){NET.wantFull=false;const K=NET.keep;NET.keep=null;if(K){cam.x=K.x;cam.y=K.y;Z=K.Z;clampCam();setAccent();updVis();running=true;renderPanel(true);toast('Sei di nuovo in partita')}else finishStart()}return}
  if(m.t==='msg'){toast(m.m);return}
@@ -2152,6 +2190,7 @@ function guestLost(c){if(NET.role!=='guest'||NET.conn!==c)return;NET.conn=null;
  running=false;netRecover(!!c.bye)}
 $('#mpHost').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}mpHost();$('#mpGo').textContent='Inizia'};
 $('#mpW1').onclick=()=>goOn();$('#mpW2').onclick=()=>$('#mpShare').click();$('#mpW3').onclick=()=>$('#bNew').click();
+$('#pzInv').onclick=()=>$('#mpShare').click();
 $('#mpBack').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const q=mpLast();if(!q){backBtn();return}mpJoinUI();$('#mpIn').value=q.c;mpJoin(q.c)};backBtn();
 $('#mpJoin').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}mpJoinUI()};
 $('#mpGo').onclick=()=>{if(NET.role==='host')hostStart();else mpJoin($('#mpIn').value)};

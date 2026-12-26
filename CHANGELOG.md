@@ -1,9 +1,12 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 8 · alpha 1.7.3 build 75.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 9 · alpha 1.7.3 build 76.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 76 (cache 62) e Beta 1.7.3 build 9 (cache 67)** (Claude), su richiesta di Carlo: **chi ha il codice entra anche a partita iniziata**, pure in una partita avviata da soli contro il computer. Il codice è nella pausa, con «Invita un amico»; chi entra sceglie un paese guidato dal computer e lo prende com'è, nella sua squadra. Senza posti liberi il gioco lo dice. Escluse Forgia e Resistenza.
+  - In singolo la stanza si apre alla prima pausa (`soloOpen`); la partita resta in singolo (salvataggio, x2) finché non entra qualcuno, poi diventa ospitata (`goHost`) e non si salva più. Funziona anche sull'Alta Valcamonica e in partite riprese da un salvataggio (l'istantanea intera elenca le risorse rimaste, `RK`).
+  - Codice in `tools/recupero.js` (`seatOf`, `seatPick`, `seatIn`) + `tools/patch_unisciti.py` (dopo `patch_pezzi.py`). Prove Playwright con 2-4 browser, nessun errore della pagina. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 75 (cache 61) e Beta 1.7.3 build 8 (cache 66)** (Claude): **nelle partite multiplayer lunghe il collegamento non cade più**. PeerJS in modalità json rifiuta i messaggi oltre 16300 byte e chiude il collegamento: con molte unità, edifici e alberi tagliati l'istantanea li superava, l'ospite cadeva con «Collegamento perso» e ogni rientro falliva allo stesso modo. Ora `csend` divide i messaggi grandi e `wire` li ricompone (`tools/patch_pezzi.py`); se la rete è lenta si salta un'istantanea. `NV` = 2.
   - Prove Playwright con 3 browser e 372 unità: collegamento stabile, ospite caduto e rientrato, cambio di host. Prima della correzione la caduta si riproduceva con 308 unità. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 74 (cache 60) e Beta 1.7.3 build 7 (cache 65)** (Claude), su richiesta di Carlo: **se un amico esce dal multiplayer la partita si ferma per tutti e lo aspetta** («Aspettiamo…», in basso). Appena rientra si riparte. Vale anche se esce chi ospita: un altro prende l'host e si aspetta.
