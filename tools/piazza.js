@@ -1,7 +1,7 @@
 /* PIAZZA inizio — sagoma dell'edificio da trascinare, cancellare edifici, tieni premuto e trascina = riquadro. Blocco gestito da tools/patch_piazza.py: modifica tools/piazza.js e rilancia lo script. */
 /* GP = centro (in caselle) dell'edificio che si sta piazzando o spostando; resta fermo sulla mappa finché non lo si trascina */
 let GP=null,DEM=null;
-const ghOn=()=>!!moving||(!!placing&&placing!=='wall'),ghSz=()=>moving?moving.w:BT[placing].size;
+const ghOn=()=>!!moving||(!!placing&&placing!=='wall'&&placing!=='road'),ghSz=()=>moving?moving.w:BT[placing].size;
 const ghAt=()=>{const s=ghSz();return[Math.round(GP.x-s/2),Math.round(GP.y-s/2)]};
 const ghHome=()=>{const[x,y]=ghAt();return!!moving&&x===moving.x&&y===moving.y};
 const ghOk=()=>{const[x,y]=ghAt();return moving?!moving.dead&&validMove(moving,x,y,ME):valid(x,y,ghSz(),ME)};
@@ -27,7 +27,7 @@ function ghDraw(){if(!ghOn())return;if(!GP)ghStart();const s=ghSz(),[x,y]=ghAt()
  const nm=(BN[type]||BN.house)+'--completo',d=D.b1[nm],im=d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);
  if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-d[4],c[1]-d[5])}
  ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=home?'#f2c14e':ok?'#a6ff8f':'#ff6b5a';ctx.beginPath();[P(x,y),P(x+s,y),P(x+s,y+s),P(x,y+s)].forEach((q,n)=>n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
-function ghBtns(p){if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
+function ghBtns(p){if(placing==='road')return rdBtns();if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
  const ok=ghOk(),c=moving?movCost(moving):costOf(placing,p),af=afford(p,c);
  return[{a:'ghok',l:moving?'Sposta qui':'Costruisci qui',c:ghHome()?'prima trascinalo':!ok?'posto non valido':af?costStr(c)||'gratis':'risorse insufficienti',no:!ok||!af},{a:'cancel',l:'Annulla',c:moving?'resta dov\'è':'non costruire'}]}
 function ghConfirm(){if(!GP)return;if(ghHome()){toast('Trascina l\'edificio nel nuovo posto');return}if(moving)tryMove(GP.x,GP.y);else if(placing)tryPlace(GP.x,GP.y)}

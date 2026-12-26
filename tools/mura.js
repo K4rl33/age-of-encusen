@@ -48,16 +48,16 @@ function wallBlock(u,goal,hx,hy){const p=u.path,e=p.length?p[p.length-1]:[u.x,u.
  if(best&&u.tgt!==best){u.wb=u.tgt;setAttack(u,best)}}
 /* disegno della linea mentre la si traccia */
 let WD=null;
-function wallGhost(){if(placing!=='wall'){WD=null;return}const p=players[ME],c=costOf('wall',p);let pts;
+function wallGhost(){if(placing==='road'){rdGhost();return}if(placing!=='wall'){WD=null;return}const p=players[ME],c=costOf('wall',p);let pts;
  if(WD)pts=wallLine(WD.a,WD.b);else if(hover){const[fx,fy]=inv(cam.x+hover[0]/Z,cam.y+hover[1]/Z);pts=[[Math.floor(fx),Math.floor(fy)]]}else return;
  let n=0,left={...p.res};ctx.globalAlpha=.55;for(const[i,j]of pts){let ok=valid(i,j,1,ME);if(ok){let af=true;for(const k in c)if((left[k]||0)<c[k])af=false;if(af){for(const k in c)left[k]-=c[k];n++}else ok=false}poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],ok?'#7ee36a':'#e5533d','#fff')}ctx.globalAlpha=1;
  if(WD){const l=pts[pts.length-1],q=P(l[0]+.5,l[1]+.5),tot={};for(const k in c)tot[k]=c[k]*n;const s=n+' tratti · '+(costStr(tot)||'gratis');ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#3a2410';ctx.strokeText(s,q[0],q[1]-30);ctx.fillStyle='#ffe9b0';ctx.fillText(s,q[0],q[1]-30)}}
 const tileOf=(sx,sy)=>{const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);return[Math.floor(fx),Math.floor(fy)]};
-function wallFinish(){const pts=wallLine(WD.a,WD.b).filter(([i,j])=>valid(i,j,1,ME));WD=null;
+function wallFinish(){if(placing==='road'){rdFinish();return}const pts=wallLine(WD.a,WD.b).filter(([i,j])=>valid(i,j,1,ME));WD=null;
  if(!pts.length){toast('Qui non si possono fare mura');S('error');return}
  const r=issue({c:'wall',pts,u:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))});if(r!==false){S('place');placing=null}renderPanel(true)}
 /* tocco/clic sulla mappa in modalità mura: trascina da A a B, oppure tocca A e poi B */
 function wallUp(e,d){if(d.btn===2){placing=null;WD=null;renderPanel(true);return}const t=tileOf(e.clientX,e.clientY);
  if(!WD)WD={a:t,b:t};if(d.moved){WD.b=t;wallFinish();return}
- if(WD.fix){WD.b=t;wallFinish();return}WD={a:t,b:t,fix:true};toast('Ora tocca dove finiscono le mura')}
+ if(WD.fix){WD.b=t;wallFinish();return}WD={a:t,b:t,fix:true};toast(placing==='road'?'Ora tocca dove finisce':'Ora tocca dove finiscono le mura')}
 /* MURA fine */

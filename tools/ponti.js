@@ -3,8 +3,8 @@
    amici e nemici, a velocità piena (i guadi invece rallentano). Se cade o viene cancellato chi è sopra finisce sulla riva più vicina.
    Coordinate del ponte: s lungo il fiume da attraversare (0..L), v di traverso (0..1, 1 = lato verso chi guarda). */
 const BRMAX=7,BRZ=7,brOn=k=>{const b=bAt[k];return!!b&&b.type==='bridge'&&b.built>=1};
-/* tratto d'acqua da riva a riva che passa per la casella (i,j); a: 1 = lungo i, 2 = lungo j */
-function brRun(i,j,a,o){const di=a===1?1:0,dj=1-di,wet=(x,y)=>inb(x,y)&&T[y*MW+x]===WA;if(!wet(i,j))return null;let x=i,y=j,n=1;
+/* tratto d'acqua da riva a riva che passa per la casella (i,j); a: 1 = lungo i, 2 = lungo j; rd = ponte di una strada: anche sopra guadi e torrenti */
+function brRun(i,j,a,o,rd){const di=a===1?1:0,dj=1-di,wet=(x,y)=>inb(x,y)&&(T[y*MW+x]===WA||(!!rd&&T[y*MW+x]===FD));if(!wet(i,j))return null;let x=i,y=j,n=1;
  while(wet(x-di,y-dj)){x-=di;y-=dj;if(++n>BRMAX)return null}while(wet(x+di*n,y+dj*n))if(++n>BRMAX)return null;
  for(let k=-1;k<=n;k++){const p=x+di*k,q=y+dj*k;if(!inb(p,q)||(o===ME&&!vis[q*MW+p]))return null;if(k<0||k===n){if(T[q*MW+p]===FD||!pas(p,q))return null}else if(bAt[q*MW+p])return null}
  if(brSame(x-di,y-dj,x+di*n,y+dj*n,2*n+8))return null;return{x,y,w:di?n:1,h:dj?n:1,n,a}}
@@ -19,7 +19,8 @@ function brNear(x,y,R=9){const k=[x.toFixed(1),y.toFixed(1),R,blds.length,now*2|
  for(let j=Math.floor(y-R);j<=y+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){if(!inb(i,j)||T[j*MW+i]!==WA)continue;const d0=Math.hypot(i+.5-x,j+.5-y);if(d0>R||(d0>bd+BRMAX/2))continue;const q=brAt(i,j,ME);if(!q)continue;const d=Math.hypot(q.x+q.w/2-x,q.y+q.h/2-y)+q.n*.4+(R<10&&!brSee(q)?20:0);if(d<bd){bd=d;best=q}}
  BRC={k,v:best};return best}
 function brPlace(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono ponti';const q=brRun(cmd.x|0,cmd.y|0,cmd.a===2?2:1,o),c=costOf('bridge',p);if(!q)return 'Qui non si può fare un ponte';if(!afford(p,c))return 'Risorse insufficienti';
- pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;for(const u of us)if(u.type==='villager')setBuild(u,b)}
+ const b=brMake(q,p,o,c);for(const u of us)if(u.type==='villager')setBuild(u,b)}
+function brMake(q,p,o,c){pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;return b}
 function brFall(b){for(const u of units)if(u.x>=b.x&&u.x<b.x+b.w&&u.y>=b.y&&u.y<b.y+b.h){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
 /* ---------- piazzamento ---------- */
 function brStart(){const x=cv.clientWidth/2,y=($('#top').getBoundingClientRect().bottom+$('#panel').getBoundingClientRect().top)/2;ghSet(x,y);const q=brNear(GP.x,GP.y)||brNear(GP.x,GP.y,30);
@@ -35,10 +36,11 @@ function brGhost(){if(!GP)ghStart();const q=brNear(GP.x,GP.y);
  const e=q.a===1?[[q.x-1,q.y],[q.x+q.n,q.y]]:[[q.x,q.y-1],[q.x,q.y+q.n]];ctx.globalAlpha=.5;for(const[i,j]of e)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],'#7ee36a','#fff');
  ctx.globalAlpha=.85;brPaint(ctx,q,1,players[ME].color);ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle='#a6ff8f';brPath(ctx,brCorn(q));ctx.stroke();ctx.restore()}
 /* ---------- disegno: le assi sono quelle delle passerelle del gioco (terrain.webp), su pali e con il parapetto ---------- */
+const brDry=(i,j)=>{const t=T[j*MW+i];return t!==WA&&t!==FD};
 const brCorn=b=>[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
 function brPath(g,l){g.beginPath();l.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
 /* punto dello schermo sul ponte: fra le due rive la quota è una retta, così va bene anche dove il terreno ha i livelli */
-function brF(b,at=iso){const I=b.w>b.h||(b.w===b.h&&T[b.y*MW+b.x-1]!==WA&&T[b.y*MW+b.x+1]!==WA),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
+function brF(b,at=iso){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
  return{I,L,z:s=>BRZ*Math.max(0,Math.min(1,s/.5,(L-s)/.5)),p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
 function brPaint(g,b,built,col,at){const F=brF(b,at),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
  /* ombra sull'acqua, verso destra-basso */

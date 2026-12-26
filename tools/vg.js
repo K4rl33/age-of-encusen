@@ -58,7 +58,7 @@ const VS=`#version 300 es
 in vec3 p;uniform vec4 cam;uniform float passo,oy;out vec2 uv;out vec2 w;out float z;
 void main(){uv=p.xy;z=p.z;w=vec2(48.*(p.x-p.y)+6144.,24.*(p.x+p.y)+oy-p.z*passo);gl_Position=vec4((w-cam.xy)*cam.zw,0,1);}`,FS=`#version 300 es
 precision highp float;precision highp sampler2D;in vec2 uv;in vec2 w;in float z;out vec4 o;
-uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om;uniform vec2 vp;uniform float lod,tm,px;
+uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform float ron;uniform vec2 vp;uniform float lod,tm,px;
 vec4 N(vec2 p,float s,float k){return texture(NN,vec2(p.x,p.y*2.)/s/256.+k*vec2(.137,.271))-.5;}
 float S(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
 float mk;
@@ -91,6 +91,11 @@ void main(){
    vec2 q=vec2(w.x+w.y*.6-tm*26.,w.y*1.3-w.x*.25);float fl=N(q,26.,12.).r+N(q,8.,13.).r*.6;
    float fo=S((fl-.40)/.1)*.5+S(1.-abs(f+.05)/.035)*S((N(w+vec2(tm*4.,0.),22.,14.).r+.12)*5.)*.75;wa=mix(wa,vec3(.84,.91,.91),clamp(fo,0.,1.)*.8);
    g*=1.-.38*S(1.-abs(f-.015)/.05)*.8;g=mix(g,wa,S(.5-f/.03));}}
+ /* strade: q.r e q.g = distanza dal bordo di strada e piazza, b = epoca, a = strada in testa a un ponte; f = distanza dall'acqua: la strada si ferma prima del greto (tools/strade.js) */
+ if(ron>.5){vec4 q=texture(RM,uv/vec2(192.,128.));vec2 tu=uv/4.,tx=dFdx(tu),ty=dFdy(tu);int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&max(q.r,q.g)>.01){
+  float s=.5-q.r,pz=.5-q.g,nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),d=max(min(s,pz),min((.84-f)*.6,.5-q.a))+nz,aw=max(.045,length(fwidth(uv))*.7),L=e==1?0.:e==2?1.:e==3?2.:e<6?3.:4.,LP=e==1?0.:e==2?1.:e<6?5.:6.,hw=e==5?.36:e>6?.39:.36;
+  vec3 c=textureGrad(RA,vec3(tu,pz<.01?LP:L),tx,ty).rgb;if(e>4&&pz>.01)c=mix(c,c*.3+vec3(.675,.643,.588)*.62,S((.065-abs(s+hw-.18))/.02));if(e>2)c*=1.-.2*S((d+.07)/.03);
+  c*=(1.+(a.r*255./255.-.498))*(1.+a1.a*.12);g=mix(g,vec3(.36,.29,.17)*(1.+fine*.5),S((.13+nz-d)/.17)*.55);g=mix(g,c,S(.5-d/aw));}}
  g=pow(clamp(g,0.,1.),vec3(.9))*1.03;
  g*=mix(vec3(1.),vec3(.40,.44,.50),texture(om,gl_FragCoord.xy/vp).r);
  o=vec4(g,1.);}`,VO=`#version 300 es
@@ -115,7 +120,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
  const ns=new Uint8Array(262144);let sd=1918;for(let i=0;i<ns.length;i++){sd=(sd*1664525+1013904223)>>>0;ns[i]=sd>>>24}
  tex(0,I.a);tex(1,I.b);tex(2,I.cg||I.c);tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
  const PG=prog(gl,VS,FS),PO=prog(gl,VO,FO2),PT=prog(gl,VT,FT),U=(p,n)=>gl.getUniformLocation(p,n);
- gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PT);gl.uniform1i(U(PT,'at'),10);gl.uniform2f(U(PT,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);
+ gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PT);gl.uniform1i(U(PT,'at'),10);gl.uniform2f(U(PT,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1i(U(PG,'RM'),14);gl.uniform1i(U(PG,'RA'),15);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);
  const nv=(W+1)*(H+1),vb=new Float32Array(nv*3);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++){vb[k++]=i;vb[k++]=j;vb[k++]=LV[j*(W+1)+i]}
  const ib=new Uint16Array(W*H*6);let q=0;for(let s=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++){const a=(s-i)*(W+1)+i;ib.set([a,a+1,a+W+1,a+1,a+W+2,a+W+1],q);q+=6}
  const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);const lp=gl.getAttribLocation(PG,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);
@@ -127,7 +132,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
  const PN=prog(gl,VN,FN),vn=gl.createVertexArray(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]});fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}
  gl.bindVertexArray(vn);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,fv,gl.STATIC_DRAW);const ln=gl.getAttribLocation(PN,'p');gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,fi,gl.STATIC_DRAW);
  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.useProgram(PN);gl.uniform1i(U(PN,'V'),13);
- gl.bindVertexArray(null);G={gl,PN,vn,nn:fi.length,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},PG,va,om:elenco(PO),og:elenco(PT),n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px'].map(n=>[n,U(PG,n)])),lost:false}}
+ gl.bindVertexArray(null);G={gl,PN,vn,nn:fi.length,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},PG,va,om:elenco(PO),og:elenco(PT),n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron'].map(n=>[n,U(PG,n)])),lost:false}}
 /* risoluzione del solo terreno: scende da sola se il telefono fatica */
 let RS=1,ft=0,fn=0,fl=0;function ritmo(){const t=performance.now(),d=t-fl;fl=t;if(d>250||d<=0)return;ft+=d;if(++fn<90)return;const m=ft/fn;ft=fn=0;if(m>27&&RS>.5)RS=RS>.8?.7:.5}
 F.q=()=>RS;
@@ -135,6 +140,12 @@ F.show=v=>{const c=$s('gw');if(c)c.style.display=v?'block':'none'};
 /* disegna un elenco di figure in un colpo solo */
 function figure(E,l,f,c4){const{gl}=G,D0=E.d;let b=0;for(const o of l){const a=M0.meta[o.k];D0[b]=o.px;D0[b+1]=o.py;D0[b+2]=o.w;D0[b+3]=o.h;D0[b+4]=a[0];D0[b+5]=a[1];D0[b+6]=a[2];D0[b+7]=a[3];f(D0,b+8,o);b+=F12}if(!b)return;
  gl.bindBuffer(gl.ARRAY_BUFFER,E.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,D0,0,b);gl.useProgram(E.P);gl.uniform4f(E.cam,...c4);gl.bindVertexArray(E.va);gl.enable(gl.BLEND);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,l.length);gl.disable(gl.BLEND)}
+/* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e, la prima volta, i materiali */
+function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}if(!rdPix())return 0;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ if(!G.rda){G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.rda);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,512,512,7,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rdPix().buffer));gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D_ARRAY,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+ gl.activeTexture(gl.TEXTURE14);const w=W*RDQ,h=H*RDQ;if(G.rdm!==rdM){if(!G.rdt){G.rdt=gl.createTexture()}gl.bindTexture(gl.TEXTURE_2D,G.rdt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,rdM);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);G.rdm=rdM}
+ else if(D.length){gl.pixelStorei(gl.UNPACK_ROW_LENGTH,w);for(const[x,y,a,b]of D){gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x*RDQ);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y*RDQ);gl.texSubImage2D(gl.TEXTURE_2D,0,x*RDQ,y*RDQ,a*RDQ,b*RDQ,gl.RGBA,gl.UNSIGNED_BYTE,rdM)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)}
+ return 1}
 const TLU=[.94,1.05,1,.97,1.06];
 function terra(sh,og){if(!G||G.lost)return;const{gl,u}=G,w=Math.round(cv.width*RS),h=Math.round(cv.height*RS);if(cvw.width!==cv.width||cvw.height!==cv.height){cvw.width=cv.width;cvw.height=cv.height}
  const vw=cv.width/dpr/Z,vh=cv.height/dpr/Z,c4=[cam.x+vw/2,cam.y+vh/2,2/vw,-2/vh],px=Z*dpr*RS,sw=w>>1,s2=h>>1;
@@ -142,7 +153,7 @@ function terra(sh,og){if(!G||G.lost)return;const{gl,u}=G,w=Math.round(cv.width*R
  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,sw,s2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);figure(G.om,sh,(D,b,o)=>{D[b]=o.ax;D[b+1]=o.ay},c4);gl.blendEquation(gl.FUNC_ADD);
  /* se il telefono fatica solo il terreno scende di risoluzione: si disegna a parte e si ingrandisce, gli alberi restano nitidi */
  const low=w!==cv.width||h!==cv.height;if(low&&(w!==G.tw||h!==G.th)){G.tw=w;G.th=h;gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,G.tt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,G.tb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.tt,0)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,low?G.tb:null);gl.viewport(0,0,w,h);gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.PG);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,low?G.tb:null);gl.viewport(0,0,w,h);gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);const rdy=strade();gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);
  if(low){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,G.tb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,w,h,0,0,cv.width,cv.height,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
  gl.viewport(0,0,cv.width,cv.height);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);figure(G.og,og,(D,b,o)=>{D[b]=o.ro?(o.q-2)/2*.75:0;D[b+1]=o.ro?TLU[o.q]:1},c4);
  /* nebbia; lo stencil fa contare una volta sola le caselle che si sovrappongono */
@@ -154,7 +165,7 @@ const TINTE=new Map();function roccia(k,q){const id=k*8+q;let c=TINTE.get(id);if
  try{const d=g.getImageData(0,0,m[2],m[3]),a=d.data,t=s>0?[1.12,1,.82]:[.93,1,1.05],w=Math.abs(s),l=TLU[q];for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const y=(a[i]+a[i+1]+a[i+2])/3;for(let n=0;n<3;n++)a[i+n]=(a[i+n]*(1-w)+y*t[n]*w)*l}g.putImageData(d,0,0)}catch(e){}
  TINTE.set(id,c);return c}
 F.draw=o=>{const m=M0.meta[o.k];if(o.f<1)ctx.globalAlpha=o.f;if(o.ro)ctx.drawImage(roccia(o.k,o.q),o.px,o.py,o.w,o.h);else ctx.drawImage(I.atlas,m[0],m[1],m[2],m[3],o.px,o.py,o.w,o.h);if(o.f<1)ctx.globalAlpha=1};
-const viva=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]};
+const viva=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)};
 let HOT=new Set(),FR=0,GRI=null,NG=null,NT=[],SH=[],OG=[];const NV=new Uint8Array(W*H),NS=new Int32Array(W*H);const Q=128,QW=1e3;
 /* mette in L gli oggetti visibili e disegna il terreno; torna i limiti di caselle da guardare */
 F.scene=(L,vx0,vy0,vx1,vy1)=>{ritmo();FR++;const okg=G&&!G.lost,og=[],sr=new Set();for(const e of sel)if(e.vg)sr.add(e);if(FL&&FL.e&&FL.e.vg)sr.add(FL.e);const sh=[],n=O.length,x1=vx1-60,y1=vy1-60,x0=vx0+60,y0=vy0+20;for(let i=0;i<n;i++){const o=O[i];if(o.px>x1||o.px+o.w<x0||o.py>y1||o.py+o.h<y0||!vis[o.c]||!viva(o))continue;if(!o.ro)sh.push(o);if(okg&&!HOT.has(o)&&!(sr.size&&o.tree&&sr.has(resAt[o.c]))){o.fr=FR;og.push(o);continue}o.fr=0;const l=o.L;l[2]=o.px+o.ax;l[3]=o.py+o.ay;L.push(l)}

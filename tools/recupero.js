@@ -9,7 +9,7 @@
 const roomG=(code,g)=>roomId(code)+(g?'-g'+g:''),pausa=ms=>new Promise(r=>setTimeout(r,ms));
 let tBk=0,tKR=0,tKF=0;
 /* versione dei messaggi: a partita iniziata si rientra anche con una build diversa se questo numero è uguale. Va aumentato quando cambiano istantanea, comandi o regole del multiplayer */
-const NV=2;
+const NV=3;
 function sayAll(m){for(const p of players)if(isHum(p.id))say(p.id,m)}
 function toAI(o){const p=players[o];if(!p||p.ai)return;p.remote=false;p.ai=true;p.dv=DIFF[curDiff]||DIFF.normale;p.gm=p.dv.gm;p.next=now+60;p.wave=0}
 /* attesa di chi è uscito. L: numeri dei giocatori che mancano. running dipende anche da qui */

@@ -78,7 +78,7 @@ function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.
  /* chi resta inattivo dà una mano: al massimo due per cantiere */
  for(const u of idle){const b=abNear(abOpen(p.id).filter(b=>b.type==='wall'?crew.filter(x=>x.tgt.type==='wall').length<2&&!crew.some(x=>x.tgt===b):crew.filter(x=>x.tgt===b).length<2),b=>dEnt(u,b));if(!b)break;if(!abPick([u],b)){b.abT=0;continue}abSend(u,b);crew.push(u)}}
 /* finito un cantiere: prima quelli ancora senza nessuno, poi il lavoro di prima (o quello che avrebbe iniziato: la fattoria appena fatta, la risorsa vicino al deposito) */
-function afterBuild(u,b){if(u.st!=='build'||!isHum(u.ow)){afterBuild0(u,b);return}
+function afterBuild(u,b){if(b.rd&&u.st==='build'&&rdNext(u)>=0){u.ab=0;rdGo(u);return}if(u.st!=='build'||!isHum(u.ow)){afterBuild0(u,b);return}
  if(b.type==='wall'){const w=u.ab?abNear(abOpen(u.ow).filter(x=>x.type==='wall'&&dEnt(u,x)<10),x=>dEnt(u,x)):nextWall(u);if(w&&(!u.ab||abPick([u],w))){abGo(u,w);return}}
  let n=abNear(abFree(u.ow,abCrew(u.ow,u)),x=>dEnt(u,x));if(n&&!abPick([u],n))n=null;
  if(u.ab&&u.rj){if(n){abGo(u,n);return}u.ab=0;if(backToWork(u))return}

@@ -43,6 +43,7 @@
 #panel .ab small{font-size:9.5px;line-height:10px;gap:2px}#panel .ci{gap:1px}
 #panel .ab small:has(.ci+.ci){font-size:9px;gap:0;letter-spacing:-.4px}#panel .ab small:has(.ci+.ci) .ci{gap:0}#panel .ab small:has(.ci+.ci) i{transform:scale(.75);margin:0 -1.500px}
 #panel .ab[data-a="age"],#panel .ab[data-a="t:hero"],#panel .ab[data-a="cancel"],#panel .ab[data-a="unq"],#panel .ab[data-a="rloff"],#panel .ab[data-a="rlall"],#panel .ab[data-a="abil"]{grid-column:span 2}
+#panel .r2:has([data-a="b:road"]){display:grid;grid-column:1/-1;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}#panel .r2:has([data-a="b:road"])>*{grid-column:auto!important}
 #fgHud,#rzHud{bottom:calc(var(--pl,0px) + 32px)}
 }
 @media (orientation:portrait) and (max-width:399px){#top .chip{font-size:10.5px;gap:2px;padding:0}#top .chip .ic{width:17px;height:17px}#tsys .ib{width:27px}#panel .ab{font-size:9px!important}#panel .ab>span{letter-spacing:-.4px;overflow:visible;max-width:none}#panel .ab:has(small)>span{font-size:8.700px}#panel .ab small{font-size:9px}#panel .ab small:has(.ci+.ci){font-size:8px}}

@@ -307,6 +307,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <li><b>Prepara l'esercito.</b> Costruisci una Caserma e addestra guerrieri e arcieri. Le torri difendono il villaggio.</li>
  <li><b>Scambia.</b> Dall'Età del Ferro, se hai un alleato o hai conquistato un Centro, costruisci un Mercato e compra un carretto. Con un alleato scambi 100 per 100 o fai un regalo; con un Centro conquistato (100 contro 80) cambi una risorsa in un'altra, oppure lasci che il carretto le tenga bilanciate da solo. Una volta o in automatico. I nemici possono assalirlo e prendere metà del carico: scortalo.</li>
  <li><b>Costruisci ponti.</b> Con un villico selezionato tocca «Ponte» e trascinalo lungo il fiume: si aggancia da solo alle due rive. Ci passano tutti, anche i nemici.</li>
+ <li><b>Costruisci strade.</b> Con un villico selezionato tocca «Strada» e trascina: le tue persone e i tuoi carretti ci vanno più svelti. Cambia aspetto a ogni epoca e più strade affiancate diventano una piazza.</li>
  <li><b>Attacca.</b> Tocca lo scudo in basso per selezionare tutti i soldati, poi tocca un nemico o un suo edificio. Il Centro di un paese non si distrugge: quando lo sconfiggi diventa tuo. Vinci quando i paesi nemici non hanno più né Centro né abitanti.</li>
  </ol>
  <h2>Comandi</h2>
@@ -317,6 +318,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
  <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Offensivo» assale chi vede e lo insegue, «Difensivo» tiene il posto, «Proteggi» difende l'edificio che tocchi. Con almeno due soldati scegli anche lo schieramento: falange, triplice schiera, cuneo, testuggine, cerchio, veliti. Caserme e Centro: «Raduno» decide dove vanno i nuovi arrivati.</p>
  <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = non si può) e toccalo per costruirlo. Se tocchi un altro punto, l'edificio si sposta lì. «Annulla» lascia perdere. Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
+ <p class="help"><b>Strade:</b> tocca un villico, poi «Strada», e trascina il dito. Ci passano più veloci solo i tuoi, carretti compresi, e l'aspetto cambia con l'epoca. Strade affiancate diventano una piazza. Se la strada passa sul fiume, quel tratto diventa da solo un ponte (costa di più). «Togli» le cancella, «Fatto» chiude.</p>
  <p class="help"><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
  <div class="mzf" id="mzf"><button class="sec" id="bLoad" hidden></button><button class="go" id="bStart">Inizia la partita</button></div>
@@ -491,6 +493,7 @@ const BT={
  barracks:{name:'Caserma',size:3,hp:900,cost:{wood:150},time:30,sight:4,H:32},
  market:{name:'Mercato',size:2,hp:600,cost:{wood:150},time:25,sight:4,H:60,age:2},
  bridge:{name:'Ponte',size:1,hp:500,cost:{wood:100,stone:40},time:24,walk:true,sight:2,H:12},
+ road:{name:'Strada',size:1,hp:1,cost:{stone:2},time:1,walk:true,sight:0,H:2},
  wall:{name:'Mura',size:1,hp:300,cost:{wood:6},time:5,sight:2,H:40},
  tower:{name:'Torre',size:1,hp:600,cost:{wood:30,stone:120},time:35,sight:7,shoot:{range:6,atk:6,cd:2},H:170},
 };
@@ -531,7 +534,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=81;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=82;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -663,7 +666,7 @@ const VS=`#version 300 es
 in vec3 p;uniform vec4 cam;uniform float passo,oy;out vec2 uv;out vec2 w;out float z;
 void main(){uv=p.xy;z=p.z;w=vec2(48.*(p.x-p.y)+6144.,24.*(p.x+p.y)+oy-p.z*passo);gl_Position=vec4((w-cam.xy)*cam.zw,0,1);}`,FS=`#version 300 es
 precision highp float;precision highp sampler2D;in vec2 uv;in vec2 w;in float z;out vec4 o;
-uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om;uniform vec2 vp;uniform float lod,tm,px;
+uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform float ron;uniform vec2 vp;uniform float lod,tm,px;
 vec4 N(vec2 p,float s,float k){return texture(NN,vec2(p.x,p.y*2.)/s/256.+k*vec2(.137,.271))-.5;}
 float S(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
 float mk;
@@ -696,6 +699,11 @@ void main(){
    vec2 q=vec2(w.x+w.y*.6-tm*26.,w.y*1.3-w.x*.25);float fl=N(q,26.,12.).r+N(q,8.,13.).r*.6;
    float fo=S((fl-.40)/.1)*.5+S(1.-abs(f+.05)/.035)*S((N(w+vec2(tm*4.,0.),22.,14.).r+.12)*5.)*.75;wa=mix(wa,vec3(.84,.91,.91),clamp(fo,0.,1.)*.8);
    g*=1.-.38*S(1.-abs(f-.015)/.05)*.8;g=mix(g,wa,S(.5-f/.03));}}
+ /* strade: q.r e q.g = distanza dal bordo di strada e piazza, b = epoca, a = strada in testa a un ponte; f = distanza dall'acqua: la strada si ferma prima del greto (tools/strade.js) */
+ if(ron>.5){vec4 q=texture(RM,uv/vec2(192.,128.));vec2 tu=uv/4.,tx=dFdx(tu),ty=dFdy(tu);int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&max(q.r,q.g)>.01){
+  float s=.5-q.r,pz=.5-q.g,nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),d=max(min(s,pz),min((.84-f)*.6,.5-q.a))+nz,aw=max(.045,length(fwidth(uv))*.7),L=e==1?0.:e==2?1.:e==3?2.:e<6?3.:4.,LP=e==1?0.:e==2?1.:e<6?5.:6.,hw=e==5?.36:e>6?.39:.36;
+  vec3 c=textureGrad(RA,vec3(tu,pz<.01?LP:L),tx,ty).rgb;if(e>4&&pz>.01)c=mix(c,c*.3+vec3(.675,.643,.588)*.62,S((.065-abs(s+hw-.18))/.02));if(e>2)c*=1.-.2*S((d+.07)/.03);
+  c*=(1.+(a.r*255./255.-.498))*(1.+a1.a*.12);g=mix(g,vec3(.36,.29,.17)*(1.+fine*.5),S((.13+nz-d)/.17)*.55);g=mix(g,c,S(.5-d/aw));}}
  g=pow(clamp(g,0.,1.),vec3(.9))*1.03;
  g*=mix(vec3(1.),vec3(.40,.44,.50),texture(om,gl_FragCoord.xy/vp).r);
  o=vec4(g,1.);}`,VO=`#version 300 es
@@ -720,7 +728,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
  const ns=new Uint8Array(262144);let sd=1918;for(let i=0;i<ns.length;i++){sd=(sd*1664525+1013904223)>>>0;ns[i]=sd>>>24}
  tex(0,I.a);tex(1,I.b);tex(2,I.cg||I.c);tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
  const PG=prog(gl,VS,FS),PO=prog(gl,VO,FO2),PT=prog(gl,VT,FT),U=(p,n)=>gl.getUniformLocation(p,n);
- gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PT);gl.uniform1i(U(PT,'at'),10);gl.uniform2f(U(PT,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);
+ gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PT);gl.uniform1i(U(PT,'at'),10);gl.uniform2f(U(PT,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1i(U(PG,'RM'),14);gl.uniform1i(U(PG,'RA'),15);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);
  const nv=(W+1)*(H+1),vb=new Float32Array(nv*3);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++){vb[k++]=i;vb[k++]=j;vb[k++]=LV[j*(W+1)+i]}
  const ib=new Uint16Array(W*H*6);let q=0;for(let s=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++){const a=(s-i)*(W+1)+i;ib.set([a,a+1,a+W+1,a+1,a+W+2,a+W+1],q);q+=6}
  const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);const lp=gl.getAttribLocation(PG,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);
@@ -732,7 +740,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
  const PN=prog(gl,VN,FN),vn=gl.createVertexArray(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]});fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}
  gl.bindVertexArray(vn);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,fv,gl.STATIC_DRAW);const ln=gl.getAttribLocation(PN,'p');gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,fi,gl.STATIC_DRAW);
  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.useProgram(PN);gl.uniform1i(U(PN,'V'),13);
- gl.bindVertexArray(null);G={gl,PN,vn,nn:fi.length,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},PG,va,om:elenco(PO),og:elenco(PT),n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px'].map(n=>[n,U(PG,n)])),lost:false}}
+ gl.bindVertexArray(null);G={gl,PN,vn,nn:fi.length,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},PG,va,om:elenco(PO),og:elenco(PT),n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron'].map(n=>[n,U(PG,n)])),lost:false}}
 /* risoluzione del solo terreno: scende da sola se il telefono fatica */
 let RS=1,ft=0,fn=0,fl=0;function ritmo(){const t=performance.now(),d=t-fl;fl=t;if(d>250||d<=0)return;ft+=d;if(++fn<90)return;const m=ft/fn;ft=fn=0;if(m>27&&RS>.5)RS=RS>.8?.7:.5}
 F.q=()=>RS;
@@ -740,6 +748,12 @@ F.show=v=>{const c=$s('gw');if(c)c.style.display=v?'block':'none'};
 /* disegna un elenco di figure in un colpo solo */
 function figure(E,l,f,c4){const{gl}=G,D0=E.d;let b=0;for(const o of l){const a=M0.meta[o.k];D0[b]=o.px;D0[b+1]=o.py;D0[b+2]=o.w;D0[b+3]=o.h;D0[b+4]=a[0];D0[b+5]=a[1];D0[b+6]=a[2];D0[b+7]=a[3];f(D0,b+8,o);b+=F12}if(!b)return;
  gl.bindBuffer(gl.ARRAY_BUFFER,E.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,D0,0,b);gl.useProgram(E.P);gl.uniform4f(E.cam,...c4);gl.bindVertexArray(E.va);gl.enable(gl.BLEND);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,l.length);gl.disable(gl.BLEND)}
+/* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e, la prima volta, i materiali */
+function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}if(!rdPix())return 0;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ if(!G.rda){G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.rda);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,512,512,7,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rdPix().buffer));gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D_ARRAY,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+ gl.activeTexture(gl.TEXTURE14);const w=W*RDQ,h=H*RDQ;if(G.rdm!==rdM){if(!G.rdt){G.rdt=gl.createTexture()}gl.bindTexture(gl.TEXTURE_2D,G.rdt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,rdM);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);G.rdm=rdM}
+ else if(D.length){gl.pixelStorei(gl.UNPACK_ROW_LENGTH,w);for(const[x,y,a,b]of D){gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x*RDQ);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y*RDQ);gl.texSubImage2D(gl.TEXTURE_2D,0,x*RDQ,y*RDQ,a*RDQ,b*RDQ,gl.RGBA,gl.UNSIGNED_BYTE,rdM)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)}
+ return 1}
 const TLU=[.94,1.05,1,.97,1.06];
 function terra(sh,og){if(!G||G.lost)return;const{gl,u}=G,w=Math.round(cv.width*RS),h=Math.round(cv.height*RS);if(cvw.width!==cv.width||cvw.height!==cv.height){cvw.width=cv.width;cvw.height=cv.height}
  const vw=cv.width/dpr/Z,vh=cv.height/dpr/Z,c4=[cam.x+vw/2,cam.y+vh/2,2/vw,-2/vh],px=Z*dpr*RS,sw=w>>1,s2=h>>1;
@@ -747,7 +761,7 @@ function terra(sh,og){if(!G||G.lost)return;const{gl,u}=G,w=Math.round(cv.width*R
  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,sw,s2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);figure(G.om,sh,(D,b,o)=>{D[b]=o.ax;D[b+1]=o.ay},c4);gl.blendEquation(gl.FUNC_ADD);
  /* se il telefono fatica solo il terreno scende di risoluzione: si disegna a parte e si ingrandisce, gli alberi restano nitidi */
  const low=w!==cv.width||h!==cv.height;if(low&&(w!==G.tw||h!==G.th)){G.tw=w;G.th=h;gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,G.tt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,G.tb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.tt,0)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,low?G.tb:null);gl.viewport(0,0,w,h);gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.PG);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,low?G.tb:null);gl.viewport(0,0,w,h);gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);const rdy=strade();gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);
  if(low){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,G.tb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,w,h,0,0,cv.width,cv.height,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
  gl.viewport(0,0,cv.width,cv.height);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);figure(G.og,og,(D,b,o)=>{D[b]=o.ro?(o.q-2)/2*.75:0;D[b+1]=o.ro?TLU[o.q]:1},c4);
  /* nebbia; lo stencil fa contare una volta sola le caselle che si sovrappongono */
@@ -759,7 +773,7 @@ const TINTE=new Map();function roccia(k,q){const id=k*8+q;let c=TINTE.get(id);if
  try{const d=g.getImageData(0,0,m[2],m[3]),a=d.data,t=s>0?[1.12,1,.82]:[.93,1,1.05],w=Math.abs(s),l=TLU[q];for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const y=(a[i]+a[i+1]+a[i+2])/3;for(let n=0;n<3;n++)a[i+n]=(a[i+n]*(1-w)+y*t[n]*w)*l}g.putImageData(d,0,0)}catch(e){}
  TINTE.set(id,c);return c}
 F.draw=o=>{const m=M0.meta[o.k];if(o.f<1)ctx.globalAlpha=o.f;if(o.ro)ctx.drawImage(roccia(o.k,o.q),o.px,o.py,o.w,o.h);else ctx.drawImage(I.atlas,m[0],m[1],m[2],m[3],o.px,o.py,o.w,o.h);if(o.f<1)ctx.globalAlpha=1};
-const viva=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]};
+const viva=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)};
 let HOT=new Set(),FR=0,GRI=null,NG=null,NT=[],SH=[],OG=[];const NV=new Uint8Array(W*H),NS=new Int32Array(W*H);const Q=128,QW=1e3;
 /* mette in L gli oggetti visibili e disegna il terreno; torna i limiti di caselle da guardare */
 F.scene=(L,vx0,vy0,vx1,vy1)=>{ritmo();FR++;const okg=G&&!G.lost,og=[],sr=new Set();for(const e of sel)if(e.vg)sr.add(e);if(FL&&FL.e&&FL.e.vg)sr.add(FL.e);const sh=[],n=O.length,x1=vx1-60,y1=vy1-60,x0=vx0+60,y0=vy0+20;for(let i=0;i<n;i++){const o=O[i];if(o.px>x1||o.px+o.w<x0||o.py>y1||o.py+o.h<y0||!vis[o.c]||!viva(o))continue;if(!o.ro)sh.push(o);if(okg&&!HOT.has(o)&&!(sr.size&&o.tree&&sr.has(resAt[o.c]))){o.fr=FR;og.push(o);continue}o.fr=0;const l=o.L;l[2]=o.px+o.ax;l[3]=o.py+o.ay;L.push(l)}
@@ -813,7 +827,7 @@ function vFords(){FDO.fill(0);FDK.fill(0);const seen=new Uint8Array(N),wet=(i,j)
   if(!best){for(const k of cl)T[k]=FD;continue}
   for(const k of best.l){T[k]=FD;FDO[k]=best.ax;FDK[k]=n%2?0:1}n++}}
 function genMap(){
- T=new Uint8Array(N);EL=new Float32Array(N);resAt=new Array(N).fill(null);bAt=new Array(N).fill(null);res=[];
+ rdReset();T=new Uint8Array(N);EL=new Float32Array(N);resAt=new Array(N).fill(null);bAt=new Array(N).fill(null);res=[];
  LIFT.fill(0);if(MAPK==='vg'){VG.gen();return}if(MAPK==='vc'){for(let k=0;k<N;k++){const c=VMAP.charCodeAt(k)-48;T[k]=[GR,FO,FO,GR,RO,SN,WA,FD,FD,GR][c];EL[k]=[.5,.7,1.4,1.3,2,3,.3,.3,.3,1.3][c]}CIVS.forEach((c,n)=>{c.cx=VCIV[n][0];c.cy=VCIV[n][1]});if(!GV)vFords();vRelief()}else{
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i,hw=8+2*Math.sin(i/9);const e=Math.abs(j-yc(i))/hw+(fbm(i,j)-.5)*.9;EL[k]=e;const f2=fbm(i+200,j+100);
   T[k]=e<1?(f2>.66?FO:GR):e<1.75?(f2>.42?FO:GR):e<2.5?RO:SN}
@@ -885,7 +899,7 @@ let PO=-1;function pas(i,j){if(!inb(i,j))return false;const k=j*MW+i,t=T[k];if(t
 function freeNear(i,j){const q=[[i,j]],seen=new Set();while(q.length&&seen.size<900){const[a,b]=q.shift();const k=b*MW+a;if(!inb(a,b)||seen.has(k))continue;seen.add(k);if(pas(a,b))return[a,b];q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}return[i,j]}
 function addB(type,ow,x,y,built){const d=BT[type],s=d.size,p=players[ow];const mh=Math.round(d.hp*(type==='tower'&&p.fx.tower?1.5:1));
  const b={id:nextId++,kind:'b',type,ow,x,y,w:s,h:s,maxhp:mh,hp:built?mh:1,built:built?1:0,queue:[],cd:0,rally:null,worker:null,dead:false};blds.push(b);
- for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)bAt[j*MW+i]=b;
+ for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)bAt[j*MW+i]=b;rdUnder(b);
  if(!d.walk)for(const u of units){if(bAt[(u.y|0)*MW+(u.x|0)]===b){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
  return b}
 function addU(type,ow,x,y){const d=UT[type],p=players[ow];const hp=Math.round(d.hp*(d.mil&&p.fx.hp?p.fx.hp:1)*(d.mil&&type!=='hero'?1+.05*(p.age-1):1));
@@ -909,8 +923,8 @@ function findEnemy(x,y,ow,range,bldToo){let best=null,bd=range;for(const u of un
 
 /* ---------- percorsi A* ---------- */
 let G=new Float32Array(N),GS=new Int32Array(N),CL=new Int32Array(N),CF=new Int32Array(N),stamp=0;
-function astar(fx,fy,goal,hx,hy,maxIt=MAPK==='vg'?25000:7000){const vg=MAPK==='vg';const sx=Math.max(0,Math.min(MW-1,fx|0)),sy=Math.max(0,Math.min(MH-1,fy|0));if(goal(sx,sy))return[];stamp++;const s=sy*MW+sx;
- const H=(i,j)=>{const dx=Math.abs(i+.5-hx),dy=Math.abs(j+.5-hy);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+function astar(fx,fy,goal,hx,hy,maxIt=MAPK==='vg'?25000:7000){const vg=MAPK==='vg',HF=rdHf();const sx=Math.max(0,Math.min(MW-1,fx|0)),sy=Math.max(0,Math.min(MH-1,fy|0));if(goal(sx,sy))return[];stamp++;const s=sy*MW+sx;
+ const H=(i,j)=>{const dx=Math.abs(i+.5-hx),dy=Math.abs(j+.5-hy);return HF*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
  const hf=[],hk=[];
  const push=(f,k)=>{hf.push(f);hk.push(k);let n=hf.length-1;while(n>0){const p=(n-1)>>1;if(hf[p]<=hf[n])break;[hf[p],hf[n]]=[hf[n],hf[p]];[hk[p],hk[n]]=[hk[n],hk[p]];n=p}};
  const pop=()=>{const k=hk[0],lf=hf.pop(),lk=hk.pop();if(hf.length){hf[0]=lf;hk[0]=lk;let n=0;for(;;){const l=2*n+1,r=l+1;let m=n;if(l<hf.length&&hf[l]<hf[m])m=l;if(r<hf.length&&hf[r]<hf[m])m=r;if(m===n)break;[hf[m],hf[n]]=[hf[n],hf[m]];[hk[m],hk[n]]=[hk[n],hk[m]];n=m}}return k};
@@ -919,7 +933,7 @@ function astar(fx,fy,goal,hx,hy,maxIt=MAPK==='vg'?25000:7000){const vg=MAPK==='v
   if(k!==s&&goal(i,j)){best=k;break}
   const h=H(i,j);if(h<bh){bh=h;best=k}
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(!pas(ni,nj))continue;if(di&&dj&&(!pas(i+di,j)||!pas(i,j+dj)))continue;
-   const nk=nj*MW+ni;if(CL[nk]===stamp)continue;const ng=G[k]+(di&&dj?1.414:1)*(vg&&VG.wood(ni,nj)?1.8:1);if(GS[nk]!==stamp||ng<G[nk]){G[nk]=ng;GS[nk]=stamp;CF[nk]=k;push(ng+H(ni,nj),nk)}}}
+   const nk=nj*MW+ni;if(CL[nk]===stamp)continue;const ng=G[k]+(di&&dj?1.414:1)*rdCost(nk,ni,nj,vg);if(GS[nk]!==stamp||ng<G[nk]){G[nk]=ng;GS[nk]=stamp;CF[nk]=k;push(ng+H(ni,nj),nk)}}}
  const path=[];let k=best;while(k!==s&&k>=0){path.push([k%MW+.5,((k/MW)|0)+.5]);k=CF[k]}return path.reverse()}
 function goTo(u,goal,hx,hy){if(now-u.lp<.5)return;u.lp=now;PO=u.ow;u.path=astar(u.x,u.y,goal,hx,hy);if(u.st==='attack'&&UT[u.type].mil)wallBlock(u,goal,hx,hy);if(!u.path.length){const i=u.x|0,j=u.y|0;if(inb(i,j)&&goal(i,j)&&(Math.abs(u.x-i-.5)>.02||Math.abs(u.y-j-.5)>.02))u.path=[[i+.5,j+.5]]}}
 function moveU(u,x,y){PO=u.ow;u.st='move';u.tgt=null;const ti=x|0,tj=y|0;u.path=astar(u.x,u.y,(i,j)=>i===ti&&j===tj,x,y);u.lp=now}
@@ -937,7 +951,7 @@ const MOVF=.25;
 const movCost=b=>{const c=repBase(b),o={};for(const k in c)o[k]=Math.ceil(c[k]*MOVF);return o};
 function validMove(b,x,y,ow){for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(bAt[j*MW+i]===b)bAt[j*MW+i]=null;const ok=!(x===b.x&&y===b.y)&&valid(x,y,b.w,ow);for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;return ok}
 function moveB(b,x,y){const dx=x-b.x,dy=y-b.y;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(bAt[j*MW+i]===b)bAt[j*MW+i]=null;
- b.x=x;b.y=y;for(let j=y;j<y+b.h;j++)for(let i=x;i<x+b.w;i++)bAt[j*MW+i]=b;
+ b.x=x;b.y=y;for(let j=y;j<y+b.h;j++)for(let i=x;i<x+b.w;i++)bAt[j*MW+i]=b;rdUnder(b);
  if(!BT[b.type].walk)for(const u of units){if(bAt[(u.y|0)*MW+(u.x|0)]===b){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
  if(b.worker){if(b.worker.tgt===b){b.worker.st='idle';b.worker.tgt=null}b.worker=null}
  for(const u of units)if(u.tgt===b&&(u.st==='repair'||u.st==='farm')){u.st='idle';u.tgt=null}
@@ -979,7 +993,7 @@ function conquer(b,by){const from=b.ow,q=players[from],P=players[by],n=(tcCiv(b)
  fxs.push({k:'ring',x:b.x+b.w/2,y:b.y+b.h/2,t:0,dur:1.2,r:3.5,c:'#ffd76a'});if(from===ME||by===ME){S(by===ME?'ageup':'alarm');panelSig=''}
  for(const p of players)if(isHum(p.id))say(p.id,p.id===by?'Hai conquistato '+n+'! Il Centro ora è tuo':p.id===from?P.civ.name+' ha conquistato '+n+(units.some(u=>u.ow===from)?': riprendilo con i tuoi soldati!':''):P.civ.name+' ha conquistato '+n)}
 /* paese sconfitto (niente Centro né abitanti): anche gli altri suoi edifici passano a chi ha preso il Centro */
-function takeRest(p){const by=p.cqBy;if(by==null||!players[by]||!players[by].alive||NET.role==='guest')return;for(const b of blds)if(b.ow===p.id)takeB(b,by)}
+function takeRest(p){const by=p.cqBy;if(by==null||!players[by]||!players[by].alive||NET.role==='guest')return;rdTake(p.id,by);for(const b of blds)if(b.ow===p.id)takeB(b,by)}
 /* di chi è un'unità o un edificio: paese, alleato o nemico */
 const relOf=e=>e.ow===ME?'tuo':foe(e.ow,ME)?'nemico':'alleato',selC=e=>e.ow===ME?'#a6ff8f':foe(e.ow,ME)?'#ff6b5a':'#7fc8ff';
 const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
@@ -989,7 +1003,7 @@ const whoTxt=e=>nameOf(e)+' · '+players[e.ow].civ.name+' ('+relOf(e)+')';
 /* CONQUISTA fine */
 
 /* ---------- logica ---------- */
-function dmg(e,a,src){if(e.dead)return;if(vcR()){if(e.kind==='u'&&T[(e.y|0)*MW+(e.x|0)]===FD)a*=1.25;if(src&&(src.kind!=='u'||(src.rng||UT[src.type].range)>2)&&vH(src.x,src.y)-vH(e.x,e.y)>=40)a*=1.2}if(e.prot>now)a*=.4;a*=scHit(src,e);if(hasTr(e,'stone'))a*=.8;e.hp-=a;
+function dmg(e,a,src){if(e.dead)return;if(vcR()){if(e.kind==='u'&&T[(e.y|0)*MW+(e.x|0)]===FD&&!brOn((e.y|0)*MW+(e.x|0)))a*=1.25;if(src&&(src.kind!=='u'||(src.rng||UT[src.type].range)>2)&&vH(src.x,src.y)-vH(e.x,e.y)>=40)a*=1.2}if(e.prot>now)a*=.4;a*=scHit(src,e);if(hasTr(e,'stone'))a*=.8;e.hp-=a;
  if(e.ow===ME&&now-lastAlert>20){lastAlert=now;toast('Sei sotto attacco!');S('alarm')}else if(players[e.ow].remote&&now-(players[e.ow].la||-99)>20){players[e.ow].la=now;say(e.ow,'Sei sotto attacco!')}
  if(e.hp<=0){if(src&&src.ow===ME&&foe(e.ow,ME)){if(e.kind==='u')M.kills=(M.kills||0)+1;else M.bk=(M.bk||0)+1}if(canConq(e,src))conquer(e,src.ow);else{cartLoot(e,src);kill(e)}return}
  if(e.kind==='u'&&src&&src.kind==='u'&&(e.st==='idle'||(UT[e.type].mil&&e.st!=='attack')))setAttack(e,src)}
@@ -1019,13 +1033,14 @@ function onBuilt(b){if(b.type==='wall'&&blds.some(x=>x.type==='wall'&&x.ow===b.o
 function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=false;u.work=false;
  if(u.type==='hero'){if(u.capBy==null)u.hp=Math.min(u.maxhp,u.hp+(hasTr(u,'regen')?4.5:1.5)*dt);if(p.ai&&now>=(u.acd||0)&&heroWants(u))useAbility(u)}
  if(vcR()&&d.mil&&u.st==='idle'&&!u.path.length&&now>(u.ht||0)){u.ht=now+.3;const i=u.x|0,j=u.y|0;let tr=false;for(let b=j-1;b<=j+1&&!tr;b++)for(let a=i-1;a<=i+1;a++){const r=inb(a,b)&&resAt[b*MW+a];if(r&&r.rt==='tree'){tr=true;break}}if(tr&&!units.some(e=>foe(e.ow,u.ow)&&Math.hypot(e.x-u.x,e.y-u.y)<2.2))u.hid=Math.max(u.hid||0,now+.45)}if(u.stun>now)return;
- if(u.path.length&&!(u.root>now)){const[px,py]=u.path[0];const dx=px-u.x,dy=py-u.y,dist=Math.hypot(dx,dy),step=(u.hd?u.hd.spd*(hasTr(u,'mount')?1.2:1):d.speed)*dt*(u.gv&&u.st==='move'?u.gv:1)*(u.slow>now?.5:1)*(u.haste>now?1.5:1)*(vcR()?vSlope(u.x,u.y,px,py)*(T[(u.y|0)*MW+(u.x|0)]===FD?.5:1)*(MAPK==='vg'&&VG.wood(u.x,u.y)?.5:1):1);if(MAPK==='vg')u.phw=(u.phw||0)+dt*(VG.wood(u.x,u.y)?.55:1);
+ if(u.path.length&&!(u.root>now)){const[px,py]=u.path[0];const dx=px-u.x,dy=py-u.y,dist=Math.hypot(dx,dy),step=(u.hd?u.hd.spd*(hasTr(u,'mount')?1.2:1):d.speed)*dt*rdSpd(u)*(u.gv&&u.st==='move'?u.gv:1)*(u.slow>now?.5:1)*(u.haste>now?1.5:1)*(vcR()?vSlope(u.x,u.y,px,py)*(T[(u.y|0)*MW+(u.x|0)]===FD&&!brOn((u.y|0)*MW+(u.x|0))?.5:1)*(MAPK==='vg'&&VG.wood(u.x,u.y)?.5:1):1);if(MAPK==='vg')u.phw=(u.phw||0)+dt*(VG.wood(u.x,u.y)?.55:1);
   setDir(u,dx,dy);
   if(dist<=step){u.x=px;u.y=py;u.path.shift()}else{u.x+=dx/dist*step;u.y+=dy/dist*step}u.mv=true;
   if(u.path.length&&!pas(u.path[0][0]|0,u.path[0][1]|0)){u.path=[];u.lp=-9}}
  if(u.type==='cart')updCart(u,dt);
  switch(u.st){
  case 'trade':updTrade(u,dt);break;
+ case 'road':rdWork(u,dt,p);break;
  case 'idle':u.sc-=dt;if(u.sc<=0){u.sc=.5;if(d.mil){const e=!u.nx&&scEye(u);if(e)setAttack(u,e)}}break;
  case 'move':if(!u.path.length){u.st='idle';if(u.fa&&u.fd){u.fa=0;setDir(u,u.fd[0],u.fd[1])}}break;
  case 'gather':{let r=u.tgt;if(!r||r.dead){r=nearestRes(u.x,u.y,u.gk,12);u.tgt=r;if(!r){u.st=u.carry>0?'ret':'idle';u.prev=null;break}}
@@ -1107,18 +1122,18 @@ function wallBlock(u,goal,hx,hy){const p=u.path,e=p.length?p[p.length-1]:[u.x,u.
  if(best&&u.tgt!==best){u.wb=u.tgt;setAttack(u,best)}}
 /* disegno della linea mentre la si traccia */
 let WD=null;
-function wallGhost(){if(placing!=='wall'){WD=null;return}const p=players[ME],c=costOf('wall',p);let pts;
+function wallGhost(){if(placing==='road'){rdGhost();return}if(placing!=='wall'){WD=null;return}const p=players[ME],c=costOf('wall',p);let pts;
  if(WD)pts=wallLine(WD.a,WD.b);else if(hover){const[fx,fy]=inv(cam.x+hover[0]/Z,cam.y+hover[1]/Z);pts=[[Math.floor(fx),Math.floor(fy)]]}else return;
  let n=0,left={...p.res};ctx.globalAlpha=.55;for(const[i,j]of pts){let ok=valid(i,j,1,ME);if(ok){let af=true;for(const k in c)if((left[k]||0)<c[k])af=false;if(af){for(const k in c)left[k]-=c[k];n++}else ok=false}poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],ok?'#7ee36a':'#e5533d','#fff')}ctx.globalAlpha=1;
  if(WD){const l=pts[pts.length-1],q=P(l[0]+.5,l[1]+.5),tot={};for(const k in c)tot[k]=c[k]*n;const s=n+' tratti · '+(costStr(tot)||'gratis');ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#3a2410';ctx.strokeText(s,q[0],q[1]-30);ctx.fillStyle='#ffe9b0';ctx.fillText(s,q[0],q[1]-30)}}
 const tileOf=(sx,sy)=>{const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);return[Math.floor(fx),Math.floor(fy)]};
-function wallFinish(){const pts=wallLine(WD.a,WD.b).filter(([i,j])=>valid(i,j,1,ME));WD=null;
+function wallFinish(){if(placing==='road'){rdFinish();return}const pts=wallLine(WD.a,WD.b).filter(([i,j])=>valid(i,j,1,ME));WD=null;
  if(!pts.length){toast('Qui non si possono fare mura');S('error');return}
  const r=issue({c:'wall',pts,u:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))});if(r!==false){S('place');placing=null}renderPanel(true)}
 /* tocco/clic sulla mappa in modalità mura: trascina da A a B, oppure tocca A e poi B */
 function wallUp(e,d){if(d.btn===2){placing=null;WD=null;renderPanel(true);return}const t=tileOf(e.clientX,e.clientY);
  if(!WD)WD={a:t,b:t};if(d.moved){WD.b=t;wallFinish();return}
- if(WD.fix){WD.b=t;wallFinish();return}WD={a:t,b:t,fix:true};toast('Ora tocca dove finiscono le mura')}
+ if(WD.fix){WD.b=t;wallFinish();return}WD={a:t,b:t,fix:true};toast(placing==='road'?'Ora tocca dove finisce':'Ora tocca dove finiscono le mura')}
 /* MURA fine */
 /* ESPLORA */
 function exGrid(o){if(o===ME)return vis;const p=players[o];if(!p.exg){p.exg=new Uint8Array(N);for(const u of units)if(u.ow===o)exMark(p.exg,u.x,u.y,sightOf(u));for(const b of blds)if(b.ow===o)exMark(p.exg,b.x+b.w/2,b.y+b.h/2,sightOf(b))}return p.exg}
@@ -1192,7 +1207,7 @@ function drawB(b,x,y){if(b.type==='wall'){drawWall(b,x,y);return}if(b.type==='ro
  if(b.queue.length&&b.ow===ME){const q=b.queue[0],tm=q.type==='age'?q.tm:UT[q.type].time;bar(x,ty+8,q.t/tm,'#7fc8ff')}}
 function drawU(u,x,y){if(u.type==='cart'){drawCart(u,x,y);return}const set=uSet(u),seqs=D.u[set],dir=u.north?'nord-ovest':'sud-est';let act='cammina',fs,n=0;
  if(u.mv){act=u.type==='villager'&&u.carry>0?'trasporta':'cammina';fs=seqs[dir+'|'+act];n=Math.floor((u.phw!=null?u.phw:now)*8+u.id)%fs.length}
- else if(u.work){act=u.st==='build'||u.st==='repair'?'costruisce':u.st==='farm'?'raccoglie':u.tgt&&u.tgt.rt==='tree'?'taglia-legna':u.tgt&&u.tgt.rt==='berry'?'raccoglie':'scava';fs=seqs[dir+'|'+act];n=Math.floor(now*6+u.id)%fs.length}
+ else if(u.work){act=u.st==='build'||u.st==='repair'||u.st==='road'?'costruisce':u.st==='farm'?'raccoglie':u.tgt&&u.tgt.rt==='tree'?'taglia-legna':u.tgt&&u.tgt.rt==='berry'?'raccoglie':'scava';fs=seqs[dir+'|'+act];n=Math.floor(now*6+u.id)%fs.length}
  else if(now-u.atkT<.5&&u.type!=='villager'){act=u.type==='archer'?'tiro':'attacco';fs=seqs[dir+'|'+act];n=Math.min(fs.length-1,Math.floor((now-u.atkT)*6))}
  let isx=1,isy=1,f,im;const ep=drawEp(players[u.ow].age);if(!fs){const ii=iImg(ep,set,u.ow);if(ii){im=ii;f=[(Math.floor(now*4.5+u.id*1.37)%6)*112,u.north?96:0]}else{fs=seqs[dir+'|cammina'];n=0}}if(!im){f=fs[n]||fs[0];im=uImg(ep,set,u.ow)}const isSel=sel.includes(u);
  const H=u.type==='hero',sc=H?1.35:1;if(u.fgP)FG.unitU(u,x,y,1);ctx.save();ctx.translate(x,y);if(u.hid>now)ctx.globalAlpha=.4;if(u.tfA!=null)ctx.globalAlpha=u.tfA;
@@ -1240,8 +1255,8 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;const VGM=MAPK==='vg';ctx
    if(rb<lf){ctx.fillStyle=sn?'#8b9db1':'#514d46';ctx.beginPath();ctx.moveTo(x,y+24-lf);ctx.lineTo(x+48.5,y-lf);ctx.lineTo(x+48.5,y+1-rb);ctx.lineTo(x,y+25-rb);ctx.fill();ctx.fillStyle=sn?'rgba(50,70,100,.3)':'rgba(15,12,10,.32)';for(let h=rb+4+(k%4)*2;h<lf-2;h+=7)ctx.fillRect(x+2+((k*5+h*3)%22),y+22-h-((k*5+h*3)%22)/2,14+(k+h)%14,1.5)}}
   if(r)ctx.drawImage(r[2]?IMG.vterr:ti,r[0],r[1],192,96,x-48.5,y-24.5-lf,97,49);
   if(VCM){const sh=VSH[k];if(sh>.03||sh<-.03){ctx.fillStyle=sh>0?'rgba(255,246,205,'+sh+')':'rgba(8,18,30,'+(-sh)+')';ctx.beginPath();ctx.moveTo(x-48.5,y-lf);ctx.lineTo(x,y-24.5-lf);ctx.lineTo(x+48.5,y-lf);ctx.lineTo(x,y+24.5-lf);ctx.fill()}}}
- brDraw(vx0,vy0,vx1,vy1);
- const VX=[];if(VGM)for(const b of blds)if(b.type==='bridge'){const c=iso(b.x+b.w/2,b.y+b.h/2),f=(b.w+b.h)*24+40;VX.push([c[0]-f,c[1]-f/2-110,c[0]+f,c[1]+f/2+60])}
+ if(!VGM)rdDraw(vx0,vy0,vx1,vy1);brDraw(vx0,vy0,vx1,vy1);
+ const VX=[];rdMarks(vx0,vy0,vx1,vy1,VGM?VX:null);if(VGM)for(const b of blds)if(b.type==='bridge'){const c=iso(b.x+b.w/2,b.y+b.h/2),f=(b.w+b.h)*24+40;VX.push([c[0]-f,c[1]-f/2-110,c[0]+f,c[1]+f/2+60])}
  for(const g of decals){const[x,y]=iso(g.x,g.y);if(x<vx0||x>vx1||y<vy0||y>vy1||!vis[(g.y|0)*MW+(g.x|0)])continue;if(VGM)VX.push(g.k==='ruin'?[x-150,y-230,x+150,y+60]:[x-45,y-75,x+45,y+30]);drawDecal(g,x,y-(MAPK==='vc'?LIFT[(g.y|0)*MW+(g.x|0)]:0))}
  if(VCM&&IMG.vmont&&IMG.vmont.ok)for(const t of VMT.t){const tx=t[1]/2,ty=t[2]/2,[x,y]=iso(tx,ty),d=VMT.s[t[0]];if(x<vx0-260||x>vx1+260||y<vy0-140||y-d[5]>vy1||!vis[Math.min(MH-1,ty|0)*MW+Math.min(MW-1,tx|0)])continue;if(t[3])ctx.drawImage(IMG.vmont,d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3]);else L.push([tx+ty,{kind:'m',d},x,y,VMT.f[t[0]].map((v,n)=>n%2?ty+v:tx+v)])}
  if(VGM)VG.scene(L,vx0,vy0,vx1,vy1);
@@ -1271,7 +1286,7 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;const VGM=MAPK==='vg';ctx
   else if(f.k==='bolt'){const p=P(f.x,f.y),q=f.t/f.dur;ctx.strokeStyle='#fffbe0';ctx.lineWidth=4*(1-q)+1;ctx.shadowColor='#9fd8ff';ctx.shadowBlur=16;ctx.beginPath();let bx=p[0],by=p[1]-260;ctx.moveTo(bx,by);for(let n=1;n<=6;n++){bx=p[0]+(n<6?(Math.sin(n*7.3+f.x)*22):0);by=p[1]-260+n*260/6;ctx.lineTo(bx,by)}ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1-q;ctx.fillStyle='#fffbe0';ctx.beginPath();ctx.ellipse(p[0],p[1],30,14,0,0,7);ctx.fill();ctx.globalAlpha=1}
   else{const p=P(f.x,f.y,8),r=f.t/.7;ctx.fillStyle=`rgba(230,225,215,${.6*(1-r)})`;ctx.beginPath();ctx.arc(p[0],p[1]-r*24,(f.big?50:16)*(.5+r),0,7);ctx.fill()}}
  rlDraw();ghDraw();
- if(placing==='wall')wallGhost();
+ if(placing==='wall'||placing==='road')wallGhost();
  ctx.font='600 18px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
  for(const c of CIVS){const p=P(c.cx+.5,c.cy+.5,175);const tcb=blds.find(b=>tcCiv(b)===c),act=tcb?players[tcb.ow]:players.find(pl=>pl.civ===c);ctx.lineWidth=5;ctx.strokeStyle='#0d1c18cc';ctx.strokeText(c.name,p[0],p[1]);ctx.fillStyle=act?PC[act.id][2]:'#f4f2eabb';ctx.fillText(c.name,p[0],p[1])}
  ctx.setTransform(dpr,0,0,dpr,0,0);FG.hud(cv.clientWidth,cv.clientHeight);RZ.hud();ghLabel();tcDraw();
@@ -1310,7 +1325,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.ow!=null?'o'+e.ow:'')+(e&&e.kind==='f'?FG.sig(e):'')+cartSig(e);
  let btns=[];
  if(placing||moving)btns.push(...ghBtns(p));
- else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}if(s.some(x=>x.type==='villager')){brBtn(btns,p);mkBuildBtn(btns,p)}cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
+ else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}if(s.some(x=>x.type==='villager')){brBtn(btns,p);mkBuildBtn(btns,p);rdBtn(btns,p)}cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
  else if(e&&e.kind==='b'&&e.ow===ME){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:cIc(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='hero'))){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':cIc(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='age')))btns.push({a:'age',l:EP[p.age].n,c:cIc(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
   if(e.type==='market')mkBtns(btns,p);
   if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
@@ -1349,6 +1364,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='rep'){const v=tcPrv(e);issue(v.length?{c:'repair',b:e.id,u:ids(v)}:{c:'repair',b:e.id})}
  else if(a==='snd')tcSend(e);
  else if(a==='mvb'){const c=movCost(e);if(e.queue.length){toast('Prima svuota la coda');S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{moving=e;placing=null;GP=null;toast('Trascina l\'edificio nel nuovo posto, poi toccalo per spostarlo lì')}}
+ else if(a==='rdx'){rdE=!rdE;WD=null}
  else if(a==='gate'){issue({c:'gate',b:e.id})}
  else if(a==='hunt'||a==='defend'||a==='gath'||a.startsWith('g:'))rpTap(a);
  else if(/^(rl|fm:|at:|pro$)/.test(a))rlTap(a);
@@ -1356,7 +1372,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='cgo'){issue({c:'cgo',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='stop'){issue({c:'stop',u:ids(sel.filter(u=>u.kind==='u'))})}
  else if(a==='expl'){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);if(us.length&&issue({c:'explore',u:ids(us)})){S('click');toast(us.length>1?'Esplorano la nebbia finché non dai un altro ordine':'Esplora la nebbia finché non dai un altro ordine')}}
- else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(BT[t].age>p.age){toast('Serve: '+EP[BT[t].age-1].n);S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast(t==='bridge'?'Trascinalo lungo il fiume: si aggancia da solo alle due rive, poi toccalo per costruirlo':'Trascina l\'edificio dove vuoi, poi toccalo per costruirlo')}}}
+ else if(a.startsWith('b:')){const t=a.slice(2),c=costOf(t,p);if(BT[t].age>p.age){toast('Serve: '+EP[BT[t].age-1].n);S('error')}else if(!afford(p,c)){toast('Risorse insufficienti: '+costStr(c));S('error')}else{placing=t;WD=null;if(t==='road')rdStart();else if(t==='wall'){muraLoad();toast('Trascina sulla mappa da un punto all\'altro, oppure tocca l\'inizio e la fine')}else{GP=null;toast(t==='bridge'?'Trascinalo lungo il fiume: si aggancia da solo alle due rive, poi toccalo per costruirlo':'Trascina l\'edificio dove vuoi, poi toccalo per costruirlo')}}}
  else if(a==='abil'){const hz=sel.find(x=>x.type==='hero'&&x.ow===ME);if(hz)issue({c:'ability',u:hz.id})}
  else if(a.startsWith('t:')){issue({c:'train',b:rlPick(e).id,t:a.slice(2)})}
  else if(a==='age'){issue({c:'age',b:e.id})}
@@ -1398,7 +1414,7 @@ function snapState(){if(NET.role!=='local'||!players.length||over||meDone)return
   cfg:{seed:SEED,gv:GV,mapk:MAPK,dk:curDiff,ag:'equilibrata',civs:players.map(q=>Math.max(0,q.ci)),ai:players.map(q=>!!q.ai),teams:players.map(q=>q.team),me:ME},info,
   now,tAi,nextId,M:enc(M,true),lastAlert,tipDone:enc(tipDone,true),speed,cam:{x:cam.x,y:cam.y},Z,
   P:players.map(q=>enc(q,true)),U:units.filter(u=>!u.dead).map(u=>enc(u,true)),B:blds.filter(b=>!b.dead).map(b=>enc(b,true)),R:MAPK==='vg'?[]:res.filter(r=>!r.dead).map(r=>enc(r,true)),RV:MAPK==='vg'?VG.saveR():0,
-  DC:enc(decals,true),SC:sched.filter(q=>q.wv).map(q=>({at:q.at,a:q.wv.a.map(u=>u.id),t:enc(q.wv.t)})),vis:Array.from(vis).join(''),FG:FG.snap(),RZ:RZ.snap()};
+  DC:enc(decals,true),SC:sched.filter(q=>q.wv).map(q=>({at:q.at,a:q.wv.a.map(u=>u.id),t:enc(q.wv.t)})),vis:Array.from(vis).join(''),FG:FG.snap(),RZ:RZ.snap(),RD:rdPack()};
  return s}
 function saveGame(){const s=snapState();if(!s)return false;const name=s.name,info=s.info;
  const L=saveList().filter(x=>x.id!==MID);
@@ -1416,7 +1432,7 @@ function loadState(s){
  for(const L of[res,units,blds,players])for(const e of L)for(const k in e)e[k]=fix(e[k]);
  for(const q of s.SC||[]){const army=q.a.map(id=>um.get(id)).filter(Boolean),t=fix(q.t);if(t)sched.push({at:q.at,wv:{a:army,t},run:()=>{for(const a of army)if(!a.dead&&a.st!=='attack'&&!t.dead&&foe(t.ow,a.ow))setAttack(a,t)}})}
  bAt.fill(null);for(const b of blds)for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;
- decals=s.DC||[];M=s.M||{};now=s.now;tAi=s.tAi||0;nextId=s.nextId;lastAlert=s.lastAlert;HL=units.filter(u=>u.type==='hero');
+ rdUnpack(s.RD||[]);decals=s.DC||[];M=s.M||{};now=s.now;tAi=s.tAi||0;nextId=s.nextId;lastAlert=s.lastAlert;HL=units.filter(u=>u.type==='hero');
  const vs=s.vis||'';for(let k=0;k<N;k++)vis[k]=+vs[k]||0;
  for(const q of players)if(q.age>1)loadEp(q.age);setAccent();
  tipDone=s.tipDone||{};tipLast=now;$('#tip').hidden=true;$('#bSpd').hidden=false;speed=s.speed||1;$('#bSpd').textContent='x'+speed;
@@ -1463,6 +1479,7 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
    pay(p,c);const nb=addB(t,o,cmd.x,cmd.y,false);for(const u of us)if(u.type==='villager')setBuild(u,nb);return}
  case 'wall':{const c=costOf('wall',p);let n=0,first=null;for(const q of(cmd.pts||[]).slice(0,48)){const i=q[0]|0,j=q[1]|0;if(!valid(i,j,1,o))continue;if(!afford(p,c))break;pay(p,c);const nb=addB('wall',o,i,j,false);if(!first)first=nb;n++}if(!n)return 'Qui non si possono fare mura';for(const u of us)if(u.type==='villager')setBuild(u,first);return}
  case 'gate':{if(!ob||ob.type!=='wall')return;const g=gatePlan(ob);if(!g)return 'Qui non si può mettere una porta';if(!afford(p,g.cost))return 'Risorse insufficienti';pay(p,g.cost);makeGate(ob,g);return}
+ case 'road':return rdCmd(cmd,us,p,o);
  case 'ability':{const h=us.find(u=>u.type==='hero');if(h&&!useAbility(h))return 'Potere non ancora pronto';return}
  case 'train':{const e=ob,t=cmd.t,d=UT[t];if(!e||e.built<1||!d)return;const okT=e.type==='tc'?t==='villager'||t==='hero':e.type==='barracks'?t==='warrior'||t==='archer':e.type==='market'?t==='cart':false;if(!okT)return;if(t==='cart'&&cartsOf(o).length+cartQ(o)>=TRMAX)return 'Massimo '+TRMAX+' '+cP(o);
    if(t==='hero'&&(units.some(u=>u.ow===o&&u.type==='hero')||blds.some(x=>x.ow===o&&x.queue.some(q=>q.type==='hero'))))return;
@@ -1496,7 +1513,7 @@ function tryPlace(fx,fy){if(placing==='bridge'){brTry(fx,fy);return}const t=plac
 /* PIAZZA inizio — sagoma dell'edificio da trascinare, cancellare edifici, tieni premuto e trascina = riquadro. Blocco gestito da tools/patch_piazza.py: modifica tools/piazza.js e rilancia lo script. */
 /* GP = centro (in caselle) dell'edificio che si sta piazzando o spostando; resta fermo sulla mappa finché non lo si trascina */
 let GP=null,DEM=null;
-const ghOn=()=>!!moving||(!!placing&&placing!=='wall'),ghSz=()=>moving?moving.w:placing==='bridge'?3:BT[placing].size;
+const ghOn=()=>!!moving||(!!placing&&placing!=='wall'&&placing!=='road'),ghSz=()=>moving?moving.w:placing==='bridge'?3:BT[placing].size;
 const ghAt=()=>{const s=ghSz();return[Math.round(GP.x-s/2),Math.round(GP.y-s/2)]};
 const ghHome=()=>{const[x,y]=ghAt();return!!moving&&x===moving.x&&y===moving.y};
 const ghOk=()=>{if(placing==='bridge')return!!brNear(GP.x,GP.y);const[x,y]=ghAt();return moving?!moving.dead&&validMove(moving,x,y,ME):valid(x,y,ghSz(),ME)};
@@ -1522,7 +1539,7 @@ function ghDraw(){if(!ghOn())return;if(placing==='bridge'){brGhost();return}if(!
  const nm=(BN[type]||BN.house)+'--completo',d=D.b1[nm],mk=type==='market',im=mk?mkEp(mkA(ME),'mercato',ME):d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);
  if(im){ctx.globalAlpha=ok||home?.78:.5;const kb=MAPK==='vg'&&type!=='farm'?.75:1,q=mk?[192,240,96,184]:d.slice(2,6);ctx.drawImage(im,c[0]-q[2]*kb,c[1]-q[3]*kb,q[0]*kb,q[1]*kb)}
  ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=home?'#f2c14e':ok?'#a6ff8f':'#ff6b5a';ctx.beginPath();[P(x,y),P(x+s,y),P(x+s,y+s),P(x,y+s)].forEach((q,n)=>n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
-function ghBtns(p){if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
+function ghBtns(p){if(placing==='road')return rdBtns();if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
  return[{a:'cancel',l:'Annulla',c:moving?'resta dov\'è':'non costruire'}]}
 function ghConfirm(){if(!GP)return;const w=ghWhy();if(w){toast(ghHome()?'Trascina l\'edificio nel nuovo posto':(moving?'Qui non si può spostare: ':'Qui non si può costruire: ')+w);S('error');return}if(moving)tryMove(GP.x,GP.y);else if(placing)tryPlace(GP.x,GP.y)}
 /* POSA inizio — un tocco breve sulla sagoma piazza (o sposta) l'edificio, senza tasto di conferma. Blocco gestito da tools/patch_posa.py: modifica tools/posa.js e rilancia lo script. */
@@ -1566,6 +1583,134 @@ function demol(b,p){const c=demBack(b),site=b.built<1;for(const q of b.queue)pay
 const HOLD_MS=333;
 function holdStart(d){clearTimeout(d.ht);d.ht=setTimeout(()=>{if(drag!==d||d.moved||d.gh||d.wall||ptrs.size!==1||!running||placing||moving)return;d.held=true;d.hs=sel.length>0;d.moved=false;d.sx=d.x;d.sy=d.y;if(d.hs){sel=[];renderPanel(true);S('select')}try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}},HOLD_MS)}
 /* PIAZZA fine */
+/* STRADE inizio — strade costruibili (sentiero, selciato, lastricato…) e piazze. Blocco gestito da tools/patch_strade.py: modifica tools/strade.js e rilancia lo script. */
+/* Una strada non è un edificio: è uno stato della casella, così ci si cammina sopra e ci si può costruire (l'edificio la cancella).
+   rdO = proprietario+1, rdP = lavoro fatto (1 = finita). L'aspetto segue l'epoca del proprietario; solo le SUE unità (carretti compresi) ci vanno più svelte.
+   Quattro caselle finite in quadrato (2x2) diventano piazza da sole.
+   Disegno: rdM è una texture a RDQ punti per casella con la distanza dal bordo della strada (R) e della piazza (G) l'epoca (B) e la strada in testa a un ponte (A), la sola che può stare sul greto.
+   Sull'Alta Valcamonica la legge lo shader del terreno (tools/vg.js), sulla mappa vecchia rdDraw; i materiali sono in assets/strade/strade.webp (tools/prep_strade.py). */
+const RDQ=8,RDMAX=60,RDT=1.5;
+/* per epoca (1..7): materiale della strada, materiale della piazza, mezza larghezza in caselle, passo */
+const RDK=[[0,0,.23,1.25],[1,1,.28,1.3],[2,5,.33,1.35],[3,5,.33,1.4],[3,5,.36,1.45],[4,6,.36,1.5],[4,6,.39,1.5]];
+const RDN=['Sentiero','Selciato','Lastricato','Acciottolato','Strada con guide','Strada a cubetti','Strada a cubetti'];
+let rdO=new Uint8Array(N),rdP=new Float32Array(N),rdU=new Set(),rdC=[],rdV=0,rdM=null,rdD=new Set(),rdA='',rdH=new Map(),rdIm=null,rdPx=null,rdUp=[],rdE=false;
+function rdReset(){rdO=new Uint8Array(N);rdP=new Float32Array(N);rdU=new Set();rdC=[];rdV++;rdM=null;rdD=new Set();rdA='';rdH=new Map();rdUp=[];rdE=false}
+const rdOn=k=>rdO[k]>0&&rdP[k]>=1,rdLv=o=>players[o]?players[o].age:1,rdName=o=>RDN[rdLv(o)-1];
+function rdLoadIm(){if(rdIm)return;const im=rdIm=new Image();im.onload=()=>{im.ok=true;rdH=new Map();if(players.length)renderPanel(true)};im.onerror=()=>{rdIm=null};im.src='assets/strade/strade.webp'}
+/* cambia una casella: o = proprietario (-1 = niente strada), p = lavoro fatto */
+function rdSet(k,o,p){if(rdOn(k))rdC[rdO[k]-1]--;rdO[k]=o+1;rdP[k]=p;if(o>=0){rdLoadIm();if(p>=1){rdC[o]=(rdC[o]||0)+1;rdU.delete(k);const x=k%MW,y=(k/MW)|0;if(MAPK==='vg')VG.gone({vg:1,x,y});decals=decals.filter(g=>g.k!=='stump'||(g.x|0)!==x||(g.y|0)!==y)}else rdU.add(k)}else rdU.delete(k);rdV++;rdD.add(k)}
+/* fiumi: niente strade né piazze su acqua, guadi e greto. Dove una strada tracciata passa l'acqua nasce da solo un ponte (rdPlan, tools/ponti.js);
+   sul greto c'è strada solo in testa ai ponti: n=1 è la casella in testa, n=2 quelle accanto. rdPB = ponti appena tracciati, non ancora ordinati */
+let rdPB=[];
+function rdEnd1(i,j){for(let d=0;d<4;d++){const[a,b]=RD8[d],x=i+a,y=j+b;if(!inb(x,y))continue;const q=bAt[y*MW+x];if(q&&q.type==='bridge'&&brF(q).I===(a!==0))return{a,b,n:1};for(const p of rdPB)if(x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h&&(p.a===1)===(a!==0))return{a,b,n:1}}return null}
+function rdBr(i,j){const e=rdEnd1(i,j);if(e)return e;if(rdBank(i,j))for(const[a,b]of RD8)if(inb(i+a,j+b)&&rdBank(i+a,j+b)&&rdEnd1(i+a,j+b))return{a,b,n:2};return null}
+const rdBank=(i,j)=>MAPK==='vg'&&VG.noB(i,j);
+/* si può fare una strada qui? Anche sotto le mura (per le porte); gli alberi della mappa grande li taglia chi la costruisce */
+function rdOk(i,j,o){if(!inb(i,j))return false;const k=j*MW+i;if(T[k]!==GR&&T[k]!==FO)return false;if(resAt[k]&&!resAt[k].vg)return false;if(rdBank(i,j)&&!rdBr(i,j))return false;const b=bAt[k];if(b&&!(b.type==='wall'&&b.ow===o))return false;if(o===ME&&!vis[k])return false;const q=rdO[k]-1;return q<0||(q!==o&&!(players[q]&&players[q].alive))}
+const rdMine=(i,j,o)=>inb(i,j)&&rdO[j*MW+i]===o+1;
+/* ---------- percorsi e passo ---------- */
+/* costo di una casella per astar */
+function rdCost(k,i,j,vg){if(PO>=0&&rdO[k]===PO+1&&rdP[k]>=1)return 1/RDK[rdLv(PO)-1][3];return vg&&VG.wood(i,j)?1.8:1}
+/* con le strade un passo può costare meno di 1: la stima di astar scende un po', se no le strade non dritte non si trovano */
+const rdHf=()=>PO>=0&&rdC[PO]>2?Math.max(.74,1/RDK[rdLv(PO)-1][3]):1;
+const rdSpd=u=>{const k=(u.y|0)*MW+(u.x|0);return rdO[k]===u.ow+1&&rdP[k]>=1?RDK[rdLv(u.ow)-1][3]:1};
+/* ---------- lavoro dei villici ---------- */
+function rdGo(u){if(u.st!=='road'&&!(u.st==='build'&&u.tgt&&u.tgt.rd)){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null}u.st='road';u.tgt=null;u.rdk=-1;u.path=[];u.lp=-9}
+/* la prossima casella: la più vicina che nessuno sta già facendo */
+function rdNext(u){const T0=new Set();for(const q of units)if(q!==u&&q.ow===u.ow&&q.st==='road'&&q.rdk>=0)T0.add(q.rdk);let best=-1,bd=1e9;for(const k of rdU){if(rdO[k]!==u.ow+1||(u.rdx&&u.rdx[k]>now))continue;const d=Math.hypot(k%MW+.5-u.x,((k/MW)|0)+.5-u.y)+(T0.has(k)?6:0);if(d<bd){bd=d;best=k}}return best}
+function rdEnd(u){u.rdk=-1;u.path=[];if(!backToWork(u)){u.st='idle';u.tgt=null;u.sc=0}}
+/* i ponti nati da una strada si fanno per primi, poi si torna alla strada (afterBuild) */
+function rdBld(u){const M=u.rbx||(u.rbx={});let b=null,bd=1e9;for(const q of blds)if(q.rd&&q.ow===u.ow&&q.built<1&&!(M[q.id]>now)){const d=distRect(u.x,u.y,q.x,q.y,q.w,q.h);if(d<bd){bd=d;b=q}}if(!b)return false;M[b.id]=now+60;u.rdk=-1;setBuild(u,b);return true}
+function rdWork(u,dt,p){if(rdBld(u))return;let k=u.rdk;if(k==null||k<0||rdO[k]!==u.ow+1||rdP[k]>=1){k=u.rdk=rdNext(u);u.path=[];u.lp=-9;u.rdt=now;if(k<0){rdEnd(u);return}}
+ const i=k%MW,j=(k/MW)|0;if(distRect(u.x,u.y,i,j,1,1)<=.35){u.path=[];u.work=true;u.rdt=now;setDir(u,i+.5-u.x,j+.5-u.y);if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S(resAt[k]?'chop':'pick',v*.7)}
+  const f=rdP[k]+dt*(p.fx.build||1)/(resAt[k]?RDT*2.5:RDT);if(f<1)rdP[k]=f;else{if(resAt[k]&&resAt[k].vg)killRes(resAt[k]);rdSet(k,u.ow,1);if(u.ow===ME&&![...rdU].some(q=>rdO[q]===ME+1)){S('built');toast('Strada completata')}}return}
+ if(!u.path.length)goTo(u,(a,b)=>a===i&&b===j,i+.5,j+.5);
+ if(now-(u.rdt||now)>25||(!u.path.length&&now-u.lp<.05)){(u.rdx||(u.rdx={}))[k]=now+40;u.rdk=-1}}
+/* strade lasciate a metà: ci torna un villico inattivo (non quelli fermati con «Fermi») */
+function rdTick(p){let any=false;for(const k of rdU)if(rdO[k]===p.id+1){any=true;break}if(!any||units.some(u=>u.ow===p.id&&u.st==='road'))return;const u=units.find(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&u.st==='idle'&&!u.sh&&!u.exp&&!u.fgP&&rdNext(u)>=0);if(u)rdGo(u)}
+/* ---------- comandi ---------- */
+function rdCmd(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono strade';const c=costOf('road',p),L=(Array.isArray(cmd.pts)?cmd.pts:[]).slice(0,RDMAX);
+ if(cmd.x){let n=0;for(const q of L){const i=q[0]|0,j=q[1]|0,k=j*MW+i;if(!rdMine(i,j,o))continue;if(rdP[k]<1)pay(p,c,-1);rdSet(k,-1,0);n++}return n?undefined:'Qui non ci sono tue strade'}
+ /* prima i ponti, poi la strada fino alle loro teste */let n=0,poor=false;const cb=costOf('bridge',p);for(const q of(Array.isArray(cmd.br)?cmd.br:[]).slice(0,4)){const r=brRun(q[0]|0,q[1]|0,q[2]===2?2:1,o,1);if(!r)continue;if(!afford(p,cb)){poor=true;continue}brMake(r,p,o,cb).rd=1;n++}
+ for(const q of L){const i=q[0]|0,j=q[1]|0;if(!rdOk(i,j,o))continue;if(!afford(p,c)){poor=true;break}pay(p,c);rdSet(j*MW+i,o,0);n++}
+ if(!n)return poor?'Risorse insufficienti':'Qui non si può fare una strada';for(const u of us)if(u.type==='villager')rdGo(u);if(poor)return 'Risorse finite: strada incompleta'}
+/* un edificio (non mura né ponti) cancella la strada che ha sotto */
+function rdUnder(b){if(b.type==='wall'||b.type==='bridge')return;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(rdO[j*MW+i])rdSet(j*MW+i,-1,0)}
+/* paese sconfitto: le strade passano a chi lo ha preso */
+function rdTake(a,b){for(let k=0;k<N;k++)if(rdO[k]===a+1)rdSet(k,b,rdP[k])}
+/* istantanea e salvataggio: un numero per casella */
+function rdPack(){const L=[];for(let k=0;k<N;k++)if(rdO[k])L.push(k*16+(rdO[k]-1)*2+(rdP[k]>=1?1:0));return L}
+function rdUnpack(L){const S0=new Set();for(const v of L){const k=v>>4,o=(v>>1)&7,d=v&1;if(k>=N)continue;S0.add(k);if(rdO[k]!==o+1||(rdP[k]>=1)!==!!d)rdSet(k,o,d)}for(let k=0;k<N;k++)if(rdO[k]&&!S0.has(k))rdSet(k,-1,0)}
+/* ---------- tracciare col dito ---------- */
+/* percorso di una strada nuova da a a b: solo dove si può costruire; l'acqua si passa sui ponti che ci sono o con un ponte nuovo (br), da riva a riva.
+   Se b non si raggiunge si ferma nel punto più vicino. Torna le caselle di terra, con .br = ponti nuovi */
+function rdPlan(a,b){const x0=Math.max(0,Math.min(a[0],b[0])-12),y0=Math.max(0,Math.min(a[1],b[1])-12),x1=Math.min(MW-1,Math.max(a[0],b[0])+12),y1=Math.min(MH-1,Math.max(a[1],b[1])+12),D0=new Map(),F0=new Map(),J=new Map(),H=[],CC=new Map(),done=new Set();
+ const brd=k=>{const q=bAt[k];return q&&q.type==='bridge'?q:null},wet=k=>T[k]===WA||T[k]===FD,cost=(i,j)=>{const k=j*MW+i;let c=CC.get(k);if(c===undefined){c=brd(k)||rdMine(i,j,ME)?1:rdOk(i,j,ME)?resAt[k]?1.25:1:rdBank(i,j)&&vis[k]&&!bAt[k]&&!(resAt[k]&&!resAt[k].vg)?3:1e9;CC.set(k,c)}return c};
+ const push=(c,k)=>{let n=H.push([c,k])-1;while(n){const p=(n-1)>>1;if(H[p][0]<=H[n][0])break;[H[p],H[n]]=[H[n],H[p]];n=p}},pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let n=0;for(;;){let m=n;for(const c of[2*n+1,2*n+2])if(c<H.length&&H[c][0]<H[m][0])m=c;if(m===n)break;[H[m],H[n]]=[H[n],H[m]];n=m}}return t};
+ const go=(k,n,c,q)=>{if(c<(D0.has(n)?D0.get(n):1e8)){D0.set(n,c);F0.set(n,k);if(q)J.set(n,q);else J.delete(n);push(c,n)}},s=a[1]*MW+a[0],e=b[1]*MW+b[0];D0.set(s,0);push(0,s);let best=s,bd=1e9;
+ while(H.length){const[c,k]=pop();if(done.has(k))continue;done.add(k);const i=k%MW,j=(k/MW)|0,B0=brd(k);if(!B0){const d=Math.hypot(i-b[0],j-b[1]);if(d<bd){bd=d;best=k}}if(k===e)break;
+  for(let d=0;d<8;d++){const[u,v]=RD8[d],x=i+u,y=j+v;if(x<x0||y<y0||x>x1||y>y1)continue;const n=y*MW+x,B1=brd(n),w=B0||B1;if(w){if(d>3||brF(w).I!==(u!==0))continue}else if(d>3&&(cost(i+u,j)>1e8||cost(i,j+v)>1e8))continue;
+   if(d<4&&!B0&&!B1&&wet(n)){const q=brRun(x,y,u?1:2,ME,1);if(!q)continue;const X=i+u*(q.n+1),Y=j+v*(q.n+1);if(cost(X,Y)<1e8)go(k,Y*MW+X,c+q.n+5+cost(X,Y),q);continue}
+   go(k,n,c+cost(x,y)*(d>3?1.414:1))}}
+ const L=[],br=[];for(let k=best;k!==undefined;k=F0.get(k)){if(!brd(k))L.push([k%MW,(k/MW)|0]);if(J.has(k))br.push(J.get(k))}L.reverse();L.br=br.reverse();return L}
+/* linea dritta se è tutta libera (così due strade vicine restano accostate e fanno piazza), altrimenti rdPlan; .ok = caselle dove si costruisce */
+let rdLC={k:''};
+function rdLine(a,b){const key=[a,b,rdV,blds.length,rdE,ME].join();if(rdLC.k===key)return rdLC.v;const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])),L=[];for(let s=0;s<=n;s++)L.push(n?[Math.round(a[0]+(b[0]-a[0])*s/n),Math.round(a[1]+(b[1]-a[1])*s/n)]:a);let v=L,br=[];
+ if(!rdE&&!L.every(([i,j])=>rdOk(i,j,ME)||rdMine(i,j,ME))&&inb(a[0],a[1])&&inb(b[0],b[1])){v=rdPlan(a,b);br=v.br}
+ v=v.slice(0,RDMAX);/* un ponte oltre il limite di caselle non serve */br=br.filter(q=>v.some(([i,j])=>q.a===1?j===q.y&&i===q.x+q.w:i===q.x&&j===q.y+q.h)&&v.some(([i,j])=>q.a===1?j===q.y&&i===q.x-1:i===q.x&&j===q.y-1));
+ rdPB=br;v.ok=v.map(([i,j])=>rdOk(i,j,ME));rdPB=[];v.br=br;rdLC={k:key,v};return v}
+function rdGhost(){let pts;if(WD)pts=rdLine(WD.a,WD.b);else if(hover){pts=[tileOf(hover[0],hover[1])]}else return;const p=players[ME],c=costOf('road',p),cb=costOf('bridge',p),BR=pts.br||[],R={...p.res};let n=0,nb=0,poor=false;
+ for(const q of BR){const ok=afford({res:R},cb);if(ok)for(const r in cb)R[r]-=cb[r];else poor=true;nb++;ctx.globalAlpha=.85;brPaint(ctx,q,1,p.color);ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=ok?'#a6ff8f':'#e5533d';brPath(ctx,brCorn(q));ctx.stroke();ctx.restore()}
+ ctx.globalAlpha=.5;pts.forEach(([i,j],m)=>{let col='';if(rdE)col=rdMine(i,j,ME)?(n++,'#ff8a5c'):'';else if(rdMine(i,j,ME))col='#ffe9b0';else if(pts.ok?pts.ok[m]:rdOk(i,j,ME)){n++;if(R.stone>=c.stone){R.stone-=c.stone;col='#7ee36a'}else{poor=true;col='#e5533d'}}else col=inb(i,j)&&rdBank(i,j)?'':'#e5533d';if(col)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],col,'#fff')});ctx.globalAlpha=1;
+ if(WD){const l=pts[pts.length-1],q=P(l[0]+.5,l[1]+.5),S0=n*c.stone+nb*(cb.stone||0),s=rdE?'togli '+n+(n===1?' casella':' caselle'):n+(n===1?' casella':' caselle')+(nb?nb>1?' + '+nb+' ponti':' + ponte':'')+' · '+(nb?nb*cb.wood+' legno, ':'')+S0+' pietra'+(poor?' (non basta)':'');ctx.font='700 '+Math.round(14/Math.min(1,Z))+'px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4/Math.min(1,Z);ctx.strokeStyle='#3a2410';
+  /* la scritta resta dentro lo schermo */const hw=ctx.measureText(s).width/2+8/Z,tx=Math.max(cam.x+hw,Math.min(cam.x+cv.clientWidth/Z-hw,q[0]));ctx.strokeText(s,tx,q[1]-34/Z);ctx.fillStyle='#ffe9b0';ctx.fillText(s,tx,q[1]-34/Z)}}
+/* fatta una strada si resta in modalità strada: per una piazza se ne accostano più d'una; si esce con «Fatto» */
+function rdFinish(){const L=rdLine(WD.a,WD.b),br=rdE?[]:L.br,pts=L.filter(([i,j],m)=>rdE?rdMine(i,j,ME):L.ok[m]),e=WD.b;WD=null;if(!pts.length&&!br.length){toast(rdE?'Qui non ci sono tue strade':inb(e[0],e[1])&&(T[e[1]*MW+e[0]]===WA||T[e[1]*MW+e[0]]===FD)?'Per fare un ponte traccia la strada fino all\'altra riva':'Qui non si può fare una strada');S('error');return}
+ if(issue({c:'road',pts,br:br.map(q=>[q.x,q.y,q.a]),x:rdE?1:0,u:rdE?[]:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))}))S('place');renderPanel(true)}
+function rdStart(){rdE=false;rdLoadIm();toast('Trascina da un punto all\'altro, oppure tocca l\'inizio e la fine. Sul fiume nasce da solo un ponte, strade affiancate diventano una piazza')}
+const rdBtns=()=>[{a:'rdx',l:rdE?'Costruisci':'Togli',c:rdE?'nuove strade':'strade fatte',st:'background:none;font:700 22px/26px Georgia,serif;color:'+(rdE?'#c8ff9f':'#ff9c8a'),ch:rdE?'+':'✕'},{a:'cancel',l:'Fatto',c:'',hi:1}];
+let rdIC={};
+/* icona del tasto: un pezzo di strada con il materiale dell'epoca */
+function rdIc(a){if(rdIC[a])return rdIC[a];if(!rdPix())return '';const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),K=RDK[a-1];const m=document.createElement('canvas');m.width=m.height=96;const h=m.getContext('2d');h.lineCap='round';h.lineWidth=K[2]*2*64;h.beginPath();h.moveTo(48,-40);h.lineTo(48,48);h.lineTo(140,48);h.stroke();h.globalCompositeOperation='source-in';h.drawImage(rdIm,0,512*K[0],96,96,0,0,96,96);g.setTransform(.42,.21,-.42,.21,32,12);g.drawImage(m,0,0);
+ g.setTransform(1,0,0,1,0,0);return rdIC[a]='background:url('+c.toDataURL()+') 50% 50%/118% auto no-repeat'}
+function rdBtn(btns,p){if(FG.on)return;rdLoadIm();const c=costOf('road',p);btns.push({a:'b:road',l:'Strada',t:'Strada: '+RDN[p.age-1].toLowerCase(),c:cIc(c),no:!afford(p,c),st:rdIc(p.age)})}
+/* ---------- forma ---------- */
+const RD8=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];
+const rdAt=(i,j)=>inb(i,j)&&rdOn(j*MW+i);
+/* tratti che partono dal centro della casella: verso le strade vicine, la testa di un ponte e, se è un capolinea, l'edificio di fronte */
+function rdSeg(i,j){const L=[],t=[];for(let d=0;d<8;d++){const[a,b]=RD8[d];if(!rdAt(i+a,j+b))continue;if(d>3&&(rdAt(i+a,j)||rdAt(i,j+b)))continue;L.push([a*.5,b*.5])}
+ /* le assi del ponte cominciano a 0,2 dal centro: la strada ci finisce sotto, mai sull'acqua */const br=rdBr(i,j);if(br&&br.n===1)t.push([br.a*.25,br.b*.25]);
+ if(L.length===1&&!t.length){const a=-Math.sign(L[0][0]),b=-Math.sign(L[0][1]);if(!a!==!b&&inb(i+a,j+b)){const q=bAt[(j+b)*MW+i+a];if(q&&!BT[q.type].walk)L.push([a*.5,b*.5])}}
+ return L.concat(t)}
+const rdBox=(i,j)=>rdAt(i,j)&&rdAt(i+1,j)&&rdAt(i,j+1)&&rdAt(i+1,j+1);
+/* ricalcola la texture attorno alle caselle cambiate; restituisce i rettangoli toccati [x,y,w,h] in caselle */
+function rdBuild(){let sig=players.map(p=>p.age).join();for(const b of blds)if(b.type==='bridge')sig+='|'+b.x+','+b.y+','+b.w+','+b.h;if(sig!==rdA){if(rdA)for(let k=0;k<N;k++)if(rdO[k])rdD.add(k);rdA=sig}if(!rdD.size)return[];if(!rdM)rdM=new Uint8Array(N*RDQ*RDQ*4);
+ const Z0=new Set();for(const k of rdD){const i=k%MW,j=(k/MW)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(inb(i+a,j+b))Z0.add((j+b)*MW+i+a)}rdD.clear();
+ const W8=MW*RDQ,SG=new Map(),seg=(i,j)=>{const k=j*MW+i;let s=SG.get(k);if(!s){s=rdSeg(i,j);SG.set(k,s)}return s};
+ for(const k of Z0){const i=k%MW,j=(k/MW)|0,R=[],B=[],E=[];let ag=0,ad=9;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(rdAt(i+a,j+b)){const l=rdLv(rdO[(j+b)*MW+i+a]-1),d=Math.abs(a)+Math.abs(b);const c=[a+.5,b+.5,RDK[l-1][2],seg(i+a,j+b)];R.push(c);if(rdBr(i+a,j+b))E.push(c);if(d<ad){ad=d;ag=l}}
+  for(let b=-2;b<=1;b++)for(let a=-2;a<=1;a++)if(rdBox(i+a,j+b))B.push([a+1,b+1]);
+  for(let y=0;y<RDQ;y++)for(let x=0;x<RDQ;x++){const u=(x+.5)/RDQ,v=(y+.5)/RDQ;let s=.5,pz=.5,te=.5;for(const c of R){const[cx,cy,hw,L]=c;const px=u-cx,py=v-cy;let m=Math.hypot(px,py)-hw;for(const[a,b]of L){const t=Math.max(0,Math.min(1,(px*a+py*b)/(a*a+b*b))),d=Math.hypot(px-a*t,py-b*t)-hw;m=rdMin(m,d)}s=rdMin(s,m);if(E.includes(c)&&m<te)te=m}
+   for(const[cx,cy]of B){const dx=Math.abs(u-cx)-.86,dy=Math.abs(v-cy)-.86,d=Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(0,Math.max(dx,dy))-.1;if(d<pz)pz=d}
+   const n=((j*RDQ+y)*W8+i*RDQ+x)*4;rdM[n]=Math.max(0,Math.min(255,(.5-s)*255));rdM[n+1]=Math.max(0,Math.min(255,(.5-pz)*255));rdM[n+2]=ag;rdM[n+3]=Math.max(0,Math.min(255,(.58-te)*255))}}
+ rdH.forEach((c,q)=>{const a=q%64,b=(q/64)|0;for(const k of Z0)if(((k%MW)>>3)===a&&(((k/MW)|0)>>3)===b){rdH.delete(q);break}});
+ let x0=1e9,y0=1e9,x1=0,y1=0;for(const k of Z0){const i=k%MW,j=(k/MW)|0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}return[[x0,y0,x1-x0+1,y1-y0+1]]}
+/* minimo morbido: arrotonda gli incroci */
+const rdMin=(a,b)=>{const k=.07,h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
+/* ---------- mappa vecchia (canvas): la stessa forma, a riquadri di 8x8 caselle tenuti in memoria ---------- */
+function rdPix(){if(rdPx)return rdPx;if(!rdIm||!rdIm.ok)return null;const c=document.createElement('canvas');c.width=512;c.height=3584;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(rdIm,0,0);return rdPx=g.getImageData(0,0,512,3584).data}
+function rdChunk(a,b){const Q=48,n=8*Q,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),o=im.data,px=rdPix(),W8=MW*RDQ,H8=MH*RDQ;let any=false;
+ const at=(x,y,e)=>rdM[(Math.max(0,Math.min(H8-1,y))*W8+Math.max(0,Math.min(W8-1,x)))*4+e];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=a*8+(x+.5)/Q,v=b*8+(y+.5)/Q,fx=u*RDQ-.5,fy=v*RDQ-.5,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,s0=e=>(at(ix,iy,e)*(1-tx)+at(ix+1,iy,e)*tx)*(1-ty)+(at(ix,iy+1,e)*(1-tx)+at(ix+1,iy+1,e)*tx)*ty;
+  const r=s0(0),pz=s0(1);if(r<4&&pz<4)continue;const l=at(u*RDQ|0,v*RDQ|0,2);if(!l)continue;const K=RDK[l-1],nz=(fbm(u*7+40,v*7+9)-.5)*(l===1?.34:l===2?.24:.07),s=.5-r/255,q=.5-pz/255,d=Math.min(s,q)+nz,al=Math.max(0,Math.min(1,.5-d/.05)),f=Math.max(0,Math.min(1,(.12-d)/.16))*.5,A=al+f*(1-al);if(A<=.01)continue;any=true;
+  const m=q<.01?K[1]:K[0],k=((((v*128|0)&511)+m*512)*512+((u*128|0)&511))*4,z=(y*n+x)*4;let e=1;if(l>2&&d>-.06)e=.86;const gd=l>4&&q>.01&&Math.abs(s+K[2]-.18)<.055;
+  for(let w=0;w<3;w++)o[z+w]=((gd?px[k+w]*.3+[172,164,150][w]*.62:px[k+w])*e*al+[92,74,44][w]*f*(1-al))/A;o[z+3]=A*255}
+ if(!any)return 0;g.putImageData(im,0,0);return c}
+function rdDraw(x0,y0,x1,y1){rdBuild();if(!rdM||!rdPix())return;let made=0;for(let b=0;b<MH/8;b++)for(let a=0;a<MW/8;a++){const p=iso(a*8,b*8);if(p[0]-384>x1||p[0]+384<x0||p[1]>y1||p[1]+384<y0)continue;const q=b*64+a;let c=rdH.get(q);if(c===undefined){if(made++>2)continue;c=rdChunk(a,b);rdH.set(q,c)}if(!c)continue;ctx.save();ctx.transform(1,.5,-1,.5,p[0],p[1]);ctx.drawImage(c,0,0);ctx.restore()}}
+/* caselle ancora da fare: picchetti e corda; la parte fatta si riempie di terra */
+function rdMarks(x0,y0,x1,y1,VX){for(const k of rdU){const o=rdO[k]-1;if(foe(o,ME)||!vis[k])continue;const i=k%MW,j=(k/MW)|0,c=P(i+.5,j+.5);if(c[0]<x0||c[0]>x1||c[1]<y0||c[1]>y1)continue;if(VX)VX.push([c[0]-42,c[1]-24,c[0]+42,c[1]+24]);
+  const e=.2,Q=[P(i+e,j+e),P(i+1-e,j+e),P(i+1-e,j+1-e),P(i+e,j+1-e)];if(rdP[k]>0){ctx.globalAlpha=.75*Math.min(1,rdP[k]+.15);poly(Q,'#7d6238');ctx.globalAlpha=1}
+  ctx.lineWidth=1.4;ctx.strokeStyle='#e6d3a2cc';ctx.beginPath();Q.forEach((q,n)=>n?ctx.lineTo(q[0],q[1]-4):ctx.moveTo(q[0],q[1]-4));ctx.closePath();ctx.stroke();for(const q of Q){ctx.fillStyle='#4a301b';ctx.fillRect(q[0]-1.2,q[1]-7,2.6,8);ctx.fillStyle='#a0743f';ctx.fillRect(q[0]-1.2,q[1]-7,1.1,7)}}}
+/* STRADE fine */
 /* RAPIDI inizio — tasti rapidi di villici (cerca cibo, legno, oro, pietra) e truppe (offensivo, difensivo, proteggi) e barra comandi compatta. Blocco gestito da tools/patch_rapidi.py: modifica tools/rapidi.js e rilancia lo script. */
 /* terreno conosciuto: per ME è vis; per gli altri giocatori umani è exGrid, che l'host tiene aggiornata qui una volta al secondo */
 function rpKnow(){for(const p of players)if(p.remote&&p.alive){const g=exGrid(p.id);for(const u of units)if(u.ow===p.id)exMark(g,u.x,u.y,sightOf(u));for(const b of blds)if(b.ow===p.id)exMark(g,b.x+b.w/2,b.y+b.h/2,sightOf(b))}}
@@ -1783,8 +1928,8 @@ function aiBridge(p,mb,vill,cx,cy){if(!GV||FG.on||RZ.on||now<(p.brN||150)||vill.
    amici e nemici, a velocità piena (i guadi invece rallentano). Se cade o viene cancellato chi è sopra finisce sulla riva più vicina.
    Coordinate del ponte: s lungo il fiume da attraversare (0..L), v di traverso (0..1, 1 = lato verso chi guarda). */
 const BRMAX=7,BRZ=7,brOn=k=>{const b=bAt[k];return!!b&&b.type==='bridge'&&b.built>=1};
-/* tratto d'acqua da riva a riva che passa per la casella (i,j); a: 1 = lungo i, 2 = lungo j */
-function brRun(i,j,a,o){const di=a===1?1:0,dj=1-di,wet=(x,y)=>inb(x,y)&&T[y*MW+x]===WA;if(!wet(i,j))return null;let x=i,y=j,n=1;
+/* tratto d'acqua da riva a riva che passa per la casella (i,j); a: 1 = lungo i, 2 = lungo j; rd = ponte di una strada: anche sopra guadi e torrenti */
+function brRun(i,j,a,o,rd){const di=a===1?1:0,dj=1-di,wet=(x,y)=>inb(x,y)&&(T[y*MW+x]===WA||(!!rd&&T[y*MW+x]===FD));if(!wet(i,j))return null;let x=i,y=j,n=1;
  while(wet(x-di,y-dj)){x-=di;y-=dj;if(++n>BRMAX)return null}while(wet(x+di*n,y+dj*n))if(++n>BRMAX)return null;
  for(let k=-1;k<=n;k++){const p=x+di*k,q=y+dj*k;if(!inb(p,q)||(o===ME&&!vis[q*MW+p]))return null;if(k<0||k===n){if(T[q*MW+p]===FD||!pas(p,q))return null}else if(bAt[q*MW+p])return null}
  if(brSame(x-di,y-dj,x+di*n,y+dj*n,2*n+8))return null;return{x,y,w:di?n:1,h:dj?n:1,n,a}}
@@ -1799,7 +1944,8 @@ function brNear(x,y,R=9){const k=[x.toFixed(1),y.toFixed(1),R,blds.length,now*2|
  for(let j=Math.floor(y-R);j<=y+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){if(!inb(i,j)||T[j*MW+i]!==WA)continue;const d0=Math.hypot(i+.5-x,j+.5-y);if(d0>R||(d0>bd+BRMAX/2))continue;const q=brAt(i,j,ME);if(!q)continue;const d=Math.hypot(q.x+q.w/2-x,q.y+q.h/2-y)+q.n*.4+(R<10&&!brSee(q)?20:0);if(d<bd){bd=d;best=q}}
  BRC={k,v:best};return best}
 function brPlace(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono ponti';const q=brRun(cmd.x|0,cmd.y|0,cmd.a===2?2:1,o),c=costOf('bridge',p);if(!q)return 'Qui non si può fare un ponte';if(!afford(p,c))return 'Risorse insufficienti';
- pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;for(const u of us)if(u.type==='villager')setBuild(u,b)}
+ const b=brMake(q,p,o,c);for(const u of us)if(u.type==='villager')setBuild(u,b)}
+function brMake(q,p,o,c){pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;return b}
 function brFall(b){for(const u of units)if(u.x>=b.x&&u.x<b.x+b.w&&u.y>=b.y&&u.y<b.y+b.h){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
 /* ---------- piazzamento ---------- */
 function brStart(){const x=cv.clientWidth/2,y=($('#top').getBoundingClientRect().bottom+$('#panel').getBoundingClientRect().top)/2;ghSet(x,y);const q=brNear(GP.x,GP.y)||brNear(GP.x,GP.y,30);
@@ -1815,10 +1961,11 @@ function brGhost(){if(!GP)ghStart();const q=brNear(GP.x,GP.y);
  const e=q.a===1?[[q.x-1,q.y],[q.x+q.n,q.y]]:[[q.x,q.y-1],[q.x,q.y+q.n]];ctx.globalAlpha=.5;for(const[i,j]of e)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],'#7ee36a','#fff');
  ctx.globalAlpha=.85;brPaint(ctx,q,1,players[ME].color);ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle='#a6ff8f';brPath(ctx,brCorn(q));ctx.stroke();ctx.restore()}
 /* ---------- disegno: le assi sono quelle delle passerelle del gioco (terrain.webp), su pali e con il parapetto ---------- */
+const brDry=(i,j)=>{const t=T[j*MW+i];return t!==WA&&t!==FD};
 const brCorn=b=>[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
 function brPath(g,l){g.beginPath();l.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
 /* punto dello schermo sul ponte: fra le due rive la quota è una retta, così va bene anche dove il terreno ha i livelli */
-function brF(b,at=iso){const I=b.w>b.h||(b.w===b.h&&T[b.y*MW+b.x-1]!==WA&&T[b.y*MW+b.x+1]!==WA),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
+function brF(b,at=iso){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
  return{I,L,z:s=>BRZ*Math.max(0,Math.min(1,s/.5,(L-s)/.5)),p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
 function brPaint(g,b,built,col,at){const F=brF(b,at),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
  /* ombra sull'acqua, verso destra-basso */
@@ -1929,7 +2076,7 @@ function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.
  /* chi resta inattivo dà una mano: al massimo due per cantiere */
  for(const u of idle){const b=abNear(abOpen(p.id).filter(b=>b.type==='wall'?crew.filter(x=>x.tgt.type==='wall').length<2&&!crew.some(x=>x.tgt===b):crew.filter(x=>x.tgt===b).length<2),b=>dEnt(u,b));if(!b)break;if(!abPick([u],b)){b.abT=0;continue}abSend(u,b);crew.push(u)}}
 /* finito un cantiere: prima quelli ancora senza nessuno, poi il lavoro di prima (o quello che avrebbe iniziato: la fattoria appena fatta, la risorsa vicino al deposito) */
-function afterBuild(u,b){if(u.st!=='build'||!isHum(u.ow)){afterBuild0(u,b);return}
+function afterBuild(u,b){if(b.rd&&u.st==='build'&&rdNext(u)>=0){u.ab=0;rdGo(u);return}if(u.st!=='build'||!isHum(u.ow)){afterBuild0(u,b);return}
  if(b.type==='wall'){const w=u.ab?abNear(abOpen(u.ow).filter(x=>x.type==='wall'&&dEnt(u,x)<10),x=>dEnt(u,x)):nextWall(u);if(w&&(!u.ab||abPick([u],w))){abGo(u,w);return}}
  let n=abNear(abFree(u.ow,abCrew(u.ow,u)),x=>dEnt(u,x));if(n&&!abPick([u],n))n=null;
  if(u.ab&&u.rj){if(n){abGo(u,n);return}u.ab=0;if(backToWork(u))return}
@@ -1962,8 +2109,8 @@ const isPan=d=>!d.wall&&!d.gh&&!d.held&&(d.btn===1||d.btn===2||(d.type!=='mouse'
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){const a=[...ptrs.values()];drag={pinch:true,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z:Z};return}
- if(ptrs.size>2)return;drag={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,btn:e.button,type:e.pointerType,moved:false,t0:performance.now(),ts:e.timeStamp,cx:cam.x,cy:cam.y,wall:placing==='wall'&&e.button!==1};if(e.button===0){if(ghHit(e.clientX,e.clientY)&&e.pointerType!=='mouse')ghGrab(drag);holdStart(drag)}if(drag.wall&&e.button!==2&&!(WD&&WD.fix))WD={a:tileOf(e.clientX,e.clientY),b:tileOf(e.clientX,e.clientY)}});
-cv.addEventListener('pointermove',e=>{hover=[e.clientX,e.clientY];if(e.pointerType==='mouse'&&ghOn()&&!(e.buttons&6))ghSet(e.clientX,e.clientY);if(WD&&WD.fix&&placing==='wall')WD.b=tileOf(e.clientX,e.clientY);if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size>2)return;drag={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,btn:e.button,type:e.pointerType,moved:false,t0:performance.now(),ts:e.timeStamp,cx:cam.x,cy:cam.y,wall:(placing==='wall'||placing==='road')&&e.button!==1};if(e.button===0){if(ghHit(e.clientX,e.clientY)&&e.pointerType!=='mouse')ghGrab(drag);holdStart(drag)}if(drag.wall&&e.button!==2&&!(WD&&WD.fix))WD={a:tileOf(e.clientX,e.clientY),b:tileOf(e.clientX,e.clientY)}});
+cv.addEventListener('pointermove',e=>{hover=[e.clientX,e.clientY];if(e.pointerType==='mouse'&&ghOn()&&!(e.buttons&6))ghSet(e.clientX,e.clientY);if(WD&&WD.fix&&(placing==='wall'||placing==='road'))WD.b=tileOf(e.clientX,e.clientY);if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(drag.pinch){if(ptrs.size===2){const a=[...ptrs.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);zoomAt((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,drag.z*d/drag.d)}return}
  drag.x=e.clientX;drag.y=e.clientY;if(Math.hypot(drag.x-drag.sx,drag.y-drag.sy)>(drag.held?24:9))drag.moved=true;if(Math.hypot(drag.x-drag.sx,drag.y-drag.sy)>18)drag.far=true;if(drag.wall&&WD&&drag.moved)WD.b=tileOf(e.clientX,e.clientY);
  if(drag.gh&&drag.moved&&ghOn()){drag.gk=Math.max(drag.gk||0,Math.hypot(drag.x-drag.sx,drag.y-drag.sy)/60);ghDrag(drag);renderPanel();return}
@@ -2031,7 +2178,7 @@ function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t
   for(const b of blds.slice())if(!b.dead)updB(b,dt)}if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);
   for(const p of proj)p.t+=dt;proj=proj.filter(p=>p.t<.35);for(const f of fxs)f.t+=dt;if(sched.length){const due=sched.filter(q=>q.at<=now);sched=sched.filter(q=>q.at>now);for(const q of due)q.run()}for(const g of decals)g.t+=dt;decals=decals.filter(g=>g.k==='stump'||g.t<(g.k==='corpse'?12:40));fxs=fxs.filter(f=>f.t<(f.dur||(f.k==='mark'?.6:.7)));
   tVis+=dtR;if(tVis>.2){tVis=0;updVis()}
-  tAi+=dt;if(tAi>1){tAi=0;if(NET.role==='host')rpKnow();if(NET.role!=='guest')for(const p of players)if(p.alive){if(p.ai)aiTick(p);else if(isHum(p.id))abTick(p)}checkWin();if(!FG.on&&!placing&&!moving)tipTick()}if(NET.role==='host')capTick(dt)}
+  tAi+=dt;if(tAi>1){tAi=0;if(NET.role==='host')rpKnow();if(NET.role!=='guest')for(const p of players)if(p.alive){if(p.ai)aiTick(p);else if(isHum(p.id)){abTick(p);rdTick(p)}}checkWin();if(!FG.on&&!placing&&!moving)tipTick()}if(NET.role==='host')capTick(dt)}
  if(NET.role!=='local')netTick(dtR);
  if(keys.size){const v=700*dtR/Z;if(keys.has('a')||keys.has('arrowleft'))cam.x-=v;if(keys.has('d')||keys.has('arrowright'))cam.x+=v;if(keys.has('w')||keys.has('arrowup'))cam.y-=v;if(keys.has('s')||keys.has('arrowdown'))cam.y+=v;clampCam()}
  ghTick(dtR);render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel();mkTick()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
@@ -2053,6 +2200,7 @@ const plain=o=>{const r={};for(const k in o)if(k!=='sn')r[k]=o[k]&&typeof o[k]==
 /* istantanea per il collegamento c (full: tutto, anche risorse esaurite e resti dall'inizio) */
 function netSnap(c,full){const s={t:'s',n:r2(now),P:players.map(p=>[r2(p.res.food),r2(p.res.wood),r2(p.res.gold),r2(p.res.stone),p.age,p.alive?1:0,r2(p.heroCd),p.ai?1:0]),
  U:units.map(snapU),B:blds.map(snapB),PJ:proj.map(p=>[r2(p.x0),r2(p.y0),r2(p.x1),r2(p.y1),r2(p.t),p.z0||0]),RA:res.filter(r=>r.amt<r.max).map(r=>[r.y*MW+r.x,Math.ceil(r.amt)])};
+ if(full||!c||c.rdv!==rdV){s.RD=rdPack();if(c)c.rdv=rdV}
  const rgi=full||!c?0:(c.rgi||0);s.RG=resGone.slice(rgi);if(c)c.rgi=resGone.length;
  s.DC=decals.filter(g=>full?!(g.k==='stump'&&/^v-/.test(g.name)):!g.sn).map(plain);s.FX=fxs.filter(f=>f.k!=='mark'&&(full||!f.sn)).map(plain);
  if(c){for(const g of decals)g.sn=1;for(const f of fxs)f.sn=1;if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}}if(full){s.full=1;s.RK=res.filter(r=>!r.dead).map(r=>r.y*MW+r.x)}return s}
@@ -2072,6 +2220,7 @@ function applySnap(s){now=s.n;
   const gt=a[10]||null;b.gate=gt?gt[0]:0;if(b.x!==a[3]||b.y!==a[4]||(gt&&(b.w!==gt[1]||b.h!==gt[2]))){for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(bAt[j*MW+i]===b)bAt[j*MW+i]=null;b.x=a[3];b.y=a[4];if(gt){b.w=gt[1];b.h=gt[2]}for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b}
   b.ow=a[2];b.hp=a[5];b.maxhp=a[6];b.built=a[7];b.queue=a[8].map(q=>q[2]?{type:q[0],t:q[1],tm:q[2]}:{type:q[0],t:q[1]});b.rally=a[9]||null;kb.add(b.id)}
  for(const b of blds)if(!kb.has(b.id)){b.dead=true;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(bAt[j*MW+i]===b)bAt[j*MW+i]=null}blds=blds.filter(b=>!b.dead);
+ if(s.RD)rdUnpack(s.RD);
  if(s.RK){const K=new Set(s.RK);s.RG=res.filter(r=>!K.has(r.y*MW+r.x)).map(r=>r.y*MW+r.x)}
  for(const k of s.RG||[]){const r=resAt[k];if(r){r.dead=true;if(r.vg)VG.gone(r);resAt[k]=null;resGone.push(k);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
  for(const[k,amt]of s.RA||[]){const r=resAt[k];if(r)r.amt=amt}
@@ -2176,7 +2325,7 @@ function hostLost(c){if(NET.role!=='host')return;if(!NET.started&&(NET.lob||[]).
 const roomG=(code,g)=>roomId(code)+(g?'-g'+g:''),pausa=ms=>new Promise(r=>setTimeout(r,ms));
 let tBk=0,tKR=0,tKF=0;
 /* versione dei messaggi: a partita iniziata si rientra anche con una build diversa se questo numero è uguale. Va aumentato quando cambiano istantanea, comandi o regole del multiplayer */
-const NV=2;
+const NV=3;
 function sayAll(m){for(const p of players)if(isHum(p.id))say(p.id,m)}
 function toAI(o){const p=players[o];if(!p||p.ai)return;p.remote=false;p.ai=true;p.dv=DIFF[curDiff]||DIFF.normale;p.gm=p.dv.gm;p.next=now+60;p.wave=0}
 /* attesa di chi è uscito. L: numeri dei giocatori che mancano. running dipende anche da qui */
@@ -3092,7 +3241,7 @@ function allyFill(){const on=$('#mode').value==='ally';$('#alBox').hidden=!on;if
  const f=document.querySelector('#foes .fo[data-n="'+ally+'"]');if(f)f.remove();for(const b of document.querySelectorAll('#foes .fo'))b.classList.toggle('on',foes.has(+b.dataset.n))}
 $('#allyL').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(b){ally=+b.dataset.al;fillFoe()}});$('#mode').addEventListener('change',()=>fillFoe());
 /* MERCATO fine */
-window.__dbg={vg:()=>VG,fg:()=>FG,rz:()=>RZ,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
+window.__dbg={vg:()=>VG,rd:()=>({O:rdO,P:rdP,U:rdU,C:rdC,line:(a,b)=>rdLine(a,b),ok:(i,j)=>rdOk(i,j,ME),pack:rdPack,save:()=>snapState(),load:q=>loadState(q),build:rdBuild}),fg:()=>FG,rz:()=>RZ,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
 {const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;bi.style.width='100%';sp.classList.add('out');setTimeout(()=>{sp.remove();RZ.promo()},700)};
  const tick=()=>{if(done)return;const f=Math.min((performance.now()-t0)/1800,loaded/LIST.length,1);bi.style.width=(f*100)+'%';if(f>=1)setTimeout(fin,350);else requestAnimationFrame(tick)};
  const im=sp.querySelector('img');if(im.complete)requestAnimationFrame(tick);else{im.onload=()=>requestAnimationFrame(tick);im.onerror=fin}sp.addEventListener('click',fin)}
@@ -3240,6 +3389,7 @@ resize();requestAnimationFrame(loop);
 #panel .ab small{font-size:9.5px;line-height:10px;gap:2px}#panel .ci{gap:1px}
 #panel .ab small:has(.ci+.ci){font-size:9px;gap:0;letter-spacing:-.4px}#panel .ab small:has(.ci+.ci) .ci{gap:0}#panel .ab small:has(.ci+.ci) i{transform:scale(.75);margin:0 -1.500px}
 #panel .ab[data-a="age"],#panel .ab[data-a="t:hero"],#panel .ab[data-a="cancel"],#panel .ab[data-a="unq"],#panel .ab[data-a="rloff"],#panel .ab[data-a="rlall"],#panel .ab[data-a="abil"]{grid-column:span 2}
+#panel .r2:has([data-a="b:road"]){display:grid;grid-column:1/-1;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}#panel .r2:has([data-a="b:road"])>*{grid-column:auto!important}
 #fgHud,#rzHud{bottom:calc(var(--pl,0px) + 32px)}
 }
 @media (orientation:portrait) and (max-width:399px){#top .chip{font-size:10.5px;gap:2px;padding:0}#top .chip .ic{width:17px;height:17px}#tsys .ib{width:27px}#panel .ab{font-size:9px!important}#panel .ab>span{letter-spacing:-.4px;overflow:visible;max-width:none}#panel .ab:has(small)>span{font-size:8.700px}#panel .ab small{font-size:9px}#panel .ab small:has(.ci+.ci){font-size:8px}}

@@ -7,7 +7,7 @@ function conquer(b,by){const from=b.ow,q=players[from],P=players[by],n=(tcCiv(b)
  fxs.push({k:'ring',x:b.x+b.w/2,y:b.y+b.h/2,t:0,dur:1.2,r:3.5,c:'#ffd76a'});if(from===ME||by===ME){S(by===ME?'ageup':'alarm');panelSig=''}
  for(const p of players)if(isHum(p.id))say(p.id,p.id===by?'Hai conquistato '+n+'! Il Centro ora è tuo':p.id===from?P.civ.name+' ha conquistato '+n+(units.some(u=>u.ow===from)?': riprendilo con i tuoi soldati!':''):P.civ.name+' ha conquistato '+n)}
 /* paese sconfitto (niente Centro né abitanti): anche gli altri suoi edifici passano a chi ha preso il Centro */
-function takeRest(p){const by=p.cqBy;if(by==null||!players[by]||!players[by].alive||NET.role==='guest')return;for(const b of blds)if(b.ow===p.id)takeB(b,by)}
+function takeRest(p){const by=p.cqBy;if(by==null||!players[by]||!players[by].alive||NET.role==='guest')return;rdTake(p.id,by);for(const b of blds)if(b.ow===p.id)takeB(b,by)}
 /* di chi è un'unità o un edificio: paese, alleato o nemico */
 const relOf=e=>e.ow===ME?'tuo':foe(e.ow,ME)?'nemico':'alleato',selC=e=>e.ow===ME?'#a6ff8f':foe(e.ow,ME)?'#ff6b5a':'#7fc8ff';
 const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
