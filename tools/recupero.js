@@ -1,51 +1,82 @@
 /* RECUPERO inizio — se qualcuno esce, gli altri continuano. Blocco gestito da tools/patch_conquista.py: modifica tools/recupero.js e rilancia lo script.
    Esce un ospite: il suo paese passa subito al computer; se rientra con lo stesso codice lo riprende.
    Esce chi ospita: il primo ospite ancora collegato (in ordine di giocatore) diventa l'host e apre la stanza "codice-gN" (N = NET.gen);
-   gli altri lo cercano lì. L'host manda ogni 2 s un promemoria 'bk' con quello che l'istantanea non dice: ordini delle unità, eroi, codici dei giocatori. */
+   gli altri lo cercano lì. Se la rete cade senza saluto ognuno riprova da solo finché non rientra; se nel frattempo un giocatore rimasto solo
+   è andato avanti per conto suo, cerca gli altri ogni 20 s per 5 minuti (NET.sk) e si riunisce: vince la stanza con il numero più basso.
+   L'host controlla ogni 5 s la registrazione al servizio degli incontri e la rinnova quando qualcuno esce e poi ogni 30 s finché manca (keepRoom), se no chi rientra
+   legge "codice non trovato". Un host con il gioco in secondo piano (niente netTick da NET_TO secondi) rifiuta i rientri, così un altro prende il suo posto. L'host manda ogni 2 s un promemoria 'bk' con quello che l'istantanea non dice: ordini delle unità, eroi, codici dei giocatori. */
 const roomG=(code,g)=>roomId(code)+(g?'-g'+g:''),pausa=ms=>new Promise(r=>setTimeout(r,ms));
-let tBk=0;
+let tBk=0,tKR=0,tKF=0;
+/* versione dei messaggi: a partita iniziata si rientra anche con una build diversa se questo numero è uguale. Va aumentato quando cambiano istantanea, comandi o regole del multiplayer */
+const NV=1;
 function sayAll(m){for(const p of players)if(isHum(p.id))say(p.id,m)}
 function toAI(o){const p=players[o];if(!p||p.ai)return;p.remote=false;p.ai=true;p.grace=0;p.dv=DIFF[curDiff]||DIFF.normale;p.gm=p.dv.gm;p.next=now+60;p.wave=0}
 const oRef=t=>!t||t.dead?0:t.kind==='r'?['r',t.y*MW+t.x]:[t.kind,t.id];
-function netBack(){return{t:'bk',g:NET.gen||0,me:ME,
+function netBack(){return{t:'bk',g:NET.gen||0,me:ME,pz:NET.pb==null?-1:NET.pb,
  O:units.map(u=>{const e=u.st==='move'&&u.path.length?u.path[u.path.length-1]:null;return[u.id,u.st,oRef(u.tgt),u.gk||0,u.prev||0,e?[r2(e[0]),r2(e[1])]:0,u.exp?1:0]}),
  Q:players.map(p=>({tok:p.id===ME?myTok():p.tok||'',hm:p.id===ME?profHero(p.ci):p.hmsg||null,c:p.remote&&NET.conns[p.id]?1:0,nx:r2(p.next),wv:p.wave|0,cq:p.cqBy==null?-1:p.cqBy}))}}
 function netBackAll(){tBk=0;const m=netBack();for(const o in NET.conns)csend(NET.conns[o],m)}
-/* prova a entrare in una stanza: 'ok' | 'no' (rifiutato) | 'un' (non esiste) | 'to' (non risponde) | 'net' (io non ho rete). side: non tocca il collegamento attuale finché non riesce */
-function tryRoom(id,ms,rc,side){return new Promise(res=>{let fin=false;if(!side&&NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
- const pr=new Peer(peerOpts());if(!side)NET.peer=pr;let up=false,cn=null;
+const roomsG=(a,b)=>{const L=[];for(let g=a;g<=b;g++)L.push(roomG(NET.code,g));return L};
+/* prova a entrare nella prima stanza che risponde tra ids: 'ok' | 'no' (rifiutato, motivo in NET.why) | 'un' (non esiste o è abbandonata) | 'to' (non risponde) | 'net' (io non ho rete).
+   side: non tocca il collegamento attuale finché non riesce; pr0: numero della mia stanza, se la sto cercando mentre ospito */
+function tryRoom(ids,ms,rc,side,pr0){return new Promise(res=>{let fin=false;if(!side&&NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+ const pr=new Peer(peerOpts());if(!side)NET.peer=pr;let up=false,cn=null,miss=0;
  const end=r=>{if(fin)return;fin=true;clearTimeout(to);if(r!=='ok'){if(cn)cn.gone=true;if(NET.peer===pr)NET.peer=null;try{pr.destroy()}catch(e){}}res(r)},to=setTimeout(()=>end(up?'to':'net'),ms);
- pr.on('error',e=>end(e.type==='peer-unavailable'?'un':'net'));
- pr.on('open',()=>{up=true;const c=cn=pr.connect(id,{reliable:true,serialization:'json'});
-  c.on('open',()=>{if(fin)return;wire(c,m=>{
-    if(!fin){if(NET.rc!==rc||m.t==='no'){end('no');return}if(m.t!=='start')return;
-     if(side){for(const o in NET.conns){NET.conns[o].gone=true;try{NET.conns[o].close()}catch(e){}}if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.conns={};NET.role='guest'}
+ pr.on('error',e=>{if(e.type!=='peer-unavailable')end(cn?'to':'net');else if(++miss>=ids.length&&!cn)end('un')});
+ pr.on('open',()=>{if(up)return;up=true;for(const id of ids){const c=pr.connect(id,{reliable:true,serialization:'json'});
+  c.on('open',()=>{if(fin||cn){c.close();return}cn=c;wire(c,m=>{
+    if(!fin){if(NET.rc!==rc){end('no');return}if(m.t==='no'){NET.why=m.m;end(m.wk?'un':'no');return}if(m.t!=='start')return;
+     if(side){for(const o in NET.conns){NET.conns[o].gone=true;try{NET.conns[o].close()}catch(e){}}if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.conns={};NET.role='guest';NET.sk=0}
      NET.peer=pr;NET.conn=c;end('ok')}
     if(NET.conn===c)guestMsg(m)},()=>{end('to');guestLost(c)});
-   csend(c,{t:'hello',ver:MPV,civ:pick,hero:profHero(pick),bonus:profBonus(false),tok:myTok()})})})})}
-function hostPeer(pr){pr.on('disconnected',()=>{if(NET.peer===pr&&!pr.destroyed)setTimeout(()=>{try{pr.reconnect()}catch(e){}},1000)});
+   csend(c,{...helloMsg(),pr:pr0})})}})})}
+const helloMsg=()=>({t:'hello',ver:MPV,nv:NV,civ:pick,hero:profHero(pick),bonus:profBonus(false),tok:myTok()});
+function hostPeer(pr){pr.on('disconnected',()=>{if(NET.peer===pr&&!pr.destroyed)setTimeout(()=>{try{if(NET.peer===pr&&pr.disconnected)pr.reconnect()}catch(e){}},1000)});
  pr.on('connection',c=>{c.on('open',()=>wire(c,m=>hostMsg(c,m),()=>hostLost(c)))})}
+/* l'host resta rintracciabile: rinnova la registrazione, o la rifà da capo se la libreria l'ha chiusa. fresh: la registrazione sembra viva ma la rete è appena cambiata */
+function keepRoom(fresh){tKR=0;if(fresh||tKF>30)tKF=0;if(NET.role!=='host'||!NET.started||over||!NET.code||!window.Peer)return;const pr=NET.peer;
+ try{if(!pr||pr.destroyed){const q=NET.peer=new Peer(roomG(NET.code,NET.gen||0),peerOpts());q.on('error',()=>{});hostPeer(q)}else if(pr.disconnected)pr.reconnect();else if(fresh&&pr.open)pr.disconnect()}catch(e){}}
+addEventListener('online',()=>{keepRoom(true);if(NET.role==='guest'&&NET.started&&!NET.conn&&!$('#mpLost').hidden)netRecover(false)});
+/* chi ospita ed è rimasto solo senza che nessuno abbia salutato cerca gli altri senza fermare la partita */
+const alone=()=>!Object.keys(NET.conns||{}).length;
+async function probe(){NET.sp=true;const g=NET.gen||0,rc=NET.rc,ids=roomsG(0,g+3).filter(id=>id!==roomG(NET.code,g));
+ const r=await tryRoom(ids,12000,rc,true,g);NET.sp=false;NET.skN=performance.now()+20000;if(r==='ok')toast('Ritrovati gli altri giocatori')}
+/* posto da ridare a chi entra con il codice a partita iniziata: lo stesso telefono, se no il paese scelto o l'unico giocatore assente */
+function seatOf(m){const o=players.findIndex(p=>p.id!==ME&&p.tok&&p.tok===m.tok);if(o>=0)return o;
+ const L=players.filter(p=>p.id!==ME&&p.tok&&p.alive&&!NET.conns[p.id]),c=L.find(p=>p.ci===m.civ)||(L.length===1?L[0]:null);if(!c)return -1;c.tok=String(m.tok||'').slice(0,40);return c.id}
+/* esce chi aveva messo in pausa: gli altri ripartono */
+function unpause(o){if(NET.pb!==o)return;NET.pb=null;if($('#pause').hidden)return;setPause(false,true);for(const k in NET.conns)csend(NET.conns[k],{t:'pause',on:false})}
+/* ultima stanza, per il tasto "Rientra nella partita" (3 ore) */
+function mpLast(v){try{if(v===undefined){const q=JSON.parse(localStorage.getItem(KP+'mpult')||'null');return q&&/^[A-Z0-9]{6}$/.test(q.c)&&Date.now()-q.t<108e5?q:null}
+ if(v)localStorage.setItem(KP+'mpult',JSON.stringify({c:v,t:Date.now()}));else localStorage.removeItem(KP+'mpult')}catch(e){}backBtn();return null}
+function backBtn(){const q=mpLast(),b=$('#mpBack');b.hidden=!q;if(q)b.textContent='Rientra nella partita '+q.c}
 /* apre la stanza dell'erede: 'ok' | 'dup' (l'ha già aperta un altro) | 'net' */
 function heirOpen(){return new Promise(res=>{let fin=false;if(NET.peer)try{NET.peer.destroy()}catch(e){}
  const pr=NET.peer=new Peer(roomG(NET.code,(NET.gen||0)+1),peerOpts()),end=r=>{if(fin)return;fin=true;clearTimeout(to);if(r!=='ok'){if(NET.peer===pr)NET.peer=null;try{pr.destroy()}catch(e){}}res(r)},to=setTimeout(()=>end('net'),8000);
  pr.on('open',()=>end('ok'));pr.on('error',e=>end(e.type==='unavailable-id'?'dup':'net'));hostPeer(pr)})}
-function lostBox(t,btn){$('#mpLT').textContent=t;$('#mpL1').textContent='Riprova';$('#mpL1').hidden=!btn;$('#mpL2').textContent='Torna al menu';$('#mpLost').hidden=false;
- $('#mpL1').onclick=()=>netRecover(false);$('#mpL2').onclick=()=>{netLeave();if(!meDone)commitMatch(null);$('#pause').hidden=true;$('#end').hidden=true;$('#menu').hidden=false;renderProf()}}
-/* ospite rimasto senza host. bye: l'host ha detto che esce, quindi è inutile cercarlo ancora */
+function lostBox(t){$('#mpLT').textContent=t+' Codice della stanza: '+NET.code+'.';$('#mpL1').textContent='Riprova ora';$('#mpL1').hidden=false;$('#mpL2').textContent='Torna al menu';$('#mpLost').hidden=false;
+ $('#mpL1').onclick=()=>netRecover(false);$('#mpL2').onclick=()=>{netLeave();if(!meDone)commitMatch(null);$('#pause').hidden=true;$('#end').hidden=true;$('#menu').hidden=false;renderProf();backBtn()}}
+/* ospite rimasto senza host: riprova da solo finché non rientra, non diventa host o il giocatore non torna al menu. bye: l'host ha detto che esce, quindi è inutile cercarlo ancora */
 async function netRecover(bye){const rc=NET.rc=(NET.rc||0)+1,ok=()=>NET.rc===rc&&NET.role==='guest'&&players.length&&!over,g=NET.gen||0,bk=NET.bk;
- lostBox(bye?'Chi ospitava è uscito: la partita riprende tra poco…':'Collegamento perso: provo a riprendere la partita…');let net=false;
- const go=async(id,ms)=>{const r=await tryRoom(id,ms,rc);if(r!=='net')net=true;return r};
- if(!bye)for(let k=0;k<2;k++){if(await go(roomG(NET.code,g),5000)==='ok'||!ok())return;await pausa(600);if(!ok())return}
- const L=bk?bk.Q.map((q,o)=>q.c?o:-1).filter(o=>o>=0):[];if(!L.includes(ME))L.push(ME);
- for(const o of L){
-  if(o===ME){const r=await heirOpen();if(!ok())return;if(r==='ok'||(r==='net'&&bye)){netPromote();return}if(r==='net')break;net=true}
-  const t0=performance.now(),mx=o===ME?6000:14000;
-  while(performance.now()-t0<mx){if(await go(roomG(NET.code,g+1),5000)==='ok'||!ok())return;await pausa(700);if(!ok())return}
-  if(o===ME)break}
- lostBox(net?'Non riesco a ritrovare gli altri giocatori.':'Sembra che tu sia senza rete. Controlla la connessione e tocca Riprova.',true)}
+ lostBox(bye?'Chi ospitava è uscito: la partita riprende tra poco…':'Collegamento perso: provo a riprendere la partita…');
+ /* true = finito (rientrato, rifiutato o annullato) */
+ const go=async(a,b)=>{while(document.hidden){await pausa(500);if(!ok())return true}
+  const r=await tryRoom(roomsG(a,b),12000,rc);if(r==='ok'||!ok())return true;
+  if(r==='no'){lostBox(NET.why||'Non è possibile rientrare.');return true}
+  if(r==='net')lostBox('Sembra che tu sia senza rete: rientro da solo appena torna.');else if(!bye)lostBox('Collegamento perso: provo a riprendere la partita…');
+  last=r;await pausa(1500);return!ok()};let last='';
+ for(;;){
+  if(!bye)for(let un=0,to=0;un<2&&to<2;){if(await go(g,g+3))return;if(last==='un')un++;else if(last==='to')to++}
+  const L=bk?bk.Q.map((q,o)=>q.c?o:-1).filter(o=>o>=0):[];if(!L.includes(ME))L.push(ME);
+  for(const o of L){
+   if(o===ME){const r=await heirOpen();if(!ok())return;if(r==='ok'||(r==='net'&&bye)){netPromote(bye);return}}
+   const t0=performance.now(),mx=o===ME?6000:14000;
+   while(performance.now()-t0<mx)if(await go(g+1,g+3))return;
+   if(o===ME)break}
+  bye=false}}
 /* da ospite a host: riparte dall'ultima istantanea più gli ordini del promemoria */
-function netPromote(){const bk=NET.bk||{O:[],Q:[],me:0},old=players[bk.me];
- Object.assign(NET,{role:'host',gen:(NET.gen||0)+1,conn:null,conns:{},lob:[],pcs:[],started:true,rc:(NET.rc||0)+1,lt:0});
+function netPromote(bye){const bk=NET.bk||{O:[],Q:[],me:0},old=players[bk.me];
+ Object.assign(NET,{role:'host',gen:(NET.gen||0)+1,conn:null,conns:{},lob:[],pcs:[],started:true,rc:(NET.rc||0)+1,lt:0,sp:false,pb:bk.pz>=0?bk.pz:null,sk:bye?0:performance.now()+300000,skN:performance.now()+15000});
  nextId=1000+Math.max(nextId,...units.map(u=>u.id),...blds.map(b=>b.id));sched=[];
  players.forEach((p,o)=>{const q=bk.Q[o]||{};p.cqBy=q.cq>=0?q.cq:null;p.next=q.nx||now+60;p.wave=q.wv|0;if(o===ME){p.ai=false;p.remote=false;return}
   p.tok=q.tok||'';p.hmsg=q.hm||null;p.hdef=heroFromMsg(q.hm,p.ci);if(p.ai)return;if(q.c&&o!==bk.me){p.remote=true;p.grace=now+25}else toAI(o)});
@@ -57,11 +88,12 @@ function netPromote(){const bk=NET.bk||{O:[],Q:[],me:0},old=players[bk.me];
   else if(s==='farm'){if(t)setFarm(u,t)}
   else if(s==='attack'||s==='build'||s==='repair'){if(t&&(s!=='attack'||foe(t.ow,u.ow))){u.st=s;u.tgt=t}}
   else{u.st=s;u.tgt=t}}
- $('#mpLost').hidden=true;running=$('#pause').hidden;tBk=99;renderPanel(true);
+ $('#mpLost').hidden=true;if(NET.pb!=null&&NET.pb!==ME&&!(players[NET.pb]&&players[NET.pb].remote)){NET.pb=null;$('#pause').hidden=true}running=$('#pause').hidden;tBk=99;renderPanel(true);
  toast((old&&old.civ?old.civ.name:'Chi ospitava')+' è uscito: la partita continua, il suo paese passa al computer')}
 /* l'host si è svegliato dopo una sospensione (telefono bloccato, altra app): se gli altri sono andati avanti senza di lui rientra da ospite, se no riprende a ospitare */
 async function hostWoke(){if(NET.wk)return;NET.wk=true;const rc=NET.rc=(NET.rc||0)+1,run=running;running=false;
  for(const o in NET.conns){const c=NET.conns[o];c.gone=true;try{c.close()}catch(e){}}NET.conns={};
- const r=await tryRoom(roomG(NET.code,(NET.gen||0)+1),5000,rc,true);NET.wk=false;if(r==='ok'||NET.rc!==rc||NET.role!=='host')return;
+ const g=NET.gen||0,r=await tryRoom(roomsG(g+1,g+3),9000,rc,true);NET.wk=false;if(r==='ok'||NET.rc!==rc||NET.role!=='host')return;
+ keepRoom(true);NET.sk=performance.now()+300000;NET.skN=performance.now()+20000;
  for(const p of players)if(p.remote)p.grace=now+12;if(run&&$('#pause').hidden)running=true}
 /* RECUPERO fine */

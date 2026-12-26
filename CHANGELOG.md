@@ -1,7 +1,14 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 25/12/2026: stabile 1.7.3 · beta 1.7.3 build 4 · alpha 1.7.3 build 71.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 5 · alpha 1.7.3 build 72.
+
+## 2026-12-26
+- **Alpha 1.7.3 build 72 (cache 58) e Beta 1.7.3 build 5 (cache 63)** (Claude), su richiesta di Carlo: **nel multiplayer chi esce o perde il collegamento riesce a rientrare**. Codice in `tools/recupero.js` + `tools/patch_rientro.py` (dopo `patch_conquista.py`).
+  - Cause trovate: con chi ospita in secondo piano l'amico rientrava e veniva buttato fuori ogni 10 s; se chi ospita perdeva la registrazione al servizio degli incontri il codice risultava «non trovato»; con rete lenta il tentativo durava solo 5 s; un amico rimasto solo apriva una partita sua; chi usciva dalla pausa lasciava gli altri in pausa.
+  - Ora si riprova da soli finché non si rientra, il codice si legge nella pausa e nell'avviso, e nella scheda Multiplayer c'è «Rientra nella partita» (3 ore). Si rientra anche da un altro telefono o con una build diversa, se `NV` è uguale. Chi è rimasto solo cerca gli altri per 5 minuti e si riunisce.
+  - **Vista condivisa**: si vede anche quello che vedono gli alleati, amici o computer (`updVis`).
+  - Prove Playwright con 2-3 browser e servizio degli incontri locale, nessun errore della pagina. Non provato su telefoni veri né su rete mobile.
 
 ## 2026-12-25
 - **Alpha 1.7.3 build 71 (cache 57) e Beta 1.7.3 build 4 (cache 62)** (Claude), su richiesta di Carlo: **gli edifici si piazzano con un tocco**, senza il tasto «Costruisci qui». Si sceglie l'edificio, lo si trascina, e un tocco breve sulla sagoma lo costruisce; un tocco altrove porta lì la sagoma. Vale anche per «Sposta» (senza «Sposta qui») e per i ponti. Resta «Annulla».
