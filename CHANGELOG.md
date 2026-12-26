@@ -1,9 +1,13 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 12 · alpha 1.7.3 build 79.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 12 · alpha 1.7.3 build 80.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 80 (cache 66)** (Claude), su richiesta di Carlo: **storie a fumetti per Bettinzone e per il Fabbro**, prima della missione e dopo la vittoria, al posto dei filmati. Disegni di Astra nello stile delle schermate, approvati da Carlo; testi e nuvolette aggiunti a parte, quindi correggibili. Due musiche diverse: il tema di Carlo per Bettinzone, una melodia nuova per il Fabbro.
+  - In verticale si vede la tavola e le vignette si scoprono una alla volta; in orizzontale si inquadra una vignetta alla volta. Avanza da solo in circa 30 secondi, un tocco va avanti, un tocco a sinistra torna indietro, «Salta» chiude. La musica rispetta l'interruttore del gioco. Nella scheda della leggenda: «Rivedi l'introduzione» e «Rivedi il finale».
+  - Codice: `fumetto()` e tabella `FUM` in `tools/forgia.js`; tavole e musica in `alpha/assets/forgia/fumetti/`. I vecchi filmati del Fabbro restano nella cartella `video/` ma non si usano più in alpha. `tools/alpha_a_beta.py` non copia in beta le tavole di Bettinzone.
+  - Prove Playwright 844×390 e 390×844: inizio, vittoria, avanti, indietro, salta, avanzamento da solo, file mancanti; nessun errore della pagina. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 79 (cache 65) e Beta 1.7.3 build 12 (cache 70)** (Claude), su richiesta di Carlo: **barra rifatta, comandi delle truppe, schieramenti storici e punto di raduno**. I numeri 78 e 11 non sono stati usati.
   - Barra in verticale: in alto risorse, x1, pausa, epoca e minimappa; in basso 8 colonne uguali, con guerrieri e inattivi come simboli accanto a Cibo, Legno, Oro e Pietra; informazioni della selezione sopra la barra. Via «Riquadro» (dito fermo e trascina, o mouse). `tools/basso.css`, `tools/patch_basso.py`, `tools/rapidi.js`.
   - Truppe: Offensivo e Difensivo al posto di Attacca e Difendi; «Proteggi» al posto di Raduna: si tocca un edificio proprio o alleato, le truppe lo circondano, respingono chi arriva e tornano al posto.

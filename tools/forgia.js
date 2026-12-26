@@ -1,6 +1,6 @@
 /* FORGIA inizio: La Forgia delle Leggende (solo alpha). Missioni in singolo che sbloccano i 7 eroi delle leggende.
    Grafica di Codex in assets/forgia/ (luoghi, oggetti, interfaccia, storie), caricata solo quando serve.
-   Filmati facoltativi in assets/forgia/video/<sprite>.mp4 (MiniMax H3, max 15 s): se mancano parte un finale animato.
+   Storie a fumetti in assets/forgia/fumetti/ (Bettinzone e Fabbro, tabella FUM). Per le leggende senza fumetto: filmato facoltativo in assets/forgia/video/<sprite>.mp4, altrimenti finale animato.
    Progressi in PROF.fg[n]={done,at,best,runs}; la carta si dà una volta (o di nuovo solo se persa per cattura).
    Agganci nel resto del file: setupMatch (FG.stop), checkWin (FG.check), loop e __dbg.step (FG.tick), render (FG.props/FG.drawP/FG.hud),
    drawU (FG.unitU), drawShadows, snapState/loadState (FG.snap/FG.resume), renderCards0 e hzAnim (FG.unl/FG.seal), #bNew. */
@@ -216,8 +216,40 @@ const FG=(()=>{
   let gave=false;if(!PROF.cards[n]){PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';gave=true}saveProf();try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ckMem=null;S('win');
   morph(n,u,()=>F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
    $('#fgB').onclick=()=>{ovlX();F.stop();RZ.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}}))}
+ /* --- fumetti: storia illustrata prima della missione (tavole 1 e 2) e dopo la vittoria (dalla 3), con la musica della leggenda.
+    Tavole e musica in assets/forgia/fumetti/. FUM[tavola]=[larghezza,altezza,riquadri delle vignette in pixel,parole di ogni vignetta]:
+    lo scrive video/bettinzone/v4/riquadri.py. In verticale si vede la tavola intera e le vignette si scoprono una alla volta;
+    in orizzontale si inquadra una vignetta alla volta, altrimenti il testo sarebbe illeggibile. Va avanti da solo; un tocco a destra
+    va avanti, uno a sinistra torna indietro (e da lì non va più avanti da solo). L'ultima vignetta resta finché non si tocca. --- */
+ const FUM={"bettinzone-1":[887,1774,[[8,82,879,466],[8,473,438,1152],[446,473,879,1152],[8,1160,879,1764]],[14,10,6,4]],"bettinzone-2":[941,1672,[[7,82,470,602],[477,82,934,602],[7,609,934,1127],[7,1134,934,1664]],[8,13,7,10]],"bettinzone-3":[941,1672,[[7,80,934,488],[7,495,463,916],[469,495,934,916],[7,923,934,1664]],[4,3,6,15]],"bettinzone-4":[941,1672,[[7,80,934,843],[7,850,934,1158],[7,1165,934,1664]],[2,11,16]],"fabbro-1":[887,1774,[[8,82,879,476],[8,484,441,1112],[448,484,879,1112],[8,1121,879,1764]],[12,8,9,14]],"fabbro-2":[941,1672,[[7,80,464,642],[471,80,934,642],[7,649,934,1101],[7,1108,934,1664]],[5,3,7,17]],"fabbro-3":[940,1674,[[8,82,934,757],[8,764,466,1186],[472,764,934,1186],[8,1193,934,1664]],[4,5,7,11]]};
+ const FUMA={bettinzone:[0,0],fabbro:[0,18.2]};/* secondo da cui parte la musica: introduzione, vittoria */
+ const hasFum=m=>!!FUM[m.st+'-1'];
+ function fumetto(m,fine,after,fail){const V=[];for(let i=fine?3:1;FUM[m.st+'-'+i]&&(fine||i<3);i++)FUM[m.st+'-'+i][2].forEach((q,k)=>V.push({p:m.st+'-'+i,q,t:Math.max(2.4,1.4+.27*FUM[m.st+'-'+i][3][k])}));
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button></div>');
+  const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null;
+  const music=()=>{if(au&&au.paused&&!au.ended&&!document.hidden)au.play().catch(()=>{})};
+  const end=ok=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(to);removeEventListener('resize',lay);removeEventListener('keydown',key,true);box.remove();
+   if(au){const a=au,f=setInterval(()=>{if(a.volume>.08)a.volume-=.08;else{clearInterval(f);a.pause();a.removeAttribute('src')}},50)}
+   if(ok===false&&fail)fail();else if(after)after()};
+  /* sistema la tavola: scala e spostamento per la vista corrente, vignette ancora da leggere coperte */
+  function lay(){if(cur<0)return;const v=V[cur],f=FUM[v.p],W=innerWidth,H=innerHeight,ver=H>W,q=ver?[0,0,f[0],f[1]]:v.q,z=Math.min(W/(q[2]-q[0]),(H-(ver?0:8))/(q[3]-q[1]));
+   for(const k in PG){const g=PG[k];g.classList.toggle('on',k===v.p);if(k!==v.p)continue;
+    g.style.transform='translate('+(W/2-(q[0]+q[2])/2*z)+'px,'+(H/2-(q[1]+q[3])/2*z)+'px) scale('+z+')';g.style.clipPath='inset('+q[1]+'px '+(f[0]-q[2])+'px '+(f[1]-q[3])+'px '+q[0]+'px)';
+    [...g.querySelectorAll('i')].forEach((c,i)=>c.classList.toggle('via',f[2].indexOf(v.q)>=i))}
+   bar.style.width=(cur+1)/V.length*100+'%';sk.textContent=cur===V.length-1?'Continua ›':'Salta ›'}
+  const go=k=>{if(k<0||fin)return;if(k>=V.length){end();return}cur=k;el=0;lay()};
+  const key=e=>{const k=e.key;if(!['ArrowRight','ArrowLeft',' ','Enter','Escape'].includes(k))return;e.preventDefault();e.stopPropagation();if(k==='Escape')end();else if(k==='ArrowLeft'){auto=false;go(cur-1)}else go(cur+1)};
+  sk.onclick=e=>{e.stopPropagation();end()};
+  box.onclick=e=>{if(cur<0)return;box.querySelector('.fghn').classList.add('via');music();if(e.clientX<innerWidth*.3){auto=false;go(cur-1)}else go(cur+1)};
+  to=setTimeout(()=>end(false),12000);
+  Promise.all([...new Set(V.map(v=>v.p))].map(k=>new Promise((y,n)=>{const f=FUM[k],g=document.createElement('div');g.className='fgpg';g.style.width=f[0]+'px';g.style.height=f[1]+'px';
+   const im=new Image();im.alt='';im.onload=y;im.onerror=n;im.src=A+'fumetti/'+k+'.webp';g.append(im);for(const q of f[2]){const c=document.createElement('i');c.style.cssText='left:'+q[0]+'px;top:'+q[1]+'px;width:'+(q[2]-q[0])+'px;height:'+(q[3]-q[1])+'px';g.append(c)}st.append(g);PG[k]=g}))).then(()=>{if(fin)return;clearTimeout(to);
+   if(!window.SND||SND.get('m')){au=new Audio(A+'fumetti/'+m.st+'.mp3');au.volume=.8;const s=(FUMA[m.st]||[0,0])[fine?1:0];if(s)au.addEventListener('loadedmetadata',()=>{au.currentTime=s},{once:true});music()}
+   addEventListener('resize',lay);addEventListener('keydown',key,true);go(0);
+   iv=setInterval(()=>{if(document.hidden){if(au&&!au.paused)au.pause();return}music();if(auto&&cur<V.length-1&&(el+=.1)>=V[cur].t)go(cur+1)},100)}).catch(()=>end(false))}
+ F.fum={V:FUM};
  /* --- filmato d'introduzione (prima del pannello della missione): video locale se c'e', altrimenti si passa oltre --- */
- F.seen={};F.pre=(n,after)=>{const m=MIS[n];let fin=false,url=null;
+ F.seen={};F.pre=(n,after)=>{const m=MIS[n];if(hasFum(m)){fumetto(m,false,after);return}let fin=false,url=null;
   const end=()=>{if(fin)return;fin=true;const b=document.getElementById('fgFilm');if(b)b.remove();if(url)URL.revokeObjectURL(url);if(after)after()};
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><button class="sec fgskip">Salta ›</button></div>');
   const box=$('#fgFilm'),v=box.querySelector('.fgv');box.querySelector('.fgskip').onclick=end;
@@ -226,7 +258,7 @@ const FG=(()=>{
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(end)};
  /* --- filmato finale: video locale se esiste (anche offline dopo la prima volta), altrimenti finale animato --- */
- F.film=(n,after)=>{const m=MIS[n],h=HERO[n];let fin=false,url=null;
+ F.film=(n,after,noFum)=>{const m=MIS[n],h=HERO[n];if(!noFum&&hasFum(m)){fumetto(m,true,after,()=>F.film(n,after,true));return}let fin=false,url=null;
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><div class="fgn"><b>'+h.n+'</b><span>'+h.t+'</span></div><button class="sec fgskip">Salta ›</button></div>');
   const box=$('#fgFilm'),v=box.querySelector('.fgv'),nm=box.querySelector('.fgn');
   const end=()=>{if(fin)return;fin=true;box.remove();if(url)URL.revokeObjectURL(url);if(after)after()};box.querySelector('.fgskip').onclick=end;
@@ -246,7 +278,7 @@ const FG=(()=>{
   b.querySelector('.fgo').innerHTML='<button class="fgX" aria-label="Chiudi">✕</button><div class="fgc"><div class="fgcl"><img class="fgs" src="'+A+'storie/'+m.st+'.png" alt=""><div class="fgspr'+(reveal?' rv':'')+(u?'':' lk')+'">'+'<canvas width="200" height="150"></canvas>'+(reveal?'<img class="fgf1" src="'+A+'interfaccia/forgiare.png" alt=""><img class="fgf2" src="'+A+'interfaccia/forgiato.png" alt=""><i class="fgsp"></i>':'')+'</div></div>'
    +'<div class="fgx"><span class="fgk">'+CIVS[n].name+' · '+h.t+'</span><h1>'+h.n+'</h1><p class="lore">'+h.lore+'</p><p><b>La leggenda:</b> '+m.seq+'</p>'+(st?'<ol class="fgl">'+st+'</ol>':'')
    +(P&&P.done?'<p class="help">Leggenda compiuta'+(P.best<1e9?' · miglior tempo '+fmtT(P.best):'')+(P.runs>1?' · giocata '+P.runs+' volte':'')+'. Rigiocarla non dà altri premi'+(PROF.cards[n]?'':', ma ti ridà la carta persa')+'.</p>':m.play?'<p class="help">Vincendo la missione ottieni la carta dell\'eroe. Per usarlo in partita servono comunque 10 vittorie.</p>':'')
-   +'<div class="fgact"></div><div class="row">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+(m.play&&m.st==='fabbro'?'<button class="sec" data-fgiv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi l\'introduzione</button>':'')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il filmato</button>':'')+'</div></div></div>';
+   +'<div class="fgact"></div><div class="row">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+(m.play&&hasFum(m)?'<button class="sec" data-fgiv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi l\'introduzione</button>':'')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il finale</button>':'')+'</div></div></div>';
   b.hidden=false;b.querySelector('.fgo').scrollTop=0;
   {const cs=[...document.querySelectorAll('#cards>.hc:not(#mkCard)')],c=cs[n],a=b.querySelector('.fgact');if(c&&a)for(const x of c.querySelectorAll('.act>*:not([data-fg])')){if(x.tagName!=='BUTTON'&&!/^(In uso|Si usa)/.test(x.textContent))continue;const y=x.cloneNode(true);if(y.tagName==='BUTTON'){y.removeAttribute('data-f');y.removeAttribute('data-use');y.onclick=()=>{x.click();setTimeout(()=>F.open(n),60)}}a.append(y)}}
   b.querySelector('.fgX').onclick=closeCard;const pb=b.querySelector('[data-fgp]');if(pb)pb.onclick=()=>F.start(n);const vb=b.querySelector('[data-fgv]');if(vb)vb.onclick=()=>F.film(n,null);const ib=b.querySelector('[data-fgiv]');if(ib)ib.onclick=()=>F.pre(n,null);
@@ -298,6 +330,11 @@ const FG=(()=>{
 .fgact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:6px}.fgact .tag{font-size:12px}
 #fgFilm{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;overflow:hidden}
 #fgFilm .fgv,#fgFilm video{width:100%;height:100%;object-fit:contain}#fgFilm .fgv{position:absolute;inset:0}
+.fgfu{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#0b0704!important}.fgfu .fgst{position:absolute;inset:0;overflow:hidden}
+.fgpg{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:transform .55s ease,clip-path .55s ease,opacity .45s;will-change:transform}.fgpg.on{opacity:1}.fgpg:not(.on){transition:opacity .3s}
+.fgpg img{display:block;width:100%;height:100%;pointer-events:none}.fgpg i{position:absolute;background:#0b0704;transition:opacity .6s}.fgpg i.via{opacity:0}
+.fgbar{position:absolute;left:0;bottom:0;height:3px;background:#c9a24d;transition:width .4s;z-index:3}
+.fghn{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0;text-align:center;font:15px Georgia,serif;color:#f4e6c8;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:3;pointer-events:none;animation:fgHn 5s forwards}.fghn.via{display:none}@keyframes fgHn{0%,15%{opacity:0}30%,75%{opacity:1}100%{opacity:0}}
 #fgFilm .fgbg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(24px) brightness(.35)}
 #fgFilm .fgkb{position:absolute;left:50%;top:50%;height:min(437px,100%);aspect-ratio:1;transform:translate(-50%,-50%);animation:fgKb 7.5s ease-out forwards;-webkit-mask:radial-gradient(closest-side,#000 75%,#0000);mask:radial-gradient(closest-side,#000 75%,#0000)}
 #fgFilm .fgpr{position:absolute;left:50%;top:6%;height:min(320px,72%);aspect-ratio:4/5;transform:translateX(-50%);opacity:0;border-radius:8px;border:2px solid #c9a24d;box-shadow:0 0 40px #ffb02e66;animation:fgPr 7.5s forwards}

@@ -52,7 +52,7 @@ for p in ('Bettinzone', 'Rocca di Mu', "dall'Aprica", 'rzSel"', 'promo/resistenz
 shutil.copyfile(A / 'online.js', B / 'online.js')
 for f in (A / 'assets').rglob('*'):
     q = f.relative_to(A)
-    if f.is_dir() or q.parts[1] == 'promo': continue
+    if f.is_dir() or q.parts[1] == 'promo' or ('fumetti' in q.parts and q.name.startswith('bettinzone')): continue
     d = B / q
     if not d.exists() or d.read_bytes() != f.read_bytes():
         d.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(f, d); print('+', q)
