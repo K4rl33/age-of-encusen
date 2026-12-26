@@ -1,9 +1,11 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 12 · alpha 1.7.3 build 80.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 13 · alpha 1.7.3 build 81.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 81 (cache 67), Beta 1.7.3 build 13 (cache 71) e stabile 1.7.3 (cache 61)** (Claude), su segnalazione di Carlo: **in beta all'avvio compariva ancora la schermata «Age of Encusen»**. Il sw della cartella principale, attivo anche su `/beta/` e `/alpha/` alla prima visita, ne salvava i file nella propria copia; poi il sw del canale li leggeva con `caches.match`, che cerca in tutte le copie e trova prima la più vecchia. Ora ogni sw legge solo la sua (`caches.open(C)`), ignora le cartelle degli altri (`MIO`) e all'attivazione cancella i propri file rimasti nelle copie altrui. Cambiano solo i tre `sw.js`, non il gioco.
+  - Riprodotto con i file veri dell'8/12 e di oggi (Playwright, https): prima della correzione la vecchia immagine restava per sempre; dopo, sparisce alla seconda apertura. Provati anche alpha, radice e avvio senza rete. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 80 (cache 66)** (Claude), su richiesta di Carlo: **storie a fumetti per Bettinzone e per il Fabbro**, prima della missione e dopo la vittoria, al posto dei filmati. Disegni di Astra nello stile delle schermate, approvati da Carlo; testi e nuvolette aggiunti a parte, quindi correggibili. Due musiche diverse: il tema di Carlo per Bettinzone, una melodia nuova per il Fabbro.
   - In verticale si vede la tavola e le vignette si scoprono una alla volta; in orizzontale si inquadra una vignetta alla volta. Avanza da solo in circa 30 secondi, un tocco va avanti, un tocco a sinistra torna indietro, «Salta» chiude. La musica rispetta l'interruttore del gioco. Nella scheda della leggenda: «Rivedi l'introduzione» e «Rivedi il finale».
   - Codice: `fumetto()` e tabella `FUM` in `tools/forgia.js`; tavole e musica in `alpha/assets/forgia/fumetti/`. I vecchi filmati del Fabbro restano nella cartella `video/` ma non si usano più in alpha. `tools/alpha_a_beta.py` non copia in beta le tavole di Bettinzone.
