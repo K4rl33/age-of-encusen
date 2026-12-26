@@ -23,7 +23,7 @@ function rpSeek(us,rk){const v=us.filter(u=>u.type==='villager');if(!v.length||!
 /* nemici che il giocatore o vede adesso (unità) o ha già scoperto (edifici) */
 function rpSees(e,o){if(!visTo(e,o))return false;if(o===ME)return true;if(e.kind==='b')return exGrid(o)[(e.y+(e.h>>1))*MW+e.x+(e.w>>1)]>0;
  return units.some(u=>u.ow===o&&Math.hypot(u.x-e.x,u.y-e.y)<=sightOf(u))||blds.some(b=>b.ow===o&&Math.hypot(b.x+b.w/2-e.x,b.y+b.h/2-e.y)<=sightOf(b))}
-const rpFoes=o=>units.concat(blds).filter(e=>!e.dead&&e.type!=='wall'&&foe(e.ow,o)&&rpSees(e,o));
+const rpFoes=o=>units.concat(blds).filter(e=>!e.dead&&e.type!=='wall'&&e.type!=='bridge'&&foe(e.ow,o)&&rpSees(e,o));
 function rpNear(u,L){let best=null,bd=1e9;for(const e of L){if(u.hx&&u.hx[e.id])continue;const d=dEnt(u,e)+(e.kind==='b'?4:0);if(d<bd){bd=d;best=e}}return best}
 /* Attacca: va dal nemico conosciuto più vicino e continua con i successivi finché non riceve un altro ordine */
 function rpHunt(u,dt){u.hc=(u.hc||0)-dt;if(u.hc>0)return;u.hc=.4;
@@ -32,7 +32,7 @@ function rpHunt(u,dt){u.hc=(u.hc||0)-dt;if(u.hc>0)return;u.hc=.4;
  if(u.st!=='idle'&&u.st!=='move')return;const e=rpNear(u,rpFoes(u.ow));if(e){u.hs=now;setAttack(u,e);return}
  u.hunt=0;const p=players[u.ow];if(isHum(u.ow)&&now-(p.hw||-99)>5){p.hw=now;say(u.ow,'Nessun altro nemico conosciuto: usa Esplora per trovarli')}}
 /* Difendi: contro chi è vicino ai propri edifici, altrimenti si torna davanti al Centro */
-function rpDefend(us,o){const mine=blds.filter(b=>b.ow===o&&b.type!=='wall'),L=rpFoes(o).filter(e=>e.kind==='u'&&mine.some(b=>distRect(e.x,e.y,b.x,b.y,b.w,b.h)<8));
+function rpDefend(us,o){const mine=blds.filter(b=>b.ow===o&&b.type!=='wall'&&b.type!=='bridge'),L=rpFoes(o).filter(e=>e.kind==='u'&&mine.some(b=>distRect(e.x,e.y,b.x,b.y,b.w,b.h)<8));
  if(L.length){for(const u of us){const e=rpNear(u,L)||L[0];setAttack(u,e)}return}
  const u0=us[0],T0=mine.filter(b=>b.type==='tc'||b.type==='rocca').sort((a,b)=>dEnt(u0,a)-dEnt(u0,b))[0]||mine[0];if(!T0)return 'Non hai edifici da difendere';
  const t=freeNear(T0.x+T0.w,T0.y+T0.h),f=formation(t[0],t[1],us.length);us.forEach((u,n)=>moveU(u,f[n][0],f[n][1]))}
@@ -71,6 +71,11 @@ function rpTap(a){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME),m=us.filter(u=
  else if(a==='hunt'){if(issue({c:'hunt',u:ids(m)})){S('click');toast(m.length>1?'All\'attacco! Continuano finché non dai un altro ordine':'All\'attacco! Continua finché non dai un altro ordine')}}
  else if(a==='defend'){if(issue({c:'defend',u:ids(m)})){S('click');toast('A difesa del paese')}}
  else if(a==='gath'){const L=rpAll();if(issue({c:'move',u:ids(L),x:m[0].x,y:m[0].y})){sel=L;S('click');marker(m[0].x,m[0].y,'#a6ff8f');toast(L.length>1?L.length+' unità si radunano qui':'Non hai altre truppe da radunare')}}}
-/* altezze vere delle due barre, per minimappa, avvisi e riquadri delle missioni */
-let rpH='';function rpFit(){const t=Math.round($('#top').getBoundingClientRect().bottom),b=Math.round(innerHeight-$('#panel').getBoundingClientRect().top),off=$('#panel').classList.contains('off'),k=t+'|'+b+off;if(k===rpH)return;rpH=k;const d=document.documentElement.style;d.setProperty('--tb',t+'px');d.setProperty('--pb',(off?0:b)+'px');mini.style.top=(t+4)+'px'}
+/* misure vere delle barre: --tb fine delle risorse, --dk altezza del riquadro fisso in basso (tasti e minimappa), --pb inizio della parte coperta in basso.
+   rpMid = centro della parte di mappa che si vede davvero: lì centerOn porta il punto richiesto */
+let rpH='',rpT=0,rpB=0;const rpMid=()=>(rpT+innerHeight-rpB)/2;
+function rpFit(){const q=x=>Math.round($(x).getBoundingClientRect()[x==='#top'?'bottom':'top']),d=document.documentElement.style,port=innerHeight>=innerWidth,dk=port?innerHeight-q('#dock'):0;d.setProperty('--dk',dk+'px');
+ const hu=port?['#fgHud','#rzHud'].reduce((m,x)=>Math.max(m,$(x)?$(x).offsetHeight:0),0):0;d.setProperty('--hb',(hu?hu+4:0)+'px'); // gli avvisi stanno sopra il riquadro della missione
+
+ const t=q('#top'),off=$('#panel').classList.contains('off'),b=off?dk:innerHeight-q('#panel'),k=t+'|'+b+'|'+dk;if(k===rpH)return;rpH=k;rpT=t;rpB=b;d.setProperty('--tb',t+'px');d.setProperty('--pb',b+'px')}
 /* RAPIDI fine */

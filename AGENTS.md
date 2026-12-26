@@ -21,6 +21,7 @@ Rispondi a Carlo **in italiano, in modo breve e semplice**.
 - **Eroi delle leggende** (Carlo 13/12): si sbloccano **solo** vincendo la loro missione nella Forgia; si usano solo con **sblocco + 10 vittorie**. Non si comprano con la gloria, non escono dagli scrigni, una carta catturata o vecchia non li sblocca.
 - **Niente pubblicità e niente acquisti** (tolti dalla 1.3.2).
 - **Interfaccia pensata per lo smartphone** (tocco, schermo piccolo, orizzontale), stile **bacheca di legno** e carta.
+- **In partita tutto ciò che si tocca sta in basso, in alto solo le risorse** (Carlo, 26/12/2026): niente pulsanti, richieste o minimappa in alto. Riquadro fisso `#dock`, altezza coperta in basso nella variabile `--pb`. Codice: `tools/basso.css` + `tools/patch_basso.py`, dopo `patch_rapidi.py`.
 - **Grafica 2.5D (assonometria) nitida**. **Mai** immagini dipinte viste dall'alto o sfocate.
 - **Mappe generate da terreno vergine** (si parte dal terreno, non da immagini dipinte).
 - **Valcamonica bilanciata**: i paesi/giocatori devono partire alla pari (risorse, distanze, accessi).

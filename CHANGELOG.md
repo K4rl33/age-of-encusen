@@ -1,9 +1,14 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 5 · alpha 1.7.3 build 72.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 6 · alpha 1.7.3 build 73.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 73 (cache 59) e Beta 1.7.3 build 6 (cache 64)** (Claude), su richiesta di Carlo: **in partita tutto ciò che si tocca sta in basso, in alto solo le risorse**. Codice in `tools/basso.css` + `tools/patch_basso.py <cartella>` (dopo `patch_rapidi.py`).
+  - Inattivi, Esercito, Riquadro, velocità, pausa e minimappa sono in un riquadro fisso in fondo (`#dock`); la barra di villici, truppe ed edifici sta sopra. In orizzontale il riquadro è nell'angolo in basso a destra, accanto alla barra.
+  - In basso anche i riquadri delle missioni (Forgia e Resistenza), «Salta» e «Tocca per l'audio» nei filmati, l'avviso di nuova versione. Il nome del paese e l'epoca (solo testo) stanno sopra la barra.
+  - `centerOn` porta il punto al centro della parte di mappa visibile (`rpMid`), non dello schermo. `tools/rapidi.js` riallineato al gioco: i ponti non contano come bersagli.
+  - Prove Playwright in verticale, orizzontale e PC, Forgia, Resistenza e 2 browser in multiplayer, nessun errore della pagina. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 72 (cache 58) e Beta 1.7.3 build 5 (cache 63)** (Claude), su richiesta di Carlo: **nel multiplayer chi esce o perde il collegamento riesce a rientrare**. Codice in `tools/recupero.js` + `tools/patch_rientro.py` (dopo `patch_conquista.py`).
   - Cause trovate: con chi ospita in secondo piano l'amico rientrava e veniva buttato fuori ogni 10 s; se chi ospita perdeva la registrazione al servizio degli incontri il codice risultava «non trovato»; con rete lenta il tentativo durava solo 5 s; un amico rimasto solo apriva una partita sua; chi usciva dalla pausa lasciava gli altri in pausa.
   - Ora si riprova da soli finché non si rientra, il codice si legge nella pausa e nell'avviso, e nella scheda Multiplayer c'è «Rientra nella partita» (3 ore). Si rientra anche da un altro telefono o con una build diversa, se `NV` è uguale. Chi è rimasto solo cerca gli altri per 5 minuti e si riunisce.

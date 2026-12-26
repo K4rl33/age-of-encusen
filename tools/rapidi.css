@@ -15,7 +15,6 @@
 .ab small{font-size:10.5px;line-height:12px;white-space:nowrap;opacity:1;display:flex;gap:3px;justify-content:center;flex:none}.ab:has(small) .ic{width:21px;height:21px;margin-bottom:-1px}
 .ci{display:inline-flex;align-items:center;gap:1px}.ci i{width:11px;height:11px;background:url(assets/icons.webp) no-repeat;flex:none}
 .rw:has(small) .ab{height:52px;max-width:128px}.r2 .ab{flex:1 1 auto;padding:0 2px}
-.ab[data-a="ghok"]{min-width:112px;max-width:170px;font-size:14px}
 #toast{width:max-content;bottom:calc(var(--pb,90px) + 8px);font-size:14px;padding:6px 12px}#tip{bottom:calc(var(--pb,90px) + 48px)}
 #fgHud,#rzHud{top:calc(var(--tb,74px) + 20px)!important}
 @media (orientation:portrait){

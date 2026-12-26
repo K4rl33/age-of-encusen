@@ -1,0 +1,22 @@
+/* BASSO: tutto ciò che si tocca sta in basso, in alto solo le risorse (regola di Carlo, 26/12/2026) */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:5px;align-items:stretch;margin:0 3px calc(1px + env(safe-area-inset-bottom));border-style:solid;border-width:7px 9px;border-image:url(assets/ui_pannello-comandi.webp) 70 80 fill/9px 11px stretch;touch-action:none}
+#dock #tbtn{margin:0;flex:1 1 0;width:auto;min-width:0;display:flex;flex-wrap:wrap;gap:3px;align-content:stretch}
+#dock #tbtn .ib{flex:1 1 28%;height:auto;min-height:32px;min-width:0;padding:0 2px;font-size:13px;border-width:4px 6px}
+#dock #tbtn #bIdle,#dock #tbtn #bArmy{flex-basis:45%!important}#dock #tbtn #bBox{flex:1.7 1 72px}#dock #tbtn #bSpd,#dock #tbtn #bPause{flex:1 1 38px}
+#dock #mini{position:static;flex:none;width:136px;height:68px;aspect-ratio:auto;border-width:4px;border-image-width:6px;box-sizing:border-box}
+#panel{bottom:var(--dk,83px);margin-bottom:0}
+#age{position:fixed!important;left:9px!important;top:auto!important;bottom:calc(var(--pb,83px) + 4px);font-size:12px;gap:4px;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+#toast{bottom:calc(var(--pb,83px) + var(--hb,0px) + 24px)}#tip{bottom:calc(var(--pb,83px) + 64px)}
+#fgHud,#rzHud{top:auto!important;bottom:calc(var(--pb,83px) + 25px);max-height:calc(100vh - var(--pb,83px) - var(--tb,40px) - 32px);overflow:auto}
+#upd{top:auto;bottom:calc(var(--pb,8px) + 30px)}
+#fgFilm .fgskip,#fgFilm .fgaud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}#fgFilm .fgn{bottom:max(7%,66px)}
+@media (orientation:landscape){
+#top{right:auto;width:max-content}
+#dock{left:auto;width:164px;flex-direction:column;gap:3px;border-width:6px 7px}
+#dock #tbtn{flex:none}#dock #tbtn .ib{min-height:30px;font-size:12.5px}
+#dock #mini{width:100%;height:75px}
+#panel{bottom:0;margin-bottom:calc(1px + env(safe-area-inset-bottom));max-width:calc(100vw - 176px)}
+}
+@media (orientation:landscape) and (min-height:600px){#dock{width:216px}#dock #mini{height:101px}#dock #tbtn .ib{min-height:34px;font-size:14px}#panel{max-width:calc(100vw - 228px)}}
+@media (orientation:landscape) and (max-width:1000px){#dock{width:156px}#panel{max-width:calc(100vw - 166px);gap:3px}#info,#info.on{flex-basis:66px}#panel .rw{gap:2px}#panel .rw .ab:not([data-a="abil"]){min-width:40px;padding:0 1px;flex:0 1 auto}#panel .rw .ab[data-a^="b:"]{min-width:44px}#panel .rw:has(small) .ab{font-size:10px}#dock #tbtn .ib{font-size:12px;padding:0;border-width:4px}#dock #tbtn #bBox{flex:0 0 60px;font-size:11.5px!important}}
+@media (orientation:landscape) and (max-width:880px){#panel .rw .ab:not([data-a="abil"]){flex:0 0 auto}}
