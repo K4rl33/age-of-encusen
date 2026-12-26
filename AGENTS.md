@@ -21,7 +21,8 @@ Rispondi a Carlo **in italiano, in modo breve e semplice**.
 - **Eroi delle leggende** (Carlo 13/12): si sbloccano **solo** vincendo la loro missione nella Forgia; si usano solo con **sblocco + 10 vittorie**. Non si comprano con la gloria, non escono dagli scrigni, una carta catturata o vecchia non li sblocca.
 - **Niente pubblicità e niente acquisti** (tolti dalla 1.3.2).
 - **Interfaccia pensata per lo smartphone** (tocco, schermo piccolo, orizzontale), stile **bacheca di legno** e carta.
-- **In partita tutto ciò che si tocca sta in basso, in alto solo le risorse** (Carlo, 26/12/2026): niente pulsanti, richieste o minimappa in alto. Riquadro fisso `#dock`, altezza coperta in basso nella variabile `--pb`. Codice: `tools/basso.css` + `tools/patch_basso.py`, dopo `patch_rapidi.py`.
+- **In partita i comandi stanno in basso** (Carlo, 26/12/2026). In verticale in alto stanno solo risorse, x1, pausa, paese ed epoca (testo) e minimappa; in basso una griglia di 8 colonne uguali: guerrieri e inattivi sempre nelle prime due caselle, poi i comandi, edifici o schieramenti in seconda riga, informazioni della selezione sopra la barra. In orizzontale minimappa e simboli sono in basso a destra. Niente altri pulsanti in alto. Variabili: `--tb` fine delle risorse, `--pl`/`--pb` altezza della barra. Codice: `tools/basso.css` + `tools/patch_basso.py`, dopo `patch_rapidi.py`.
+- **Truppe** (Carlo, 26/12/2026): atteggiamento Offensivo o Difensivo, Proteggi un edificio, schieramenti ripresi dalla guerra antica vera (fonti in testa a `tools/schieramenti.js`), mai disposizioni inventate. Codice: `tools/schieramenti.js` + `tools/patch_schieramenti.py`, dopo `patch_basso.py`.
 - **Grafica 2.5D (assonometria) nitida**. **Mai** immagini dipinte viste dall'alto o sfocate.
 - **Mappe generate da terreno vergine** (si parte dal terreno, non da immagini dipinte).
 - **Valcamonica bilanciata**: i paesi/giocatori devono partire alla pari (risorse, distanze, accessi).

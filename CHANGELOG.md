@@ -1,9 +1,15 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 10 · alpha 1.7.3 build 77.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 12 · alpha 1.7.3 build 79.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 79 (cache 65) e Beta 1.7.3 build 12 (cache 70)** (Claude), su richiesta di Carlo: **barra rifatta, comandi delle truppe, schieramenti storici e punto di raduno**. I numeri 78 e 11 non sono stati usati.
+  - Barra in verticale: in alto risorse, x1, pausa, epoca e minimappa; in basso 8 colonne uguali, con guerrieri e inattivi come simboli accanto a Cibo, Legno, Oro e Pietra; informazioni della selezione sopra la barra. Via «Riquadro» (dito fermo e trascina, o mouse). `tools/basso.css`, `tools/patch_basso.py`, `tools/rapidi.js`.
+  - Truppe: Offensivo e Difensivo al posto di Attacca e Difendi; «Proteggi» al posto di Raduna: si tocca un edificio proprio o alleato, le truppe lo circondano, respingono chi arriva e tornano al posto.
+  - Schieramenti (da 2 soldati): falange, triplice schiera, cuneo, testuggine, cerchio, veliti, con un piccolo effetto in battaglia (`scHit`) finché si resta in formazione. In attacco il gruppo arriva compatto e poi carica. Il computer non li usa.
+  - Raduno: tasto su Centro e caserme, bandierina sulla mappa, «Tutte le caserme» per dare a tutte lo stesso punto; chi esce si ferma sul primo posto libero.
+  - Codice in `tools/schieramenti.js` + `tools/patch_schieramenti.py` (dopo `patch_basso.py`). Prove Playwright 412×915, 360×740, orizzontale e 2 browser in multiplayer, nessun errore della pagina. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 77 (cache 63) e Beta 1.7.3 build 10 (cache 68)** (Claude), su segnalazione di Carlo: **Alta Valcamonica più leggera da disegnare a zoom ampio**. Alberi, rocce e nebbia passano dal canvas 2D al WebGL di `#gw` (`terra()` in `tools/vg.js`); su `#g` restano edifici, persone e risorse. `F.copri` ridisegna su `#g` solo i pezzi di albero che coprono qualcosa, `F.nebbia` solo le caselle vicine a ciò che sta su `#g`. Se il telefono fatica scende di risoluzione solo il terreno, gli alberi restano nitidi.
   - Chi disegna una cosa nuova su `#g` nella mappa `vg` deve metterla in `L` (con il suo ingombro in `ing()`) o in `VX`, altrimenti finisce sopra agli alberi e alla nebbia.
   - Prove Playwright 412×915: immagini prima/dopo quasi identiche a 5 inquadrature, disegni a zoom 0,3 da circa 1.600 a 400 per fotogramma, salvataggio, perdita e ritorno del WebGL, nessun errore. Non provato su telefoni veri.

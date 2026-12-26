@@ -1,22 +1,56 @@
-/* BASSO: tutto ciò che si tocca sta in basso, in alto solo le risorse (regola di Carlo, 26/12/2026) */
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:5px;align-items:stretch;margin:0 3px calc(1px + env(safe-area-inset-bottom));border-style:solid;border-width:7px 9px;border-image:url(assets/ui_pannello-comandi.webp) 70 80 fill/9px 11px stretch;touch-action:none}
-#dock #tbtn{margin:0;flex:1 1 0;width:auto;min-width:0;display:flex;flex-wrap:wrap;gap:3px;align-content:stretch}
-#dock #tbtn .ib{flex:1 1 28%;height:auto;min-height:32px;min-width:0;padding:0 2px;font-size:13px;border-width:4px 6px}
-#dock #tbtn #bIdle,#dock #tbtn #bArmy{flex-basis:45%!important}#dock #tbtn #bBox{flex:1.7 1 72px}#dock #tbtn #bSpd,#dock #tbtn #bPause{flex:1 1 38px}
-#dock #mini{position:static;flex:none;width:136px;height:68px;aspect-ratio:auto;border-width:4px;border-image-width:6px;box-sizing:border-box}
-#panel{bottom:var(--dk,83px);margin-bottom:0}
-#age{position:fixed!important;left:9px!important;top:auto!important;bottom:calc(var(--pb,83px) + 4px);font-size:12px;gap:4px;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
-#toast{bottom:calc(var(--pb,83px) + var(--hb,0px) + 24px)}#tip{bottom:calc(var(--pb,83px) + 64px)}
-#fgHud,#rzHud{top:auto!important;bottom:calc(var(--pb,83px) + 25px);max-height:calc(100vh - var(--pb,83px) - var(--tb,40px) - 32px);overflow:auto}
+/* BASSO (Carlo, 26/12/2026): in alto le risorse, più velocità e pausa che si toccano di rado; tutto il resto in basso.
+   A destra la minimappa con sopra i due simboli (inattivi, esercito), a sinistra la barra con tutti i tasti */
+#dock{position:fixed;right:3px;bottom:calc(2px + env(safe-area-inset-bottom));width:136px;z-index:5;display:flex;flex-direction:column;gap:3px;touch-action:none}
+#dock #tbtn{margin:0;width:auto;display:flex;gap:3px}
+#dock #tbtn .ib{flex:1 1 0;height:36px;min-width:0;padding:0;border-width:4px 6px;position:relative;display:flex;align-items:center;justify-content:center}
+#dock #tbtn i{width:28px;height:28px;background-image:url(assets/icons.webp);background-repeat:no-repeat;flex:none}
+#idn{position:absolute;right:0;top:-1px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#b3401c;color:#fff;font:700 12px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1px #2a180c}#bIdle.zero i{opacity:.55}#bIdle.zero #idn{background:#5a4431}
+#dock #mini{position:static;width:100%;height:auto;aspect-ratio:2;border-width:4px;border-image-width:6px;box-sizing:border-box}
+#tsys{display:flex;gap:3px;flex:none;margin-left:auto}#tsys .ib{position:relative;height:26px;width:32px;min-width:0;padding:0;font-size:12.5px;border-width:3px 5px}#tsys .ib::after{content:"";position:absolute;inset:-8px -3px -14px}
+#panel{bottom:0}
+#age{position:fixed!important;left:9px!important;top:auto!important;bottom:calc(var(--pl,0px) + 4px);font-size:12px;gap:4px;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+#toast{bottom:calc(var(--pb,107px) + var(--hb,0px) + 24px)}#tip{bottom:calc(var(--pb,107px) + 64px)}
+#fgHud,#rzHud{top:auto!important;bottom:calc(var(--pl,0px) + 25px);max-width:calc(100vw - 155px);max-height:calc(100vh - var(--pl,0px) - var(--tb,40px) - 32px);overflow:auto}
 #upd{top:auto;bottom:calc(var(--pb,8px) + 30px)}
 #fgFilm .fgskip,#fgFilm .fgaud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}#fgFilm .fgn{bottom:max(7%,66px)}
-@media (orientation:landscape){
-#top{right:auto;width:max-content}
-#dock{left:auto;width:164px;flex-direction:column;gap:3px;border-width:6px 7px}
-#dock #tbtn{flex:none}#dock #tbtn .ib{min-height:30px;font-size:12.5px}
-#dock #mini{width:100%;height:75px}
-#panel{bottom:0;margin-bottom:calc(1px + env(safe-area-inset-bottom));max-width:calc(100vw - 176px)}
+/* VERTICALE (disposizione di Carlo, 26/12): in alto risorse, x1, pausa, epoca e minimappa; in basso una griglia di 8 colonne uguali:
+   guerrieri e inattivi sempre nelle prime due, sopra Casa e Fattoria; le informazioni della selezione stanno sopra la barra */
+@media (orientation:portrait){
+:root{--cw:calc((100vw - 43px)/8)}
+#top{gap:3px;flex-wrap:nowrap}#top .chip{padding:0 0 0 2px;font-size:11px;font-weight:600;line-height:18px;gap:3px;flex:1 1 0;justify-content:flex-start}#top .chip .ic{flex:none}
+#tsys .ib{width:30px;height:24px;font-size:11px}
+#age{top:calc(var(--tb,40px) + 7px)!important;bottom:auto!important;background:#1d120ba6;border-radius:7px;padding:2px 8px 2px 4px}
+#dock{display:contents}
+#dock #mini{position:fixed;right:5px;top:calc(var(--tb,40px) + 4px);width:136px;height:68px;z-index:5}
+#dock #tbtn{position:fixed;left:11px;bottom:calc(9px + env(safe-area-inset-bottom));z-index:6;gap:3px}
+#panel:has(.r2 *)~#dock #tbtn{bottom:calc(58px + env(safe-area-inset-bottom))}
+#dock #tbtn .ib{width:var(--cw);height:46px;flex:none;border-width:2px;border-image-width:4px}#dock #bArmy{order:-1}#dock #tbtn i{transform:scale(1.1)}
+#panel,#panel.bl{left:0;right:auto;width:calc(100vw - 6px);max-width:none;bottom:0;margin:0 3px calc(2px + env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-columns:repeat(8,var(--cw));grid-auto-rows:46px;gap:3px;border-width:7px 8px;padding:0}
+#panel.off{visibility:visible;width:calc(var(--cw)*2 + 19px)}
+#panel::before{content:"";grid-column:1/3;grid-row:1}
+#acts,.rw,.r2{display:contents}.r2>:first-child{grid-column-start:1}
+#info,#info.on{display:none}
+#panel:not(.off) #info.on{position:fixed;left:6px;bottom:calc(var(--pl,60px) + 3px);width:auto;max-width:calc(100vw - 12px);height:24px;box-sizing:border-box;display:flex;align-items:center;gap:7px;padding:0 30px 0 8px;white-space:nowrap;overflow:hidden;background:#1d120bd9;border-radius:7px}
+#info b,#info small{font-size:12px;line-height:16px;flex:none}#info small{opacity:.85}#info br{display:none}#info .sp::before{content:'·';font-style:normal;margin:0 4px}
+#info .pb{width:60px;margin:0;flex:none}
+#info .dx{right:0;top:0;transform:none;width:30px;height:24px;font-size:14px;line-height:24px;text-align:center}
+#panel .ab,#panel .rw:has(small) .ab{height:46px;min-width:0;max-width:none;width:100%;padding:0;font-size:10px;line-height:11px;border-width:2px;border-image-width:4px;gap:0;justify-content:center}
+#panel .ab .ic,#panel .ab svg.ic{width:24px;height:24px;margin:0 0 2px}#panel .ab:has(small) .ic{width:21px;height:21px;margin:0}
+#panel .ab>span,#panel .ab[data-a="abil"]>span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:11px;letter-spacing:-.15px}
+#panel .ab[data-a^="t:"]:not([data-a="t:hero"])>span,#panel .ab[data-a^="at:"]>span,#panel .ab[data-a="fm:testuggine"]>span{letter-spacing:-.4px;overflow:visible;max-width:none}
+#panel .ab.hi{color:#ffd76a;box-shadow:inset 0 0 0 1.5px #ffd76a}#panel .ab.hi svg.ic{stroke:#ffd76a}#panel .ab.hi svg.ic circle[stroke="none"]{fill:#ffd76a}
+#panel .ab[data-a="fm:testuggine"]>span{font-size:9px}
+#panel .ab small{font-size:9.5px;line-height:10px;gap:2px}#panel .ci{gap:1px}
+#panel .ab small:has(.ci+.ci){font-size:9px;gap:0;letter-spacing:-.4px}#panel .ab small:has(.ci+.ci) .ci{gap:0}#panel .ab small:has(.ci+.ci) i{transform:scale(.75);margin:0 -1.500px}
+#panel .ab[data-a="age"],#panel .ab[data-a="t:hero"],#panel .ab[data-a="cancel"],#panel .ab[data-a="unq"],#panel .ab[data-a="rloff"],#panel .ab[data-a="rlall"],#panel .ab[data-a="abil"]{grid-column:span 2}
+#fgHud,#rzHud{bottom:calc(var(--pl,0px) + 32px)}
 }
-@media (orientation:landscape) and (min-height:600px){#dock{width:216px}#dock #mini{height:101px}#dock #tbtn .ib{min-height:34px;font-size:14px}#panel{max-width:calc(100vw - 228px)}}
-@media (orientation:landscape) and (max-width:1000px){#dock{width:156px}#panel{max-width:calc(100vw - 166px);gap:3px}#info,#info.on{flex-basis:66px}#panel .rw{gap:2px}#panel .rw .ab:not([data-a="abil"]){min-width:40px;padding:0 1px;flex:0 1 auto}#panel .rw .ab[data-a^="b:"]{min-width:44px}#panel .rw:has(small) .ab{font-size:10px}#dock #tbtn .ib{font-size:12px;padding:0;border-width:4px}#dock #tbtn #bBox{flex:0 0 60px;font-size:11.5px!important}}
+@media (orientation:portrait) and (max-width:399px){#top .chip{font-size:10.5px;gap:2px;padding:0}#top .chip .ic{width:17px;height:17px}#tsys .ib{width:27px}#panel .ab{font-size:9px!important}#panel .ab>span{letter-spacing:-.4px;overflow:visible;max-width:none}#panel .ab:has(small)>span{font-size:8.700px}#panel .ab small{font-size:9px}#panel .ab small:has(.ci+.ci){font-size:8px}}
+@media (orientation:landscape){
+#top{right:auto;width:max-content}#top .chip{font-size:14px}#tsys .ib{width:38px;height:28px}#tsys{margin-left:6px}
+#dock{width:150px}
+#panel{margin-bottom:calc(1px + env(safe-area-inset-bottom));max-width:calc(100vw - 162px)}
+}
+@media (orientation:landscape) and (min-height:600px){#dock{width:212px}#dock #tbtn .ib{height:42px}#panel{max-width:calc(100vw - 224px)}}
+@media (orientation:landscape) and (max-width:1000px){#panel{gap:3px}#info,#info.on{flex-basis:66px}#panel .rw{gap:2px}#panel .rw .ab:not([data-a="abil"]){min-width:40px;padding:0 1px;flex:0 1 auto}#panel .rw .ab[data-a^="b:"]{min-width:44px}#panel .rw:has(small) .ab{font-size:10px}}
 @media (orientation:landscape) and (max-width:880px){#panel .rw .ab:not([data-a="abil"]){flex:0 0 auto}}
