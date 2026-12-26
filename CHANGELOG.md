@@ -1,9 +1,13 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 6 · alpha 1.7.3 build 73.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 7 · alpha 1.7.3 build 74.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 74 (cache 60) e Beta 1.7.3 build 7 (cache 65)** (Claude), su richiesta di Carlo: **se un amico esce dal multiplayer la partita si ferma per tutti e lo aspetta** («Aspettiamo…», in basso). Appena rientra si riparte. Vale anche se esce chi ospita: un altro prende l'host e si aspetta.
+  - «Continua senza» (lo può toccare chiunque): il suo paese passa al computer, resta nella stessa squadra, e lui può rientrare anche dopo. Ci sono anche «Manda il codice» e «Torna al menu».
+  - Chi riapre il gioco entro 15 minuti trova già aperta la scheda Multiplayer con «Rientra nella partita». Se chi ospita è in un'altra app, chi entra aspetta e viene fatto entrare da solo.
+  - Codice in `tools/recupero.js` (`setWait`, `waitUpd`, `goOn`) + `tools/patch_aspetta.py` (dopo `patch_rientro.py`). Prove Playwright con 2-3 browser, nessun errore della pagina. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 73 (cache 59) e Beta 1.7.3 build 6 (cache 64)** (Claude), su richiesta di Carlo: **in partita tutto ciò che si tocca sta in basso, in alto solo le risorse**. Codice in `tools/basso.css` + `tools/patch_basso.py <cartella>` (dopo `patch_rapidi.py`).
   - Inattivi, Esercito, Riquadro, velocità, pausa e minimappa sono in un riquadro fisso in fondo (`#dock`); la barra di villici, truppe ed edifici sta sopra. In orizzontale il riquadro è nell'angolo in basso a destra, accanto alla barra.
   - In basso anche i riquadri delle missioni (Forgia e Resistenza), «Salta» e «Tocca per l'audio» nei filmati, l'avviso di nuova versione. Il nome del paese e l'epoca (solo testo) stanno sopra la barra.
