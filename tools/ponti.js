@@ -1,4 +1,4 @@
-/* PONTI inizio — ponti di legno costruibili sui fiumi. Blocco gestito da tools/patch_ponti.py: modifica tools/ponti.js e rilancia lo script. */
+/* PONTI inizio — ponti costruibili sui fiumi: di legno, dalla Romana di pietra, dall'Ottocento di ferro. Blocco gestito da tools/patch_ponti.py: modifica tools/ponti.js e rilancia lo script. */
 /* Ponte = edificio 'bridge' largo 1 casella e lungo quanto il fiume (b.w×b.h, solo caselle d'acqua), da riva a riva. Finito, ci passano tutti,
    amici e nemici, a velocità piena (i guadi invece rallentano). Se cade o viene cancellato chi è sopra finisce sulla riva più vicina.
    Coordinate del ponte: s lungo il fiume da attraversare (0..L), v di traverso (0..1, 1 = lato verso chi guarda). */
@@ -40,9 +40,14 @@ const brDry=(i,j)=>{const t=T[j*MW+i];return t!==WA&&t!==FD};
 const brCorn=b=>[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
 function brPath(g,l){g.beginPath();l.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
 /* punto dello schermo sul ponte: fra le due rive la quota è una retta, così va bene anche dove il terreno ha i livelli */
-function brF(b,at=iso){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
- return{I,L,z:s=>BRZ*Math.max(0,Math.min(1,s/.5,(L-s)/.5)),p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
-function brPaint(g,b,built,col,at){const F=brF(b,at),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
+/* epoca del ponte: quella di chi lo possiede (in cantiere e finché mancano i materiali è di legno) */
+const brEp=b=>{if(b.built<1)return 0;const e=rdLv(b.ow==null?ME:b.ow);return mImg('',e)?e:0};
+/* quota del piano al centro del ponte, per epoca (0 = passerella di legno piana) */
+const BRQ=[0,10,10,22,22,22,22,22];
+function brF(b,at=iso,E=brEp(b)){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
+/* dal foglio di Astra: schiena d'asino, sale e scende in una casella */const H=BRQ[E];
+ return{I,L,z:s=>{if(s<=0||s>=L)return 0;if(!H)return BRZ*Math.min(1,s/.5,(L-s)/.5);const d=1-Math.min(1,s,L-s);return H*(1-d*d)},p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
+function brPaint(g,b,built,col,at,E=built<1?0:brEp(b)){if(E>0)return brArt(g,b,col,at||iso,E);const F=brF(b,at,E),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
  /* ombra sull'acqua, verso destra-basso */
  if(built>=1){g.fillStyle='rgba(31,19,11,.42)';brPath(g,[F.p(0,V0),F.p(L,V0),F.p(L,V1),F.p(0,V1)].map(q=>[q[0]+9,q[1]+13]));g.fill()}
  const pile=(s,v)=>{const q=F.p(s,v);g.fillStyle='#3b2616';g.fillRect(q[0]-3,q[1],6,BRZ+7);g.fillStyle='#6d4a2b';g.fillRect(q[0]-3,q[1],2.2,BRZ+6)};
@@ -58,6 +63,10 @@ function brPaint(g,b,built,col,at){const F=brF(b,at),L=F.L,V0=.17,V1=.83,d=D.til
   if(built>=1&&s0>=0&&s1<=L){g.fillStyle='#4a301b';brPath(g,[F.p(s0,V1),F.p(s1,V1),F.p(s1,V1,-5),F.p(s0,V1,-5)]);g.fill();ln(F.p(s0,V1),F.p(s1,V1),1.4,'#a0743f')}}
  if(built>=1){rail(V1);for(const s of[0,L]){const q=F.p(s,V1,14);g.fillStyle=col;g.beginPath();g.moveTo(q[0]+1,q[1]-7);g.lineTo(q[0]+13,q[1]-3.5);g.lineTo(q[0]+1,q[1]);g.fill();g.fillStyle='#3f2917';g.fillRect(q[0]-1,q[1]-8,2.4,9)}}
  g.restore()}
+/* ponte di Astra a pezzi da una casella: testata, campate, testata (foglio delle mura, tools/mura.js). Dove le due rive hanno quote diverse i pezzi si inclinano */
+function brArt(g,b,col,at,E){const F=brF(b,at,E),L=F.L,x=F.I?'b':'a',im=mImg('',E),sx=F.I?48:-48,A=F.p(0,.5),B=F.p(L,.5),k=((B[1]-A[1])/L-24)/sx,put=(n,s,clip)=>{const q=F.p(s+.5,.5,-F.z(s+.5)),c=MUC['ponte-'+n+'-'+x];g.save();g.transform(1,k,0,1,q[0],q[1]);if(clip){/* un ponte di una casella: mezza testata per parte, tagliate di traverso al piano */const e=Math.sign(sx),y=-F.z(.5),X=clip*e*120;g.beginPath();g.moveTo(X,-200);g.lineTo(e*24,-200);g.lineTo(e*24,y-12);g.lineTo(-e*24,y+12);g.lineTo(-e*24,100);g.lineTo(X,100);g.clip()}g.drawImage(im,...c,-96,-184,192,240);g.restore()};
+ if(L===1){put('testa1',0,-1);put('testa2',0,1)}else for(let s=0;s<L;s++)put(s?s===L-1?'testa2':'campata':'testa1',s);
+ for(const s of[0,L]){const q=F.p(s,.95,13);g.fillStyle=col;g.beginPath();g.moveTo(q[0]+1,q[1]-9);g.lineTo(q[0]+13,q[1]-5.5);g.lineTo(q[0]+1,q[1]-2);g.fill();g.fillStyle='#3f2917';g.fillRect(q[0]-1,q[1]-10,2.2,11)}}
 /* i ponti stanno sotto a tutto: si disegnano subito dopo il terreno */
 function brDraw(x0,y0,x1,y1){for(const b of blds){if(b.type!=='bridge'||(b.ow!==ME&&!visTo(b,ME)))continue;const c=P(b.x+b.w/2,b.y+b.h/2);if(c[0]<x0-250||c[0]>x1+250||c[1]<y0-150||c[1]>y1+150)continue;
   const hl=FL&&FL.e===b;brPaint(ctx,b,b.built,players[b.ow].color);if(sel.includes(b)||hl){ctx.save();ctx.lineWidth=2;ctx.strokeStyle=hl?'rgb('+FL.c+')':selC(b);brPath(ctx,brCorn(b));ctx.stroke();ctx.restore()}
@@ -65,8 +74,8 @@ function brDraw(x0,y0,x1,y1){for(const b of blds){if(b.type!=='bridge'||(b.ow!==
 /* posizione sullo schermo di un'unità: sul ponte sta all'altezza delle assi */
 function brXY(u){const i=u.x|0,j=u.y|0,b=inb(i,j)&&bAt[j*MW+i];if(!b||b.type!=='bridge'||b.built<1)return iso(u.x,u.y);const F=brF(b);return F.I?F.p(u.x-b.x,u.y-b.y):F.p(u.y-b.y,u.x-b.x)}
 /* ---------- tasto e scheda ---------- */
-let BRI='';
-function brIc(){if(BRI||!IMG.terrain||!IMG.terrain.ok)return BRI;const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.scale(.46,.46);brPaint(g,{x:0,y:0,w:2,h:1},1,'#b8452f',(x,y)=>[(x-y)*48+54,(x+y)*24+50]);return BRI='background:url('+c.toDataURL()+') 50% 50%/112% auto no-repeat'}
+let BRI={};
+function brIc(){const E=brEp({built:1});if(BRI[E]||!IMG.terrain||!IMG.terrain.ok)return BRI[E];const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.scale(.46,.46);brPaint(g,{x:0,y:0,w:2,h:1},1,'#b8452f',(x,y)=>[(x-y)*48+54,(x+y)*24+50],E);return BRI[E]='background:url('+c.toDataURL()+') 50% 50%/112% auto no-repeat'}
 function brBtn(btns,p){if(FG.on)return;const c=costOf('bridge',p);btns.push({a:'b:bridge',l:BT.bridge.name,c:cIc(c),no:!afford(p,c),st:brIc()})}
 const brUse='Ci passano anche i nemici.';
 /* PONTI fine */

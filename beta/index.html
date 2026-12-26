@@ -272,7 +272,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <span id="age"><i class="ic ei" id="agi"></i><span id="agt"></span></span>
 </div>
 <div id="panel"><div id="info"></div><div id="acts"></div></div>
-<div id="dock"><div id="tbtn"><button class="ib" id="bIdle" aria-label="Villici inattivi" title="Villici inattivi"><i data-ic="villico"></i><b id="idn">0</b></button><button class="ib" id="bArmy" aria-label="Esercito" title="Esercito"><i data-ic="guerriero"></i></button></div><canvas id="mini"></canvas></div>
+<div id="dock"><div id="tbtn"><button class="ib" id="bIdle" aria-label="Villici inattivi" title="Villici inattivi: tieni premuto per selezionarli tutti"><i data-ic="villico"></i><b id="idn">0</b></button><button class="ib" id="bArmy" aria-label="Esercito" title="Esercito"><i data-ic="guerriero"></i></button></div><canvas id="mini"></canvas></div>
 <div id="toast"></div><div id="tip" hidden></div>
 
 <div id="splash"><div class="f"><img alt="Encüsen: Anvil of Heroes"><div class="lb"><i id="lbi"></i></div></div><small>Tocca per continuare</small></div>
@@ -318,7 +318,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
  <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Offensivo» assale chi vede e lo insegue, «Difensivo» tiene il posto, «Proteggi» difende l'edificio che tocchi. Con almeno due soldati scegli anche lo schieramento: falange, triplice schiera, cuneo, testuggine, cerchio, veliti. Caserme e Centro: «Raduno» decide dove vanno i nuovi arrivati.</p>
  <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = non si può) e toccalo per costruirlo. Se tocchi un altro punto, l'edificio si sposta lì. «Annulla» lascia perdere. Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
- <p class="help"><b>Strade:</b> tocca un villico, poi «Strada», e trascina il dito. Ci passano più veloci solo i tuoi, carretti compresi, e l'aspetto cambia con l'epoca. Strade affiancate diventano una piazza. Se la strada passa sul fiume, quel tratto diventa da solo un ponte (costa di più). «Togli» le cancella, «Fatto» chiude.</p>
+ <p class="help"><b>Strade:</b> tocca un villico, poi «Strada», e trascina il dito. Ci passano più veloci solo i tuoi, carretti compresi, e l'aspetto cambia con l'epoca. Strade affiancate diventano una piazza. Se la strada passa sul fiume, quel tratto diventa da solo un ponte (costa di più). Un tracciato alla volta: per farne un altro tocca di nuovo «Strada». Per cancellarne un tratto: «Strada», poi «Togli».</p>
  <p class="help"><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
  <div class="mzf" id="mzf"><button class="sec" id="bLoad" hidden></button><button class="go" id="bStart">Inizia la partita</button></div>
@@ -534,7 +534,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=14;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=15;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -666,11 +666,13 @@ const VS=`#version 300 es
 in vec3 p;uniform vec4 cam;uniform float passo,oy;out vec2 uv;out vec2 w;out float z;
 void main(){uv=p.xy;z=p.z;w=vec2(48.*(p.x-p.y)+6144.,24.*(p.x+p.y)+oy-p.z*passo);gl_Position=vec4((w-cam.xy)*cam.zw,0,1);}`,FS=`#version 300 es
 precision highp float;precision highp sampler2D;in vec2 uv;in vec2 w;in float z;out vec4 o;
-uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform float ron;uniform vec2 vp;uniform float lod,tm,px;
+uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform float ron;uniform int rs[8];uniform vec2 vp;uniform float lod,tm,px;
 vec4 N(vec2 p,float s,float k){return texture(NN,vec2(p.x,p.y*2.)/s/256.+k*vec2(.137,.271))-.5;}
 float S(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
 float mk;
 vec3 T(sampler2D t){vec2 q=w/520.;return mix(textureLod(t,q,lod).rgb,textureLod(t,q+vec2(.61,.43),lod).rgb,mk);}
+/* strade: il materiale di ogni epoca è un foglio di 24x24 caselle (Astra, tools/prep_astra.py), steso nel mondo: continua uguale dalla strada alla piazza. rs = strato di RA per epoca, -1 se non è ancora caricato */
+vec3 rdM(vec2 u,int e){return textureGrad(RA,vec3(u/24.,float(rs[e])),dFdx(u)/24.,dFdy(u)/24.).rgb;}
 void main(){
  vec4 a1=N(w,120.,1.),a2=N(w,40.,2.),a3=N(w,12.,3.),a4=N(w,9.,4.),big=N(w,260.,5.);
  vec4 nn=a1*.7+a2*.45+a3*.2;float n1=nn.r,n2=nn.g,fine=a4.r;mk=S((N(w,170.,6.).r+a2.b*.4)*3.+.5);
@@ -700,10 +702,10 @@ void main(){
    float fo=S((fl-.40)/.1)*.5+S(1.-abs(f+.05)/.035)*S((N(w+vec2(tm*4.,0.),22.,14.).r+.12)*5.)*.75;wa=mix(wa,vec3(.84,.91,.91),clamp(fo,0.,1.)*.8);
    g*=1.-.38*S(1.-abs(f-.015)/.05)*.8;g=mix(g,wa,S(.5-f/.03));}}
  /* strade: q.r e q.g = distanza dal bordo di strada e piazza, b = epoca, a = strada in testa a un ponte; f = distanza dall'acqua: la strada si ferma prima del greto (tools/strade.js) */
- if(ron>.5){vec4 q=texture(RM,uv/vec2(192.,128.));vec2 tu=uv/4.,tx=dFdx(tu),ty=dFdy(tu);int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&max(q.r,q.g)>.01){
-  float s=.5-q.r,pz=.5-q.g,nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),d=max(min(s,pz),min((.84-f)*.6,.5-q.a))+nz,aw=max(.045,length(fwidth(uv))*.7),L=e==1?0.:e==2?1.:e==3?2.:e<6?3.:4.,LP=e==1?0.:e==2?1.:e<6?5.:6.,hw=e==5?.36:e>6?.39:.36;
-  vec3 c=textureGrad(RA,vec3(tu,pz<.01?LP:L),tx,ty).rgb;if(e>4&&pz>.01)c=mix(c,c*.3+vec3(.675,.643,.588)*.62,S((.065-abs(s+hw-.18))/.02));if(e>2)c*=1.-.2*S((d+.07)/.03);
-  c*=(1.+(a.r*255./255.-.498))*(1.+a1.a*.12);g=mix(g,vec3(.36,.29,.17)*(1.+fine*.5),S((.13+nz-d)/.17)*.55);g=mix(g,c,S(.5-d/aw));}}
+ if(ron>.5){vec4 q=texture(RM,uv/vec2(192.,128.));int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&rs[e]>=0&&max(q.r,q.g)>.01){
+  float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),d=max(min(.5-q.r,.5-q.g),min((.84-f)*.6,.5-q.a))+nz,aw=max(.045,length(fwidth(uv))*.7);
+  vec3 c=rdM(uv,e);if(e>2)c*=1.-.2*S((d+.07)/.03);
+  c*=(1.+(a.r*255./255.-.498))*(1.+a1.a*.12)*(1.+n1*.10);g=mix(g,vec3(.36,.29,.17)*(1.+fine*.5),S((.13+nz-d)/.17)*.55);g=mix(g,c,S(.5-d/aw));}}
  g=pow(clamp(g,0.,1.),vec3(.9))*1.03;
  g*=mix(vec3(1.),vec3(.40,.44,.50),texture(om,gl_FragCoord.xy/vp).r);
  o=vec4(g,1.);}`,VO=`#version 300 es
@@ -740,7 +742,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
  const PN=prog(gl,VN,FN),vn=gl.createVertexArray(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]});fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}
  gl.bindVertexArray(vn);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,fv,gl.STATIC_DRAW);const ln=gl.getAttribLocation(PN,'p');gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,fi,gl.STATIC_DRAW);
  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.useProgram(PN);gl.uniform1i(U(PN,'V'),13);
- gl.bindVertexArray(null);G={gl,PN,vn,nn:fi.length,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},PG,va,om:elenco(PO),og:elenco(PT),n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron'].map(n=>[n,U(PG,n)])),lost:false}}
+ gl.bindVertexArray(null);G={gl,PN,vn,nn:fi.length,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},PG,va,om:elenco(PO),og:elenco(PT),n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron','rs'].map(n=>[n,U(PG,n)])),lost:false}}
 /* risoluzione del solo terreno: scende da sola se il telefono fatica */
 let RS=1,ft=0,fn=0,fl=0;function ritmo(){const t=performance.now(),d=t-fl;fl=t;if(d>250||d<=0)return;ft+=d;if(++fn<90)return;const m=ft/fn;ft=fn=0;if(m>27&&RS>.5)RS=RS>.8?.7:.5}
 F.q=()=>RS;
@@ -748,9 +750,12 @@ F.show=v=>{const c=$s('gw');if(c)c.style.display=v?'block':'none'};
 /* disegna un elenco di figure in un colpo solo */
 function figure(E,l,f,c4){const{gl}=G,D0=E.d;let b=0;for(const o of l){const a=M0.meta[o.k];D0[b]=o.px;D0[b+1]=o.py;D0[b+2]=o.w;D0[b+3]=o.h;D0[b+4]=a[0];D0[b+5]=a[1];D0[b+6]=a[2];D0[b+7]=a[3];f(D0,b+8,o);b+=F12}if(!b)return;
  gl.bindBuffer(gl.ARRAY_BUFFER,E.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,D0,0,b);gl.useProgram(E.P);gl.uniform4f(E.cam,...c4);gl.bindVertexArray(E.va);gl.enable(gl.BLEND);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,l.length);gl.disable(gl.BLEND)}
-/* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e, la prima volta, i materiali */
-function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}if(!rdPix())return 0;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
- if(!G.rda){G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.rda);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,512,512,7,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rdPix().buffer));gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D_ARRAY,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+/* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e i materiali delle epoche che hanno strade */
+const RDL=new Int32Array(8);
+function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ const L=[...new Set(players.filter(p=>rdC[p.id]>0&&rdIm(p.age)).map(p=>rdArt(p.age)))].sort(),k=L.join();
+ if(L.length&&G.rdk!==k){G.rdk=k;if(G.rda)gl.deleteTexture(G.rda);G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);const A=gl.TEXTURE_2D_ARRAY;gl.bindTexture(A,G.rda);gl.texStorage3D(A,11,gl.RGBA8,1536,1536,L.length);L.forEach((l,n)=>gl.texSubImage3D(A,0,0,0,n,1536,1536,1,gl.RGBA,gl.UNSIGNED_BYTE,rdIm(l)));gl.generateMipmap(A);gl.texParameteri(A,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(A,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+ for(let e=1;e<8;e++)RDL[e]=L.indexOf(rdArt(e));if(!L.length)return 0;
  gl.activeTexture(gl.TEXTURE14);const w=W*RDQ,h=H*RDQ;if(G.rdm!==rdM){if(!G.rdt){G.rdt=gl.createTexture()}gl.bindTexture(gl.TEXTURE_2D,G.rdt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,rdM);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);G.rdm=rdM}
  else if(D.length){gl.pixelStorei(gl.UNPACK_ROW_LENGTH,w);for(const[x,y,a,b]of D){gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x*RDQ);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y*RDQ);gl.texSubImage2D(gl.TEXTURE_2D,0,x*RDQ,y*RDQ,a*RDQ,b*RDQ,gl.RGBA,gl.UNSIGNED_BYTE,rdM)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)}
  return 1}
@@ -761,7 +766,7 @@ function terra(sh,og){if(!G||G.lost)return;const{gl,u}=G,w=Math.round(cv.width*R
  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,sw,s2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);figure(G.om,sh,(D,b,o)=>{D[b]=o.ax;D[b+1]=o.ay},c4);gl.blendEquation(gl.FUNC_ADD);
  /* se il telefono fatica solo il terreno scende di risoluzione: si disegna a parte e si ingrandisce, gli alberi restano nitidi */
  const low=w!==cv.width||h!==cv.height;if(low&&(w!==G.tw||h!==G.th)){G.tw=w;G.th=h;gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,G.tt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,G.tb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.tt,0)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,low?G.tb:null);gl.viewport(0,0,w,h);gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);const rdy=strade();gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,low?G.tb:null);gl.viewport(0,0,w,h);gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);const rdy=strade();gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform1iv(u.rs,RDL);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);
  if(low){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,G.tb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,w,h,0,0,cv.width,cv.height,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
  gl.viewport(0,0,cv.width,cv.height);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);figure(G.og,og,(D,b,o)=>{D[b]=o.ro?(o.q-2)/2*.75:0;D[b+1]=o.ro?TLU[o.q]:1},c4);
  /* nebbia; lo stencil fa contare una volta sola le caselle che si sovrappongono */
@@ -1072,30 +1077,45 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  }
  if(u.exp)expTick(u,dt);if(u.at==='d'||u.gd||u.nx)scTick(u,dt);
  if(u.type==='villager'){if(u.mv||u.work||u.st==='idle'||u.st==='move'||u.st==='attack'||u.wst!==u.st){u.wk=now;u.wst=u.st}else if(now-(u.wk||0)>8){u.wk=now;u.path=[];if(abStuck(u));else if(u.carry>0&&u.st!=='ret'&&nearestDrop(u)){u.prev=null;u.st='ret'}else{u.st='idle';u.tgt=null;u.prev=null}u.wst=u.st}}}
-/* MURA inizio — palizzata e porte (grafica di Codex in assets/mura/e1). Blocco gestito da tools/patch_mura.py: modifica tools/mura.js e rilancia lo script. */
+/* MURA inizio — mura e porte: palizzata nel Bronzo (Codex, assets/mura/e1), dal Ferro un foglio per epoca (Astra, assets/mura/e{N}.webp, tools/prep_astra.py). Blocco gestito da tools/patch_mura.py: modifica tools/mura.js e rilancia lo script. */
 /* tratto di mura = edificio 'wall' di una casella. Porta: b.gate=1 (porticina, 1 casella) o 2 (porta cittadina, 3 caselle in fila).
    Le porte lasciano passare le unità del proprietario e degli alleati (PO = giocatore che sta cercando la strada), i nemici no. */
-const MURI={},MURN=['dritto-a','dritto-b','angolo-nord','angolo-est','angolo-sud','angolo-ovest','pilastro','cantiere-a','cantiere-b','rovina-a','rovina-b','porticina-chiusa-a','porticina-chiusa-b','porticina-aperta-a','porticina-aperta-b','portacitta-chiusa-a','portacitta-chiusa-b','portacitta-aperta-a','portacitta-aperta-b','portacitta-cantiere-a','portacitta-cantiere-b','portacitta-rovina-a','portacitta-rovina-b'];
-function mImg(n){let i=MURI[n];if(!i){i=MURI[n]=new Image();i.onload=()=>{i.ok=1};i.src='assets/mura/e1/'+n+'.png'}return i.ok?i:null}
-const muraLoad=()=>{for(const n of MURN)mImg(n)};
-function mTint(n,ow){const k='mu'+n+ow;if(TINT[k])return TINT[k];const im=mImg(n);if(!im)return null;return TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color)}
+/* celle del foglio di un'epoca: x, y, larghezza, altezza; appoggio (96,184) per 1 casella, (140,220) per la porta cittadina. Gli stessi fogli hanno i ponti */
+const MURI={},MURA=[1,2,3,4,5,6,7],MURN=['dritto-a','dritto-b','angolo-nord','angolo-est','angolo-sud','angolo-ovest','pilastro','cantiere-a','cantiere-b','rovina-a','rovina-b','porticina-chiusa-a','porticina-chiusa-b','porticina-aperta-a','porticina-aperta-b','portacitta-chiusa-a','portacitta-chiusa-b','portacitta-aperta-a','portacitta-aperta-b','portacitta-cantiere-a','portacitta-cantiere-b','portacitta-rovina-a','portacitta-rovina-b'];
+const MUC={};MURN.slice(0,15).concat(['ponte-testa1-a','ponte-campata-a','ponte-testa2-a','ponte-testa1-b','ponte-campata-b','ponte-testa2-b']).forEach((n,i)=>MUC[n]=[i%6*192,(i/6|0)*240,192,240]);MURN.slice(15).forEach((n,i)=>MUC[n]=[i%4*280,960+(i>>2)*300,280,300]);
+/* epoca disegnata più vicina, e il suo foglio (per la palizzata il disegno singolo; n vuoto = il foglio, per i ponti) se è già arrivato */
+const mEp=e=>MURA.reduce((a,b)=>b<=e?b:a);
+function mImg(n,e){const s=e===1&&n,k=s?n:'e'+e;let i=MURI[k];if(!i){i=MURI[k]=new Image();i.onload=()=>{i.ok=1;if(running)renderPanel(true)};i.onerror=()=>{delete MURI[k]};i.src='assets/mura/'+(s?'e1/'+n+'.png':'e'+e+'.webp')}return i.ok?i:null}
+const muraLoad=()=>{for(const n of MURN)mImg(n,mEp(players[ME].age))};
+/* finché il foglio della nuova epoca non è arrivato si vede quello di prima */
+function mTint(n,ow){for(let e=mEp(players[ow].age);e;e=e>1?mEp(e-1):0){const k='mu'+e+n+ow;if(TINT[k])return TINT[k];const im=mImg(n,e);if(!im)continue;const c=e===1?[0,0,im.naturalWidth,im.naturalHeight]:MUC[n];return TINT[k]=tintCanvas(im,...c,players[ow].color)}return null}
+/* sfondo dei tasti: il pezzo nell'epoca del giocatore */
+let MUB={};
+function mBg(n,z){const c=mTint(n,ME);if(!c)return '';const k=mEp(players[ME].age)+n+ME;if(!MUB[k]||MUB[k].c!==c)MUB[k]={c,u:c.toDataURL()};return 'background:url('+MUB[k].u+') 50% 70%/'+z+' auto no-repeat'}
 const wallAt=(i,j)=>{const q=inb(i,j)&&bAt[j*MW+i];return q&&q.type==='wall'&&!q.dead?q:null};
+/* vicini a cui il tratto si attacca [E,O,S,N]: altre mura e, se il muro finisce lì, una torre finita dello stesso paese */
+const twAt=(i,j,o)=>{const q=inb(i,j)&&bAt[j*MW+i];return!!q&&q.type==='tower'&&!q.dead&&q.built>=1&&q.ow===o};
+function wNb(b){const i=b.x,j=b.y,L=[!!wallAt(i+1,j),!!wallAt(i-1,j),!!wallAt(i,j+1),!!wallAt(i,j-1)];if(L[0]+L[1]+L[2]+L[3]<2){const o=b.ow;L[0]=L[0]||twAt(i+1,j,o);L[1]=L[1]||twAt(i-1,j,o);L[2]=L[2]||twAt(i,j+1,o);L[3]=L[3]||twAt(i,j-1,o)}return L}
+/* la torre fa parte delle mura: il muro continua dentro la sua casella, dietro (f=0) e davanti (f=1) al disegno della torre */
+function twArm(b,x,y,f){if(b.type!=='tower'||b.built<1)return;for(const[n,di,dj]of f?[[0,1,0],[2,0,1]]:[[1,-1,0],[3,0,-1]]){const i=b.x+di,j=b.y+dj,big=wallAt(i,j);if(!big||big.ow!==b.ow||!(big.gate===2?(big.w>1)===(di!==0):wNb(big)[n^1]))continue;
+ const im=mTint(di?'dritto-b':'dritto-a',b.ow);if(!im)continue;/* taglio: davanti dal fianco della torre in fuori, dietro fin sotto la torre; segue lo spessore del muro */const e=di?1:-1,s=f?.27:.05,t=.12,h=30,d=f?e:-e,p=v=>[x+e*48*(s-v),y+24*(s+v)],A=p(-t),B=p(t),X=x+d*140;
+  ctx.save();ctx.beginPath();ctx.moveTo(X,y-150);ctx.lineTo(A[0],y-150);ctx.lineTo(A[0],A[1]-h);ctx.lineTo(B[0],B[1]-h);ctx.lineTo(B[0],y+60);ctx.lineTo(X,y+60);ctx.clip();ctx.drawImage(im,x-96,y-184);ctx.restore()}}
 /* direzione del tratto: 'i' = lungo x della griglia (sullo schermo da in alto a sinistra a in basso a destra, sprite "-b"), 'j' = l'altra (sprite "-a") */
-function wallDir(b){if(b.gate===2)return b.w>1?'i':'j';const i=b.x,j=b.y,E=!!wallAt(i+1,j),W=!!wallAt(i-1,j),S=!!wallAt(i,j+1),N=!!wallAt(i,j-1);
+function wallDir(b){if(b.gate===2)return b.w>1?'i':'j';const[E,W,S,N]=wNb(b);
  if((E||W)&&!(N||S))return'i';if((N||S)&&!(E||W))return'j';return null}
 const gOpen=b=>units.some(u=>!foe(u.ow,b.ow)&&Math.abs(u.x-(b.x+b.w/2))<1.4+b.w/2&&Math.abs(u.y-(b.y+b.h/2))<1.4+b.h/2);
 function wallSpr(b){const d=wallDir(b),ax=d==='i'?'b':'a';
  if(b.gate===2)return'portacitta-'+(b.built<1?'cantiere':gOpen(b)?'aperta':'chiusa')+'-'+ax;
  if(b.gate)return b.built<1?'cantiere-'+ax:'porticina-'+(gOpen(b)?'aperta':'chiusa')+'-'+ax;
  if(b.built<1)return'cantiere-'+ax;
- const i=b.x,j=b.y,E=!!wallAt(i+1,j),W=!!wallAt(i-1,j),S=!!wallAt(i,j+1),N=!!wallAt(i,j-1),n=E+W+S+N;
+ const[E,W,S,N]=wNb(b),n=E+W+S+N;
  if(d==='i')return'dritto-b';if(d==='j')return'dritto-a';
  if(n===2){if(E&&S)return'angolo-nord';if(W&&N)return'angolo-sud';if(W&&S)return'angolo-est';if(E&&N)return'angolo-ovest'}
  return'pilastro'}
 const wallName=b=>b.gate===2?'Porta cittadina':b.gate?'Porta':'Mura';
 const wallUse=b=>b.gate?'Le tue unità passano, i nemici no.':'Fermano i nemici. Tocca un tratto dritto e premi «Metti porta» per aprire un passaggio.';
 function drawWall(b,x,y){const nm=wallSpr(b),im=mTint(nm,b.ow),big=nm.startsWith('portacitta');
- if(sel.includes(b)){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],null,selC(b))}
+ if(sel.includes(b)){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],null,'#a6ff8f')}
  if(im)ctx.drawImage(im,x-(big?140:96),y-(big?220:184));else{ctx.fillStyle='#7a5530';poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],'#7a5530')}
  const ty=y-(big?150:72);if(b.built<1)bar(x,ty,b.built,'#f2c14e');else if(b.hp<b.maxhp||sel.includes(b))bar(x,ty,b.hp/b.maxhp)}
 /* linea di mura da a a b: dritta lungo la direzione principale; se è molto storta fa una L (prima il lato lungo) */
@@ -1229,7 +1249,7 @@ function drawDecal(g,x,y){if(g.k==='corpse'){const fs=D.u[g.set][(g.north?'nord-
 const campo=e=>e.kind==='b'&&e.type==='farm';/* la fattoria è terreno: sotto a tutto */
 function drawPalo(b,x,y){ctx.save();ctx.beginPath();ctx.rect(x-6,y-100,26,48);ctx.clip();const d=D.b1['fattoria--completo'],im=bSpr(drawEp(players[b.ow].age),'fattoria--'+(b.built<1?'costruzione':'completo'),b.ow);if(im)ctx.drawImage(im,x-d[4],y-d[5],d[2],d[3]);ctx.restore()}
 function depthCmp(a,b){const ca=campo(a[1]),cb=campo(b[1]);if(ca!==cb)return ca?-1:1;const ra=a[4],rb=b[4];if(!ra===!rb)return a[0]-b[0];const r=ra||rb,e=ra?b[1]:a[1],px=e.x,py=e.y;let f;
- if(px>=r[2])f=py>=r[1]?1:(px-r[2])-(r[1]-py);else if(py>=r[3])f=px>=r[0]?1:(py-r[3])-(r[0]-px);else if(px<=r[0]||py<=r[1])f=-1;else f=(px+py)-(r[0]+r[1]+r[2]+r[3])/2;
+ if(px>=r[2])f=py>=r[1]?1:(px-r[2])-(r[1]-py);else if(py>=r[3])f=px>=r[0]?1:(py-r[3])-(r[0]-px);else if(px<=r[0]||py<=r[1])f=-1;else{const g=(ra?a:b)[1];/* sotto l'arco di una porta: dietro la facciata finché non ne esce */f=g.gate?(r[2]-r[0]>1||(r[3]-r[1]===1&&wallDir(g)==='i')?py-r[1]:px-r[0])-(g.gate===2?.72:.65):(px+py)-(r[0]+r[1]+r[2]+r[3])/2}
  f=f>0?1:f<0?-1:0;if(!f)return a[0]-b[0];return ra?-f:f}
 /* ombre morbide: luce da in alto a sinistra, ombra verso destra-basso */
 const SHD=(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(12,9,4,.7)');r.addColorStop(.55,'rgba(12,9,4,.45)');r.addColorStop(1,'rgba(10,8,4,0)');g.setTransform(1,0,0,.5,0,0);g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
@@ -1267,7 +1287,7 @@ function render(){const W=cv.width,H=cv.height,s=dpr*Z;const VGM=MAPK==='vg';ctx
  const fl=FL&&performance.now()-FL.t0<(FL.d||2000)?FL:null;if(FL&&!fl)FL=null;
  const MR=[];let li=0;for(const[,e,x,y]of L){li++;if(e.kind==='m'){const d=e.d;MR.push([li,x-d[4],y-d[5],x-d[4]+d[2],y-d[5]+d[3]])}}li=0;
  for(const[,e,x,y]of L){li++;e._li=li;const hl=fl&&(fl.e===e||(e.kind==='o'&&e.tree&&resAt[e.c]===fl.e)),lt=!hl&&e.kind==='f'&&FG.lit(e);if(lt){ctx.save();ctx.filter='brightness('+(1.16+.08*Math.sin(now*5)).toFixed(3)+')'}if(hl){const k=(performance.now()-fl.t0)/(fl.d||2000),a=fl.d?1-k:Math.min(1,(1-k)*4)*(.75+.25*Math.sin(k*Math.PI*8)),cx=e.kind==='b'?iso(e.x+e.w/2,e.y+e.h/2):[x,y],rr=e.kind==='b'?e.w*26:e.kind==='r'||e.kind==='o'?26:20;ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba('+fl.c+','+a+')';ctx.fillStyle='rgba('+fl.c+','+a*.35+')';ctx.beginPath();ctx.ellipse(cx[0],cx[1]+(e.kind==='r'?4:0),rr,rr/2,0,0,7);ctx.fill();ctx.stroke();ctx.restore();ctx.save();ctx.filter='brightness('+(1+.8*a)+') drop-shadow(0 0 8px rgba('+fl.c+','+a+'))'}
-  if(e.kind==='q')VG.pezzi(e);else if(e.kind==='o'){if(e.tree&&sel.length&&sel.includes(resAt[e.c])){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+2,22,11,0,0,7);ctx.stroke()}VG.draw(e)}else if(e.kind==='m'){const d=e.d;ctx.drawImage(IMG.vmont,d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3])}else if(e.kind==='r'){if(sel.includes(e)){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+4,22,11,0,0,7);ctx.stroke()}const d=D.res[e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena')];ctx.drawImage(d[6]?IMG.vres:IMG.res,d[0],d[1],d[2],d[3],x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2)}else if(e.kind==='f')FG.drawP(e,x,y);else if(e.kind==='p')drawPalo(e.b,x,y);else if(e.kind==='b')drawB(e,x,y);else drawU(e,x,y);if(hl||lt)ctx.restore()}
+  if(e.kind==='q')VG.pezzi(e);else if(e.kind==='o'){if(e.tree&&sel.length&&sel.includes(resAt[e.c])){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+2,22,11,0,0,7);ctx.stroke()}VG.draw(e)}else if(e.kind==='m'){const d=e.d;ctx.drawImage(IMG.vmont,d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3])}else if(e.kind==='r'){if(sel.includes(e)){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+4,22,11,0,0,7);ctx.stroke()}const d=D.res[e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena')];ctx.drawImage(d[6]?IMG.vres:IMG.res,d[0],d[1],d[2],d[3],x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2)}else if(e.kind==='f')FG.drawP(e,x,y);else if(e.kind==='p')drawPalo(e.b,x,y);else if(e.kind==='b'){twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1)}else drawU(e,x,y);if(hl||lt)ctx.restore()}
  if(MR.length)for(const[,e,x,y]of L){if(e.kind!=='u')continue;if(MR.some(r=>r[0]>e._li&&x>r[1]+8&&x<r[3]-8&&y-20>r[2]&&y-20<r[4])){ctx.save();ctx.globalAlpha=.6;drawU(e,x,y);ctx.restore()}}
  if(VGM)for(const[,e,x,y]of L)if(e.kind==='u'&&e.cop){ctx.save();ctx.globalAlpha=.62;drawU(e,x,y);ctx.restore()}
  for(const u of units){if(u.type!=='hero'||!(u.cp>0))continue;if(u.ow!==ME&&!visTo(u,ME))continue;const[x,y]=iso(u.x,u.y);ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.beginPath();ctx.arc(x,y-78,13,0,7);ctx.stroke();ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y-78,13,-Math.PI/2,-Math.PI/2+u.cp*Math.PI*2);ctx.stroke();ctx.font='700 13px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd76a';ctx.fillText('⛓',x,y-73)}
@@ -1325,12 +1345,12 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  const s=sel,e=s[0];if(moving&&(moving.dead||moving.built<1))moving=null;let sig=s.map(x=>x.id).join(',')+'|'+placing+'|'+(moving?moving.id:'')+'|'+p.age+(e&&e.ow!=null?'o'+e.ow:'')+(e&&e.kind==='f'?FG.sig(e):'')+cartSig(e);
  let btns=[];
  if(placing||moving)btns.push(...ghBtns(p));
- else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?'background:url(assets/mura/e1/dritto-a.png) 50% 70%/230% auto no-repeat':''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}if(s.some(x=>x.type==='villager')){brBtn(btns,p);mkBuildBtn(btns,p);rdBtn(btns,p)}cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
+ else if(e&&e.kind==='u'&&e.ow===ME){if(s.some(x=>x.type==='villager'))for(const t of['house','farm','depot','barracks','tower','wall']){const c=costOf(t,p);btns.push({a:'b:'+t,l:bName(t,p),c:cIc(c),no:!afford(p,c),st:t==='wall'?mBg('dritto-a','230%'):''})}{const hz=s.find(x=>x.type==='hero');if(hz){const cdl=Math.max(0,Math.ceil((hz.acd||0)-now));btns.unshift({a:'abil',l:hz.hd.pwn,c:cdl?'tra '+cdl+' s':'pronto',no:cdl>0,hi:!cdl,ic:'hero'})}}if(s.some(x=>x.type==='villager')){brBtn(btns,p);mkBuildBtn(btns,p);rdBtn(btns,p)}cartBtns(btns,s);if(s.some(x=>x.type!=='cart')){const ex=s.some(x=>x.ow===ME&&x.exp);btns.push({a:'expl',l:'Esplora',c:ex?'in esplorazione':'scopri la mappa',hi:ex})}btns.push({a:'stop',l:'Fermi',c:'interrompi'})}
  else if(e&&e.kind==='b'&&e.ow===ME){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:cIc(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='hero'))){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':cIc(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='age')))btns.push({a:'age',l:EP[p.age].n,c:cIc(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
   if(e.type==='market')mkBtns(btns,p);
   if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
-  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:'background:url(assets/mura/e1/'+(g.big?'portacitta-chiusa-a':'porticina-chiusa-a')+'.png) 50% 70%/'+(g.big?'170%':'230%')+' auto no-repeat'})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'&&e.type!=='bridge'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
+  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:g.big?mBg('portacitta-chiusa-a','170%'):mBg('porticina-chiusa-a','230%')})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'&&e.type!=='bridge'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
  if(!placing&&!moving&&e&&e.kind==='b'&&e.ow===ME){const q=tcBtn(e);if(q){btns.unshift(q);sig+='|'+q.c}}
  if(!placing&&!moving){const q=demBtn();if(q)e.kind==='u'?btns.unshift(q):btns.push(q)}
 
@@ -1382,6 +1402,13 @@ function updTop(){const p=players[ME];if(!p)return;$('#rf').textContent=p.res.fo
  {const t=p.civ.name+' · '+epOf(p).n;if($('#agt').textContent!==t){$('#agt').textContent=t;$('#agi').style.cssText=epIc(p.age,0,20);rpFit()}}const idle=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle').length;if($('#idn').textContent!==''+idle){$('#idn').textContent=idle;$('#bIdle').classList.toggle('zero',!idle)}}
 let idleIx=0;
 function setAccent(){const p=players[ME];document.documentElement.style.setProperty('--ep',p?epOf(p).a:EP[0].a)}
+/* tasto premuto a lungo: tutti gli inattivi, senza spostare la mappa; il clic che segue la pressione non conta, nemmeno sul tasto che
+   finisce sotto il dito quando la barra si alza (da una a due righe) */
+let idleT=0,idleHeld=false;
+function idleAll(){const l=units.filter(u=>u.ow===ME&&!u.dead&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}placing=null;moving=null;RLY=PRO=0;sel=l;S('select');renderPanel(true);toast(l.length>1?l.length+' villici inattivi selezionati':'1 villico inattivo selezionato');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+{const b=$('#bIdle'),off=()=>clearTimeout(idleT);b.addEventListener('pointerdown',e=>{off();if(e.button===0&&running)idleT=setTimeout(()=>{idleHeld=true;idleAll()},HOLD_MS)});
+ for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,off);b.addEventListener('contextmenu',e=>e.preventDefault());
+ addEventListener('pointerdown',e=>{if(e.isPrimary)idleHeld=false},true);addEventListener('click',e=>{if(idleHeld){idleHeld=false;e.stopPropagation();e.preventDefault()}},true)}
 $('#bIdle').onclick=()=>{const l=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}const u=l[idleIx++%l.length];sel=[u];centerOn(u.x,u.y);renderPanel(true)};
 $('#bArmy').onclick=()=>{const l=units.filter(u=>u.ow===ME&&UT[u.type].mil);if(!l.length){toast('Nessuna unità militare');return}sel=l;centerOn(l[0].x,l[0].y);renderPanel(true)};
 $('#bSpd').onclick=()=>{speed=speed===1?2:1;$('#bSpd').textContent='x'+speed};
@@ -1588,15 +1615,18 @@ function holdStart(d){clearTimeout(d.ht);d.ht=setTimeout(()=>{if(drag!==d||d.mov
    rdO = proprietario+1, rdP = lavoro fatto (1 = finita). L'aspetto segue l'epoca del proprietario; solo le SUE unità (carretti compresi) ci vanno più svelte.
    Quattro caselle finite in quadrato (2x2) diventano piazza da sole.
    Disegno: rdM è una texture a RDQ punti per casella con la distanza dal bordo della strada (R) e della piazza (G) l'epoca (B) e la strada in testa a un ponte (A), la sola che può stare sul greto.
-   Sull'Alta Valcamonica la legge lo shader del terreno (tools/vg.js), sulla mappa vecchia rdDraw; i materiali sono in assets/strade/strade.webp (tools/prep_strade.py). */
+   Sull'Alta Valcamonica la legge lo shader del terreno (tools/vg.js), sulla mappa vecchia rdDraw. Il materiale di ogni epoca è di Astra: assets/strade/m{N}.webp, 24x24 caselle ricomposte senza giunte (tools/prep_astra.py), lo stesso per strada e piazza. */
 const RDQ=8,RDMAX=60,RDT=1.5;
-/* per epoca (1..7): materiale della strada, materiale della piazza, mezza larghezza in caselle, passo */
-const RDK=[[0,0,.23,1.25],[1,1,.28,1.3],[2,5,.33,1.35],[3,5,.33,1.4],[3,5,.36,1.45],[4,6,.36,1.5],[4,6,.39,1.5]];
-const RDN=['Sentiero','Selciato','Lastricato','Acciottolato','Strada con guide','Strada a cubetti','Strada a cubetti'];
-let rdO=new Uint8Array(N),rdP=new Float32Array(N),rdU=new Set(),rdC=[],rdV=0,rdM=null,rdD=new Set(),rdA='',rdH=new Map(),rdIm=null,rdPx=null,rdUp=[],rdE=false;
+/* per epoca (1..7): mezza larghezza in caselle, passo. Strada e piazza hanno sempre lo stesso materiale (regola di Carlo, 26/12) */
+const RDK=[[.23,1.25],[.28,1.3],[.33,1.35],[.33,1.4],[.36,1.45],[.36,1.5],[.39,1.5]];
+const RDN=['Sentiero','Selciato','Lastricato','Acciottolato','Strada di pietra','Strada a cubetti','Strada a cubetti'];
+let rdO=new Uint8Array(N),rdP=new Float32Array(N),rdU=new Set(),rdC=[],rdV=0,rdM=null,rdD=new Set(),rdA='',rdH=new Map(),rdUp=[],rdE=false;
 function rdReset(){rdO=new Uint8Array(N);rdP=new Float32Array(N);rdU=new Set();rdC=[];rdV++;rdM=null;rdD=new Set();rdA='';rdH=new Map();rdUp=[];rdE=false}
 const rdOn=k=>rdO[k]>0&&rdP[k]>=1,rdLv=o=>players[o]?players[o].age:1,rdName=o=>RDN[rdLv(o)-1];
-function rdLoadIm(){if(rdIm)return;const im=rdIm=new Image();im.onload=()=>{im.ok=true;rdH=new Map();if(players.length)renderPanel(true)};im.onerror=()=>{rdIm=null};im.src='assets/strade/strade.webp'}
+/* materiali: si carica solo quello delle epoche in gioco. RDA = epoche che hanno già il loro disegno, le altre prendono il più vicino */
+const RDA=[1,2,3,4,5,6,7],RDS=24,rdIms={},rdArt=l=>RDA.reduce((a,b)=>Math.abs(b-l)<Math.abs(a-l)?b:a);
+function rdIm(l){l=rdArt(l);let i=rdIms[l];if(!i){i=rdIms[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>{delete rdIms[l]};i.src='assets/strade/m'+l+'.webp'}return i.ok?i:null}
+const rdLoadIm=()=>{for(const p of players)if(p.id===ME||rdC[p.id]>0)rdIm(p.age)};
 /* cambia una casella: o = proprietario (-1 = niente strada), p = lavoro fatto */
 function rdSet(k,o,p){if(rdOn(k))rdC[rdO[k]-1]--;rdO[k]=o+1;rdP[k]=p;if(o>=0){rdLoadIm();if(p>=1){rdC[o]=(rdC[o]||0)+1;rdU.delete(k);const x=k%MW,y=(k/MW)|0;if(MAPK==='vg')VG.gone({vg:1,x,y});decals=decals.filter(g=>g.k!=='stump'||(g.x|0)!==x||(g.y|0)!==y)}else rdU.add(k)}else rdU.delete(k);rdV++;rdD.add(k)}
 /* fiumi: niente strade né piazze su acqua, guadi e greto. Dove una strada tracciata passa l'acqua nasce da solo un ponte (rdPlan, tools/ponti.js);
@@ -1610,10 +1640,10 @@ function rdOk(i,j,o){if(!inb(i,j))return false;const k=j*MW+i;if(T[k]!==GR&&T[k]
 const rdMine=(i,j,o)=>inb(i,j)&&rdO[j*MW+i]===o+1;
 /* ---------- percorsi e passo ---------- */
 /* costo di una casella per astar */
-function rdCost(k,i,j,vg){if(PO>=0&&rdO[k]===PO+1&&rdP[k]>=1)return 1/RDK[rdLv(PO)-1][3];return vg&&VG.wood(i,j)?1.8:1}
+function rdCost(k,i,j,vg){if(PO>=0&&rdO[k]===PO+1&&rdP[k]>=1)return 1/RDK[rdLv(PO)-1][1];return vg&&VG.wood(i,j)?1.8:1}
 /* con le strade un passo può costare meno di 1: la stima di astar scende un po', se no le strade non dritte non si trovano */
-const rdHf=()=>PO>=0&&rdC[PO]>2?Math.max(.74,1/RDK[rdLv(PO)-1][3]):1;
-const rdSpd=u=>{const k=(u.y|0)*MW+(u.x|0);return rdO[k]===u.ow+1&&rdP[k]>=1?RDK[rdLv(u.ow)-1][3]:1};
+const rdHf=()=>PO>=0&&rdC[PO]>2?Math.max(.74,1/RDK[rdLv(PO)-1][1]):1;
+const rdSpd=u=>{const k=(u.y|0)*MW+(u.x|0);return rdO[k]===u.ow+1&&rdP[k]>=1?RDK[rdLv(u.ow)-1][1]:1};
 /* ---------- lavoro dei villici ---------- */
 function rdGo(u){if(u.st!=='road'&&!(u.st==='build'&&u.tgt&&u.tgt.rd)){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null}u.st='road';u.tgt=null;u.rdk=-1;u.path=[];u.lp=-9}
 /* la prossima casella: la più vicina che nessuno sta già facendo */
@@ -1664,14 +1694,14 @@ function rdGhost(){let pts;if(WD)pts=rdLine(WD.a,WD.b);else if(hover){pts=[tileO
  ctx.globalAlpha=.5;pts.forEach(([i,j],m)=>{let col='';if(rdE)col=rdMine(i,j,ME)?(n++,'#ff8a5c'):'';else if(rdMine(i,j,ME))col='#ffe9b0';else if(pts.ok?pts.ok[m]:rdOk(i,j,ME)){n++;if(R.stone>=c.stone){R.stone-=c.stone;col='#7ee36a'}else{poor=true;col='#e5533d'}}else col=inb(i,j)&&rdBank(i,j)?'':'#e5533d';if(col)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],col,'#fff')});ctx.globalAlpha=1;
  if(WD){const l=pts[pts.length-1],q=P(l[0]+.5,l[1]+.5),S0=n*c.stone+nb*(cb.stone||0),s=rdE?'togli '+n+(n===1?' casella':' caselle'):n+(n===1?' casella':' caselle')+(nb?nb>1?' + '+nb+' ponti':' + ponte':'')+' · '+(nb?nb*cb.wood+' legno, ':'')+S0+' pietra'+(poor?' (non basta)':'');ctx.font='700 '+Math.round(14/Math.min(1,Z))+'px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4/Math.min(1,Z);ctx.strokeStyle='#3a2410';
   /* la scritta resta dentro lo schermo */const hw=ctx.measureText(s).width/2+8/Z,tx=Math.max(cam.x+hw,Math.min(cam.x+cv.clientWidth/Z-hw,q[0]));ctx.strokeText(s,tx,q[1]-34/Z);ctx.fillStyle='#ffe9b0';ctx.fillText(s,tx,q[1]-34/Z)}}
-/* fatta una strada si resta in modalità strada: per una piazza se ne accostano più d'una; si esce con «Fatto» */
+/* un tracciato alla volta (regola di Carlo, 26/12): fatto quello si esce da soli; per un altro si tocca di nuovo «Strada». Se il tracciato non vale si resta, per riprovare */
 function rdFinish(){const L=rdLine(WD.a,WD.b),br=rdE?[]:L.br,pts=L.filter(([i,j],m)=>rdE?rdMine(i,j,ME):L.ok[m]),e=WD.b;WD=null;if(!pts.length&&!br.length){toast(rdE?'Qui non ci sono tue strade':inb(e[0],e[1])&&(T[e[1]*MW+e[0]]===WA||T[e[1]*MW+e[0]]===FD)?'Per fare un ponte traccia la strada fino all\'altra riva':'Qui non si può fare una strada');S('error');return}
- if(issue({c:'road',pts,br:br.map(q=>[q.x,q.y,q.a]),x:rdE?1:0,u:rdE?[]:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))}))S('place');renderPanel(true)}
+ if(issue({c:'road',pts,br:br.map(q=>[q.x,q.y,q.a]),x:rdE?1:0,u:rdE?[]:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))}))S('place');placing=null;rdE=false;renderPanel(true)}
 function rdStart(){rdE=false;rdLoadIm();toast('Trascina da un punto all\'altro, oppure tocca l\'inizio e la fine. Sul fiume nasce da solo un ponte, strade affiancate diventano una piazza')}
-const rdBtns=()=>[{a:'rdx',l:rdE?'Costruisci':'Togli',c:rdE?'nuove strade':'strade fatte',st:'background:none;font:700 22px/26px Georgia,serif;color:'+(rdE?'#c8ff9f':'#ff9c8a'),ch:rdE?'+':'✕'},{a:'cancel',l:'Fatto',c:'',hi:1}];
+const rdBtns=()=>[{a:'rdx',l:rdE?'Costruisci':'Togli',c:rdE?'nuove strade':'strade fatte',st:'background:none;font:700 22px/26px Georgia,serif;color:'+(rdE?'#c8ff9f':'#ff9c8a'),ch:rdE?'+':'✕'},{a:'cancel',l:'Annulla',c:'',hi:1}];
 let rdIC={};
 /* icona del tasto: un pezzo di strada con il materiale dell'epoca */
-function rdIc(a){if(rdIC[a])return rdIC[a];if(!rdPix())return '';const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),K=RDK[a-1];const m=document.createElement('canvas');m.width=m.height=96;const h=m.getContext('2d');h.lineCap='round';h.lineWidth=K[2]*2*64;h.beginPath();h.moveTo(48,-40);h.lineTo(48,48);h.lineTo(140,48);h.stroke();h.globalCompositeOperation='source-in';h.drawImage(rdIm,0,512*K[0],96,96,0,0,96,96);g.setTransform(.42,.21,-.42,.21,32,12);g.drawImage(m,0,0);
+function rdIc(a){if(rdIC[a])return rdIC[a];const im=rdIm(a);if(!im)return '';const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),m=document.createElement('canvas');m.width=m.height=96;const h=m.getContext('2d');h.lineCap='round';h.lineWidth=RDK[a-1][0]*2*64;h.beginPath();h.moveTo(48,-40);h.lineTo(48,48);h.lineTo(140,48);h.stroke();h.globalCompositeOperation='source-in';h.drawImage(im,64,64,96,96,0,0,96,96);g.setTransform(.42,.21,-.42,.21,32,12);g.drawImage(m,0,0);
  g.setTransform(1,0,0,1,0,0);return rdIC[a]='background:url('+c.toDataURL()+') 50% 50%/118% auto no-repeat'}
 function rdBtn(btns,p){if(FG.on)return;rdLoadIm();const c=costOf('road',p);btns.push({a:'b:road',l:'Strada',t:'Strada: '+RDN[p.age-1].toLowerCase(),c:cIc(c),no:!afford(p,c),st:rdIc(p.age)})}
 /* ---------- forma ---------- */
@@ -1687,7 +1717,7 @@ const rdBox=(i,j)=>rdAt(i,j)&&rdAt(i+1,j)&&rdAt(i,j+1)&&rdAt(i+1,j+1);
 function rdBuild(){let sig=players.map(p=>p.age).join();for(const b of blds)if(b.type==='bridge')sig+='|'+b.x+','+b.y+','+b.w+','+b.h;if(sig!==rdA){if(rdA)for(let k=0;k<N;k++)if(rdO[k])rdD.add(k);rdA=sig}if(!rdD.size)return[];if(!rdM)rdM=new Uint8Array(N*RDQ*RDQ*4);
  const Z0=new Set();for(const k of rdD){const i=k%MW,j=(k/MW)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(inb(i+a,j+b))Z0.add((j+b)*MW+i+a)}rdD.clear();
  const W8=MW*RDQ,SG=new Map(),seg=(i,j)=>{const k=j*MW+i;let s=SG.get(k);if(!s){s=rdSeg(i,j);SG.set(k,s)}return s};
- for(const k of Z0){const i=k%MW,j=(k/MW)|0,R=[],B=[],E=[];let ag=0,ad=9;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(rdAt(i+a,j+b)){const l=rdLv(rdO[(j+b)*MW+i+a]-1),d=Math.abs(a)+Math.abs(b);const c=[a+.5,b+.5,RDK[l-1][2],seg(i+a,j+b)];R.push(c);if(rdBr(i+a,j+b))E.push(c);if(d<ad){ad=d;ag=l}}
+ for(const k of Z0){const i=k%MW,j=(k/MW)|0,R=[],B=[],E=[];let ag=0,ad=9;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(rdAt(i+a,j+b)){const l=rdLv(rdO[(j+b)*MW+i+a]-1),d=Math.abs(a)+Math.abs(b);const c=[a+.5,b+.5,RDK[l-1][0],seg(i+a,j+b)];R.push(c);if(rdBr(i+a,j+b))E.push(c);if(d<ad){ad=d;ag=l}}
   for(let b=-2;b<=1;b++)for(let a=-2;a<=1;a++)if(rdBox(i+a,j+b))B.push([a+1,b+1]);
   for(let y=0;y<RDQ;y++)for(let x=0;x<RDQ;x++){const u=(x+.5)/RDQ,v=(y+.5)/RDQ;let s=.5,pz=.5,te=.5;for(const c of R){const[cx,cy,hw,L]=c;const px=u-cx,py=v-cy;let m=Math.hypot(px,py)-hw;for(const[a,b]of L){const t=Math.max(0,Math.min(1,(px*a+py*b)/(a*a+b*b))),d=Math.hypot(px-a*t,py-b*t)-hw;m=rdMin(m,d)}s=rdMin(s,m);if(E.includes(c)&&m<te)te=m}
    for(const[cx,cy]of B){const dx=Math.abs(u-cx)-.86,dy=Math.abs(v-cy)-.86,d=Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(0,Math.max(dx,dy))-.1;if(d<pz)pz=d}
@@ -1697,15 +1727,15 @@ function rdBuild(){let sig=players.map(p=>p.age).join();for(const b of blds)if(b
 /* minimo morbido: arrotonda gli incroci */
 const rdMin=(a,b)=>{const k=.07,h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
 /* ---------- mappa vecchia (canvas): la stessa forma, a riquadri di 8x8 caselle tenuti in memoria ---------- */
-function rdPix(){if(rdPx)return rdPx;if(!rdIm||!rdIm.ok)return null;const c=document.createElement('canvas');c.width=512;c.height=3584;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(rdIm,0,0);return rdPx=g.getImageData(0,0,512,3584).data}
-function rdChunk(a,b){const Q=48,n=8*Q,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),o=im.data,px=rdPix(),W8=MW*RDQ,H8=MH*RDQ;let any=false;
+function rdChunk(a,b){const Q=48,n=8*Q,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),o=im.data,W8=MW*RDQ,H8=MH*RDQ,PX={};let any=false;
+ const mat=l=>{if(PX[l])return PX[l];const q=rdIm(l);if(!q)return null;const d=document.createElement('canvas');d.width=d.height=n;const h=d.getContext('2d',{willReadFrequently:true});h.drawImage(q,a*8%RDS*64,b*8%RDS*64,512,512,0,0,n,n);return PX[l]=h.getImageData(0,0,n,n).data};
  const at=(x,y,e)=>rdM[(Math.max(0,Math.min(H8-1,y))*W8+Math.max(0,Math.min(W8-1,x)))*4+e];
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=a*8+(x+.5)/Q,v=b*8+(y+.5)/Q,fx=u*RDQ-.5,fy=v*RDQ-.5,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,s0=e=>(at(ix,iy,e)*(1-tx)+at(ix+1,iy,e)*tx)*(1-ty)+(at(ix,iy+1,e)*(1-tx)+at(ix+1,iy+1,e)*tx)*ty;
-  const r=s0(0),pz=s0(1);if(r<4&&pz<4)continue;const l=at(u*RDQ|0,v*RDQ|0,2);if(!l)continue;const K=RDK[l-1],nz=(fbm(u*7+40,v*7+9)-.5)*(l===1?.34:l===2?.24:.07),s=.5-r/255,q=.5-pz/255,d=Math.min(s,q)+nz,al=Math.max(0,Math.min(1,.5-d/.05)),f=Math.max(0,Math.min(1,(.12-d)/.16))*.5,A=al+f*(1-al);if(A<=.01)continue;any=true;
-  const m=q<.01?K[1]:K[0],k=((((v*128|0)&511)+m*512)*512+((u*128|0)&511))*4,z=(y*n+x)*4;let e=1;if(l>2&&d>-.06)e=.86;const gd=l>4&&q>.01&&Math.abs(s+K[2]-.18)<.055;
-  for(let w=0;w<3;w++)o[z+w]=((gd?px[k+w]*.3+[172,164,150][w]*.62:px[k+w])*e*al+[92,74,44][w]*f*(1-al))/A;o[z+3]=A*255}
+  const r=s0(0),pz=s0(1);if(r<4&&pz<4)continue;const l=at(u*RDQ|0,v*RDQ|0,2);if(!l)continue;const nz=(fbm(u*7+40,v*7+9)-.5)*(l===1?.34:l===2?.24:.07),s=.5-r/255,q=.5-pz/255,d=Math.min(s,q)+nz,al=Math.max(0,Math.min(1,.5-d/.05)),f=Math.max(0,Math.min(1,(.12-d)/.16))*.5,A=al+f*(1-al);if(A<=.01)continue;const mc=mat(l);if(!mc)return;any=true;
+  const z=(y*n+x)*4;let e=1;if(l>2&&d>-.06)e=.86;
+  for(let w=0;w<3;w++)o[z+w]=(mc[z+w]*e*al+[92,74,44][w]*f*(1-al))/A;o[z+3]=A*255}
  if(!any)return 0;g.putImageData(im,0,0);return c}
-function rdDraw(x0,y0,x1,y1){rdBuild();if(!rdM||!rdPix())return;let made=0;for(let b=0;b<MH/8;b++)for(let a=0;a<MW/8;a++){const p=iso(a*8,b*8);if(p[0]-384>x1||p[0]+384<x0||p[1]>y1||p[1]+384<y0)continue;const q=b*64+a;let c=rdH.get(q);if(c===undefined){if(made++>2)continue;c=rdChunk(a,b);rdH.set(q,c)}if(!c)continue;ctx.save();ctx.transform(1,.5,-1,.5,p[0],p[1]);ctx.drawImage(c,0,0);ctx.restore()}}
+function rdDraw(x0,y0,x1,y1){rdBuild();if(!rdM)return;let made=0;for(let b=0;b<MH/8;b++)for(let a=0;a<MW/8;a++){const p=iso(a*8,b*8);if(p[0]-384>x1||p[0]+384<x0||p[1]>y1||p[1]+384<y0)continue;const q=b*64+a;let c=rdH.get(q);if(c===undefined){if(made++>2)continue;c=rdChunk(a,b);if(c!==undefined)rdH.set(q,c)}if(!c)continue;ctx.save();ctx.transform(1,.5,-1,.5,p[0],p[1]);ctx.drawImage(c,0,0);ctx.restore()}}
 /* caselle ancora da fare: picchetti e corda; la parte fatta si riempie di terra */
 function rdMarks(x0,y0,x1,y1,VX){for(const k of rdU){const o=rdO[k]-1;if(foe(o,ME)||!vis[k])continue;const i=k%MW,j=(k/MW)|0,c=P(i+.5,j+.5);if(c[0]<x0||c[0]>x1||c[1]<y0||c[1]>y1)continue;if(VX)VX.push([c[0]-42,c[1]-24,c[0]+42,c[1]+24]);
   const e=.2,Q=[P(i+e,j+e),P(i+1-e,j+e),P(i+1-e,j+1-e),P(i+e,j+1-e)];if(rdP[k]>0){ctx.globalAlpha=.75*Math.min(1,rdP[k]+.15);poly(Q,'#7d6238');ctx.globalAlpha=1}
@@ -1923,7 +1953,7 @@ function aiBridge(p,mb,vill,cx,cy){if(!GV||FG.on||RZ.on||now<(p.brN||150)||vill.
  Q.sort((x,y)=>x[0]-y[0]);for(const[,i,j,a,s]of Q.slice(0,40)){if(!brRun(i,j,a,p.id))continue;const x=s%MW,y=(s/MW)|0,v=vill.filter(v=>v.st!=='build'&&v.st!=='repair').sort((u,w)=>Math.hypot(u.x-x,u.y-y)-Math.hypot(w.x-x,w.y-y)).slice(0,2);if(!v.length)return;if(!brPlace({x:i,y:j,a},v,p,p.id)){p.brN=now+150;return}}}
 /* GUADI fine */
 
-/* PONTI inizio — ponti di legno costruibili sui fiumi. Blocco gestito da tools/patch_ponti.py: modifica tools/ponti.js e rilancia lo script. */
+/* PONTI inizio — ponti costruibili sui fiumi: di legno, dalla Romana di pietra, dall'Ottocento di ferro. Blocco gestito da tools/patch_ponti.py: modifica tools/ponti.js e rilancia lo script. */
 /* Ponte = edificio 'bridge' largo 1 casella e lungo quanto il fiume (b.w×b.h, solo caselle d'acqua), da riva a riva. Finito, ci passano tutti,
    amici e nemici, a velocità piena (i guadi invece rallentano). Se cade o viene cancellato chi è sopra finisce sulla riva più vicina.
    Coordinate del ponte: s lungo il fiume da attraversare (0..L), v di traverso (0..1, 1 = lato verso chi guarda). */
@@ -1965,9 +1995,14 @@ const brDry=(i,j)=>{const t=T[j*MW+i];return t!==WA&&t!==FD};
 const brCorn=b=>[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
 function brPath(g,l){g.beginPath();l.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
 /* punto dello schermo sul ponte: fra le due rive la quota è una retta, così va bene anche dove il terreno ha i livelli */
-function brF(b,at=iso){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
- return{I,L,z:s=>BRZ*Math.max(0,Math.min(1,s/.5,(L-s)/.5)),p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
-function brPaint(g,b,built,col,at){const F=brF(b,at),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
+/* epoca del ponte: quella di chi lo possiede (in cantiere e finché mancano i materiali è di legno) */
+const brEp=b=>{if(b.built<1)return 0;const e=rdLv(b.ow==null?ME:b.ow);return mImg('',e)?e:0};
+/* quota del piano al centro del ponte, per epoca (0 = passerella di legno piana) */
+const BRQ=[0,10,10,22,22,22,22,22];
+function brF(b,at=iso,E=brEp(b)){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
+/* dal foglio di Astra: schiena d'asino, sale e scende in una casella */const H=BRQ[E];
+ return{I,L,z:s=>{if(s<=0||s>=L)return 0;if(!H)return BRZ*Math.min(1,s/.5,(L-s)/.5);const d=1-Math.min(1,s,L-s);return H*(1-d*d)},p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
+function brPaint(g,b,built,col,at,E=built<1?0:brEp(b)){if(E>0)return brArt(g,b,col,at||iso,E);const F=brF(b,at,E),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
  /* ombra sull'acqua, verso destra-basso */
  if(built>=1){g.fillStyle='rgba(31,19,11,.42)';brPath(g,[F.p(0,V0),F.p(L,V0),F.p(L,V1),F.p(0,V1)].map(q=>[q[0]+9,q[1]+13]));g.fill()}
  const pile=(s,v)=>{const q=F.p(s,v);g.fillStyle='#3b2616';g.fillRect(q[0]-3,q[1],6,BRZ+7);g.fillStyle='#6d4a2b';g.fillRect(q[0]-3,q[1],2.2,BRZ+6)};
@@ -1983,6 +2018,10 @@ function brPaint(g,b,built,col,at){const F=brF(b,at),L=F.L,V0=.17,V1=.83,d=D.til
   if(built>=1&&s0>=0&&s1<=L){g.fillStyle='#4a301b';brPath(g,[F.p(s0,V1),F.p(s1,V1),F.p(s1,V1,-5),F.p(s0,V1,-5)]);g.fill();ln(F.p(s0,V1),F.p(s1,V1),1.4,'#a0743f')}}
  if(built>=1){rail(V1);for(const s of[0,L]){const q=F.p(s,V1,14);g.fillStyle=col;g.beginPath();g.moveTo(q[0]+1,q[1]-7);g.lineTo(q[0]+13,q[1]-3.5);g.lineTo(q[0]+1,q[1]);g.fill();g.fillStyle='#3f2917';g.fillRect(q[0]-1,q[1]-8,2.4,9)}}
  g.restore()}
+/* ponte di Astra a pezzi da una casella: testata, campate, testata (foglio delle mura, tools/mura.js). Dove le due rive hanno quote diverse i pezzi si inclinano */
+function brArt(g,b,col,at,E){const F=brF(b,at,E),L=F.L,x=F.I?'b':'a',im=mImg('',E),sx=F.I?48:-48,A=F.p(0,.5),B=F.p(L,.5),k=((B[1]-A[1])/L-24)/sx,put=(n,s,clip)=>{const q=F.p(s+.5,.5,-F.z(s+.5)),c=MUC['ponte-'+n+'-'+x];g.save();g.transform(1,k,0,1,q[0],q[1]);if(clip){/* un ponte di una casella: mezza testata per parte, tagliate di traverso al piano */const e=Math.sign(sx),y=-F.z(.5),X=clip*e*120;g.beginPath();g.moveTo(X,-200);g.lineTo(e*24,-200);g.lineTo(e*24,y-12);g.lineTo(-e*24,y+12);g.lineTo(-e*24,100);g.lineTo(X,100);g.clip()}g.drawImage(im,...c,-96,-184,192,240);g.restore()};
+ if(L===1){put('testa1',0,-1);put('testa2',0,1)}else for(let s=0;s<L;s++)put(s?s===L-1?'testa2':'campata':'testa1',s);
+ for(const s of[0,L]){const q=F.p(s,.95,13);g.fillStyle=col;g.beginPath();g.moveTo(q[0]+1,q[1]-9);g.lineTo(q[0]+13,q[1]-5.5);g.lineTo(q[0]+1,q[1]-2);g.fill();g.fillStyle='#3f2917';g.fillRect(q[0]-1,q[1]-10,2.2,11)}}
 /* i ponti stanno sotto a tutto: si disegnano subito dopo il terreno */
 function brDraw(x0,y0,x1,y1){for(const b of blds){if(b.type!=='bridge'||(b.ow!==ME&&!visTo(b,ME)))continue;const c=P(b.x+b.w/2,b.y+b.h/2);if(c[0]<x0-250||c[0]>x1+250||c[1]<y0-150||c[1]>y1+150)continue;
   const hl=FL&&FL.e===b;brPaint(ctx,b,b.built,players[b.ow].color);if(sel.includes(b)||hl){ctx.save();ctx.lineWidth=2;ctx.strokeStyle=hl?'rgb('+FL.c+')':selC(b);brPath(ctx,brCorn(b));ctx.stroke();ctx.restore()}
@@ -1990,8 +2029,8 @@ function brDraw(x0,y0,x1,y1){for(const b of blds){if(b.type!=='bridge'||(b.ow!==
 /* posizione sullo schermo di un'unità: sul ponte sta all'altezza delle assi */
 function brXY(u){const i=u.x|0,j=u.y|0,b=inb(i,j)&&bAt[j*MW+i];if(!b||b.type!=='bridge'||b.built<1)return iso(u.x,u.y);const F=brF(b);return F.I?F.p(u.x-b.x,u.y-b.y):F.p(u.y-b.y,u.x-b.x)}
 /* ---------- tasto e scheda ---------- */
-let BRI='';
-function brIc(){if(BRI||!IMG.terrain||!IMG.terrain.ok)return BRI;const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.scale(.46,.46);brPaint(g,{x:0,y:0,w:2,h:1},1,'#b8452f',(x,y)=>[(x-y)*48+54,(x+y)*24+50]);return BRI='background:url('+c.toDataURL()+') 50% 50%/112% auto no-repeat'}
+let BRI={};
+function brIc(){const E=brEp({built:1});if(BRI[E]||!IMG.terrain||!IMG.terrain.ok)return BRI[E];const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.scale(.46,.46);brPaint(g,{x:0,y:0,w:2,h:1},1,'#b8452f',(x,y)=>[(x-y)*48+54,(x+y)*24+50],E);return BRI[E]='background:url('+c.toDataURL()+') 50% 50%/112% auto no-repeat'}
 function brBtn(btns,p){if(FG.on)return;const c=costOf('bridge',p);btns.push({a:'b:bridge',l:BT.bridge.name,c:cIc(c),no:!afford(p,c),st:brIc()})}
 const brUse='Ci passano anche i nemici.';
 /* PONTI fine */
@@ -2144,7 +2183,7 @@ let tipDone={},tipLast=-99,tipT=0;
 function showTip(m){const t=$('#tip');t.innerHTML=m+'<i>✕</i>';t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,9000)}
 function tipTick(){if(!TIPS||over||now-tipLast<14)return;const p=players[ME];if(!p||!p.alive)return;const mu=units.filter(u=>u.ow===ME),mb=blds.filter(b=>b.ow===ME),has=t=>mb.some(b=>b.type===t),vil=mu.filter(u=>u.type==='villager'),mil=mu.filter(u=>UT[u.type].mil&&u.type!=='hero'),ac=AGEC[p.age];
  const L=[['start',now>1,'Tocca un <b>villico</b> e poi <b>Legno</b> o <b>Cibo</b> nella barra: va da solo al più vicino. Oppure tocca tu l\'albero o il cespuglio.'],
- ['idle',now>25&&vil.some(u=>u.st==='idle'),'Hai villici fermi: tocca il <b>villico con il numero</b> per trovarli e mandarli a lavorare.'],
+ ['idle',now>25&&vil.some(u=>u.st==='idle'),'Hai villici fermi: tocca il <b>villico con il numero</b> per trovarli, tienilo premuto per selezionarli tutti e mandarli a lavorare.'],
  ['vill',now>40&&vil.length<7&&!mb.some(b=>b.type==='tc'&&b.queue.length),'Tocca il <b>Centro del villaggio</b> e addestra altri villici: più villici, più risorse.'],
  ['house',now>30&&popOf(ME)>=capOf(ME)-1,'Sei al limite di popolazione: seleziona un villico e costruisci una <b>Casa</b>.'],
  ['depot',now>100&&!has('depot'),'Costruisci un <b>Deposito</b> vicino al bosco o a una miniera: i villici faranno meno strada.'],

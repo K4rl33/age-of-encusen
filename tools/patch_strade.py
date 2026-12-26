@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Strade costruibili e piazze.
-Uso: python tools/patch_strade.py <cartella canale>   (dopo patch_schieramenti.py; i materiali con tools/prep_strade.py)
+Uso: python tools/patch_strade.py <cartella canale>   (dopo patch_schieramenti.py; i materiali con tools/prep_astra.py)
 Il codice sta in tools/strade.js: se il blocco c'è già viene solo aggiornato, altrimenti si collegano anche i ganci.
 Tocca anche tools/vg.js, tools/mura.js, tools/piazza.js, tools/tocchi.js e tools/recupero.js (tools/ponti.js sa già dei ponti nati dalle strade), così rilanciando i loro script i ganci restano."""
 import io,re,sys,os
@@ -41,7 +41,7 @@ r(" case 'ability':{const h=us.find("," case 'road':return rdCmd(cmd,us,p,o);\n 
 r("function afterBuild(u,b){if(u.st!=='build'","function afterBuild(u,b){if(b.rd&&u.st==='build'&&rdNext(u)>=0){u.ab=0;rdGo(u);return}if(u.st!=='build'",'tocchi.js')
 r('*(T[(u.y|0)*MW+(u.x|0)]===FD?.5:1)','*(T[(u.y|0)*MW+(u.x|0)]===FD&&!brOn((u.y|0)*MW+(u.x|0))?.5:1)')
 r("if(e.kind==='u'&&T[(e.y|0)*MW+(e.x|0)]===FD)a*=1.25","if(e.kind==='u'&&T[(e.y|0)*MW+(e.x|0)]===FD&&!brOn((e.y|0)*MW+(e.x|0)))a*=1.25")
-r("Un villico fermato con «Fermi» resta dov'è.</p>",'Un villico fermato con «Fermi» resta dov\'è.</p>\n <p class="help"><b>Strade:</b> tocca un villico, poi «Strada», e trascina il dito. Ci passano più veloci solo i tuoi, carretti compresi, e l\'aspetto cambia con l\'epoca. Strade affiancate diventano una piazza. Se la strada passa sul fiume, quel tratto diventa da solo un ponte (costa di più). «Togli» le cancella, «Fatto» chiude.</p>')
+r("Un villico fermato con «Fermi» resta dov'è.</p>",'Un villico fermato con «Fermi» resta dov\'è.</p>\n <p class="help"><b>Strade:</b> tocca un villico, poi «Strada», e trascina il dito. Ci passano più veloci solo i tuoi, carretti compresi, e l\'aspetto cambia con l\'epoca. Strade affiancate diventano una piazza. Se la strada passa sul fiume, quel tratto diventa da solo un ponte (costa di più). Un tracciato alla volta: per farne un altro tocca di nuovo «Strada». Per cancellarne un tratto: «Strada», poi «Togli».</p>')
 # --- salvataggio e rete
 r("FG:FG.snap(),RZ:RZ.snap()};","FG:FG.snap(),RZ:RZ.snap(),RD:rdPack()};")
 r(" decals=s.DC||[];M=s.M||{};"," rdUnpack(s.RD||[]);decals=s.DC||[];M=s.M||{};")
@@ -63,18 +63,26 @@ r("{brBtn(btns,p);mkBuildBtn(btns,p)}","{brBtn(btns,p);mkBuildBtn(btns,p);rdBtn(
 # --- disegno sulla mappa vecchia; picchetti su tutte e due
 r(" brDraw(vx0,vy0,vx1,vy1);\n const VX=[];"," if(!VGM)rdDraw(vx0,vy0,vx1,vy1);brDraw(vx0,vy0,vx1,vy1);\n const VX=[];rdMarks(vx0,vy0,vx1,vy1,VGM?VX:null);")
 # --- disegno nel terreno della mappa grande (shader): 14 = forma, 15 = materiali
-r("uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om;","uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform float ron;",'vg.js')
-r(" g=pow(clamp(g,0.,1.),vec3(.9))*1.03;"," /* strade: q.r e q.g = distanza dal bordo di strada e piazza, b = epoca, a = strada in testa a un ponte; f = distanza dall'acqua: la strada si ferma prima del greto (tools/strade.js) */\n if(ron>.5){vec4 q=texture(RM,uv/vec2(192.,128.));vec2 tu=uv/4.,tx=dFdx(tu),ty=dFdy(tu);int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&max(q.r,q.g)>.01){\n  float s=.5-q.r,pz=.5-q.g,nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),d=max(min(s,pz),min((.84-f)*.6,.5-q.a))+nz,aw=max(.045,length(fwidth(uv))*.7),L=e==1?0.:e==2?1.:e==3?2.:e<6?3.:4.,LP=e==1?0.:e==2?1.:e<6?5.:6.,hw=e==5?.36:e>6?.39:.36;\n  vec3 c=textureGrad(RA,vec3(tu,pz<.01?LP:L),tx,ty).rgb;if(e>4&&pz>.01)c=mix(c,c*.3+vec3(.675,.643,.588)*.62,S((.065-abs(s+hw-.18))/.02));if(e>2)c*=1.-.2*S((d+.07)/.03);\n  c*=(1.+(a.r*255./255.-.498))*(1.+a1.a*.12);g=mix(g,vec3(.36,.29,.17)*(1.+fine*.5),S((.13+nz-d)/.17)*.55);g=mix(g,c,S(.5-d/aw));}}\n g=pow(clamp(g,0.,1.),vec3(.9))*1.03;",'vg.js')
+r("uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om;","uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform float ron;uniform int rs[8];",'vg.js')
+r("""void main(){
+ vec4 a1=N(w,120.,1.)""","""/* strade: il materiale di ogni epoca è un foglio di 24x24 caselle (Astra, tools/prep_astra.py), steso nel mondo: continua uguale dalla strada alla piazza. rs = strato di RA per epoca, -1 se non è ancora caricato */
+vec3 rdM(vec2 u,int e){return textureGrad(RA,vec3(u/24.,float(rs[e])),dFdx(u)/24.,dFdy(u)/24.).rgb;}
+void main(){
+ vec4 a1=N(w,120.,1.)""",'vg.js')
+r(" g=pow(clamp(g,0.,1.),vec3(.9))*1.03;"," /* strade: q.r e q.g = distanza dal bordo di strada e piazza, b = epoca, a = strada in testa a un ponte; f = distanza dall'acqua: la strada si ferma prima del greto (tools/strade.js) */\n if(ron>.5){vec4 q=texture(RM,uv/vec2(192.,128.));int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&rs[e]>=0&&max(q.r,q.g)>.01){\n  float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),d=max(min(.5-q.r,.5-q.g),min((.84-f)*.6,.5-q.a))+nz,aw=max(.045,length(fwidth(uv))*.7);\n  vec3 c=rdM(uv,e);if(e>2)c*=1.-.2*S((d+.07)/.03);\n  c*=(1.+(a.r*255./255.-.498))*(1.+a1.a*.12)*(1.+n1*.10);g=mix(g,vec3(.36,.29,.17)*(1.+fine*.5),S((.13+nz-d)/.17)*.55);g=mix(g,c,S(.5-d/aw));}}\n g=pow(clamp(g,0.,1.),vec3(.9))*1.03;",'vg.js')
 r("gl.uniform1i(U(PG,'om'),11);","gl.uniform1i(U(PG,'om'),11);gl.uniform1i(U(PG,'RM'),14);gl.uniform1i(U(PG,'RA'),15);",'vg.js')
-r("['cam','lod','tm','vp','px'].map","['cam','lod','tm','vp','px','ron'].map",'vg.js')
-r("const TLU=[.94,1.05,1,.97,1.06];","""/* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e, la prima volta, i materiali */
-function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}if(!rdPix())return 0;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
- if(!G.rda){G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.rda);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,512,512,7,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rdPix().buffer));gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D_ARRAY,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+r("['cam','lod','tm','vp','px'].map","['cam','lod','tm','vp','px','ron','rs'].map",'vg.js')
+r("const TLU=[.94,1.05,1,.97,1.06];","""/* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e i materiali delle epoche che hanno strade */
+const RDL=new Int32Array(8);
+function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ const L=[...new Set(players.filter(p=>rdC[p.id]>0&&rdIm(p.age)).map(p=>rdArt(p.age)))].sort(),k=L.join();
+ if(L.length&&G.rdk!==k){G.rdk=k;if(G.rda)gl.deleteTexture(G.rda);G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);const A=gl.TEXTURE_2D_ARRAY;gl.bindTexture(A,G.rda);gl.texStorage3D(A,11,gl.RGBA8,1536,1536,L.length);L.forEach((l,n)=>gl.texSubImage3D(A,0,0,0,n,1536,1536,1,gl.RGBA,gl.UNSIGNED_BYTE,rdIm(l)));gl.generateMipmap(A);gl.texParameteri(A,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(A,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+ for(let e=1;e<8;e++)RDL[e]=L.indexOf(rdArt(e));if(!L.length)return 0;
  gl.activeTexture(gl.TEXTURE14);const w=W*RDQ,h=H*RDQ;if(G.rdm!==rdM){if(!G.rdt){G.rdt=gl.createTexture()}gl.bindTexture(gl.TEXTURE_2D,G.rdt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,rdM);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);G.rdm=rdM}
  else if(D.length){gl.pixelStorei(gl.UNPACK_ROW_LENGTH,w);for(const[x,y,a,b]of D){gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x*RDQ);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y*RDQ);gl.texSubImage2D(gl.TEXTURE_2D,0,x*RDQ,y*RDQ,a*RDQ,b*RDQ,gl.RGBA,gl.UNSIGNED_BYTE,rdM)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)}
  return 1}
 const TLU=[.94,1.05,1,.97,1.06];""",'vg.js')
-r("gl.useProgram(G.PG);gl.uniform2f(u.vp,w,h);","const rdy=strade();gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform2f(u.vp,w,h);",'vg.js')
+r("gl.useProgram(G.PG);gl.uniform2f(u.vp,w,h);","const rdy=strade();gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform1iv(u.rs,RDL);gl.uniform2f(u.vp,w,h);",'vg.js')
 r("else if(r&&!r.vg)return false;return!bAt[o.c]};","else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)};",'vg.js')
 # --- guida e stile
 r(" <li><b>Attacca.</b>"," <li><b>Costruisci strade.</b> Con un villico selezionato tocca «Strada» e trascina: le tue persone e i tuoi carretti ci vanno più svelti. Cambia aspetto a ogni epoca e più strade affiancate diventano una piazza.</li>\n <li><b>Attacca.</b>")

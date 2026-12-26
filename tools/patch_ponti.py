@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ponti di legno costruibili sui fiumi.
+"""Ponti costruibili sui fiumi (legno, pietra dalla Romana, ferro dall'Ottocento).
 Uso: python tools/patch_ponti.py <cartella canale> (dopo patch_mercato.py; va bene sia prima sia dopo patch_vg.py)
 Il codice sta in tools/ponti.js: se il blocco c'è già viene solo aggiornato, altrimenti si collegano anche i ganci."""
 import io,re,sys,os

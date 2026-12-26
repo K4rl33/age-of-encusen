@@ -1,20 +1,35 @@
-/* MURA inizio — palizzata e porte (grafica di Codex in assets/mura/e1). Blocco gestito da tools/patch_mura.py: modifica tools/mura.js e rilancia lo script. */
+/* MURA inizio — mura e porte: palizzata nel Bronzo (Codex, assets/mura/e1), dal Ferro un foglio per epoca (Astra, assets/mura/e{N}.webp, tools/prep_astra.py). Blocco gestito da tools/patch_mura.py: modifica tools/mura.js e rilancia lo script. */
 /* tratto di mura = edificio 'wall' di una casella. Porta: b.gate=1 (porticina, 1 casella) o 2 (porta cittadina, 3 caselle in fila).
    Le porte lasciano passare le unità del proprietario e degli alleati (PO = giocatore che sta cercando la strada), i nemici no. */
-const MURI={},MURN=['dritto-a','dritto-b','angolo-nord','angolo-est','angolo-sud','angolo-ovest','pilastro','cantiere-a','cantiere-b','rovina-a','rovina-b','porticina-chiusa-a','porticina-chiusa-b','porticina-aperta-a','porticina-aperta-b','portacitta-chiusa-a','portacitta-chiusa-b','portacitta-aperta-a','portacitta-aperta-b','portacitta-cantiere-a','portacitta-cantiere-b','portacitta-rovina-a','portacitta-rovina-b'];
-function mImg(n){let i=MURI[n];if(!i){i=MURI[n]=new Image();i.onload=()=>{i.ok=1};i.src='assets/mura/e1/'+n+'.png'}return i.ok?i:null}
-const muraLoad=()=>{for(const n of MURN)mImg(n)};
-function mTint(n,ow){const k='mu'+n+ow;if(TINT[k])return TINT[k];const im=mImg(n);if(!im)return null;return TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color)}
+/* celle del foglio di un'epoca: x, y, larghezza, altezza; appoggio (96,184) per 1 casella, (140,220) per la porta cittadina. Gli stessi fogli hanno i ponti */
+const MURI={},MURA=[1,2,3,4,5,6,7],MURN=['dritto-a','dritto-b','angolo-nord','angolo-est','angolo-sud','angolo-ovest','pilastro','cantiere-a','cantiere-b','rovina-a','rovina-b','porticina-chiusa-a','porticina-chiusa-b','porticina-aperta-a','porticina-aperta-b','portacitta-chiusa-a','portacitta-chiusa-b','portacitta-aperta-a','portacitta-aperta-b','portacitta-cantiere-a','portacitta-cantiere-b','portacitta-rovina-a','portacitta-rovina-b'];
+const MUC={};MURN.slice(0,15).concat(['ponte-testa1-a','ponte-campata-a','ponte-testa2-a','ponte-testa1-b','ponte-campata-b','ponte-testa2-b']).forEach((n,i)=>MUC[n]=[i%6*192,(i/6|0)*240,192,240]);MURN.slice(15).forEach((n,i)=>MUC[n]=[i%4*280,960+(i>>2)*300,280,300]);
+/* epoca disegnata più vicina, e il suo foglio (per la palizzata il disegno singolo; n vuoto = il foglio, per i ponti) se è già arrivato */
+const mEp=e=>MURA.reduce((a,b)=>b<=e?b:a);
+function mImg(n,e){const s=e===1&&n,k=s?n:'e'+e;let i=MURI[k];if(!i){i=MURI[k]=new Image();i.onload=()=>{i.ok=1;if(running)renderPanel(true)};i.onerror=()=>{delete MURI[k]};i.src='assets/mura/'+(s?'e1/'+n+'.png':'e'+e+'.webp')}return i.ok?i:null}
+const muraLoad=()=>{for(const n of MURN)mImg(n,mEp(players[ME].age))};
+/* finché il foglio della nuova epoca non è arrivato si vede quello di prima */
+function mTint(n,ow){for(let e=mEp(players[ow].age);e;e=e>1?mEp(e-1):0){const k='mu'+e+n+ow;if(TINT[k])return TINT[k];const im=mImg(n,e);if(!im)continue;const c=e===1?[0,0,im.naturalWidth,im.naturalHeight]:MUC[n];return TINT[k]=tintCanvas(im,...c,players[ow].color)}return null}
+/* sfondo dei tasti: il pezzo nell'epoca del giocatore */
+let MUB={};
+function mBg(n,z){const c=mTint(n,ME);if(!c)return '';const k=mEp(players[ME].age)+n+ME;if(!MUB[k]||MUB[k].c!==c)MUB[k]={c,u:c.toDataURL()};return 'background:url('+MUB[k].u+') 50% 70%/'+z+' auto no-repeat'}
 const wallAt=(i,j)=>{const q=inb(i,j)&&bAt[j*MW+i];return q&&q.type==='wall'&&!q.dead?q:null};
+/* vicini a cui il tratto si attacca [E,O,S,N]: altre mura e, se il muro finisce lì, una torre finita dello stesso paese */
+const twAt=(i,j,o)=>{const q=inb(i,j)&&bAt[j*MW+i];return!!q&&q.type==='tower'&&!q.dead&&q.built>=1&&q.ow===o};
+function wNb(b){const i=b.x,j=b.y,L=[!!wallAt(i+1,j),!!wallAt(i-1,j),!!wallAt(i,j+1),!!wallAt(i,j-1)];if(L[0]+L[1]+L[2]+L[3]<2){const o=b.ow;L[0]=L[0]||twAt(i+1,j,o);L[1]=L[1]||twAt(i-1,j,o);L[2]=L[2]||twAt(i,j+1,o);L[3]=L[3]||twAt(i,j-1,o)}return L}
+/* la torre fa parte delle mura: il muro continua dentro la sua casella, dietro (f=0) e davanti (f=1) al disegno della torre */
+function twArm(b,x,y,f){if(b.type!=='tower'||b.built<1)return;for(const[n,di,dj]of f?[[0,1,0],[2,0,1]]:[[1,-1,0],[3,0,-1]]){const i=b.x+di,j=b.y+dj,big=wallAt(i,j);if(!big||big.ow!==b.ow||!(big.gate===2?(big.w>1)===(di!==0):wNb(big)[n^1]))continue;
+ const im=mTint(di?'dritto-b':'dritto-a',b.ow);if(!im)continue;/* taglio: davanti dal fianco della torre in fuori, dietro fin sotto la torre; segue lo spessore del muro */const e=di?1:-1,s=f?.27:.05,t=.12,h=30,d=f?e:-e,p=v=>[x+e*48*(s-v),y+24*(s+v)],A=p(-t),B=p(t),X=x+d*140;
+  ctx.save();ctx.beginPath();ctx.moveTo(X,y-150);ctx.lineTo(A[0],y-150);ctx.lineTo(A[0],A[1]-h);ctx.lineTo(B[0],B[1]-h);ctx.lineTo(B[0],y+60);ctx.lineTo(X,y+60);ctx.clip();ctx.drawImage(im,x-96,y-184);ctx.restore()}}
 /* direzione del tratto: 'i' = lungo x della griglia (sullo schermo da in alto a sinistra a in basso a destra, sprite "-b"), 'j' = l'altra (sprite "-a") */
-function wallDir(b){if(b.gate===2)return b.w>1?'i':'j';const i=b.x,j=b.y,E=!!wallAt(i+1,j),W=!!wallAt(i-1,j),S=!!wallAt(i,j+1),N=!!wallAt(i,j-1);
+function wallDir(b){if(b.gate===2)return b.w>1?'i':'j';const[E,W,S,N]=wNb(b);
  if((E||W)&&!(N||S))return'i';if((N||S)&&!(E||W))return'j';return null}
 const gOpen=b=>units.some(u=>!foe(u.ow,b.ow)&&Math.abs(u.x-(b.x+b.w/2))<1.4+b.w/2&&Math.abs(u.y-(b.y+b.h/2))<1.4+b.h/2);
 function wallSpr(b){const d=wallDir(b),ax=d==='i'?'b':'a';
  if(b.gate===2)return'portacitta-'+(b.built<1?'cantiere':gOpen(b)?'aperta':'chiusa')+'-'+ax;
  if(b.gate)return b.built<1?'cantiere-'+ax:'porticina-'+(gOpen(b)?'aperta':'chiusa')+'-'+ax;
  if(b.built<1)return'cantiere-'+ax;
- const i=b.x,j=b.y,E=!!wallAt(i+1,j),W=!!wallAt(i-1,j),S=!!wallAt(i,j+1),N=!!wallAt(i,j-1),n=E+W+S+N;
+ const[E,W,S,N]=wNb(b),n=E+W+S+N;
  if(d==='i')return'dritto-b';if(d==='j')return'dritto-a';
  if(n===2){if(E&&S)return'angolo-nord';if(W&&N)return'angolo-sud';if(W&&S)return'angolo-est';if(E&&N)return'angolo-ovest'}
  return'pilastro'}

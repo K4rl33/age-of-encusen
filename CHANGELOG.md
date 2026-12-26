@@ -1,12 +1,19 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 14 · alpha 1.7.3 build 82.
+Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 15 · alpha 1.7.3 build 83.
 
 ## 2026-12-26
+- **Alpha 1.7.3 build 83 (cache 69) e Beta 1.7.3 build 15 (cache 73)** (Claude), su richiesta di Carlo: **mura, porte, strade e ponti diversi per ogni epoca, tutti disegnati da Astra**.
+  - Mura: palizzata (Bronzo), pietra a secco e pali (Ferro), pietra squadrata e tetti di coppi (Romana), merli (Medioevo), bastioni intonacati (Moderna), muro con feritoie e cancello di ferro (Ottocento), sacchi di sabbia e filo spinato (Grande Guerra). Muro basso e snello, torre di guardia dentro il muro (`twArm`), porticine a misura di personaggio (passaggio di 37 px, omino 30-32) e unità disegnate sotto l'arco (`depthCmp`). Cambiano da sole con l'epoca.
+  - Strade e piazze: un materiale per epoca, continuo e senza ripetizioni visibili. Ponti: legno (Bronzo, Ferro), pietra (Romana, Medioevo, Moderna), ferro (Ottocento, Grande Guerra).
+  - Strade, un tracciato alla volta: fatto il tracciato si esce da soli; per un altro si tocca di nuovo «Strada». Vale anche per «Togli» (`rdFinish`).
+  - Tenendo premuto 0,3 s il tasto dei villici inattivi si selezionano tutti; il tocco breve porta al prossimo (`tools/patch_inattivi.py`, dopo `patch_basso.py`).
+  - Grafica: `tools/prep_astra.py` prepara `alpha/assets/mura/e{N}.webp` (mura, porte, ponti) e `alpha/assets/strade/m{N}.webp` (materiale); si scaricano solo le epoche in uso. Tolti `strade.webp` e `prep_strade.py`.
+  - Prove Playwright; non provato su telefoni veri.
 - **Alpha 1.7.3 build 82 (cache 68) e Beta 1.7.3 build 14 (cache 72)** (Claude), su richiesta di Carlo: **strade, piazze e ponti automatici**. Con un villico, «Strada» e si trascina il dito: 2 pietre a casella. L'aspetto segue l'epoca (sentiero, selciato, lastricato, acciottolato, guide di pietra, cubetti); ci vanno più veloci solo le unità e i carretti del proprietario, da +25% a +50%. Strade affiancate (2x2) diventano una piazza.
   - Dove la strada passa l'acqua, guadi e torrenti compresi, nasce da solo un ponte (100 legno e 40 pietra, massimo 7 caselle); mentre si trascina si vede il costo totale. Niente strade né piazze su acqua e rive. Non ci sono nella Forgia e il computer non le costruisce.
-  - Codice: `tools/strade.js` + `python tools/patch_strade.py alpha` (dopo `patch_schieramenti.py`), materiali con `tools/prep_strade.py`; forma e materiali li legge lo shader del terreno (`tools/vg.js`). `NV` = 3.
+  - Codice: `tools/strade.js` + `python tools/patch_strade.py alpha` (dopo `patch_schieramenti.py`), forma e materiali li legge lo shader del terreno (`tools/vg.js`). `NV` = 3.
   - **In beta arrivano anche Bettinzone (missione e fumetti), la modalità Resistenza con il suo trailer e i fumetti del Fabbro** (deciso da Carlo il 26/12): `tools/alpha_a_beta.py` non toglie più niente.
   - Prove Playwright: regole, costi, salvataggio, dito in verticale, carretto, 2 browser in multiplayer con ponte ordinato dall'ospite, Bettinzone e Resistenza in beta. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 81 (cache 67), Beta 1.7.3 build 13 (cache 71) e stabile 1.7.3 (cache 61)** (Claude), su segnalazione di Carlo: **in beta all'avvio compariva ancora la schermata «Age of Encusen»**. Il sw della cartella principale, attivo anche su `/beta/` e `/alpha/` alla prima visita, ne salvava i file nella propria copia; poi il sw del canale li leggeva con `caches.match`, che cerca in tutte le copie e trova prima la più vecchia. Ora ogni sw legge solo la sua (`caches.open(C)`), ignora le cartelle degli altri (`MIO`) e all'attivazione cancella i propri file rimasti nelle copie altrui. Cambiano solo i tre `sw.js`, non il gioco.
