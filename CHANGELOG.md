@@ -1,7 +1,15 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 26/12/2026: stabile 1.7.3 · beta 1.7.3 build 16 · alpha 1.7.3 build 84.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 16 · alpha 1.7.3 build 85.
+
+## 2026-12-27
+- **Alpha 1.7.3 build 85 (cache 71)** (Claude), su richiesta di Carlo («in alpha metti già la grafica nuova», «l'alpha è il lab della nuova grafica»): **grafica nuova, come la foto di un modellino, accesa da subito e solo in alpha**. Beta e stabile non toccate.
+  - Nuovi su tutta l'Alta Valcamonica: prati, erba alta, cespugli, alberi, fiume che scorre, sassi, montagne, neve, sentieri e strade romane. Nuovi il paese romano (centro, case, orto, deposito, caserma, mercato, ponte di pietra), i 14 eroi in ogni epoca, villici e arcieri dal Bronzo al Medioevo, il legionario romano, con movimenti a 8 direzioni. Interfaccia con gli stessi disegni e colori più spenti. Disegni di Astra.
+  - Dove manca il disegno nuovo resta quello di oggi con i colori avvicinati (`vecchio` in `tools/grafica/base.js`): edifici, mura, torri, carretti e soldati delle altre epoche, cantieri e rovine, e tutta la mappa vecchia di Forgia, Resistenza e multiplayer.
+  - Tasto «Grafica: nuova / di prima» in Pausa e in Profilo (`enca-gr`), cambia al volo.
+  - Codice: `python tools/patch_grafica.py alpha`, **da lanciare per ultimo** dopo ogni altro `patch_*.py` (si può ripetere: aggiunge solo gli agganci che mancano). Immagini in `alpha/assets/ng/`, `alpha/assets/vg/ng-*`, `alpha/assets/nu/`; i fogli degli eroi si scaricano solo quando servono. `NGC` la tiene spenta e nascosta fuori dall'alpha, anche se la beta viene rigenerata da `alpha_a_beta.py`.
+  - Prove Playwright 412×880: 7 epoche, battaglia con il computer, mura, ponti, strade, salvataggio, Fabbro, Resistenza, storie a fumetti di Fabbro e Bettinzone, ritorno alla grafica di prima, canale beta senza grafica nuova; nessun errore della pagina. Non provato su telefoni veri: la fluidità va guardata lì.
 
 ## 2026-12-26
 - **Alpha 1.7.3 build 84 (cache 70) e Beta 1.7.3 build 16 (cache 74)** (Claude), su richiesta di Carlo: **il trailer della Resistenza non parte più da solo all'avvio**. Resta il pulsante «Guarda il trailer» in Gioca > Resistenza. Tolto `RZ.promo` da `tools/resistenza.js` e dal gancio della schermata iniziale; `tools/patch_resistenza.py` ora conserva gli agganci messi nel blocco da ponti e mappa grande. Prove Playwright su alpha e beta: avvio con profilo nuovo senza trailer, pulsante e «Salta» funzionanti, nessun errore della pagina.
