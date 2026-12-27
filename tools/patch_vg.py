@@ -74,7 +74,7 @@ r(" for(const r of res)resAt[r.y*MW+r.x]=null;\n res=s.R;units"," if(s.RV)VG.loa
 r("function openSave(id){if(loaded<LIST.length){toast('Sto caricando la grafica…');return}","function openSave(id){if(loaded<LIST.length){toast('Sto caricando la grafica…');return}{const q=readSave(id);if(q&&q.cfg&&q.cfg.mapk==='vg'&&!VG.ok){VG.go('vg',()=>openSave(id));return}}")
 # --- avvio
 r("const seed=(Math.random()*9999)|0,mapk='vc';","const seed=(Math.random()*9999)|0,mapk=VG.ok?VG.pick():'vc';")
-r("$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};","VG.go(VG.pick(),()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)})};")
+r("$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};","const via=()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};VG.go(VG.pick(),via,via)};")
 r("\nRZ.init();","\nRZ.init();VG.init();")
 r("window.__dbg={fg:()=>FG,","window.__dbg={vg:()=>VG,fg:()=>FG,")
 io.open(p,'w',encoding='utf-8',newline='').write(s);print('ganci e blocco inseriti')

@@ -1,9 +1,13 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 24 · alpha 1.7.3 build 100.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 25 · alpha 1.7.3 build 101.
 
 ## 2026-12-27
+- **Beta 1.7.3 build 25 (cache 94)** (Claude): **uguale all'alpha 101 intera**, generata con `python tools/alpha_a_beta.py`.
+- **Alpha 1.7.3 build 101 (cache 93)** (Claude), sopra la 100, con una sola modifica.
+  - **Se l'Alta Valcamonica non si carica si gioca lo stesso**, sulla mappa più piccola e con un avviso: scheda grafica che non riesce a disegnarla o dati della mappa non scaricabili. Prima restava il menu con «controlla la connessione» e la partita classica non partiva, mentre con la 1.7.3 stabile quei telefoni giocavano. Per chi carica la mappa grande non cambia niente. Salvataggi e multiplayer sulla mappa grande chiedono ancora la mappa vera.
+    - Codice: `tools/vg.js`, `tools/patch_vg.py`, `tools/patch_vg_riserva.py`.
 - **Beta 1.7.3 build 24 (cache 92)** (Claude): **uguale all'alpha 100 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 100 (cache 91)** (Claude), sopra la 99. Stabile non toccata.
   - **Torna il tasto dei suggerimenti** nella scheda Aiuto, segnalato da Carlo («in beta non mi mostra togli metti suggerimenti»): dalla 99 era senza scritta e non rispondeva, e un tocco sul consiglio in partita non lo chiudeva più. Nel mettere i cursori del volume `tools/patch_volume.py` aveva cancellato anche la riga di quei due comandi, che stava in mezzo ai vecchi tasti dell'audio. Riga rimessa e script corretto.

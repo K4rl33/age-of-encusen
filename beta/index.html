@@ -560,7 +560,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=24;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=25;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 /* MIEI inizio — «I tuoi eroi» mostra solo quelli creati dal giocatore (Carlo, 27/12/2026: «non deve avere eroi perché non ne ho creati»). Blocco gestito da tools/patch_miei.py: modifica tools/miei.js e rilancia lo script.
@@ -1206,7 +1206,7 @@ F.dbg=()=>({COD,LV,O,CE,LMAX});
 F.pick=()=>F.sup()?'vg':'vc';
 F.init=()=>{if(!F.sup())$s('mapTxt').textContent="Questo dispositivo non può disegnare l'Alta Valcamonica: si gioca su una mappa più piccola."};
 /* prepara la mappa e poi parte */
-F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo l\'Alta Valcamonica…');F.need(v=>{if(v)f();else{toast('Non riesco a caricare l\'Alta Valcamonica: controlla la connessione');if(no)no()}})};
+F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo l\'Alta Valcamonica…');F.need(v=>{if(v)f();else if(no){toast('Non riesco a caricare l\'Alta Valcamonica: si gioca sulla mappa più piccola');no()}else toast('Non riesco a caricare l\'Alta Valcamonica: controlla la connessione')})};
 return F})();
 /* VALLE GRANDE fine */
 
@@ -4096,7 +4096,7 @@ $('#tip').onclick=tipOff;tipsUI();$('#bTips').onclick=()=>{TIPS=!TIPS;try{localS
  if(window.SND)mostra()}
 /* VOLUME fine */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)S('click')},true);
-$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(!pronti()){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;VG.go(VG.pick(),()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)})};
+$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(!pronti()){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;const via=()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};VG.go(VG.pick(),via,via)};
 try{const v=localStorage.getItem(KP+'diff');if(v&&DIFF[v])$('#diff').value=v;const a=localStorage.getItem(KP+'agg');if(a&&AGG[a])$('#agg').value=a}catch(e){}
 /* MERCATO inizio — mercato, carretto e scambi tra paesi alleati o con un Centro conquistato. Blocco gestito da tools/patch_mercato.py: modifica tools/mercato.js e rilancia lo script.
    Un patto sta sul carretto: u.dl={to,g,w,r,ok,t,ph,n}. to = alleato, g = risorsa mandata, w = risorsa chiesta ('' = regalo), r = si ripete da solo,

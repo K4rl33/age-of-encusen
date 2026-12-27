@@ -211,6 +211,6 @@ F.dbg=()=>({COD,LV,O,CE,LMAX});
 F.pick=()=>F.sup()?'vg':'vc';
 F.init=()=>{if(!F.sup())$s('mapTxt').textContent="Questo dispositivo non può disegnare l'Alta Valcamonica: si gioca su una mappa più piccola."};
 /* prepara la mappa e poi parte */
-F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo l\'Alta Valcamonica…');F.need(v=>{if(v)f();else{toast('Non riesco a caricare l\'Alta Valcamonica: controlla la connessione');if(no)no()}})};
+F.go=(k,f,no)=>{if(k!=='vg'||F.ok){f();return}toast('Preparo l\'Alta Valcamonica…');F.need(v=>{if(v)f();else if(no){toast('Non riesco a caricare l\'Alta Valcamonica: si gioca sulla mappa più piccola');no()}else toast('Non riesco a caricare l\'Alta Valcamonica: controlla la connessione')})};
 return F})();
 /* VALLE GRANDE fine */
