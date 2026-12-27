@@ -14,6 +14,10 @@ function ngP(e,nome,ow,b){let[p,st]=nome.split('--');p=NGB[p];if(!p)return null;
  if(p==='orto'){e=0;if(!st&&b)p=NGJ.orti[(b.x*7+b.y*3+(b.x*b.y>>1))%NGJ.orti.length]}else if(p==='casa'&&!st&&b)p=NGH[(b.x*5+b.y*3+(b.x*b.y>>1))&3];p+=st;
  for(let q=e;q>=0;q--){const Q=NGJ.ep[q],r=Q&&(Q[p]||p==='casa'&&Q.casa1);if(!r){if(q===e&&!st)return null;continue}/* cantieri e rovine che mancano sono quelli dell'epoca prima */const k='ng'+q+p+ow;if(TINT[k])return TINT[k];const im=r[6]?r[6]==='m'+q?ngE(q,'m'):NGI[r[6]]&&NGI[r[6]].ok&&NGI[r[6]]:ngE(q);if(!im)continue;
   const c=TINT[k]=tintCanvas(im,r[0],r[1],r[2],r[3],players[ow].color,1);c.ng=[r[4]/2,r[5]/2,r[2]/2,r[3]/2];return c}return null}
+/* bacche, ceppo, oro e pietra: casella del foglio natura; oro e pietra hanno più forme, scelte dalla posizione */
+const NGRV={'filone-oro':4,'cava-pietra':3};
+function ngR(sp,x,y){if(!NGON||!NGI.natura||!NGI.natura.ok)return null;const n=NGRV[sp]||1,k=n>1&&x!==undefined?(x*7+y*13+(x*y%5))%n:0;return NGJ.res[sp+(k?'-'+k:'')+'--piena']}
+const ngRq=e=>(.88+((e.x*7+e.y*13)%7)*.04)*(e.amt<e.max*.35?.72:1);/* grandezza un po' diversa; quasi finita = più piccola */
 /* luoghi e oggetti delle leggende: ngL(luogo) o ngL('',oggetto) = [foglio,x,y,l,h,appoggio x,y] in px doppi; la prima chiamata chiede i fogli. ngLd lo disegna */
 function ngL(k,o){if(!NGON||!NGJ.lu)return null;const g=(n,T,q)=>{let i=NGI[n];if(!i&&T){i=NGI[n]=new Image();i.onload=()=>{i.ok=true};i.onerror=()=>setTimeout(()=>delete NGI[n],4000);i.src='assets/ng/'+n+'.webp'}return i&&i.ok&&T[q]?[i,...T[q]]:null};const a=g('luoghi',NGJ.lu,k),b=g('oggetti',NGJ.og,o);return o?b:a}
 const ngLd=(l,x,y)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],x-l[5]/2,y-l[6]/2,l[3]/2,l[4]/2);

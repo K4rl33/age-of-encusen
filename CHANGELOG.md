@@ -1,9 +1,16 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 92.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 93.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 93 (cache 79)** (Claude), su richiesta di Carlo («Devi rifare T U T T O»; «Puoi continuare la creazione con astra»): **ultimi disegni nuovi di Astra**. Sopra la 92 (chiesa e fede). Beta e stabile non toccate.
+  - Abitanti e soldati propri di Bronzo, Ferro, Medioevo e Grande Guerra: ora tutte e sette le epoche hanno la loro gente nuova. Romani, Moderna, Ottocento ed eroi ritoccati (mantello che resta sulla schiena quando cadono, niente strappi chiari sotto le braccia).
+  - Luoghi della Forgia e della Resistenza (miniera, forgia, crollo, Rocca) e orti in cantiere e in rovina con i disegni nuovi.
+  - Oro e pietra: quattro rocce con la vena d'oro e tre di granito, più piccole quando stanno per finire; a miniera finita resta lo scavo vuoto.
+  - Tolto un filo rosa sul bordo di edifici, mura e ponti. Le macchie magenta grandi (bandiere, carri) non vanno mai pulite: il gioco le ricolora con la squadra.
+  - Codice: `ngR`/`ngRq` in `tools/grafica/base.js`, voci `res`, `lu`, `og`, `om` in `tools/grafica/ng.json`.
+  - Prove Playwright: sette epoche, Forgia, Resistenza, passaggi di mappa, senza WebGL, zero errori. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 92 (cache 78)** (Claude), su richiesta di Carlo («Dobbiamo inserire anche la chiesa e la risorsa fede»; «aggiungi la possibilità di creare il prete che fa quelle robe lì»; «sciamano, sacerdote, ecc ecc»): **chiesa, fede e prete**. Beta e stabile non toccate.
   - Chiesa (120 legno e 80 pietra, 2x2) dalla prima epoca, con nome e aspetto di ogni epoca: Rocce incise, Santuario, Tempio, Pieve, Chiesa, Parrocchiale, Cappella al fronte. Fino a 5 abitanti pregano in ginocchio davanti; chi la costruisce comincia da solo. Fede = quinta risorsa in alto, massimo 300, non si scambia.
   - Prete (60 cibo e 20 fede, massimo 3) creato alla chiesa: Sciamano, Sacerdote, Flamine, Monaco, Curato, Parroco, Cappellano. Non combatte e segue le truppe a qualche passo. Con la fede, entro 6 caselle: Benedici (60: attacco +25%, danni subiti -20% per 30 s), Guarisci (40: metà vita ai feriti), Ispira (50: potere dell'eroe pronto, o eroe che può tornare subito).
