@@ -1,9 +1,13 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 26 · alpha 1.7.3 build 102.
+Stato al 27/12/2026: stabile 1.8 · beta 1.7.3 build 26 · alpha 1.7.3 build 102.
 
 ## 2026-12-27
+- **Stabile 1.8 (cache 62)** (Claude), su richiesta di Carlo («Possiamo forse mettere tutto nella release guscio?»; «La release è la beta che passa in release»; «fai push anche su release»): **è la beta 26 intera**, generata con `python tools/a_stabile.py 1.8 62`. Entrano mappa grande, grafica nuova con il disegno leggero, Resistenza e Bettinzone, fumetti, chiesa e prete, voci e nomi in dialetto, strade, ponti e mura, mercati, volume di musica ed effetti. Esce «Genera un eroe tuo».
+  - Account spenti (scelta di Carlo). Le statistiche mandano solo avvio, inizio e fine, come la 1.7.3.
+  - Solo sul sito, quindi anche nell'app del Play Store. L'APK di GitHub e `version.json` della radice restano alla 1.7.3.
+  - I disegni della 1.7.3 che la 1.8 non usa restano nella radice per una versione, per chi ha ancora aperta la pagina di prima.
 - **Beta 1.7.3 build 26 (cache 96)** (Claude): **uguale all'alpha 102 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 102 (cache 95)** (Claude), sopra la 101. Stabile non toccata.
   - **Gioco molto più leggero**, chiesto da Carlo («dobbiamo assolutamente alleggerire ulteriormente il gioco, pesa troppo in game, vedo gli omini che scattano da cell»; «se zoomo va meglio. Va male anche sul pc del mio amico»). Causa misurata su una scheda grafica vera: a ogni quadro il gioco lasciava decine di volte la tela principale per rifare da capo le rocce rimpicciolite (qualità «medium», di più a vista larga) e i buchi nelle case e negli alberi davanti ai villici. Ora le rocce piccole sono pronte una volta sola e i buchi stanno tutti in una tela, aggiornata al massimo una volta per quadro. L'aspetto non cambia.
