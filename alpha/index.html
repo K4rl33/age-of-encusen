@@ -230,16 +230,16 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 /* UI3 fine */
 
 /* HZ inizio: griglia eroi compatta + scheda completa */
-#menu #cards,#menu #mycards{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
-#menu #cards>.hc,#menu #mycards>.hc{padding:4px;gap:2px;cursor:pointer;text-align:center}
-#menu #cards>.hc>:not(.hp):not(.top):not(.hcb),#menu #mycards>.hc>:not(.hp):not(.top){display:none}
-#menu #cards>.hc .top,#menu #mycards>.hc .top{display:block}
-#menu #cards>.hc .top .em,#menu #mycards>.hc .top .em{display:none}
-#menu #cards>.hc .hp,#menu #mycards>.hc .hp{aspect-ratio:1;object-position:50% 14%;margin:0 0 2px}
-#menu #cards>.hc b,#menu #mycards>.hc b{font-size:13px;line-height:1.15}
-#menu #cards>.hc .tt,#menu #mycards>.hc .tt,#menu #mycards>.hc .rar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.2}
+#menu #cards,#menu #mycards,#menu #altri{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+#menu #cards>.hc,#menu #mycards>.hc,#menu #altri>.hc{padding:4px;gap:2px;cursor:pointer;text-align:center}
+#menu #cards>.hc>:not(.hp):not(.top):not(.hcb),#menu #mycards>.hc>:not(.hp):not(.top),#menu #altri>.hc>:not(.hp):not(.top){display:none}
+#menu #cards>.hc .top,#menu #mycards>.hc .top,#menu #altri>.hc .top{display:block}
+#menu #cards>.hc .top .em,#menu #mycards>.hc .top .em,#menu #altri>.hc .top .em{display:none}
+#menu #cards>.hc .hp,#menu #mycards>.hc .hp,#menu #altri>.hc .hp{aspect-ratio:1;object-position:50% 14%;margin:0 0 2px}
+#menu #cards>.hc b,#menu #mycards>.hc b,#menu #altri>.hc b{font-size:13px;line-height:1.15}
+#menu #cards>.hc .tt,#menu #mycards>.hc .tt,#menu #altri>.hc .tt,#menu #mycards>.hc .rar,#menu #altri>.hc .rar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.2}
 #menu #cards>.hnew .hcb{aspect-ratio:1;margin-bottom:2px}#menu #cards>.hnew .hcb span{width:48px;height:48px;font-size:36px}
-#menu .hc.own::after{content:'✓';position:absolute;top:6px;right:8px;color:#ffd76a;font-weight:800;text-shadow:0 1px 3px #000}#menu #cards>.hc,#menu #mycards>.hc{position:relative}
+#menu .hc.own::after{content:'✓';position:absolute;top:6px;right:8px;color:#ffd76a;font-weight:800;text-shadow:0 1px 3px #000}#menu #cards>.hc,#menu #mycards>.hc,#menu #altri>.hc{position:relative}
 #hz{position:fixed;inset:0;z-index:30;background:#0b0705cc;display:grid;place-items:center;padding:12px}
 #hz .hzb{position:relative;width:min(400px,94vw);max-height:92%;overflow:auto;border-style:solid;border-width:20px;border-image:url(assets/ui2_bacheca.webp) 96 fill/24px stretch;padding:4px 6px 8px}
 #hz .hc{border:0;border-image:none;padding:0;background:none;box-shadow:none!important;text-align:left}
@@ -289,7 +289,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <div id="clOpt"><h2>Mappa</h2><p class="help" id="mapTxt" style="margin:0"><b>Alta Valcamonica</b>, sul territorio vero da Edolo a Ponte di Legno. Nei boschi si cammina, ma a metà velocità. Si costruisce solo in piano; oro e pietra abbondano nelle pianure di montagna.<br><small>Contiene dati Copernicus Sentinel 2026 modificati; quote: Terrain Tiles (AWS).</small></p><h2>Avversari</h2><p class="help" style="margin:0">Tocca i paesi contro cui vuoi giocare (fino a 6).</p><div class="foes" id="foes"></div>
  <div id="alBox" hidden><h2>Il tuo alleato</h2><div class="foes" id="allyL"></div></div>
  <div class="set"><div class="sf"><label for="mode">Modalità</label><select id="mode"><option value="ffa">Tutti contro tutti</option><option value="coal">Tutti contro di te</option><option value="ally">Con un alleato</option></select></div><div class="sf"><label for="diff">Difficoltà</label><select id="diff"><option value="facile">Facile</option><option value="normale" selected>Normale</option><option value="difficile">Difficile</option><option value="esperto">Esperto</option></select></div><div class="sf"><label for="agg">Aggressività</label><select id="agg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div></div><p class="help" style="margin:6px 0 0"><b>Difficoltà:</b> quanto sono bravi gli avversari.<br><b>Aggressività:</b> quanto presto e quanto spesso ti attaccano.</p></div></div>
- <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2 id="myT">I tuoi eroi</h2><div class="cards" id="mycards"></div><div class="row"><button class="sec" id="recvGo">Ricevi un eroe</button></div></div>
+ <div id="tabCards" hidden><p class="help" id="winsTxt" style="margin:8px 0 0"></p><h2>Eroi delle leggende</h2><div class="cards" id="cards"></div><h2 id="myT">I tuoi eroi</h2><div class="cards" id="mycards"></div><h2 id="altT">Altri eroi</h2><div class="cards" id="altri"></div><div class="row"><button class="sec" id="recvGo">Ricevi un eroe</button></div></div>
  <div id="tabMp" hidden><h2>Multiplayer</h2><p class="help" style="margin:0">Uno crea la stanza e manda il codice, gli amici entrano (fino a 6). Ognuno sceglie prima il suo paese nella scheda Gioca: due giocatori non possono avere lo stesso. Chi crea la stanza può aggiungere anche giocatori del computer e decide le squadre: chi ha lo stesso numero di squadra è alleato.</p><p class="help" style="margin:6px 0 0"><b style="color:#ffd76a">A partita iniziata</b>: il codice è nella pausa, anche se giochi da solo contro il computer. Chi lo scrive in «Entra con un codice» prende un paese guidato dal computer.</p><p class="help" style="margin:6px 0 0"><b style="color:#ffd76a">Cattura degli eroi</b> (solo in multiplayer): quando un eroe nemico scende sotto il 10% di vita i tuoi soldati smettono di colpirlo. Se 3 tuoi soldati restano fermi accanto a lui per 15 secondi senza subire colpi, lo catturi e la sua carta eroe diventa tua (chi lo perde perde la carta). Ogni colpo azzera il conto. Per finirlo invece di catturarlo, ridai l'ordine di attacco.</p><div class="row"><button class="go" id="mpBack" hidden></button></div><div class="row"><button class="go" id="mpHost">Crea partita</button><button class="sec" id="mpJoin">Entra con un codice</button></div><div id="mpBox" class="mpr" hidden><div><h3 class="mph">La stanza</h3>
  <div id="mpHostV"><p class="help">Manda questo codice agli amici:</p><div id="mpCode" style="font:800 34px monospace;letter-spacing:5px;text-align:center;margin:6px 0">······</div><div class="row" style="justify-content:center"><button class="sec" id="mpShare">Condividi il codice</button></div>
   </div>
@@ -330,7 +330,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div class="ov ovc" id="saveBox" hidden><div class="buybox" style="text-align:center;width:min(420px,92vw)"><h2>Partite salvate</h2><div id="saveL" class="savl"></div><button class="sec" id="saveNo">Chiudi</button></div></div><div class="ov ovc" id="chestBox" hidden><div class="buybox" style="text-align:center"><div class="chestA">✦</div><h2>Scrigno della valle</h2><p id="chestR"></p><button class="go" id="chestOk">Raccogli</button></div></div>
 <div class="ov ovc" id="revBox" hidden><div id="revCard"></div></div>
 <div class="ov ovc" id="tradeBox" hidden><div class="buybox"><h2 style="margin-top:0">Scambia <span id="tradeT"></span></h2><div id="tradeStep1"><p class="help">L'eroe esce dalla tua collezione e diventa un codice da mandare a un amico (WhatsApp, messaggio…). Chi lo riceve lo inserisce con «Ricevi un eroe». L'operazione non si annulla.</p><div class="row"><button class="go" id="tradeOk">Crea il codice</button><button class="sec" id="tradeNo">Annulla</button></div></div><div id="tradeStep2" hidden><p class="help">Manda questo codice al tuo amico:</p><textarea id="tradeCode" readonly rows="5" style="width:100%;font:13px monospace;border-radius:10px;padding:8px;background:#14110e;color:#fff;border:1px solid #fff4"></textarea><div class="row"><button class="go" id="tradeShare">Condividi</button><button class="sec" id="tradeCopy">Copia</button><button class="sec" id="tradeClose">Chiudi</button></div></div></div></div>
-<div class="ov ovc" id="recvBox" hidden><div class="buybox"><h2 style="margin-top:0">Ricevi un eroe</h2><p class="help">Incolla il codice che ti hanno mandato.</p><textarea id="recvIn" rows="5" style="width:100%;font:13px monospace;border-radius:10px;padding:8px;background:#14110e;color:#fff;border:1px solid #fff4"></textarea><div class="row"><button class="go" id="recvOk">Aggiungi alla collezione</button><button class="sec" id="recvNo">Annulla</button></div></div></div>
+<div class="ov ovc" id="recvBox" hidden><div class="buybox"><h2 style="margin-top:0">Ricevi un eroe</h2><p class="help">Incolla il codice che ti hanno mandato.</p><textarea id="recvIn" rows="5" style="width:100%;font:13px monospace;border-radius:10px;padding:8px;background:#14110e;color:#fff;border:1px solid #fff4"></textarea><div class="row"><button class="go" id="recvOk">Aggiungi alla collezione</button><button class="sec" id="recvNo">Annulla</button></div><div id="recvV" hidden><p class="help"></p><div class="row"><button class="sec" id="recvMo">Mostra gli eroi nascosti</button></div></div></div></div>
 <div class="ov ovc" id="mkBox" hidden><div class="buybox mk"><h2 style="margin-top:0">Crea il tuo eroe</h2>
 <div class="mkf"><div class="mkp"><img id="mkImg" alt=""><label class="sec">Carica foto<input type="file" accept="image/*" id="mkFile" hidden></label></div>
 <div class="mkc"><label>Nome<input id="mkName" maxlength="28" placeholder="Come si chiama?"></label><label>Paese<select id="mkCiv"></select></label><label>Arma<select id="mkWpn"></select></label><label>Potere<select id="mkPw"></select></label><label>Tratto<select id="mkTr"></select></label></div></div>
@@ -547,14 +547,32 @@ const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). tr
 const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=98;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
-const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
+/* MIEI inizio — «I tuoi eroi» mostra solo quelli creati dal giocatore (Carlo, 27/12/2026: «non deve avere eroi perché non ne ho creati»). Blocco gestito da tools/patch_miei.py: modifica tools/miei.js e rilancia lo script.
+   PROF.heroes tiene tutto, non si cancella niente. PROF.ric = eroi arrivati da altri (codice o cattura) o rimessi in vista dal giocatore: stanno in «Altri eroi».
+   Quelli che non sono né creati né in PROF.ric (gli eroi a caso che si potevano generare fino al 27/12/2026) restano nel profilo, nascosti: non si vedono e non scendono in partita.
+   Si rimettono in vista da «Ricevi un eroe». */
+const NMC=/ (del Mortirolo|dell'Oglio|del Tonale|della Val Grande|del Gavia|del Blés|della Val d'Avio|di Pontagna|Spaccalegna|Testadura|Cuordiferro|Mangiasassi|Corvonero|Lupo dei boschi|Fulmine|Pietrafina)$/;
+/* creato: ha la scheda che «Crea il tuo eroe» salva su questo telefono, oppure ha numeri che solo i suoi cursori possono dare (Comune, un tratto, 15 punti al massimo) */
+function hCreato(h){if(hxGet(h.id).mine)return true;if(h.rar||h.tr.length!==1||NMC.test(h.name))return false;
+ const a=(h.hp-400)/8,k=h.atk-15,s=(h.spd-1.6)/.03,n=Math.round(s),i=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;return i(a,10)&&i(k,5)&&i(n,10)&&Math.abs(s-n)<.01&&a+n+Math.max(0,2*k-1)<=15}
+let hV=null;
+/* prima volta: chi non poteva generare eroi (servivano 20 vittorie e 25 gloria, tranne il profilo speciale) li ha avuti per forza da altri */
+function hVis(){if(hV)return hV;const l=PROF.heroes||[];if(!PROF.ricv){PROF.ricv=1;const u=new Set(PROF.ric||[]);if(!PROF.adm&&(PROF.wins<20||(PROF.spent||0)<25))for(const h of l)if(!hCreato(h))u.add(h.id);PROF.ric=[...u];saveProf()}
+ const R=new Set(PROF.ric||[]);hV=l.map(h=>({h,m:!R.has(h.id)&&hCreato(h),r:R.has(h.id)})).filter(x=>x.m||x.r);hV.mie=hV.filter(x=>x.m).map(x=>x.h);hV.altri=hV.filter(x=>x.r).map(x=>x.h);return hV}
+const hTrova=f=>{const x=hVis().find(x=>f(x.h));return x&&x.h};
+const hDaAltri=id=>{if(id&&!(PROF.ric||[]).includes(id))PROF.ric=(PROF.ric||[]).concat(id).slice(-200);hV=null};
+/* chi scende in partita per quel paese: 'base' = la leggenda */
+const hAtt=ci=>{const a=PROF.active[ci];if(a&&a!=='base'&&hTrova(h=>h.id===a))return a;if(PROF.cards[ci]&&FG.unl(ci))return 'base';const h=hTrova(h=>h.civ===ci);return h?h.id:'base'};
+const hNasc=()=>PROF.heroes.length-hVis().length;
+/* MIEI fine */
+const storeProf=()=>{hV=null;try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
 const ONLN=()=>!!(window.ONL&&ONL.on());
 window.ENC={KP,CH,get P(){return PROF},cleanHero,store:storeProf,toast:m=>toast(m),redraw:()=>{try{renderCards();renderProf();if(window.ONL)ONL.ui()}catch(e){}}};
 function onlRev(h,t){$('#revCard').innerHTML=t+heroCardHTML(h,'<button class="go" id="revOk">Prendi</button>');$('#revBox').hidden=false;$('#revOk').onclick=()=>{$('#revBox').hidden=true}}
 
 let sched=[],HL=[];
 const hasTr=(u,t)=>u.hd&&u.hd.tr.includes(t);
-function heroDefFor(ow){const p=players[ow];if(p.ai)return baseDef(p.ci);if(p.hdef!==undefined)return p.hdef;if(!(PROF.wins>=10||PROF.adm))return null;const a=PROF.active[p.ci];if(a&&a!=='base'){const h=PROF.heroes.find(x=>x.id===a);if(h)return customDef(h)}if(PROF.cards[p.ci]&&FG.unl(p.ci))return baseDef(p.ci);const h2=PROF.heroes.find(x=>x.civ===p.ci);return h2?customDef(h2):null}
+function heroDefFor(ow){const p=players[ow];if(p.ai)return baseDef(p.ci);if(p.hdef!==undefined)return p.hdef;if(!(PROF.wins>=10||PROF.adm))return null;const a=PROF.active[p.ci];if(a&&a!=='base'){const h=hTrova(x=>x.id===a);if(h)return customDef(h)}if(PROF.cards[p.ci]&&FG.unl(p.ci))return baseDef(p.ci);const h2=hTrova(x=>x.civ===p.ci);return h2?customDef(h2):null}
 const APP_VERSION='1.7.3',UPDATE_URL='https://k4rl33.github.io/age-of-encusen/'+(CH?CH+'/':'')+'version.json';
 /* STATISTICHE inizio — numeri anonimi: codice casuale del dispositivo, nessun dato personale. Blocco gestito da tools/patch_statistiche.py: modifica tools/statistiche.js e rilancia lo script.
    Eventi (server/schema4.sql): STAT('avvio'), STAT('inizio',tipo), STAT('fine',esito). Se cambiano i dati mandati va aggiornata la pagina privacy/.
@@ -1411,7 +1429,7 @@ function applyCap(m){const P=players[m.by],F=players[m.from];if(!P||!F)return;
  if(ME===m.by){toast('Hai catturato '+m.n+'! La sua carta eroe ora è tua.');S('ageup')}else if(ME===m.from){toast(P.civ.name+' ha catturato il tuo eroe: hai perso la carta.');S('alarm')}else toast(P.civ.name+' ha catturato '+m.n);
  const hm=m.hm;if(!hm||(ME!==m.by&&ME!==m.from))return;
  if(hm.hk==='b'){if(!isI(m.civ,0,CIVS.length-1))return;if(ME===m.by){PROF.cards[m.civ]=true;if(!PROF.active[m.civ])PROF.active[m.civ]='base'}else{delete PROF.cards[m.civ];if(PROF.active[m.civ]==='base')delete PROF.active[m.civ]}}
- else if(hm.hk==='c'){const h=cleanHero(hm.h,true);if(!h)return;if(ME===m.by){if(!PROF.heroes.some(x=>x.id===h.id)&&!(PROF.gone||[]).includes(h.id)){PROF.heroes.push(h);if(!PROF.active[h.civ])PROF.active[h.civ]=h.id}}
+ else if(hm.hk==='c'){const h=cleanHero(hm.h,true);if(!h)return;if(ME===m.by){if(!PROF.heroes.some(x=>x.id===h.id)&&!(PROF.gone||[]).includes(h.id)){PROF.heroes.push(h);hDaAltri(h.id);if(hAtt(h.civ)===h.id||!PROF.active[h.civ])PROF.active[h.civ]=h.id}}
   else{const i=PROF.heroes.findIndex(x=>x.id===h.id);if(i>=0){PROF.heroes.splice(i,1);PROF.gone=(PROF.gone||[]).concat(h.id).slice(-200);for(const k in PROF.active)if(PROF.active[k]===h.id)delete PROF.active[k]}}}
  saveProf();try{renderCards()}catch(e){}}
 
@@ -3343,7 +3361,7 @@ async function hostWoke(){if(NET.wk)return;NET.wk=true;const rc=NET.rc=(NET.rc||
 /* RECUPERO fine */
 /* ospite */
 function myTok(){try{let t=localStorage.getItem(KP+'mptok');if(!t){t=Math.random().toString(36).slice(2,12);localStorage.setItem(KP+'mptok',t)}return t}catch(e){return NET.tok||(NET.tok=Math.random().toString(36).slice(2,12))}}
-function profHero(ci){if(!(PROF.wins>=10||PROF.adm))return null;const a=PROF.active[ci];if(a&&a!=='base'){const h=PROF.heroes.find(x=>x.id===a);if(h)return{hk:'c',h}}if(PROF.cards[ci]&&FG.unl(ci))return{hk:'b'};const h2=PROF.heroes.find(x=>x.civ===ci);return h2?{hk:'c',h:h2}:null}
+function profHero(ci){if(!(PROF.wins>=10||PROF.adm))return null;const a=PROF.active[ci];if(a&&a!=='base'){const h=hTrova(x=>x.id===a);if(h)return{hk:'c',h}}if(PROF.cards[ci]&&FG.unl(ci))return{hk:'b'};const h2=hTrova(x=>x.civ===ci);return h2?{hk:'c',h:h2}:null}
 function mpJoinUI(){netLeave();$('#mpHostV').hidden=true;$('#mpOpt').hidden=true;$('#mpJoinV').hidden=false;$('#mpGo').hidden=false;$('#mpGo').disabled=false;$('#mpGo').textContent='Entra';mpStatus('Giochi con '+CIVS[pick].name+'.');$('#mpBox').hidden=false;setTimeout(()=>$('#mpBox').scrollIntoView({behavior:'smooth',block:'nearest'}),60);setTimeout(()=>$('#mpIn').focus(),50)}
 function mpJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){mpStatus('Il codice ha 6 caratteri.');return}
  if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.role='guest';NET.code=code;NET.conn=null;$('#mpGo').disabled=true;mpStatus('Mi collego…');
@@ -3902,14 +3920,14 @@ const UPG_G=5,TR_G=4;
 function renderCards(){renderCards0();hzSync()}
 const useTag=ci=>(PROF.wins>=10||PROF.adm)?'<span class="tag">In uso per '+CIVS[ci].name+'</span>':'<span class="tag" style="color:#ccc">Si usa dopo 10 vittorie (ora '+PROF.wins+')</span>';
 function renderCards0(){$('#fgRow').innerHTML=FG.row();const av=PROF.adm?999:PROF.glory-PROF.spent,ok=PROF.adm||PROF.wins>=10;$('#winsTxt').textContent='Gloria da spendere: '+av+' · vittorie: '+PROF.wins+'. La gloria si guadagna vincendo (1 per vittoria), con i premi di livello e con gli scrigni.';
-  $('#cards').innerHTML=('<div class="hc hnew" id="mkCard"><div class="hcb"><span>+</span></div><div class="top"><div><b>Crea il tuo eroe</b><span class="tt">In arrivo</span></div></div><div class="pw">Scegli nome, paese, arma, potere e caratteristiche, e metti una tua foto.</div></div>')+HERO.map((h,n)=>{const own=!!PROF.cards[n]&&FG.unl(n),use=own&&(PROF.active[n]||'base')==='base';return `<div class="hc${own?' own':''}"><img class="hp${n<7&&!FG.unl(n)?' lk':''}" src="assets/hr_${HSPR[n]}.webp" alt="" loading="lazy"><div class="top"><i class="em" style="${emSt(n,46)}"></i><div><b>${h.n}</b><span class="tt">${h.t} · ${CIVS[n].name}</span></div></div><div class="pw">Arma: ${h.arma}</div><div class="pw"><em>${h.pw}</em>: ${h.pd}</div><div class="lore">${h.lore}</div><div class="act">${own?(use?useTag(n):`<button class="sb" data-use="base" data-c="${n}">Usa in partita</button>`):`<span class="tag" style="color:#ccc">Si sblocca solo vincendo la sua leggenda</span>`}<button class="sb" data-fg="${n}">Vivi la leggenda</button></div></div>`}).join('');
- $('#myT').hidden=!PROF.heroes.length;
- $('#mycards').innerHTML=PROF.heroes.length?PROF.heroes.map(h=>{const inUse=PROF.active[h.civ]===h.id;return heroCardHTML(h,`${inUse?useTag(h.civ):`<button class="sb" data-use="${h.id}" data-c="${h.civ}">Usa in partita</button>`}<button class="sb" data-ren="${h.id}">Rinomina</button>${h.lvl<5?`<button class="${av>=UPG_G?'bf':'sb'}" data-up="${h.id}">Migliora (${UPG_G} gloria)</button>`:'<span class="tag">Livello massimo</span>'}<button class="sb" data-tr="${h.id}">Nuovo tratto (${TR_G} gloria)</button><button class="sb" data-x="${h.id}">Scambia</button>`)}).join(''):''}
+  $('#cards').innerHTML=('<div class="hc hnew" id="mkCard"><div class="hcb"><span>+</span></div><div class="top"><div><b>Crea il tuo eroe</b><span class="tt">In arrivo</span></div></div><div class="pw">Scegli nome, paese, arma, potere e caratteristiche, e metti una tua foto.</div></div>')+HERO.map((h,n)=>{const own=!!PROF.cards[n]&&FG.unl(n),use=own&&hAtt(n)==='base';return `<div class="hc${own?' own':''}"><img class="hp${n<7&&!FG.unl(n)?' lk':''}" src="assets/hr_${HSPR[n]}.webp" alt="" loading="lazy"><div class="top"><i class="em" style="${emSt(n,46)}"></i><div><b>${h.n}</b><span class="tt">${h.t} · ${CIVS[n].name}</span></div></div><div class="pw">Arma: ${h.arma}</div><div class="pw"><em>${h.pw}</em>: ${h.pd}</div><div class="lore">${h.lore}</div><div class="act">${own?(use?useTag(n):`<button class="sb" data-use="base" data-c="${n}">Usa in partita</button>`):`<span class="tag" style="color:#ccc">Si sblocca solo vincendo la sua leggenda</span>`}<button class="sb" data-fg="${n}">Vivi la leggenda</button></div></div>`}).join('');
+ const V=hVis(),carte=l=>l.map(h=>{const inUse=hAtt(h.civ)===h.id;return heroCardHTML(h,`${inUse?useTag(h.civ):`<button class="sb" data-use="${h.id}" data-c="${h.civ}">Usa in partita</button>`}<button class="sb" data-ren="${h.id}">Rinomina</button>${h.lvl<5?`<button class="${av>=UPG_G?'bf':'sb'}" data-up="${h.id}">Migliora (${UPG_G} gloria)</button>`:'<span class="tag">Livello massimo</span>'}<button class="sb" data-tr="${h.id}">Nuovo tratto (${TR_G} gloria)</button><button class="sb" data-x="${h.id}">Scambia</button>`)}).join('');
+ $('#myT').hidden=!V.mie.length;$('#mycards').innerHTML=carte(V.mie);$('#altT').hidden=!V.altri.length;$('#altri').innerHTML=carte(V.altri)}
 
 /* HZS inizio: sprite animato dell'eroe nella scheda completa (riposo, cammina, attacco) */
 const HZI={},HZA={c:null,raf:0,t0:0,ph:-1},HZBOT=true;
 function hzImg(n){if(NGON)return null;const o=HZI[n];if(o)return o.c||null;HZI[n]={};const im=new Image();im.onload=()=>{HZI[n].c=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,'#3a78d8')};im.src='assets/'+n+'.webp';return null}
-function hzSprOf(c){if(!hzK)return null;if(hzK[0]==='mycards'){const h=PROF.heroes[hzK[1]];return h?HSPR[7+h.wpn]:null}
+function hzSprOf(c){if(!hzK)return null;if(hzK[0]==='mycards'||hzK[0]==='altri'){const h=hVis()[hzK[0]==='altri'?'altri':'mie'][hzK[1]];return h?HSPR[7+h.wpn]:null}
  const im=c.querySelector('img.hp'),m=im&&(im.getAttribute('src')||'').match(/hr_([a-z]+)\.webp/);if(m&&HSPR.includes(m[1]))return m[1];return null}
 function hzAnim(){const c=document.querySelector('#hzC>.hc');if(!c)return;const n=hzSprOf(c);if(!n)return;{const li=HSPR.indexOf(n);if(li>=0&&li<7&&hzK&&hzK[0]==='cards'&&!FG.unl(li)){FG.seal(c,li);return}}
  const box=document.createElement('div');box.className='hzs'+(HZBOT?' b':'');box.innerHTML='<canvas width="300" height="170"></canvas><div class="hzl"><span>Riposo</span><span>Cammina</span><span>Attacco</span></div>';
@@ -3935,7 +3953,7 @@ let hzK=null;
 function hzSync(){const z=document.getElementById('hz');if(!z||z.hidden||!hzK)return;const c=document.querySelectorAll('#'+hzK[0]+'>.hc')[hzK[1]];if(!c){z.hidden=true;hzK=null;return}document.getElementById('hzC').innerHTML=c.outerHTML;hzAnim()}
 {const tc=$('#tabCards');tc.insertAdjacentHTML('beforeend','<div id="hz" hidden><div class="hzb"><button id="hzX" aria-label="Chiudi">✕</button><div id="hzC"></div></div></div>');
  tc.addEventListener('click',e=>{const z=$('#hz');if(e.target.closest('#hzX')||e.target===z){z.hidden=true;hzK=null;return}
-  const c=e.target.closest('#cards>.hc,#mycards>.hc');if(!c||c.id==='mkCard'||e.target.closest('button'))return;
+  const c=e.target.closest('#cards>.hc,#mycards>.hc,#altri>.hc');if(!c||c.id==='mkCard'||e.target.closest('button'))return;
   const box=c.parentElement;hzK=[box.id,[...box.children].indexOf(c)];z.hidden=false;hzSync();z.querySelector('.hzb').scrollTop=0},true)}
 let renId=null;
 $('#tabCards').addEventListener('click',e=>{if(e.target.closest('#mkCard')){openMk();return}const t=e.target.closest('button');if(!t)return;const av=PROF.glory-PROF.spent;
@@ -3952,9 +3970,10 @@ $('#tradeOk').onclick=()=>{const i=PROF.heroes.findIndex(h=>h.id===tradeId);if(i
 $('#tradeCopy').onclick=()=>{const ta=$('#tradeCode');ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>toast('Codice copiato')).catch(()=>{if(!ok)toast('Seleziona e copia il testo')});else toast(ok?'Codice copiato':'Seleziona e copia il testo')};
 $('#tradeShare').onclick=()=>{const c=$('#tradeCode').value,txt='Ti mando un eroe di Encüsen: Anvil of Heroes! Aprilo nel gioco: Carte eroe → Ricevi un eroe → incolla questo codice:\n'+c;if(window.EncusenApp&&EncusenApp.share)EncusenApp.share(txt);else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else $('#tradeCopy').click()};
 $('#tradeClose').onclick=()=>{$('#tradeBox').hidden=true};
-$('#recvGo').onclick=()=>{$('#recvIn').value='';$('#recvBox').hidden=false};
+$('#recvMo').onclick=()=>{PROF.ric=PROF.heroes.filter(h=>!hCreato(h)||(PROF.ric||[]).includes(h.id)).map(h=>h.id);saveProf();renderCards();$('#recvBox').hidden=true};
+$('#recvGo').onclick=()=>{const n=hNasc();$('#recvV').hidden=!n;$('#recvV p').textContent=n===1?'Nel tuo profilo c\'è un eroe che non hai creato tu. È nascosto, non cancellato.':'Nel tuo profilo ci sono '+n+' eroi che non hai creato tu. Sono nascosti, non cancellati.';$('#recvIn').value='';$('#recvBox').hidden=false};
 $('#recvNo').onclick=()=>{$('#recvBox').hidden=true};
-$('#recvOk').onclick=()=>{if(ONLN()){const m2=$('#recvIn').value.match(/ENC2-[A-Za-z0-9]{6,}/i);if(!m2){toast('Con il profilo online servono i codici nuovi (ENC2)');return}ONL.act('trade_claim',{p_code:m2[0]},st=>{$('#recvBox').hidden=true;const h=PROF.heroes.find(x=>x.id===st.new);if(h)onlRev(h,'<p style="text-align:center;font-weight:800;font-size:20px;margin:0 0 8px">Eroe ricevuto!</p>')});return}const raw=$('#recvIn').value,m=raw.match(/ENC1-[A-Za-z0-9+/=\s]+-[a-z0-9]{1,6}/);const h=m&&parseCode(m[0]);if(!h){toast('Codice non valido');return}if(PROF.heroes.some(x=>x.id===h.id)){toast('Questo eroe è già nella tua collezione');return}if((PROF.gone||[]).includes(h.id)){toast('Hai già ceduto questo eroe: non puoi riprenderlo');return}PROF.heroes.push(h);if(!PROF.active[h.civ])PROF.active[h.civ]=h.id;saveProf();renderCards();$('#recvBox').hidden=true;$('#revCard').innerHTML='<p style="text-align:center;font-weight:800;font-size:20px;margin:0 0 8px">Eroe ricevuto!</p>'+heroCardHTML(h,'<button class="go" id="revOk">Prendi</button>');$('#revBox').hidden=false;$('#revOk').onclick=()=>{$('#revBox').hidden=true}};
+$('#recvOk').onclick=()=>{if(ONLN()){const m2=$('#recvIn').value.match(/ENC2-[A-Za-z0-9]{6,}/i);if(!m2){toast('Con il profilo online servono i codici nuovi (ENC2)');return}ONL.act('trade_claim',{p_code:m2[0]},st=>{$('#recvBox').hidden=true;hDaAltri(st.new);saveProf();renderCards();const h=PROF.heroes.find(x=>x.id===st.new);if(h)onlRev(h,'<p style="text-align:center;font-weight:800;font-size:20px;margin:0 0 8px">Eroe ricevuto!</p>')});return}const raw=$('#recvIn').value,m=raw.match(/ENC1-[A-Za-z0-9+/=\s]+-[a-z0-9]{1,6}/);const h=m&&parseCode(m[0]);if(!h){toast('Codice non valido');return}if(PROF.heroes.some(x=>x.id===h.id)){toast('Questo eroe è già nella tua collezione');return}if((PROF.gone||[]).includes(h.id)){toast('Hai già ceduto questo eroe: non puoi riprenderlo');return}PROF.heroes.push(h);hDaAltri(h.id);if(hAtt(h.civ)===h.id||!PROF.active[h.civ])PROF.active[h.civ]=h.id;saveProf();renderCards();$('#recvBox').hidden=true;$('#revCard').innerHTML='<p style="text-align:center;font-weight:800;font-size:20px;margin:0 0 8px">Eroe ricevuto!</p>'+heroCardHTML(h,'<button class="go" id="revOk">Prendi</button>');$('#revBox').hidden=false;$('#revOk').onclick=()=>{$('#revBox').hidden=true}};
 
 renderCards();
 setTimeout(()=>{const q=mpLast();if(q&&Date.now()-q.t<9e5&&NET.role==='local'&&!running&&!players.length)$('[data-t=tabMp]').click()},0);
@@ -4262,7 +4281,7 @@ resize();requestAnimationFrame(loop);
 #menu .mzf #bStart,#menu .mzf #bLoad{box-sizing:border-box;min-width:180px;min-height:44px;height:44px;padding:0 6px;font-size:16px;line-height:1.1}
 #menu .mzf #bStart{border-width:8px 18px;border-image-width:8px 18px}
 #menu #tabHelp p.help{margin:8px 0}
-#menu #mycards>.help{grid-column:1/-1}
+#menu #mycards>.help,#menu #altri>.help{grid-column:1/-1}
 /* --- telefono in verticale: una sola griglia, stessi margini in tutte le schede --- */
 @media (orientation:portrait){
  #menu{background:#120c07;isolation:isolate}

@@ -119,6 +119,7 @@ Aggiorna questa sezione quando cambi una build.
 
 ### Nomi dei villici (alpha e beta)
 - `tools/nomi.js` + `python tools/patch_nomi.py alpha` (blocco `NOMI`, rilanciabile: poi aggiorna solo il blocco; dopo `patch_conquista.py` e `patch_rete.py`). Regola di Carlo (27/12): nomi italiani di una volta e diminutivi di valle (Bortolo, Maffeo, Costante, Gino, Tone, Pasquina, Rina, Magartì), gli stessi in tutte le epoche, letti selezionando il villico. Niente nomi che suonano del sud, inventati, latini o di popoli antichi. Mai nomi di eroi. La lista la decide lui.
+- `tools/miei.js` + `python tools/patch_miei.py alpha` (blocco `MIEI`, rilanciabile: poi aggiorna solo il blocco; dopo `patch_eroi.py`; modifica anche `alpha/online.js`). Regola di Carlo (27/12): «I tuoi eroi» contiene **solo gli eroi creati dal giocatore** e senza eroi creati non compare. Ricevuti con un codice o catturati: «Altri eroi», elencati in `PROF.ric` (salvato anche online). Gli altri di `PROF.heroes` sono i vecchi eroi a caso: nascosti, mai cancellati, non scendono in partita. Chi legge gli eroi del profilo passa da `hVis()`/`hTrova()`/`hAtt()`, non da `PROF.heroes`; ogni nuovo modo di ricevere un eroe deve chiamare `hDaAltri(id)`.
 - `u.nm` = 1001 + posto nella lista, dato in `addU` e mai cambiato; viaggia in fondo a `snapU` (`a[14]`). Sotto 1000 sono i numeri dell'alpha 98: valgono come «senza nome» e se ne dà uno nuovo. Le liste si allungano **solo in fondo**, altrimenti nelle partite salvate i nomi cambiano. Uomo o donna lo decide `uSet`.
 - Scritta della selezione: nome, mestiere (`.rl`), vita e attacco. In verticale, se manca posto, `nmFit` accorcia o toglie il mestiere, mai nome e vita.
 
@@ -187,6 +188,6 @@ La chiave di firma `key.jks` **non va mai nel repository** (è pubblico). Senza 
 - Chi ha livello `alpha` nella tabella `access` ha il profilo speciale (tutto sbloccato, costi saltati).
 
 ## Decisioni prese
-- Carte eroe: 7 eroi delle leggende (si sbloccano solo vincendo la loro missione). Gli eroi a caso per 25 gloria **non si generano più** (Carlo, 27/12/2026; tolti dall'alpha 95 e dalla beta 19 con `tools/patch_eroi.py`, da portare nella stabile): chi ne ha li conserva, li usa e li scambia con un codice. «Crea il tuo eroe» resta spento, solo «In arrivo».
+- Carte eroe: 7 eroi delle leggende (si sbloccano solo vincendo la loro missione). Gli eroi a caso per 25 gloria **non si generano più** (Carlo, 27/12/2026; tolti dall'alpha 95 e dalla beta 19 con `tools/patch_eroi.py`, da portare nella stabile): chi ne ha li conserva nel profilo, ma nascosti (vedi `tools/miei.js`). «Crea il tuo eroe» resta spento, solo «In arrivo».
 - Nome del gioco: "Encüsen: Anvil of Heroes" (sostituisce "Age of Encusen", che richiamava un marchio altrui). Per il Play Store servono: account sviluppatore, target API recente, formato AAB, test chiuso.
 - Prossimi obiettivi: multiplayer (vedi `docs/MULTIPLAYER.md`), terreno da OpenStreetMap con quote reali.

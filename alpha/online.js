@@ -28,15 +28,15 @@ const pend=()=>{const p=ls.g(PK);return p&&typeof p==='object'?p:{w:0,l:0}};
 
 /* stato del server -> profilo del gioco */
 function apply(st,first){if(!st||!st.profile)return;const p=st.profile,P=E.P,q=pend();
- if(first&&p.soft&&typeof p.soft==='object')for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active','fg','rz'])if(p.soft[k]!==undefined)P[k]=p.soft[k];
- if(p.lvl_paid)lvl.paid=p.lvl_paid;P.wins=p.wins+q.w;P.glory=p.glory+q.w;P.spent=p.spent;P.adm=!!p.admin;
+ if(first&&p.soft&&typeof p.soft==='object')for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active','fg','rz','ric'])if(p.soft[k]!==undefined)P[k]=p.soft[k];
+ if(!(p.soft&&p.soft.ric))P.ricv=0;if(p.lvl_paid)lvl.paid=p.lvl_paid;P.wins=p.wins+q.w;P.glory=p.glory+q.w;P.spent=p.spent;P.adm=!!p.admin;
  P.cards={};for(const n of p.legends||[])P.cards[n]=true;if(P.fg&&typeof P.fg==='object')for(const n in P.fg)if(P.fg[n]&&P.fg[n].done&&+n>=0&&+n<7)P.cards[n]=true;
  P.heroes=(st.heroes||[]).map(h=>{const c=E.cleanHero(h,true);if(c&&h.extra&&(h.extra.img||h.extra.desc))ls.s(KP+'hx_'+c.id,{img:h.extra.img,desc:h.extra.desc,mine:1});return c}).filter(Boolean);
  if(!P.active||typeof P.active!=='object')P.active={};const ids=new Set(P.heroes.map(h=>h.id));
  for(const k in P.active){const a=P.active[k];if(a==='base'?!P.cards[k]:!ids.has(a))delete P.active[k]}
  for(const h of P.heroes)if(!P.active[h.civ])P.active[h.civ]=h.id;
  E.store();E.redraw();try{chip()}catch(e){}}
-const softOf=()=>{const P=E.P,o={};for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active','fg','rz'])if(P[k]!==undefined)o[k]=P[k];return o};
+const softOf=()=>{const P=E.P,o={};for(const k of ['xp','lvl','streak','loss','day','mis','chest','chestOpened','bonusDay','supply','active','fg','rz','ric'])if(P[k]!==undefined)o[k]=P[k];return o};
 function dirty(){if(!on())return;clearTimeout(softT);softT=setTimeout(pushSoft,4000)}
 async function pushSoft(){if(!on())return;const s=JSON.stringify(softOf());if(s===lastSoft)return;try{await rpc('save_soft',{p_soft:JSON.parse(s)});lastSoft=s}catch(e){}}
 
@@ -46,11 +46,11 @@ async function pushSoft(){if(!on())return;const s=JSON.stringify(softOf());if(s=
    - dispositivo già legato a un altro account: qui c'è la copia dell'altro profilo, quindi non si carica. */
 const extraOf=P=>{const ex={};for(const h of P.heroes||[]){const x=ls.g(KP+'hx_'+h.id);if(x&&(x.img||x.desc))ex[h.id]={img:x.img,desc:x.desc}}return ex};
 const vuoto=P=>!(P.wins||P.glory||P.xp||(P.lvl||1)>1||(P.heroes||[]).length||Object.keys(P.cards||{}).length||Object.keys(P.fg||{}).length||P.rz);
-function azzera(){const P=E.P;for(const k of ['fg','rz','chestOpened'])delete P[k];Object.assign(P,{wins:0,glory:0,spent:0,cards:{},heroes:[],active:{},xp:0,lvl:1,streak:0,loss:{},day:'',mis:[],chest:false,bonusDay:'',supply:null,adm:false});ls.d(PK)}
+function azzera(){const P=E.P;for(const k of ['fg','rz','chestOpened','ric','ricv'])delete P[k];Object.assign(P,{wins:0,glory:0,spent:0,cards:{},heroes:[],active:{},xp:0,lvl:1,streak:0,loss:{},day:'',mis:[],chest:false,bonusDay:'',supply:null,adm:false});ls.d(PK)}
 /* dati non critici di due dispositivi: livello più alto, leggende compiute da entrambi, record migliore; per il resto vale l'online */
 function uniSoft(on1,qui){const o=Object.assign({},on1||{}),q=qui||{},n=x=>+x||0;
  if(n(q.lvl)>n(o.lvl)||(n(q.lvl)===n(o.lvl)&&n(q.xp)>n(o.xp))){o.lvl=q.lvl;o.xp=q.xp}
- o.active=Object.assign({},q.active,o.active);
+ o.active=Object.assign({},q.active,o.active);if(Array.isArray(o.ric))o.ric=[...new Set(o.ric.concat(q.ric||[]))].slice(-200);
  const f=Object.assign({},o.fg);for(const k in q.fg||{}){const a=f[k],b=q.fg[k];if(!b||!b.done)continue;f[k]=a&&a.done?{done:1,at:Math.min(a.at||1e15,b.at||1e15),best:Math.min(a.best||1e9,b.best||1e9),runs:Math.max(n(a.runs),n(b.runs))}:b}o.fg=f;
  if(q.rz&&(!o.rz||q.rz.w>o.rz.w||(q.rz.w===o.rz.w&&q.rz.k>o.rz.k)))o.rz=q.rz;
  return o}
@@ -68,7 +68,7 @@ async function link(){let st=await rpc('get_state');const lg=ls.g(LK),altro=!!lg
  lastSoft='';dirty();flush()}
 /* aggiornamento a ogni avvio */
 async function sync(){if(!on())return;if(!ls.g(LK)&&S.email)ls.s(LK,S.email);
- try{if(ls.g(MK))await pushSoft();const st=await rpc('get_state'),u=await unisci(st);if(u){apply(u,true);E.toast('Progressi di questo dispositivo uniti al tuo profilo')}else{const m=uniSoft(st.profile.soft,softOf());for(const k of ['lvl','xp','fg','rz'])if(m[k]!==undefined)E.P[k]=m[k];apply(st,false);dirty()}await flush()}catch(e){}ui()}
+ try{if(ls.g(MK))await pushSoft();const st=await rpc('get_state'),u=await unisci(st);if(u){apply(u,true);E.toast('Progressi di questo dispositivo uniti al tuo profilo')}else{const m=uniSoft(st.profile.soft,softOf());for(const k of ['lvl','xp','fg','rz','ric'])if(m[k]!==undefined)E.P[k]=m[k];apply(st,false);dirty()}await flush()}catch(e){}ui()}
 /* partite finite senza rete: le manda appena può (il server ne accetta una ogni 2 minuti) */
 let flT=0;
 async function flush(){if(!on())return;const q=pend();if(!q.w&&!q.l){lvl();return}
