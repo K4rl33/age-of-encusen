@@ -16,11 +16,11 @@ def r(a,b,n=1):
     if c!=n:sys.exit('gancio trovato %d volte: %s'%(c,a[:110]))
     s=s.replace(a,b)
 # audio: file registrati, sullo stesso canale degli effetti
-r("function set(k,on){O[k]=!!on;","""/* ---- voci registrate: carica(url) scarica e tiene pronto; voce(url,volume,velocità) suona, zittisce la voce di prima e dice quanto dura (0 = non è partita) ---- */
+r("function set(k,on){O[k]=!!on;","""/* ---- voci registrate: carica(url) scarica il file e lo tiene (compresso, pesa poco); voce(url,volume,velocità) suona, zittisce la voce di prima e dice quanto dura (0 = non è partita) ---- */
 const VB={};let VC=null;
-function carica(u){if(!A)return Promise.resolve(null);return VB[u]=VB[u]||fetch(u).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((si,no)=>{const q=A.decodeAudioData(b,si,no);if(q&&q.catch)q.catch(no)})).catch(()=>{delete VB[u];return null})}
+function carica(u){return VB[u]=VB[u]||fetch(u).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).catch(()=>{delete VB[u];return null})}
 function voce(u,vol=1,rate=1){if(!A||!O.e||A.state!=='running')return Promise.resolve(0);const t=A.currentTime;
- return carica(u).then(b=>{if(!b||!O.e||A.currentTime-t>.8)return 0;const c=A.createBufferSource(),g=A.createGain();c.buffer=b;c.playbackRate.value=rate;g.gain.value=vol;c.connect(g);g.connect(sBus);if(VC)VC.gain.setTargetAtTime(0,A.currentTime,.03);VC=g;c.start();return b.duration/rate})}
+ return carica(u).then(b=>b&&new Promise((si,no)=>{const q=A.decodeAudioData(b.slice(0),si,no);if(q&&q.catch)q.catch(no)})).then(b=>{if(!b||!O.e||A.currentTime-t>.8)return 0;const c=A.createBufferSource(),g=A.createGain();c.buffer=b;c.playbackRate.value=rate;g.gain.value=vol;c.connect(g);g.connect(sBus);if(VC)VC.gain.setTargetAtTime(0,A.currentTime,.03);VC=g;c.start();return b.duration/rate}).catch(()=>0)}
 
 function set(k,on){O[k]=!!on;""")
 r("return{want:setWant,sfx,","return{want:setWant,sfx,carica,voce,")

@@ -3,9 +3,9 @@
 03 | o | Pòta, andóm alura
 04 | o | 'Ndóm, dai
 05 | o | Avanti
-06 | a | Te cope!
-07 | a | Ades te cope!
-08 | a | Te sé mòrt!
+06 | a! | Te cope!
+07 | a! | Ades te cope!
+08 | a! | Te sé mòrt!
 09 | o | Pòta, fómel
 10 | o | Dai, ndom a laurà!
 11 | t | Ossignur!
