@@ -97,6 +97,9 @@ Aggiorna questa sezione quando cambi una build.
 ### Strade e piazze (alpha e beta)
 - `tools/strade.js` + `python tools/patch_strade.py alpha` (blocco `STRADE`). La strada è uno stato della casella (`rdO` proprietario+1, `rdP` lavoro fatto), non un edificio: si cambia solo con `rdSet`. `rdPlan` traccia il percorso e propone i ponti; `rdOk` dice dove si può. Regola di Carlo (26/12): sul fiume la strada diventa da sola un ponte, mai strade o piazze su acqua e rive.
 
+### Pagina che non si ingrandisce (alpha e beta)
+- `tools/schermo.js` + `python tools/patch_schermo.py alpha` (blocco `SCHERMO`). Alcuni telefoni ignorano `user-scalable=no`: lo zoom della PAGINA portava numeri e tasti fuori dallo schermo. Non togliere `touch-action` da `html,body` e non mettere `touch-action:auto` su elementi nuovi. Lo zoom del gioco sta negli eventi pointer della mappa.
+
 ### Tracciare e cancellare (alpha e beta)
 - `tools/linea.js` + `python tools/patch_linea.py alpha` (blocco `LINEA`, già applicato: rilanciarlo aggiorna solo il blocco). Mura e strade si disegnano a mano libera: `TR` è la linea in attesa, `trOut` dice caselle, ponti e costo, `trBuild` la costruisce. **Niente si paga prima della conferma.** Regola di Carlo (26/12): un tracciato per volta, poi si esce.
 - `tools/fili.js` + `python tools/patch_fili.py alpha` (blocco `FILI`, già applicato). Regola di Carlo (27/12): un muro appena ordinato è **solo paletti e fili tesi**, mai un muro a metà (`filiOn`, sotto `FILIF` di lavoro fatto).

@@ -14,7 +14,7 @@ COLOUR/TYPE: verde abete, neve, accento senape; Rubik
 LAYOUT: risorse in alto, minimappa a destra, comandi in basso */
 :root{--pine:#16302a;--pine2:#21443a;--snow:#f4f2ea;--mus:#f2c14e;--red:#d64933}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#110f0d;color:var(--snow);font:15px/1.4 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#110f0d;color:var(--snow);font:15px/1.4 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 canvas#g{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -2833,10 +2833,17 @@ function handleTap0(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
 function boxSelect(ax,ay,bx,by){const x0=Math.min(ax,bx),x1=Math.max(ax,bx),y0=Math.min(ay,by),y1=Math.max(ay,by);const l=units.filter(u=>{if(u.ow!==ME)return false;const p=iso(u.x,u.y),sx=(p[0]-cam.x)*Z,sy=(p[1]-18-cam.y)*Z;return sx>=x0&&sx<=x1&&sy>=y0&&sy<=y1});
  if(l.length){const mil=l.filter(u=>UT[u.type].mil);sel=mil.length&&mil.length<l.length&&false?mil:l}renderPanel(true)}
 
+/* SCHERMO inizio — la pagina non si ingrandisce mai (Carlo, 27/12/2026: «spariscono i numeri in alto e non si possono fare più villici»).
+   Blocco gestito da tools/patch_schermo.py: modifica tools/schermo.js e rilancia lo script.
+   iPhone, Samsung Internet e Chrome con lo zoom forzato non rispettano user-scalable=no: due dita sulla barra ingrandivano la PAGINA, i numeri e i tasti
+   finivano fuori dallo schermo e dalla mappa non si tornava indietro. La regola touch-action su html basta quasi ovunque; questo ferma chi non la rispetta.
+   Le due dita sulla mappa ingrandiscono il GIOCO con gli eventi pointer, che restano come prima. */
+{const f=e=>{if(e.cancelable&&(!e.touches||e.touches.length>1))e.preventDefault()};for(const k of['touchstart','touchmove','gesturestart','gesturechange'])document.addEventListener(k,f,{passive:false})}
+/* SCHERMO fine */
 const ptrs=new Map();let drag=null,hover=null;
 const isPan=d=>!d.tr&&!d.gh&&!d.held&&(trOn()||d.btn===1||d.btn===2||(d.type!=='mouse'&&(!boxMode||ghOn())));
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary)ptrs.clear();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){const a=[...ptrs.values()];if(drag&&drag.tr&&drag.tr.on)trFin(drag,!drag.far||performance.now()-drag.tr.t0<400);drag={pinch:true,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z:Z,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};return}
  if(ptrs.size>2)return;drag={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,btn:e.button,type:e.pointerType,moved:false,t0:performance.now(),ts:e.timeStamp,cx:cam.x,cy:cam.y,tr:trOn()&&e.button===0?trGrab(e.clientX,e.clientY):null};if(e.button===0){if(ghHit(e.clientX,e.clientY)&&e.pointerType!=='mouse')ghGrab(drag);holdStart(drag)}});
 cv.addEventListener('pointermove',e=>{hover=[e.clientX,e.clientY];hover.m=e.pointerType==='mouse';if(e.pointerType==='mouse'&&ghOn()&&!(e.buttons&6))ghSet(e.clientX,e.clientY);if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -2912,7 +2919,7 @@ function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t
   tAi+=dt;if(tAi>1){tAi=0;if(NET.role==='host')rpKnow();if(NET.role!=='guest')for(const p of players)if(p.alive){if(p.ai)aiTick(p);else if(isHum(p.id)){abTick(p);rdTick(p)}}checkWin();if(!FG.on&&!placing&&!moving)tipTick()}if(NET.role==='host')capTick(dt)}
  if(NET.role!=='local')netTick(dtR);
  if(keys.size){const v=700*dtR/Z;if(keys.has('a')||keys.has('arrowleft'))cam.x-=v;if(keys.has('d')||keys.has('arrowright'))cam.x+=v;if(keys.has('w')||keys.has('arrowup'))cam.y-=v;if(keys.has('s')||keys.has('arrowdown'))cam.y+=v;clampCam()}
- ghTick(dtR);trTick(dtR);if(!att)render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel();mkTick()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
+ ghTick(dtR);trTick(dtR);try{if(!att)render()}finally{tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel();mkTick()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}}
 
 /* ---------- multiplayer (host autorevole, PeerJS) ----------
    L'host simula tutto e manda all'ospite un'istantanea ogni SNAP_DT secondi; l'ospite manda solo comandi (issue → NET.send).

@@ -6,6 +6,7 @@ Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 21 · alpha 1.7.3 build 9
 ## 2026-12-27
 - **Beta 1.7.3 build 21 (cache 86)** (Claude): **uguale all'alpha 97 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 97 (cache 85)** (Claude), sopra la 96. Stabile non toccata.
+  - **Numeri in alto e tasti sempre sullo schermo**, segnalato dai giocatori della beta («spariscono i numeri in alto e non si possono fare più villici»): su iPhone e Samsung Internet due dita sulla barra ingrandivano la pagina e dalla mappa non si tornava indietro. Un dito «perso» non blocca più i tocchi, un errore nel disegno non ferma più numeri e tasti. Codice: `tools/schermo.js`, `tools/patch_schermo.py`. Provato con telefoni simulati, non su telefoni veri.
   - **Mura e strade a mano libera**, su richiesta di Carlo («le mura e le strade sono difficili da costruire»; «fare il tracciato è una cosa difficile e molto vincolata»): la linea segue il dito, curve comprese, e niente si paga finché non si conferma. Prima si potevano fare solo linee dritte o a L, si costruiva appena si alzava il dito e la mappa restava ferma.
     - Si corregge prima di costruire: dai due capi si allunga o si accorcia, un pezzo in mezzo si ridisegna, «Indietro» torna al segno di prima. Un tocco sulla linea (o «Costruisci») la conferma, uno altrove la allunga fin lì.
     - La mappa scorre da sola quando il dito arriva al bordo; due dita la spostano sempre, un dito lontano dalla linea anche. Fino a 120 caselle per volta.
