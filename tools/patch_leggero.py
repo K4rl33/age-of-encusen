@@ -102,7 +102,9 @@ r("tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-a
 r("lost:false};gl1();mapGL()}","lost:false,tv:NGON};gl1();mapGL()}")
 # ciclo: finché non è tutto pronto il sipario copre la mappa
 r("last=t;\n if(running&&!over){const dt=dtR*speed;","last=t;const att=attesa();\n if(running&&!over&&!(att&&NET.role==='local')){const dt=dtR*speed;")
-r("ghTick(dtR);render();tUi+=dtR;","ghTick(dtR);if(!att)render();tUi+=dtR;")
+if 'if(!att)render()' not in s: # in mezzo ci possono essere trTick (patch_linea.py) e il try di patch_schermo.py
+    s,k=re.subn(r'(?<=[;{])render\(\)(?=;tUi\+=dtR;|\}finally\{tUi)','if(!att)render()',s);nuovi+=k
+    if k!=1:sys.exit('punto non trovato: render() nel ciclo')
 # copia per giocare senza rete: solo i disegni che servono (terrain resta: ci si dipinge il ponte dell'età del Bronzo)
 w=(A/'sw.js').read_text(encoding='utf8');w2=re.sub(r'"assets/(?:e\d_[^"]+|h_[^"]+|res|vmont|vres|vterr|vg/m-[a-z]+|vg/atlas|vg/acqua|vg/ng-strada)(?:\.webp)?", ','',w)
 if w2!=w:(A/'sw.js').write_bytes(w2.encode('utf8'))
