@@ -206,12 +206,12 @@ const FG=(()=>{
    $('#fgGo').onclick=()=>{ovlX();RZ.start(n,true)};$('#fgQ').onclick=quit};
   if(F.seen[n])go();else{F.seen[n]=1;F.pre(n,go)}}
  function quit(){ovlX();F.stop();running=false;$('#menu').hidden=false;renderProf();renderCards()}
- function lose(){over=true;running=false;S('lose');hud(false);dropSave();
+ function lose(){over=true;running=false;S('lose');hud(false);dropSave();STAT('fine','sconfitta');
   ovl('<img class="fgs" src="'+A+'storie/'+M_().st+'.png" alt="" style="filter:grayscale(.7) brightness(.6)"><div class="fgx"><span class="fgk">'+HERO[ST.id].n+'</span><h1>Il prescelto è caduto</h1><p>La leggenda non è ancora scritta. Puoi riprovare dall\'ultimo traguardo raggiunto o ricominciare da capo.</p><div class="row"><button class="go" id="fgR">Riprova dal traguardo</button><button class="sec" id="fgN">Ricomincia</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
   const n=ST.id;$('#fgR').onclick=()=>{ovlX();if(!ckLoad()){F.start(n);return}running=true;toast('Si riparte dall\'ultimo traguardo')};$('#fgN').onclick=()=>{ovlX();F.start(n)};$('#fgQ').onclick=quit}
  function win(){award(ST.id,Math.floor(now-(ST.t0||0)),presc())}
  /* vittoria: registra lo sblocco, trasforma l'unità u nell'eroe, filmato e ritorno alla Forgia (usata anche da RZ) */
- F.award=award;function award(n,t,u){const P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();
+ F.award=award;function award(n,t,u){const P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();STAT('fine','vittoria');
   P[n]={done:1,at:(old&&old.at)||Date.now(),best:Math.min(t,(old&&old.best)||1e9),runs:((old&&old.runs)||0)+1};
   let gave=false;if(!PROF.cards[n]){PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';gave=true}saveProf();try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ckMem=null;S('win');
   morph(n,u,()=>F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.png" alt=""><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');

@@ -1,9 +1,15 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 17 · alpha 1.7.3 build 88.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 89.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 89 (cache 75) e Beta 1.7.3 build 18 (cache 76)** (Claude), su richiesta di Carlo: **statistiche complete**, chi torna e dove si lascia una partita. Nel gioco non cambia nulla.
+  - Ogni partita ha una riga sola nel database, aggiornata mentre si gioca: secondi giocati davvero (senza pause e senza app in secondo piano), epoca, abitanti ed esito (vittoria, sconfitta, uscita, salvata, app chiusa, collegamento caduto). Senza rete i dati aspettano sul telefono e partono dopo.
+  - Corretto: le partite di Forgia e Resistenza venivano contate all'inizio ma mai alla fine.
+  - Pagina `statistiche/` rifatta: ritorno dopo 1 e 7 giorni, settimana per settimana, percorso di chi prova il gioco, minuto ed epoca in cui si lasciano le partite, partite con amici e collegamenti caduti, filtro per canale, elenco dei dispositivi con «È mio» per non contarli.
+  - Codice: `tools/statistiche.js` + `python tools/patch_statistiche.py <cartella>`, database `server/schema6.sql` (solo aggiunte: le versioni vecchie continuano a funzionare). Informativa privacy aggiornata.
+  - Prove con Playwright e un Postgres locale su alpha e beta: uscita, salvataggio e ripresa, app chiusa, assenza di rete, vittoria e sconfitta in classica, Forgia e Resistenza, amico che esce, che perde il collegamento e che rientra. Non provato su telefoni veri. La stabile riceverà lo stesso con `python tools/patch_statistiche.py .` nella prossima release.
 - **Alpha 1.7.3 build 88 (cache 74)** (Claude), su richiesta di Carlo («Devi rifare T U T T O», «Puoi continuare la creazione con astra»): **grafica nuova anche per mura, strade, ponti, carri, cantieri e abitanti**. Beta e stabile non toccate.
   - Nuovi, 53 fogli di Astra: mura, porticine, porte cittadine e torri di Bronzo, Ferro, Medioevo, Rinascimento, Ottocento e Grande Guerra (con cantieri e macerie); 7 pavimentazioni per strade e piazze; 6 ponti; 6 mezzi dei mercanti; cantieri e rovine delle ultime tre epoche; abitanti e soldati di Rinascimento e Ottocento, fante della Grande Guerra; 16 armi e scudi.
   - I mezzi camminano davvero: gambe e ruote seguono la strada percorsa (8 momenti), ombra lunga per i 4 versi, gualdrappa o fascia col colore della squadra.
