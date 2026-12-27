@@ -1,9 +1,30 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 19 · alpha 1.7.3 build 95.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 20 · alpha 1.7.3 build 96.
 
 ## 2026-12-27
+- **Beta 1.7.3 build 20 (cache 84)** (Claude): **uguale all'alpha 96 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
+- **Alpha 1.7.3 build 96 (cache 83)** (Claude), sopra la 95. Stabile non toccata.
+  - **Gioco molto più leggero**, su richiesta di Carlo («il gioco è più scattoso, va assolutamente alleggerito»; «fin dall'inizio del gioco è pesantissimo», sul telefono): il terreno nuovo si rifaceva intero a ogni quadro. Ora si disegna una volta e si tiene pronto, si muove solo l'acqua; erba, cespugli e alberi passano alla scheda grafica già in elenco; ombre a mezza misura. Aspetto uguale.
+    - Misure (stessa scena, schermo da telefono 824x1832, scheda grafica simulata: contano i rapporti): a inizio partita da 704 a 130 ms di scheda grafica e da 9,4 a 5,3 ms di calcolo per quadro, da 1,5 a 7,5 quadri al secondo; nel bosco fitto, scorrendo la mappa, da 927 a 307 ms. L'alpha 84, prima della grafica nuova, faceva 3,1 quadri al secondo.
+  - **I personaggi non diventano più trasparenti** (Carlo: «sono le cose che se mai devono diventare trasparenti, non i villici»): si apre piano l'albero, la roccia o la casa che hanno davanti.
+  - **All'avvio subito la grafica nuova** (Carlo: «quando lancio il gioco è come se la nuova grafica si costruisse su quella vecchia»): si caricavano ancora tutti i disegni di prima e si vedevano finché arrivavano i nuovi. Non si scaricano più; la partita si apre quando i nuovi sono pronti. Copia offline da 34,7 a 22,4 MB.
+  - Codice: `tools/patch_leggero.py`, `tools/grafica/leggero.js`, `tools/grafica/subito.js`.
+  - **Un solo costruttore per cantiere** (Claude), su richiesta di Carlo («Un villico se un altro sta costruendo non c'è bisogno che costruisca anche lui. Solo se ci sono stabili che non stanno costruendo e sono lasciati incostruiti deve andare a costruire»): da solo un villico va solo nei cantieri dove non c'è nessuno, neanche in arrivo. Chi non serve resta libero o continua a raccogliere.
+    - Mandati a mano in più, lavorano tutti come prima. Se uno era partito da solo e il giocatore ne manda un altro, il primo torna al suo lavoro.
+    - Mura: ogni tratto di mura attaccate conta come un lavoro solo; due mura separate hanno un villico ciascuna. Ponte di una strada: uno solo.
+    - Corretto: se gli inattivi non arrivavano a un cantiere, quello restava lì per sempre anche se chi raccoglieva poteva andarci. Accettati giri fino a 60 caselle (prima circa 30), sempre lontano dai nemici conosciuti.
+    - Codice: `tools/tocchi.js`, `tools/strade.js` (rdTick); modificati a mano anche in `alpha/index.html`, non rilanciare `patch_tocchi.py`.
+    - Prove Playwright: 12 casi su alpha e beta, 80 partite simulate su due mappe, zero errori. Non provato su telefoni veri né in multiplayer.
+  - **Chi lavora sta accanto a quello che fa** (Claude), su richiesta di Carlo («i villici fanno le cose lontanissimi dal loro bersaglio, cioè ad esempio raccolgono cibo a 10 metri dalle bacche, o tagliano alberi lontani dal tronco»): si fermavano appena entro una casella dal bersaglio, circa 90 pixel e fino a 139, già da prima della grafica nuova. Ora arrivano accanto al cespuglio, alla roccia, al tronco vero dell'albero, al muro disegnato di edifici e cantieri, dentro al campo; anche chi consegna arriva al muro. In più persone si dispongono attorno.
+    - Finita una risorsa, la prossima si sceglie contando i passi veri: niente più alberi di là dal fiume, dove restavano fermi.
+    - I passi in più sono compensati (`VRIT`): in dieci minuti si raccoglie quanto prima.
+    - Codice: `tools/vicino.js`, `python tools/patch_vicino.py alpha`; `VG.tronco` in `tools/vg.js`.
+  - **Edifici in fila** (Claude), su richiesta di Carlo («Quando ha finito la prima dovrebbe andare a fare la seconda e poi la terza»): chi piazza più edifici con gli stessi villici scelti li fa costruire nell'ordine in cui li ha piazzati, con l'avviso «In fila». Gli altri non vanno da soli sui cantieri in fila; se chi li ha in fila muore o riceve un altro ordine, tornano liberi. Alla fine si torna al lavoro di prima. La fila resta nei salvataggi.
+    - Codice: `tools/fila.js`, `python tools/patch_fila.py alpha`, dopo `patch_vicino.py`.
+  - Prove Playwright delle due voci: 21 casi su alpha e beta, distanze misurate su due mappe prima e dopo, raccolta per dieci minuti su due mappe, tocchi simulati, zero errori. Non provato su telefoni veri né in multiplayer.
+  - Prove Playwright sul gioco finito: stesse sette inquadrature a confronto con l'alpha 95, sette epoche, terreno aggiornato dopo case, strade, crolli e alberi tagliati (pixel uguali a un terreno rifatto da zero), missione del Fabbro, ondate di Resistenza, cambio di mappa e salvataggi, due telefoni simulati, aggiornamento dalla beta 19 con la copia offline vera, scheda grafica persa e ritrovata, telefoni senza WebGL2, codice con la grafica nuova spenta (stabile), 21 casi di costruttori e fila, zero errori. Non provata su telefoni veri.
 - **Beta 1.7.3 build 19 (cache 82)** (Claude), su richiesta di Carlo («Ok push, alpha e uguale all'alpha anche la beta»): **la beta è l'alpha 95 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
   - Entrano in beta: grafica nuova (sempre accesa, senza tasto per tornare indietro), chiesa, fede e prete, gente nuova di ogni epoca, eroi, leggende e schermate nello stile foto. Esce «Genera un eroe tuo»: chi ne ha già li conserva.
   - Restano della beta i salvataggi (`encb-`), l'icona e gli account facoltativi. Il multiplayer passa alla versione 5: chi gioca insieme deve avere la beta 19.

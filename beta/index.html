@@ -320,7 +320,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <p class="help"><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; i guadi sono pochi e cambiano a ogni partita, ci si va piano e si subiscono più danni; con i ponti ti apri una strada tua; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.</p>
  <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
  <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Offensivo» assale chi vede e lo insegue, «Difensivo» tiene il posto, «Proteggi» difende l'edificio che tocchi. Con almeno due soldati scegli anche lo schieramento: falange, triplice schiera, cuneo, testuggine, cerchio, veliti. Caserme e Centro: «Raduno» decide dove vanno i nuovi arrivati.</p>
- <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = non si può) e toccalo per costruirlo. Se tocchi un altro punto, l'edificio si sposta lì. «Annulla» lascia perdere. Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
+ <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = non si può) e toccalo per costruirlo. Se tocchi un altro punto, l'edificio si sposta lì. «Annulla» lascia perdere. Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici, uno per cantiere (se ne vuoi di più, mandali tu): prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
  <p class="help"><b>Strade:</b> tocca un villico, poi «Strada», e trascina il dito. Ci passano più veloci solo i tuoi, carretti compresi, e l'aspetto cambia con l'epoca. Strade affiancate diventano una piazza. Se la strada passa sul fiume, quel tratto diventa da solo un ponte (costa di più). Un tracciato alla volta: per farne un altro tocca di nuovo «Strada». Per cancellarne un tratto: «Strada», poi «Togli».</p>
  <p class="help"><b>Mouse:</b> clic sinistro seleziona, trascina per il riquadro, clic destro comanda (anche punto di raccolta degli edifici), rotella per lo zoom, WASD o frecce per muoverti.</p><p class="note">Il territorio ricostruisce la valle dell'Oglio in modo approssimativo; le abilità dei paesi sono inventate per il gioco.</p></div>
  </div>
@@ -537,7 +537,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=19;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=20;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -656,7 +656,7 @@ F.sup=()=>{try{if(F._s==null){const g=document.createElement('canvas').getContex
 /* carica i file; poi chiama f(true) o f(false) */
 F.need=f=>{if(F.ok){f(true);return}cb.push(f);if(loading)return;loading=true;const end=v=>{loading=false;const l=cb;cb=[];for(const q of l)q(v)};
  const im=n=>new Promise((ok,ko)=>{const i=new Image;i.onload=()=>ok([n,i]);i.onerror=()=>ko(new Error(n));i.src='assets/vg/'+n+'.webp'});
- Promise.all([fetch('assets/vg/mappa.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('assets/vg/mappa.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),...['a','b','c','m-prato','m-sottobosco','m-alpeggio','m-roccia','m-greto','acqua','atlas',...(NGC?['ng-prato','ng-alpeggio','ng-greto','ng-acqua','ng-sottobosco','ng-strada','ng-atlas','ng-letto','ng-roccia','p-a','p-b','p-c']:[])].map(im)])
+ Promise.all([fetch('assets/vg/mappa.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('assets/vg/mappa.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),...['a','b','c',...(NGC?['ng-prato','ng-alpeggio','ng-greto','ng-acqua','ng-sottobosco','ng-atlas','ng-letto','ng-roccia','p-a','p-b','p-c']:['m-prato','m-sottobosco','m-alpeggio','m-roccia','m-greto','acqua','atlas'])].map(im)])
  .then(([m,b,...l])=>{M0=m;for(const[n,i]of l)I[n]=i;dati(new Uint8Array(b));gl0();F.ok=true;end(true)}).catch(e=>{F.err=String(e&&e.message||e);end(false)})};
 const fz=q=>q-Math.floor(q);
 function dati(b){const N0=W*H,NV=(W+1)*(H+1),n=M0.n;COD=b.slice(0,N0);LV=new Float32Array(NV);for(let i=0;i<NV;i++){LV[i]=b[N0+i]/8;if(LV[i]>LMAX)LMAX=LV[i]}
@@ -717,17 +717,19 @@ F.gen=()=>{F.mappa('vg');cut=new Uint8Array(N);for(let k=0;k<N;k++){const c=COD[
 /* la ghiaia dei guadi sta nel verde della texture C (2 punti per casella): con i guadi di partita (GV) si ridisegna a ogni inizio */
 function ghiaia(){const IC=KM==='vc'?I['p-c']:I.c,GU=guadi();if(GU){const w=IC.width,h=IC.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(IC,0,0);const d=g.getImageData(0,0,w,h),a=d.data;
   for(let y=0,k=1;y<h;y++)for(let x=0;x<w;x++,k+=4){let m=9;for(const f of GU)m=Math.min(m,Math.hypot((x+.5)*W/w-f[0],(y+.5)*H/h-f[1])+2.4-f[2]);a[k]=Math.round(255*Math.max(0,Math.min(1,(2.4-m)/.9)))}g.putImageData(d,0,0);I.cg=c}else I.cg=null;
- if(G&&!G.lost){const gl=G.gl;gl.activeTexture(gl.TEXTURE2);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I.cg||IC)}}
+ if(G&&!G.lost){const gl=G.gl;gl.activeTexture(gl.TEXTURE2);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I.cg||IC);svuota()}}
 /* salvataggio: si scrivono solo le risorse toccate */
 F.saveR=()=>{const g=[],c=[];for(const[k,a]of R0){const r=resAt[k];if(!r)g.push(k);else if(r.amt!==a)c.push([k,Math.round(r.amt*100)/100])}return{g,c}};
 F.loadR=s=>{for(const k of s.g){const r=resAt[k];if(!r)continue;if(r.vg)cut[k]=1;resAt[k]=null}for(const[k,a]of s.c)if(resAt[k])resAt[k].amt=a;res=res.filter(r=>resAt[r.y*MW+r.x]===r)};
-F.gone=r=>{if(r.vg)cut[r.y*MW+r.x]=1};
+F.gone=r=>{if(r.vg)cut[r.y*MW+r.x]=1;const l=CL[r.y*W+r.x];if(l)TOC.push(...l)};
+/* il tronco disegnato più vicino a (x,y) nella casella k; null se lì non ci sono alberi disegnati */
+F.tronco=(k,x,y)=>{let b=null,bd=1e9;for(const o of CE&&CE.get(k)||[])if(o.tree){const d=(o.x-x)**2+(o.y-y)**2;if(d<bd){bd=d;b=o}}return b?[b.x,b.y]:null};
 /* ---------- WebGL: terreno, acqua e ombre ---------- */
 const VS=`#version 300 es
 in vec3 p;uniform vec4 cam;uniform float passo,oy,ox;out vec2 uv;out vec2 w;out float z;
 void main(){uv=p.xy;z=p.z;w=vec2(48.*(p.x-p.y)+ox,24.*(p.x+p.y)+oy-p.z*passo);gl_Position=vec4((w-cam.xy)*cam.zw,0,1);}`,FS=`#version 300 es
 precision highp float;precision highp sampler2D;in vec2 uv;in vec2 w;in float z;out vec4 o;
-uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform sampler2D FL,BD,ST;uniform vec2 MD;uniform float ron,ng;uniform int rs[8];uniform vec2 vp;uniform float lod,tm,px;
+uniform sampler2D A,B,C,NN,m0,m1,m2,m3,m4,wt,om,RM;uniform highp sampler2DArray RA;uniform sampler2D FL,BD,ST;uniform vec2 MD;uniform float ron,ng;uniform int rs[8];uniform vec2 vp,vo;uniform float lod,tm,px;
 vec4 N(vec2 p,float s,float k){return texture(NN,vec2(p.x,p.y*2.)/s/256.+k*vec2(.137,.271))-.5;}
 float S(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
 float mk;
@@ -735,7 +737,7 @@ vec3 T(sampler2D t){if(ng>.5){float tz=float(textureSize(t,0).x),sc=tz>600.?600.
  vec2 q=w/520.;return mix(textureLod(t,q,lod).rgb,textureLod(t,q+vec2(.61,.43),lod).rgb,mk);}
 /* strade: il materiale di ogni epoca è un foglio di 24x24 caselle (Astra, tools/prep_astra.py), steso nel mondo: continua uguale dalla strada alla piazza. rs = strato di RA per epoca, -1 se non è ancora caricato */
 vec3 rdM(vec2 u,int e){return textureGrad(RA,vec3(u/24.,float(rs[e])),dFdx(u)/24.,dFdy(u)/24.).rgb;}
-float ombra(){vec2 q=gl_FragCoord.xy/vp;if(ng<.5)return texture(om,q).r;vec2 d=2.2*px/vp;return(texture(om,q).r*2.+texture(om,q+d).r+texture(om,q-d).r+texture(om,q+vec2(d.x,-d.y)).r+texture(om,q+vec2(-d.x,d.y)).r)/6.;}
+float ombra(){vec2 q=(gl_FragCoord.xy-vo)/vp;if(ng<.5)return texture(om,q).r;vec2 d=2.2*px/vp;return(texture(om,q).r*2.+texture(om,q+d).r+texture(om,q-d).r+texture(om,q+vec2(d.x,-d.y)).r+texture(om,q+vec2(-d.x,d.y)).r)/6.;}
 float nv=0.;float cmpx(){return 1.-S((px-1.1)/1.4);}
 float nev(){float ld=max(0.,log2(512./260./px)-.45);return(mix(textureLod(m3,w/260.,ld).a,textureLod(m3,w/241.+vec2(.61,.43),ld).a,mk)-.392)/.608;}
 /* fiume: st = quanto si è scesi lungo la corrente e quanto si è lontani dal mezzo (tools/grafica/fiume.js). Il foglio di Astra si legge in queste coordinate, quindi schiuma e increspature
@@ -796,12 +798,7 @@ void main(){
  g*=1.+(a.r*255./255.-.498)*(ng>.5?1.-.65*S(texture(FL,uv/MD).b*2.):1.);
  float f=texture(A,(uv+nn.rg*.16)/MD).g*2.55-1.;if(ng>.5){float gu=S((texture(C,uv/MD).g+n1*.25-.30)*2.4);f=mix(f,max(f,min(.07,-.09+a2.r*1.0+a3.g*.55)),gu);}
  if(f<1.3){float br=.30+a1.b*(ng>.5?1.15:.75)+fine*.12+(ng>.5?a2.g*.5+.06+(texture(FL,uv/MD).g-.502)*1.9:0.);vec3 gr=T(m4);g*=1.-.14*S((br+.16-f)/.12);if(ng>.5){float ba=S((.21+a2.b*.22+fine*.10-f)/.13);g=mix(g,gr*mix(vec3(.63,.62,.59),vec3(.98),S((f-.03+a2.r*.12)/.17)),max(S((br-f)/.16)*S(.62+a2.g*2.6+n1*1.6+a3.r*.8),ba));}else g=mix(g,gr*.98,S((br-f)/.07));
-  if(f<.1&&ng>.5){g=rio(g,gr,f,n1,a1,a2,a3);}else if(f<.1){float dp=S(-f/.55);vec3 wa=texture(wt,uv/2.+vec2(tm*.012,0.)).rgb*(1.12-.30*dp)+vec3(.04,.08,.03)*(1.-dp);
-   vec3 gb=gr*.62+vec3(0.,.10,.133);wa=mix(wa,gb,(1.-S(-f/.2))*.55);
-   float gu=texture(C,uv/MD).g;wa=mix(wa,gr*.8+vec3(.016,.08,.086),S(gu+n1*.6)*(.62+.3*S(a3.a*5.)));
-   vec2 q=vec2(w.x+w.y*.6-tm*26.,w.y*1.3-w.x*.25);float fl=N(q,26.,12.).r+N(q,8.,13.).r*.6;
-   float fo=S((fl-.40)/.1)*.5+S(1.-abs(f+.05)/.035)*S((N(w+vec2(tm*4.,0.),22.,14.).r+.12)*5.)*.75;wa=mix(wa,vec3(.84,.91,.91),clamp(fo,0.,1.)*.8);
-   g*=1.-.38*S(1.-abs(f-.015)/.05)*.8;g=mix(g,wa,S(.5-f/.03));}}
+}
  /* strade: q.r e q.g = distanza dal bordo di strada e piazza, b = epoca, a = strada in testa a un ponte; f = distanza dall'acqua: la strada si ferma prima del greto (tools/strade.js) */
  if(ron>.5){vec4 q=texture(RM,uv/MD);int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&rs[e]>=0&&max(q.r,q.g)>.01){
   float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07);
@@ -817,16 +814,16 @@ void main(){
   c*=(1.+(a.r*255./255.-.498))*(1.+a1.a*.12)*(1.+n1*.10);g=mix(g,vec3(.36,.29,.17)*(1.+fine*.5),S((.13+nz-d)/.17)*.55);g=mix(g,c,S(.5-d/aw));}}}
  g=pow(clamp(g,0.,1.),vec3(.9))*1.03;if(ng>.5){float L=dot(g,vec3(.3,.59,.11));g=mix(vec3(L),g,.98)*vec3(1.,.98,.975);}
  if(ng>.5){vec2 v=vec2(dot(w,vec2(.966,.259)),dot(w,vec2(-.259,.966)));float t=texture(NN,vec2(v.x/420.,v.y/88.)/64.+.37).r-.5+(texture(NN,vec2(v.x/150.,v.y/40.)/64.+.11).r-.5)*.35;g*=mix(vec3(1.),vec3(.66,.70,.80),S((t-.02)*7.)*.62);}
- g*=mix(vec3(1.),ng>.5?mix(vec3(.30,.34,.44),vec3(.52,.60,.74),nv):vec3(.40,.44,.50),ombra());
- o=vec4(g,1.);}`,VO=`#version 300 es
-in vec2 q;in vec4 r;in vec4 t;in vec2 e;uniform vec4 cam;uniform vec2 as;uniform float ng;out vec2 uv;
-void main(){uv=(t.xy+q*t.zw)/as;vec2 p=r.xy+q*r.zw,a=r.xy+e;float h=a.y-p.y;if(ng>.5&&r.z>40.&&e.y<r.w*.98)h=max(h,0.);p=ng>.5?vec2(a.x+(p.x-a.x)*.95+h*1.50,a.y+h*.40):vec2(a.x+(p.x-a.x)*.9+h*.62,a.y+h*.30);gl_Position=vec4((p-cam.xy)*cam.zw,0,1);}`,FO2=`#version 300 es
+ float omb=ombra();g*=mix(vec3(1.),ng>.5?mix(vec3(.30,.34,.44),vec3(.52,.60,.74),nv):vec3(.40,.44,.50),omb);
+ o=vec4(g,clamp(.5+.5*nv-.5*omb,0.,1.));}`,VO=`#version 300 es
+in vec2 q,h;uniform highp sampler2D dt;uniform vec4 cam;uniform vec2 as;uniform float ng;out vec2 uv;
+void main(){int i=int(h.x+.5)*3;ivec2 j=ivec2(i%1536,i/1536);vec4 r=texelFetch(dt,j,0),t=texelFetch(dt,j+ivec2(1,0),0),d=texelFetch(dt,j+ivec2(2,0),0);vec2 e=d.zw;if(e.x<-9e3){uv=vec2(0.);gl_Position=vec4(2,2,0,1);return;}uv=(t.xy+q*t.zw)/as;vec2 p=r.xy+q*r.zw,a=r.xy+e;float su=a.y-p.y;if(ng>.5&&r.z>40.&&e.y<r.w*.98)su=max(su,0.);p=ng>.5?vec2(a.x+(p.x-a.x)*.95+su*1.50,a.y+su*.40):vec2(a.x+(p.x-a.x)*.9+su*.62,a.y+su*.30);gl_Position=vec4((p-cam.xy)*cam.zw,0,1);}`,FO2=`#version 300 es
 precision mediump float;in highp vec2 uv;uniform sampler2D at;out vec4 o;void main(){o=vec4(texture(at,uv).a);}`;
 const VT=`#version 300 es
-in vec2 q;in vec4 r;in vec4 t;in vec2 e;uniform vec4 cam;uniform vec2 as;out vec2 uv;flat out vec2 k;
-void main(){uv=(t.xy+q*t.zw)/as;k=e;gl_Position=vec4((r.xy+q*r.zw-cam.xy)*cam.zw,0,1);}`,FT=`#version 300 es
-precision mediump float;in highp vec2 uv;flat in vec2 k;uniform sampler2D at;uniform float ng;out vec4 o;
-void main(){vec4 c=texture(at,uv,ng>.5?-.25:-.6);float w=abs(k.x);vec3 t=k.x>0.?vec3(1.12,1.,.82):vec3(.93,1.,1.05);o=vec4(min((c.rgb*(1.-w)+dot(c.rgb,vec3(.33333))*t*w)*k.y,c.a),c.a);}`,VN=`#version 300 es
+in vec2 q,h;uniform highp sampler2D dt;uniform vec4 cam;uniform vec2 as;out vec2 uv;flat out vec3 k;
+void main(){int i=int(h.x+.5)*3;ivec2 j=ivec2(i%1536,i/1536);vec4 r=texelFetch(dt,j,0),t=texelFetch(dt,j+ivec2(1,0),0),d=texelFetch(dt,j+ivec2(2,0),0);k=vec3(d.xy,h.y);if(h.y>2.5){uv=vec2(0.);gl_Position=vec4(2,2,0,1);return;}uv=(t.xy+q*t.zw)/as;gl_Position=vec4((r.xy+q*r.zw-cam.xy)*cam.zw,0,1);}`,FT=`#version 300 es
+precision mediump float;in highp vec2 uv;flat in vec3 k;uniform sampler2D at,bu;uniform highp vec2 vp;uniform float ng,kb;out vec4 o;
+void main(){vec4 c=texture(at,uv,ng>.5?-.25:-.6);float w=abs(k.x);vec3 t=k.x>0.?vec3(1.12,1.,.82):vec3(.93,1.,1.05);o=vec4(min((c.rgb*(1.-w)+dot(c.rgb,vec3(.33333))*t*w)*k.y,c.a),c.a);if(kb>.5&&k.z>1.5)o*=1.-.86*texture(bu,gl_FragCoord.xy/vp).r;}`,VN=`#version 300 es
 in vec2 p;uniform vec4 cam;uniform int lv,mw;uniform highp sampler2D V;flat out vec4 an;out vec2 q;
 float Z(ivec2 t){t=clamp(t,ivec2(0),textureSize(V,0)-1);return texelFetch(V,t,0).r<.002?1.:0.;}
 void main(){int k=gl_VertexID/4,c=gl_VertexID%4;int v=int(texelFetch(V,ivec2(k%mw,k/mw),0).r*255.+.5);an=vec4(1);q=vec2(c==1||c==2?1:0,c>1?1:0);
@@ -841,30 +838,26 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
   if(src instanceof Uint8Array)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
   if(mip)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w)};
  const ns=new Uint8Array(262144);let sd=1918;for(let i=0;i<ns.length;i++){sd=(sd*1664525+1013904223)>>>0;ns[i]=sd>>>24}
- tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);
+ tex(3,ns,1);for(const[u,a,b]of[[4,'m-prato','ng-prato'],[5,'m-sottobosco','ng-sottobosco'],[6,'m-alpeggio','ng-alpeggio'],[7,'m-roccia','ng-roccia'],[8,'m-greto','ng-greto'],[9,'acqua','ng-acqua']])tex(u,I[NGON?b:a],1,1);tex(10,I[NGON?'ng-atlas':'atlas'],0,1,1);
  const PG=prog(gl,VS,FS),PO=prog(gl,VO,FO2),PT=prog(gl,VT,FT),U=(p,n)=>gl.getUniformLocation(p,n);
  gl.useProgram(PO);gl.uniform1i(U(PO,'at'),10);gl.uniform2f(U(PO,'as'),...M0.atlas);gl.useProgram(PT);gl.uniform1i(U(PT,'at'),10);gl.uniform2f(U(PT,'as'),...M0.atlas);gl.useProgram(PG);['A','B','C','NN','m0','m1','m2','m3','m4','wt'].forEach((n,i)=>gl.uniform1i(U(PG,n),i));gl.uniform1i(U(PG,'om'),11);gl.uniform1i(U(PG,'RM'),14);gl.uniform1i(U(PG,'RA'),15);
  /* nebbia: 4 vertici per casella, lo stato di ognuna sta in una texture (13) */
  const PN=prog(gl,VN,FN);
  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.useProgram(PN);gl.uniform1i(U(PN,'V'),13);
- G={gl,PN,PG,PO,PT,tex,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron','rs'].map(n=>[n,U(PG,n)])),lost:false};mapGL()}
+ G={gl,PN,PG,PO,PT,tex,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron','rs'].map(n=>[n,U(PG,n)])),lost:false,tv:NGON};gl1();mapGL()}
 /* i pezzi che cambiano con la mappa: rilievo e tinte (0, 1, 2), rete del terreno, elenchi di figure, nebbia, corrente e piedi delle rocce (16, in F.ng) */
 function mapGL(){const{gl,PG,PO,PT,PN,tex}=G,U=(p,n)=>gl.getUniformLocation(p,n),vc=KM==='vc';for(const t of G.mt||[])gl.deleteTexture(t);for(const b of G.mb||[])gl.deleteBuffer(b);for(const a of G.ma||[])gl.deleteVertexArray(a);G.mt=[];G.mb=[];G.ma=[];G.fl=0;G.rdm=null;
  const gb=()=>{const b=gl.createBuffer();G.mb.push(b);return b},gva=()=>{const a=gl.createVertexArray();G.ma.push(a);return a},tx=(u,i)=>{tex(u,i);G.mt.push(gl.getParameter(gl.TEXTURE_BINDING_2D))};
  tx(0,vc?I['p-a']:I.a);tx(1,vc?I['p-b']:I.b);tx(2,I.cg||(vc?I['p-c']:I.c));gl.useProgram(PG);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);gl.uniform1f(U(PG,'ox'),X0);gl.uniform2f(U(PG,'MD'),W,H);gl.useProgram(PN);gl.uniform1i(U(PN,'mw'),W);
  const nv=(W+1)*(H+1),vb=new Float32Array(nv*3);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++){vb[k++]=i;vb[k++]=j;vb[k++]=LV[j*(W+1)+i]}
  const ib=new Uint16Array(W*H*6);let q=0;for(let s=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++){const a=(s-i)*(W+1)+i;ib.set([a,a+1,a+W+1,a+1,a+W+2,a+W+1],q);q+=6}
- const va=gva();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gb());gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);const lp=gl.getAttribLocation(PG,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);
- /* due elenchi di figure da mandare alla scheda grafica: ombre e oggetti */
- const elenco=P=>{const va=gva(),d=new Float32Array(O.length*F12);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gb());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const lq=gl.getAttribLocation(P,'q');gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);
-  const b=gb();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d.byteLength,gl.DYNAMIC_DRAW);for(const[nm,sz,of]of[['r',4,0],['t',4,16],['e',2,32]]){const l=gl.getAttribLocation(P,nm);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,F12*4,of);gl.vertexAttribDivisor(l,1)}
-  return{P,va,b,d,cam:U(P,'cam')}};
- const vn=gva(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]});fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}
+ const va=gva();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,G.vb=gb());gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);const lp=gl.getAttribLocation(PG,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);
+ const elenco=P=>({P,cam:U(P,'cam')});
+ const vn=gva(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]})}/* in ordine di diagonale, come il terreno */for(let s=0,q=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++,q+=6){const k=((s-i)*W+i)*4;fi.set([k,k+1,k+2,k,k+2,k+3],q)}
  gl.bindVertexArray(vn);gl.bindBuffer(gl.ARRAY_BUFFER,gb());gl.bufferData(gl.ARRAY_BUFFER,fv,gl.STATIC_DRAW);const ln=gl.getAttribLocation(PN,'p');gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,fi,gl.STATIC_DRAW);
- gl.bindVertexArray(null);Object.assign(G,{vn,nn:fi.length,va,n:ib.length,om:elenco(PO),og:elenco(PT)})}
-/* risoluzione del solo terreno: scende da sola se il telefono fatica */
-let RS=1,ft=0,fn=0,fl=0;function ritmo(){const t=performance.now(),d=t-fl;fl=t;if(d>250||d<=0)return;ft+=d;if(++fn<90)return;const m=ft/fn;ft=fn=0;if(m>27&&RS>.5)RS=RS>.8?.7:.5}
-F.q=()=>RS;F.im=n=>I[n];
+ gl.bindVertexArray(null);Object.assign(G,{vn,nn:fi.length,va,n:ib.length,om:elenco(PO),og:elenco(PT)});mapGL1(gb,gva)}
+let fl=0;
+F.im=n=>I[n];
 /* verso della corrente: per ogni punto d'acqua (4 per casella) quanto si è scesi lungo il fiume (s) e quanto si è lontani dal mezzo (n), misurati sulle linee di tools/fiumi.py.
    Schiuma e increspature vivono in (s,n): scorrono sempre lungo la riva e girano con le anse. c: r = quanto è sicura la misura (meno dove due corsi si incontrano), g = riva interna (sopra 128) o esterna di un'ansa, a = scia dietro i massi in mezzo all'acqua */
 const FIU={"vg":[[0.73,[3874,944,3860,948,3846,953,3833,959,3821,968,3812,979,3804,992,3795,1004,3786,1016,3776,1028,3765,1040,3755,1051,3745,1063,3737,1076,3729,1089,3723,1102,3716,1115,3709,1128,3701,1141,3690,1151,3679,1160,3666,1167,3652,1173,3638,1178,3624,1182,3610,1187,3596,1192,3582,1197,3568,1203,3555,1209,3541,1213,3527,1217,3512,1218,3498,1217,3483,1215,3468,1214,3453,1214,3437,1215,3422,1217,3407,1220,3393,1222,3378,1224,3363,1224,3348,1223,3333,1223,3317,1223,3301,1223,3285,1224,3270,1225,3256,1224,3241,1221,3228,1216,3215,1208,3202,1200,3190,1191,3177,1183,3164,1176,3150,1171,3135,1168,3120,1166,3105,1163,3090,1161,3075,1159,3060,1157,3045,1155,3029,1153,3014,1153,2998,1154,2983,1156,2968,1158,2953,1159,2938,1160,2923,1158,2909,1155,2895,1150,2881,1145,2867,1139,2854,1134,2839,1130,2825,1126,2810,1123,2796,1119,2782,1113,2769,1107,2756,1098,2744,1089,2733,1078,2721,1068,2708,1061,2694,1056,2679,1053,2663,1052,2648,1050,2633,1047,2619,1043,2605,1037,2592,1031,2578,1026,2564,1021,2549,1018,2535,1015,2520,1011,2506,1007,2492,1002,2479,995,2466,987,2454,978,2441,970,2428,963,2414,960,2398,959,2383,959,2368,960,2353,960,2338,958,2324,954,2310,948,2298,940,2286,930,2273,921,2261,913,2248,906,2234,900,2220,895,2207,889,2194,882,2181,874,2169,864,2157,854,2145,845,2132,838,2117,834,2102,833,2086,832,2070,832,2055,830,2040,828,2025,825,2011,821,1997,816,1983,811,1969,807,1954,802,1940,798,1926,793,1912,788,1899,782,1885,776,1872,770,1858,765,1843,761,1829,758,1813,757,1798,755,1783,753,1767,752,1752,749,1738,746,1724,741,1710,735,1696,730,1682,726,1667,724,1651,723,1635,722,1620,722,1604,720,1589,717,1575,713,1562,707,1549,699,1536,692,1522,687,1507,684,1492,683,1476,684,1461,686,1446,688,1431,690,1416,691,1400,691,1385,690,1370,688,1354,688,1338,688,1322,689,1307,690,1292,693,1277,695,1262,696,1247,695,1231,695,1216,694,1201,696,1187,699,1173,703,1158,708,1144,713,1130,717,1115,720,1100,722,1085,724,1070,727,1056,730,1042,736,1030,744,1019,754,1010,766,1001,778,992,791,982,802,971,813,959,824,947,834,936,845,925,856,915,868,904,879,893,890,881,899,868,906,855,912,841,919,828,926,816,935,804,944,794,955,784,967,776,979,769,992,761,1005,753,1017,743,1028,732,1039,720,1049,709,1058,697,1069,687,1080,677,1092,667,1104,657,1115,645,1124,632,1131,618,1136,604,1140,589,1143,575,1147,561,1152,548,1159,535,1166,522,1174,510,1182,497,1190,483,1196,470,1202,456,1208,443,1214,430,1221,417,1229,405,1238,395,1249,386,1261,377,1273,368,1286,359,1298,349,1310,339,1321,328,1333,319,1345,311,1358,305,1371,300,1385,299,1398,301,1411,306,1425,313,1438,321,1451,329,1463,338,1475,348,1487,359,1497,371,1507,382,1517,390,1529,395,1541,397,1555,395,1568,391,1582,384,1595,376,1608,369,1621,362,1634,358,1648,354,1663,350,1677,345,1691,338,1704,330,1716,320,1728,309,1738,298,1749,288,1761,280,1773,272,1786,265,1799,258,1812,250,1825,241,1837,231,1849,220,1861,210,1872,200,1884,191,1897,183,1909,174,1921,164,1933,154,1944,142,1954,130,1963,119,1972,107,1980,94,1987,81,1993,68,2001,56,2010,44,2018,31,2026,17,2033,3,2036,-12,2038,-28,2040,-42,2042]],[0.17,[2113,2378,2114,2362,2117,2347,2121,2333,2127,2319,2133,2306,2138,2292,2141,2277,2144,2262,2148,2248,2154,2234,2161,2221,2170,2209,2180,2198,2190,2188,2200,2176,2208,2164,2217,2151,2227,2139,2238,2128,2250,2118,2262,2110,2275,2103,2289,2097,2303,2091,2317,2087,2330,2081,2343,2073,2355,2064,2365,2052,2376,2041,2386,2030,2398,2019,2410,2010,2423,2002,2436,1993,2448,1985,2461,1977,2473,1968,2485,1958,2495,1947,2506,1936,2516,1924,2527,1913,2538,1901,2549,1890,2560,1880,2571,1871,2582,1860,2591,1849,2599,1836,2605,1822,2609,1808,2612,1793,2613,1778,2616,1763,2618,1748,2621,1733,2625,1718,2630,1704,2636,1691,2642,1678,2649,1664,2654,1650,2656,1635,2658,1620,2659,1604,2662,1589,2667,1575,2673,1562,2682,1550,2692,1538,2701,1525,2709,1513,2714,1499,2718,1485,2721,1470,2722,1454,2724,1439,2726,1424,2730,1409,2735,1395,2742,1382,2748,1368,2753,1355,2758,1341,2762,1326,2765,1312,2769,1297,2772,1282,2777,1268,2783,1255,2788,1241,2793,1227,2796,1212,2797,1196,2797,1181,2797,1165,2797,1149,2798,1133]],[0.18,[872,-58,870,-43,868,-27,866,-12,862,2,854,15,843,26,832,36,822,47,812,59,802,71,793,83,786,96,779,109,775,124,771,138,768,153,766,168,762,183,758,197,752,210,744,223,736,236,727,248,718,261,711,274,705,287,700,301,696,316,693,330,689,345,685,359,682,374,678,388,674,403,671,417,669,432,668,448,668,464,669,479,671,495,672,510,672,526,672,542,673,558,673,574,673,590,675,605,678,620,681,635,684,650,687,664,690,679,694,693,699,707,706,720,715,733,724,745,734,757,744,769,755,780,767,792,778,803,788,815,798,827,806,839,815,852,822,865,829,878,835,892,842,905]],[0.17,[482,2608,482,2591,482,2576,480,2560,476,2546,470,2532,463,2519,455,2506,449,2493,443,2479,439,2465,435,2451,432,2436,429,2421,426,2406,422,2391,418,2377,413,2363,408,2349,403,2335,399,2321,396,2306,394,2291,392,2275,391,2260,388,2245,383,2231,378,2217,372,2204,366,2190,362,2176,359,2161,359,2146,360,2130,362,2115,362,2099,362,2083,360,2068,357,2053,353,2039,347,2025,339,2013,329,2001,318,1991,306,1982,292,1976,278,1974,264,1977,251,1983,239,1991,227,1999,214,2007,201,2014,188,2020,174,2026,159,2030,145,2033,130,2036,115,2038,100,2041,85,2044,70,2047,56,2049,43,2046,32,2038]],[0.18,[2243,-52,2239,-38,2237,-23,2234,-8,2228,6,2219,18,2209,28,2197,37,2184,45,2171,54,2159,62,2146,70,2134,79,2121,88,2109,97,2097,105,2084,114,2071,121,2058,128,2045,136,2032,143,2020,152,2009,163,2000,175,1992,188,1985,201,1979,215,1973,228,1966,241,1959,254,1953,268,1948,282,1944,296,1940,311,1938,326,1935,341,1933,355,1929,370,1924,384,1917,397,1910,410,1903,423,1896,437,1890,450,1886,465,1884,480,1883,495,1883,511,1883,527,1882,543,1882,559,1882,575,1880,590,1878,606,1878,621,1878,637,1879,653,1880,668,1882,684,1882,700,1882,716,1882,731,1879,746,1873,760]],[0.17,[2972,392,2966,406,2961,420,2957,434,2953,449,2950,463,2947,478,2943,493,2940,507,2936,522,2934,537,2934,552,2935,567,2938,582,2942,597,2945,611,2947,627,2947,643,2947,659,2948,675,2948,691,2948,707,2948,723,2950,738,2953,753,2955,768,2957,783,2957,799,2956,814,2953,829,2951,844,2948,859,2946,874,2945,889,2945,904,2947,919,2950,934,2951,950,2952,965,2952,981,2952,997,2953,1013,2953,1029,2953,1045,2955,1061,2958,1075,2960,1090,2960,1105,2959,1120,2959,1135,2958,1149]],[0.17,[1648,1407,1653,1394,1658,1380,1662,1365,1665,1350,1667,1335,1670,1321,1673,1306,1676,1291,1679,1276,1681,1261,1682,1245,1682,1229,1683,1213,1683,1197,1684,1182,1687,1167,1692,1153,1699,1140,1707,1127,1716,1115,1723,1102,1730,1089,1736,1075,1742,1061,1748,1048,1754,1034,1762,1021,1770,1009,1778,996,1787,983,1794,970,1800,957,1805,943,1808,928,1810,913,1810,898,1809,883,1808,868,1808,852,1807,836,1807,820,1806,804,1804,789,1803,773,1802,757]],[0.75,[-48,1212,-31,1212,-15,1213,1,1213,17,1213,32,1214,47,1216,62,1219,77,1223,91,1228,105,1233,119,1238,133,1243,146,1249,159,1256,172,1265,184,1275,195,1286,205,1298,214,1310,221,1323,229,1336,237,1349,246,1361,255,1373,267,1383,280,1389]],[0.17,[692,1978,678,1974,663,1970,649,1967,634,1964,618,1963,603,1961,587,1959,572,1957,557,1955,542,1953,526,1953,510,1953,493,1953,477,1952,461,1952,445,1952,429,1952,414,1950,398,1949,383,1948,367,1948,351,1949,336,1951,322,1956,308,1962,296,1970]],[0.15,[117,1988,129,1993,142,1994,157,1990,171,1985,185,1980,199,1974,214,1970,229,1969,244,1970]],[0.17,[3556,2211,3571,2208,3585,2204,3599,2199,3611,2191,3622,2182,3631,2170,3636,2157,3640,2143,3641,2128,3640,2113,3637,2098,3634,2083,3630,2069,3626,2055,3622,2040,3620,2025,3620,2010,3621,1995,3623,1980,3626,1965,3630,1951,3633,1936,3636,1921,3639,1906,3641,1891,3644,1876,3646,1861,3649,1846,3651,1831,3651,1816,3651,1800,3648,1785,3645,1770,3642,1756,3638,1741,3635,1726,3634,1711,3633,1696,3633,1680,3634,1664,3635,1649,3635,1634,3635,1619,3635,1604,3636,1589,3635,1574,3632,1560,3628,1545,3624,1531,3618,1517,3612,1504,3606,1490,3598,1477,3590,1465,3583,1452,3575,1439,3569,1425,3563,1412,3559,1398,3554,1383,3550,1369,3545,1355,3539,1342,3531,1329,3523,1316,3515,1303,3508,1290,3503,1276,3498,1262]],[0.16,[3892,1682,3878,1686,3862,1687,3846,1688,3831,1691,3817,1695,3803,1701,3789,1707,3775,1712,3761,1715,3746,1714,3733,1708,3721,1699,3712,1687,3706,1674,3701,1659,3696,1645,3690,1632,3682,1619,3671,1608,3659,1598,3647,1589]]],"vc":[[0.99,[1714,652,1699,653,1684,653,1669,653,1654,651,1639,648,1624,645,1610,641,1596,636,1582,632,1568,627,1554,622,1540,617,1526,613,1511,610,1496,608,1481,607,1466,606,1452,605,1437,604,1422,601,1408,596,1395,591,1381,585,1368,579,1354,573,1340,568,1326,563,1312,559,1298,555,1283,550,1269,545,1256,540,1242,534,1228,528,1215,522,1201,516,1188,510,1174,504,1161,498,1148,491,1134,484,1121,478,1108,471,1094,465,1081,460,1067,455,1053,450,1038,445,1024,441,1010,437,996,433,981,429,967,425,952,422,938,419,923,417,908,415,894,412,879,409,865,405,851,400,837,396,823,391,808,387,794,383,779,380,764,377,750,374,735,371,720,368,705,366,690,365,675,365,660,366,645,368,631,370,616,373,601,377,587,381,573,386,560,393,547,400,535,409,523,419,511,430,499,440,488,451,476,461,464,470,451,479,439,487,427,496,415,505,403,515,391,524,379,533,366,541,354,550,341,558,329,567,317,576,304,584,291,592,278,600,265,606,252,613,239,620,226,627,213,636,202,645,191,655,181,666,173,678,168,691,166,705,166,719,168,733,172,747,176,761,180,775,182,790,184,805,185,820,185,835,182,849,178,864,173,877,165,890,156,902,147,914,136,926,125,937,113,948,102,959,91,970,79,981,68,992,56,1002,44,1012,31,1021,18,1028,4,1032,-10,1036,-26,1038,-41,1039]]]};
@@ -903,20 +896,17 @@ function piedi(c){const w=W*4,h=H*4,k=document.createElement('canvas');k.width=w
  if(!PIE)PIE=c;
  for(let p=0;p<PIE.length;p+=4)PIE[p+2]=q[p];FIR=firma();return PIE}
 /* si costruisce sopra o accanto a una roccia: la roccia se ne va e la sua ghiaia pure */
-function ripiedi(){if(!PIE||firma()===FIR)return;const gl=G.gl;piedi();gl.activeTexture(gl.TEXTURE0+16);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*4,H*4,gl.RGBA,gl.UNSIGNED_BYTE,PIE)}
+function ripiedi(){if(!PIE||firma()===FIR)return;const gl=G.gl;piedi();gl.activeTexture(gl.TEXTURE0+16);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*4,H*4,gl.RGBA,gl.UNSIGNED_BYTE,PIE);sporca(-1e9,-1e9,1e9,1e9)}
 F.orfani=()=>{const q={};for(const o of O)if(!NGJ.atlas[M0.keys[o.k]]){const k=M0.keys[o.k];q[k]=(q[k]||0)+1}return q};
 F.ng=v=>{if(!G||G.lost||!I['ng-atlas'])return;G.ngv=v;const gl=G.gl,T=(u,f,r,punti)=>{gl.activeTexture(gl.TEXTURE0+u);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);f();const w=r?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,punti?gl.NEAREST:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,r?gl.LINEAR_MIPMAP_LINEAR:punti?gl.NEAREST:gl.LINEAR);if(r)gl.generateMipmap(gl.TEXTURE_2D);return t};
  if(!G.bd){G.bd=T(17,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I['ng-letto']),1);gl.useProgram(G.PG);gl.uniform1i(gl.getUniformLocation(G.PG,'FL'),16);gl.uniform1i(gl.getUniformLocation(G.PG,'BD'),17);gl.uniform1i(gl.getUniformLocation(G.PG,'ST'),18)}
  if(!G.fl){G.fl=1;if(!vs){vs=1;vesti()}const cr=corrente();G.mt.push(T(18,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RG32F,W*4,H*4,0,gl.RG,gl.FLOAT,cr.st),0,1));G.mt.push(T(16,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W*4,H*4,0,gl.RGBA,gl.UNSIGNED_BYTE,piedi(cr.c))))}
  if(!!G.tv!==v){G.tv=v;G.rdk='';for(const[u,a,b]of[[4,'m-prato','ng-prato'],[6,'m-alpeggio','ng-alpeggio'],[5,'m-sottobosco','ng-sottobosco'],[8,'m-greto','ng-greto'],[7,'m-roccia','ng-roccia'],[10,'atlas','ng-atlas'],[9,'acqua','ng-acqua']]){gl.activeTexture(gl.TEXTURE0+u);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,u===10);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I[v?b:a]);gl.generateMipmap(gl.TEXTURE_2D)}}
- M0.m0=M0.m0||M0.meta;M0.meta=v?M0.keys.map((k,i)=>NGJ.atlas[k]?[...NGJ.atlas[k],...M0.m0[i].slice(4)]:M0.m0[i]):M0.m0;for(const o of O)if(o.nu)Object.assign(o,v?o.nu:o.ve);GRI=null;TA=0;HOT.clear();TINTE.clear();for(const E of[G.om,G.og]){gl.useProgram(E.P);gl.uniform2f(gl.getUniformLocation(E.P,'as'),...(v?NGJ.as:M0.atlas));gl.uniform1f(gl.getUniformLocation(E.P,'ng'),v?1:0)}gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0)};
+ M0.m0=M0.m0||M0.meta;M0.meta=v?M0.keys.map((k,i)=>NGJ.atlas[k]?[...NGJ.atlas[k],...M0.m0[i].slice(4)]:M0.m0[i]):M0.m0;for(const o of O)if(o.nu)Object.assign(o,v?o.nu:o.ve);GRI=null;TA=0;HOT.clear();TINTE.clear();for(const E of[G.om,G.og]){gl.useProgram(E.P);gl.uniform2f(gl.getUniformLocation(E.P,'as'),...(v?NGJ.as:M0.atlas));gl.uniform1f(gl.getUniformLocation(E.P,'ng'),v?1:0)}for(const P of[G.PG,G.PA]){gl.useProgram(P);gl.uniform1f(gl.getUniformLocation(P,'ng'),v?1:0)}G.lo=null};
 F.show=v=>{if(v&&MAPK==='vg'&&F.ok)F.mappa('vg');const c=$s('gw');if(c)c.style.display=v?'block':'none'};
-/* disegna un elenco di figure in un colpo solo */
-function figure(E,l,f,c4){const{gl}=G,D0=E.d;let b=0;for(const o of l){const a=M0.meta[o.k];D0[b]=o.px;D0[b+1]=o.py;D0[b+2]=o.w;D0[b+3]=o.h;D0[b+4]=a[0];D0[b+5]=a[1];D0[b+6]=a[2];D0[b+7]=a[3];f(D0,b+8,o);b+=F12}if(!b)return;
- gl.bindBuffer(gl.ARRAY_BUFFER,E.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,D0,0,b);gl.useProgram(E.P);gl.uniform4f(E.cam,...c4);gl.bindVertexArray(E.va);gl.enable(gl.BLEND);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,l.length);gl.disable(gl.BLEND)}
 /* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e i materiali delle epoche che hanno strade */
 const RDL=new Int32Array(8);
-function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+function strade(){const{gl}=G,D=G.rdd=rdBuild();if(!rdM){G.rdm=null;return 0}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
  const L=[...new Set(players.filter(p=>rdC[p.id]>0&&rdIm(p.age)).map(p=>rdArt(p.age)))].sort(),k=L.join()+NGON;
  if(L.length&&G.rdk!==k){G.rdk=k;if(G.rda)gl.deleteTexture(G.rda);G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);const A=gl.TEXTURE_2D_ARRAY;gl.bindTexture(A,G.rda);gl.texStorage3D(A,11,gl.RGBA8,1536,1536,L.length);L.forEach((l,n)=>gl.texSubImage3D(A,0,0,0,n,1536,1536,1,gl.RGBA,gl.UNSIGNED_BYTE,rdIm(l)));gl.generateMipmap(A);gl.texParameteri(A,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(A,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
  for(let e=1;e<8;e++)RDL[e]=L.indexOf(rdArt(e));if(!L.length)return 0;
@@ -924,24 +914,10 @@ function strade(){const{gl}=G,D=rdBuild();if(!rdM){G.rdm=null;return 0}gl.pixelS
  else if(D.length){gl.pixelStorei(gl.UNPACK_ROW_LENGTH,w);for(const[x,y,a,b]of D){gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x*RDQ);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y*RDQ);gl.texSubImage2D(gl.TEXTURE_2D,0,x*RDQ,y*RDQ,a*RDQ,b*RDQ,gl.RGBA,gl.UNSIGNED_BYTE,rdM)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)}
  return 1}
 const TLU=[.94,1.05,1,.97,1.06];
-function terra(sh,og){if(!G||G.lost)return;const{gl,u}=G,w=Math.round(cv.width*RS),h=Math.round(cv.height*RS);if(cvw.width!==cv.width||cvw.height!==cv.height){cvw.width=cv.width;cvw.height=cv.height}
- const vw=cv.width/dpr/Z,vh=cv.height/dpr/Z,c4=[cam.x+vw/2,cam.y+vh/2,2/vw,-2/vh],px=Z*dpr*RS,sw=w>>1,s2=h>>1;
- if(sw!==G.fw||s2!==G.fh){G.fw=sw;G.fh=s2;gl.activeTexture(gl.TEXTURE11);gl.bindTexture(gl.TEXTURE_2D,G.ft);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,sw,s2,0,gl.RED,gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.ft,0)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,sw,s2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);figure(G.om,sh,(D,b,o)=>{D[b]=o.ax;D[b+1]=o.ay},c4);gl.blendEquation(gl.FUNC_ADD);
- /* se il telefono fatica solo il terreno scende di risoluzione: si disegna a parte e si ingrandisce, gli alberi restano nitidi */
- const low=w!==cv.width||h!==cv.height;if(low&&(w!==G.tw||h!==G.th)){G.tw=w;G.th=h;gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,G.tt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,G.tb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.tt,0)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,low?G.tb:null);gl.viewport(0,0,w,h);NGON?gl.clearColor(17/255,15/255,13/255,1):gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);const rdy=strade();gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform1iv(u.rs,RDL);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,px);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/px)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.va);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_SHORT,0);
- if(low){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,G.tb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,w,h,0,0,cv.width,cv.height,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
- gl.viewport(0,0,cv.width,cv.height);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);figure(G.og,og,(D,b,o)=>{const nr=NGON&&NGJ.atlas[M0.keys[o.k]];D[b]=o.ro&&!nr?(o.q-2)/2*.75:0;D[b+1]=o.ro&&!nr?TLU[o.q]:1},c4);
- /* nebbia; lo stencil fa contare una volta sola le caselle che si sovrappongono */
- gl.activeTexture(gl.TEXTURE13);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,W,H,0,gl.RED,gl.UNSIGNED_BYTE,NV);gl.useProgram(G.PN);gl.uniform4f(G.un.cam,...c4);gl.bindVertexArray(G.vn);gl.clear(gl.STENCIL_BUFFER_BIT);gl.enable(gl.BLEND);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);
- for(const lv of NGON?[0,2,1]:[0,1]){gl.uniform1i(G.un.lv,lv);gl.stencilOp(gl.KEEP,gl.KEEP,lv===2?gl.KEEP:gl.INCR);if(lv===1)NGON?gl.uniform4f(G.un.col,13/255*.42,12/255*.42,10/255*.42,.42):gl.uniform4f(G.un.col,8/255*.42,16/255*.42,13/255*.42,.42);else NGON?gl.uniform4f(G.un.col,17/255,15/255,13/255,1):gl.uniform4f(G.un.col,11/255,21/255,18/255,1);gl.drawElements(gl.TRIANGLES,G.nn,gl.UNSIGNED_INT,0)}
- gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
 /* ---------- oggetti sul canvas del gioco ---------- */
 const TINTE=new Map();function roccia(k,q){if(NGON&&NGJ.atlas[M0.keys[k]])q=2;const id=k*8+q;let c=TINTE.get(id);if(c)return c;const m=M0.meta[k],s=q===2?0:(q-2)/2*.75;c=document.createElement('canvas');c.width=m[2];c.height=m[3];const g=c.getContext('2d');g.drawImage((NGON?I['ng-atlas']:I.atlas),m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
- try{const d=g.getImageData(0,0,m[2],m[3]),a=d.data,t=s>0?[1.12,1,.82]:[.93,1,1.05],w=Math.abs(s),l=TLU[q];for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const y=(a[i]+a[i+1]+a[i+2])/3;for(let n=0;n<3;n++)a[i+n]=(a[i+n]*(1-w)+y*t[n]*w)*l}g.putImageData(d,0,0)}catch(e){}
+ if(s||TLU[q]!==1)try{const d=g.getImageData(0,0,m[2],m[3]),a=d.data,t=s>0?[1.12,1,.82]:[.93,1,1.05],w=Math.abs(s),l=TLU[q];for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const y=(a[i]+a[i+1]+a[i+2])/3;for(let n=0;n<3;n++)a[i+n]=(a[i+n]*(1-w)+y*t[n]*w)*l}g.putImageData(d,0,0)}catch(e){}
  TINTE.set(id,c);return c}
-F.draw=o=>{const m=M0.meta[o.k];if(o.f<1)ctx.globalAlpha=o.f;if(o.ro)ctx.drawImage(roccia(o.k,o.q),o.px,o.py,o.w,o.h);else ctx.drawImage((NGON?I['ng-atlas']:I.atlas),m[0],m[1],m[2],m[3],o.px,o.py,o.w,o.h);if(o.f<1)ctx.globalAlpha=1};
 const viva=o=>o.ng?NGON&&vivo(o):viva0(o),viva0=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg&&(KM==='vg'||r.rt!=='tree'))return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)},
 /* cespugli e sassi: si ricontrolla se c'è posto due o tre volte al secondo, non a ogni quadro */vivo=o=>{if(!(FR-o.vt<24)){o.vt=FR-(o.i&7);o.vv=vivo0(o)}return o.vv},
 vivo0=o=>{{if(o.ns){for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=o.c+b*W+a;if(bAt[k]||rdO[k])return false}return true}if(o.bg){for(const q of[[.42,-.42],[-.42,.42],[-.34,-.34],[.16,.16]]){const c=(o.y+q[1]|0)*W+(o.x+q[0]|0);if(bAt[c]||rdOn(c))return false}}if(o.nb)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(bAt[o.c+b*W+a]||rdOn(o.c+b*W+a))return false;if(o.ro)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=bAt[o.c+b*W+a];if(q&&q.type==='bridge')return false}/* niente massi sulle testate dei ponti */if(T[o.c]===WA)return false}return viva0(o)};
@@ -976,24 +952,193 @@ F.piccola=()=>{if(!NGON||!F.sup())return;F.need(v=>{if(!v||MAPK!=='vc'||!NGON)re
 let PAS=null,PAK=null;F.pas=()=>{if(!F.vc())return[];if(PAK===FDK&&PAS.t===T)return PAS;PAK=FDK;PAS=[];PAS.t=T;PAS.m=new Map();const v=new Uint8Array(N);for(let k=0;k<N;k++)if(T[k]===FD&&FDK[k]&&!v[k]){const s=FDO[k]===1?1:MW;let n=1;v[k]=1;while(k+s*n<N&&T[k+s*n]===FD&&FDK[k+s*n]){v[k+s*n]=1;n++}const b={type:'bridge',built:1,ow:null,hp:1,maxhp:1,x:k%MW,y:(k/MW)|0,w:s===1?n:1,h:s===1?1:n};PAS.push(b);for(let q=0;q<n;q++)PAS.m.set(k+s*q,b)}return PAS};
 F.pasIn=k=>F.pas().m?PAS.m.get(k):null;
 let HOT=new Set(),FR=0,GRI=null,NG=null,NT=[],SH=[],OG=[];const NV=new Uint8Array(W*H),NS=new Int32Array(W*H);const Q=128,QW=1e3;
-/* mette in L gli oggetti visibili e disegna il terreno; torna i limiti di caselle da guardare */
-F.scene=(L,vx0,vy0,vx1,vy1)=>{ritmo();FR++;if(G&&!G.lost&&G.ngv!==NGON)F.ng(NGON);else if(NGON&&FR%45===0)ripiedi();const okg=G&&!G.lost,og=[],sr=new Set();const al=e=>e&&(e.vg||KM==='vc'&&e.rt==='tree');for(const e of sel)if(al(e))sr.add(e);if(FL&&al(FL.e))sr.add(FL.e);const sh=[],n=O.length,x1=vx1-60,y1=vy1-60,x0=vx0+(NGON?-330:60),y0=vy0+(NGON?-40:20);if(!TA)margini();for(let i=primo((y0-TB-M0.oy)/24),i1=primo((y1+TA-M0.oy)/24+.01);i<i1;i++){const o=O[i];if(o.px>x1||o.px+o.w<x0||o.py>y1||o.py+o.h<y0||!vis[o.c]||!viva(o))continue;if(!o.ro||o.ng&&!o.ns||NGON&&o.nu)sh.push(o);if(okg&&!HOT.has(o)&&!(sr.size&&o.tree&&sr.has(resAt[o.c]))){o.fr=FR;og.push(o);continue}o.fr=0;const l=o.L;l[2]=o.px+o.ax;l[3]=o.py+o.ay;L.push(l)}
- /* chi sta dietro un albero o una roccia: l'albero si schiarisce appena e la figura si rivede in trasparenza */
- const want=new Set();for(const u of units){if(u.dead||(u.ow!==ME&&!visTo(u,ME)))continue;const p=iso(u.x,u.y);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1){u.cop=0;continue}u.cop=0;const iu=u.x|0,iv=u.y|0,ut=u.x+u.y;
-  for(let b=-1;b<=4;b++)for(let a=-1;a<=4;a++){const l=CE.get((iv+b)*W+iu+a);if(l)for(const o of l)if(o.t>ut&&p[0]+5>o.px+o.w*.22&&p[0]-5<o.px+o.w*.78&&p[1]-8>o.py+o.h*.12&&p[1]-34<o.py+o.h*.8&&viva(o)){want.add(o);u.cop=1}}}
- for(const o of want)HOT.add(o);for(const o of HOT){o.f+=((want.has(o)?.8:1)-o.f)*.18;if(!want.has(o)&&o.f>.99){o.f=1;HOT.delete(o)}}
- SH=sh;OG=og};
-/* ingombro sullo schermo (abbondante) di ciò che si disegna su #g */
+/* LEGGERO inizio — disegno della mappa senza rifare ogni volta tutto (Carlo, 27/12/2026: «il gioco è più scattoso, va assolutamente alleggerito»). Blocco gestito da tools/patch_leggero.py: modifica tools/grafica/leggero.js e rilancia lo script, dopo patch_grafica.py.
+   Il terreno è uguale finché non cambia qualcosa: si disegna una volta sola, a piastrelle di TL pixel, e si tiene pronto; a ogni quadro si ricopia. L'erba bassa sta dentro le piastrelle. Si muove solo l'acqua (FA), disegnata sopra e solo dove c'è il fiume.
+   Con lo zoom la copia vecchia si allarga o si stringe, poi le piastrelle della misura nuova arrivano poche alla volta (BUD); dove manca tutto si vede per un attimo una copia piccola (G.lar).
+   Alberi, cespugli e rocce (LO) stanno già sulla scheda grafica, come l'erba (BO), in una tabella: a ogni quadro si manda solo l'elenco di chi si vede, numero e stato (st: 0 non c'è, 1 c'è, 2 c'è ma si apre davanti a un personaggio, 3 solo l'ombra perché l'albero è scelto e sta su #g).
+   Regola di Carlo (27/12): un personaggio non diventa mai trasparente; si apre in modo morbido la cosa che gli sta davanti, solo attorno a lui. */
+/* l'acqua da sola: stesse formule di FS, colore già moltiplicato per quanto copre */
+const FA=FS.slice(0,FS.indexOf('void main')).replace('return mix(g,wa,S(.5-ff/.05));','wK=S(.5-ff/.05);return wa;').replace('float mk;','float mk,wK;').replace(/float ombra\(\)\{.*\}\n/,'float ombra(){return texture(om,gl_FragCoord.xy/vp).r;}\n')+`void main(){
+ vec4 a1=N(w,120.,1.),a2=N(w,40.,2.),a3=N(w,12.,3.),nn=a1*.7+a2*.45+a3*.2;float n1=nn.r,f=texture(A,(uv+nn.rg*.16)/MD).g*2.55-1.;
+ if(ng>.5){float gu=S((texture(C,uv/MD).g+n1*.25-.30)*2.4);f=mix(f,max(f,min(.07,-.09+a2.r*1.0+a3.g*.55)),gu);}
+ if(f>=.1){o=vec4(0.);return;}
+ mk=S((N(w,170.,6.).r+a2.b*.4)*3.+.5);vec3 gr=T(m4),wa;float k,dk=1.;
+ if(ng>.5){wa=rio(vec3(0.),gr,f,n1,a1,a2,a3);k=wK;}else{float dp=S(-f/.55);wa=texture(wt,uv/2.+vec2(tm*.012,0.)).rgb*(1.12-.30*dp)+vec3(.04,.08,.03)*(1.-dp);
+  vec3 gb=gr*.62+vec3(0.,.10,.133);wa=mix(wa,gb,(1.-S(-f/.2))*.55);float gu=texture(C,uv/MD).g;wa=mix(wa,gr*.8+vec3(.016,.08,.086),S(gu+n1*.6)*(.62+.3*S(a3.a*5.)));
+  vec2 q=vec2(w.x+w.y*.6-tm*26.,w.y*1.3-w.x*.25);float fl=N(q,26.,12.).r+N(q,8.,13.).r*.6;
+  float fo=S((fl-.40)/.1)*.5+S(1.-abs(f+.05)/.035)*S((N(w+vec2(tm*4.,0.),22.,14.).r+.12)*5.)*.75;wa=mix(wa,vec3(.84,.91,.91),clamp(fo,0.,1.)*.8);dk=1.-.38*S(1.-abs(f-.015)/.05)*.8;k=S(.5-f/.03);}
+ wa=pow(clamp(wa,0.,1.),vec3(.9))*1.03;if(ng>.5){float L=dot(wa,vec3(.3,.59,.11));wa=mix(vec3(L),wa,.98)*vec3(1.,.98,.975);
+  vec2 v=vec2(dot(w,vec2(.966,.259)),dot(w,vec2(-.259,.966)));float t=texture(NN,vec2(v.x/420.,v.y/88.)/64.+.37).r-.5+(texture(NN,vec2(v.x/150.,v.y/40.)/64.+.11).r-.5)*.35;wa*=mix(vec3(1.),vec3(.66,.70,.80),S((t-.02)*7.)*.62);}
+ wa*=mix(vec3(1.),ng>.5?vec3(.30,.34,.44):vec3(.40,.44,.50),ombra());o=vec4(wa*k,1.-dk*(1.-k));}`;
+/* copia pronta del terreno sotto l'ombra di alberi e rocce. Nel quarto canale: sotto la metà = ombra d'erba già data (non si scurisce due volte), sopra = neve, che ha l'ombra più chiara */
+const VC=`#version 300 es
+in vec2 q;in vec4 r;uniform vec4 cam,mu;out vec2 uv;void main(){vec2 p=r.xy+q*r.zw;uv=(p-mu.xy)*mu.zw;gl_Position=vec4((p-cam.xy)*cam.zw,0,1);}`,FC=`#version 300 es
+precision highp float;in vec2 uv;uniform sampler2D ca,om;uniform vec2 vp;uniform float ng;out vec4 o;
+void main(){vec4 c=texture(ca,uv);float s=texture(om,gl_FragCoord.xy/vp).r;
+ float nv=max(0.,c.a*2.-1.),e=max(0.,1.-c.a*2.);vec3 D=ng>.5?mix(vec3(.30,.34,.44),vec3(.52,.60,.74),nv):vec3(.40,.44,.50);o=vec4(c.rgb*mix(vec3(1.),D,max(s,e))/mix(vec3(1.),D,e),1.);}`,
+/* ombre sfumate, una volta sola e a mezza misura */
+VS1=`#version 300 es
+in vec2 q;out vec2 uv;void main(){uv=q;gl_Position=vec4(q*2.-1.,0,1);}`,FS1=`#version 300 es
+precision highp float;in vec2 uv;uniform sampler2D om;uniform vec2 d;out vec4 o;void main(){o=vec4((texture(om,uv).r*2.+texture(om,uv+d).r+texture(om,uv-d).r+texture(om,uv+vec2(d.x,-d.y)).r+texture(om,uv+vec2(-d.x,d.y)).r)/6.);}`,
+/* buchi morbidi attorno ai personaggi coperti */
+VE=`#version 300 es
+in vec2 q;in vec4 r;in float k;uniform vec4 cam;out vec2 p;out float f;void main(){p=q*2.-1.;f=k;gl_Position=vec4((r.xy+p*r.zw-cam.xy)*cam.zw,0,1);}`,FE=`#version 300 es
+precision mediump float;in vec2 p;in float f;out vec4 o;void main(){o=vec4(f*(1.-smoothstep(.38,1.,length(p))));}`;
+const TL=128,resto=(a,b)=>((a%b)+b)%b,gruppo=u=>({A:[],st:new Uint8Array(0),l:new Uint16Array(0),d:null,n:0,a:0,b:0,u}),DLA=1536;
+let LO=gruppo(25),BO=gruppo(26),CL=[],SV=0,BUD=10,NVv=null,giroS=0,sI0=0,sI1=0,TOC=[],FLAG=new Set(),FUO=new Set(),BU=[];const PIC=new Map();
+/* il primo oggetto di un gruppo che sta a t o più avanti */
+const primoL=(A,t)=>{let a=0,b=A.length;while(a<b){const m=a+b>>1;if(A[m].t<t)a=m+1;else b=m}return a},
+/* quali oggetti del gruppo possono toccare l'altezza da y0 a y1 */
+fascia=(g,y0,y1)=>[primoL(g.A,(y0-g.b-M0.oy)/24),primoL(g.A,(y1+g.a-M0.oy)/24+.01)];
+/* divide gli oggetti: l'erba lontana dall'acqua va nelle piastrelle, il resto è vivo. Si fa a ogni mappa nuova */
+function prepara(){const{gl}=G;LO=gruppo(25);BO=gruppo(26);CL=new Array(W*H);for(const o of O){o.on=0;o.fuori=0;const g=o.bg&&NGON&&!G.fa(o.x-.45,o.y-.45)&&!G.fa(o.x+.2,o.y+.2)?BO:LO;o.j=g.A.length;g.A.push(o);if(g===LO)(CL[o.c]||(CL[o.c]=[])).push(o)}
+ for(const g of[LO,BO]){const n=g.A.length,al=Math.max(1,Math.ceil(n*3/DLA)),d=new Float32Array(DLA*al*4);for(let i=0,k=0;i<n;i++,k+=12){const o=g.A[i],a=M0.meta[o.k],nr=NGON&&NGJ.atlas[M0.keys[o.k]],om=!o.ro||o.ng&&!o.ns||NGON&&o.nu,y=24*o.t+M0.oy;g.a=Math.max(g.a,y-o.py);g.b=Math.max(g.b,o.py+o.h-y);
+   d[k]=o.px;d[k+1]=o.py;d[k+2]=o.w;d[k+3]=o.h;d[k+4]=a[0];d[k+5]=a[1];d[k+6]=a[2];d[k+7]=a[3];d[k+8]=o.ro&&!nr?(o.q-2)/2*.75:0;d[k+9]=o.ro&&!nr?TLU[o.q]:1;d[k+10]=om?o.ax:-9999;d[k+11]=o.ay}
+  g.d=d;g.st=new Uint8Array(n);g.l=new Uint16Array(n*2);if(!G['g'+g.u])G['g'+g.u]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+g.u);gl.bindTexture(gl.TEXTURE_2D,G['g'+g.u]);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,DLA,al,0,gl.RGBA,gl.FLOAT,d);for(const q of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,q,gl.NEAREST)}
+ G.lo=O;G.lov=NGON;sI0=sI1=0;SV++;TOC=[];FLAG.clear();FUO.clear();PIC.clear();if(NGON)for(const k of new Set(LO.A.map(o=>o.k)))if(M0.meta[k][2]>1&&!M0.rocce[k])ritaglio(k);svuota()}
+/* figure da disegnare su #g: ognuna nella sua tela, perché leggerle dal foglio intero costa troppo */
+function ritaglio(k){let c=PIC.get(k);if(c)return c;const m=M0.meta[k];c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(NGON?I['ng-atlas']:I.atlas,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);PIC.set(k,c);return c}
+/* elenco di chi si vede nel riquadro di mondo x0,y0-x1,y1, fra gli oggetti da i0 a i1 (v = stato di ognuno) */
+const elenca=(g,i0,i1,x0,y0,x1,y1,v)=>{const d=g.d;let n=0;for(let i=i0,k=i0*12;i<i1;i++,k+=12){if(d[k]>x1||d[k+1]>y1||d[k]+d[k+2]+d[k+3]*1.6<x0||d[k+1]+d[k+3]*1.45<y0)continue;const z=v(i);if(z){g.l[n++]=i;g.l[n++]=z}}g.n=n>>1};
+/* chi c'è: si ricontrolla a giro (tutti in sei quadri), subito chi entra nella vista o ha qualcosa di nuovo accanto */
+function stati(i0,i1){const{A,st}=LO;const ve=i=>{const o=A[i],c=vis[o.c]&&viva(o)?1:0,v=!c?0:o.fuori?3:FLAG.has(o)?2:1,n=c&&!o.fuori?1:0;if(o.on!==n){o.on=n;SV++}st[i]=v};
+ for(let i=i0;i<i1;i++)if(i<sI0||i>=sI1)ve(i);for(let i=i0+giroS;i<i1;i+=6)ve(i);giroS=(giroS+1)%6;for(const o of FLAG)ve(o.j);for(const o of TOC)if(o.j<A.length&&A[o.j]===o){o.vt=-99;ve(o.j)}TOC=[];sI0=i0;sI1=i1}
+/* manda l'elenco e lo disegna (E = G.om ombre, G.og figure) */
+function vivi(E,g,c4,gia){const{gl}=G;if(!g.n)return;gl.useProgram(E.P);gl.uniform4f(E.cam,...c4);gl.uniform1i(E.dt,g.u);gl.bindVertexArray(E.va);if(!gia){gl.bindBuffer(gl.ARRAY_BUFFER,G.lb);gl.bufferData(gl.ARRAY_BUFFER,g.l,gl.STREAM_DRAW,0,g.n*2)}gl.enable(gl.BLEND);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,g.n);gl.disable(gl.BLEND)}
+/* ---------- piastrelle ---------- */
+/* una copia pronta: nx x ny piastrelle in una texture che gira su se stessa; k = quale pezzo di mondo c'è in ognuna, v = 0 vuota, 1 buona, 2 da rifare (intanto si vede) */
+function vasca(i,nx,ny){const{gl}=G;let c=G.ca[i];if(c&&c.nx===nx&&c.ny===ny)return c;if(c){gl.deleteTexture(c.tx);gl.deleteFramebuffer(c.fb)}c=G.ca[i]={i,nx,ny,s:0,k:new Float64Array(nx*ny).fill(-1),v:new Uint8Array(nx*ny),tx:gl.createTexture(),fb:gl.createFramebuffer()};
+ gl.activeTexture(gl.TEXTURE19+i);gl.bindTexture(gl.TEXTURE_2D,c.tx);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,nx*TL,ny*TL);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,c.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,c.tx,0);return c}
+const kT=(a,b)=>(b+512)*65536+a+512,kA=k=>k%65536-512,kB=k=>Math.floor(k/65536)-512;
+/* mappa nuova o materiali nuovi: si riparte da zero */
+function svuota(){if(!G||!G.ca)return;for(const c of G.ca)if(c){c.v.fill(0);c.s=0}G.lar.ok=false}
+/* un pezzo di mondo è cambiato (px di gioco): le sue piastrelle si rifanno */
+function sporca(x0,y0,x1,y1){if(!G||!G.ca)return;for(const c of G.ca)if(c&&c.s)for(let n=0,q=TL/c.s;n<c.v.length;n++){if(c.v[n]!==1)continue;const a=kA(c.k[n]),b=kB(c.k[n]);if(a*q<x1&&(a+1)*q>x0&&b*q<y1&&(b+1)*q>y0)c.v[n]=2}const l=G.lar;if(l.ok&&l.x<x1&&l.x+l.w>x0&&l.y<y1&&l.y+l.h>y0)l.ok=false}
+function sporcaC(i0,j0,i1,j1){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of[i0,i1])for(const j of[j0,j1]){const k=Math.max(0,Math.min(H,j))*(W+1)+Math.max(0,Math.min(W,i));x0=Math.min(x0,XS[k]);x1=Math.max(x1,XS[k]);y0=Math.min(y0,YS[k]);y1=Math.max(y1,YS[k])}sporca(x0-56,y0-56,x1+56,y1+56)}
+/* solo le file di caselle, per diagonali (D = dove comincia ognuna), che possono toccare l'altezza da y a y+h */
+function fetta(D,y,h,tipo,by){const{gl}=G,lim=v=>Math.max(0,Math.min(D.length-1,v)),s0=lim(Math.floor((y-M0.oy)/24)-2),s1=lim(Math.ceil((y+h+LMAX*M0.passo-M0.oy)/24)+1),n=D[s1]-D[s0];if(n>0)gl.drawElements(gl.TRIANGLES,n,tipo,D[s0]*by)}
+/* disegna il terreno, con l'erba e la sua ombra, dal punto x,y del mondo nel riquadro vx,vy,vw,vh del bersaglio; s = px veri per px di gioco */
+function stendi(fb,vx,vy,vw,vh,x,y,s,rdy){const{gl,u}=G,w=vw/s,h=vh/s,m=8,[i0,i1]=s>.12?fascia(BO,y-20,y+h+4):[0,0];elenca(BO,i0,i1,x-4,y-4,x+w+4,y+h+4,i=>vivo0(BO.A[i])?1:0);
+ /* ombra dell'erba: a mezza misura, con un bordo attorno per la sfumatura */const mw=(vw+2*m)>>1,mh=(vh+2*m)>>1;gl.bindFramebuffer(gl.FRAMEBUFFER,G.of);gl.viewport(0,0,mw,mh);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,mw,mh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);vivi(G.om,BO,[x+w/2,y+h/2,2/(w+2*m/s),2/(h+2*m/s)]);gl.blendEquation(gl.FUNC_ADD);
+ const c4=[x+w/2,y+h/2,2/w,2/h];gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(vx,vy,vw,vh);gl.scissor(vx,vy,vw,vh);NGON?gl.clearColor(17/255,15/255,13/255,.5):gl.clearColor(.051,.11,.094,.5);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.useProgram(G.PG);gl.uniform1f(u.ron,rdy);gl.uniform1iv(u.rs,RDL);gl.uniform2f(u.vp,G.ow*2,G.oh*2);gl.uniform2f(u.vo,vx-m,vy-m);gl.uniform1f(u.px,s);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/s)));gl.bindVertexArray(G.va);fetta(G.va0,y,h,gl.UNSIGNED_SHORT,2);
+ gl.useProgram(G.PT);gl.uniform1f(G.og.kb,0);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);vivi(G.og,BO,c4,1);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.SCISSOR_TEST)}
+/* prepara le piastrelle che mancano e torna che cosa copiare sullo schermo: [texture, larghezza, altezza, scala, rettangoli di mondo, origine x, y] */
+let zS=0,zT=0;
+function piastrelle(s,rdy){const X=Math.round(cam.x*s),Y=Math.round(cam.y*s),VW=cv.width,VH=cv.height,nx=Math.min(G.mt0,Math.ceil(VW/TL)+3),ny=Math.min(G.mt0,Math.ceil(VH/TL)+3),t=performance.now();let A=vasca(G.cu,nx,ny),N=null,manca=0;
+ if(s!==zS){zS=s;zT=t}const nuova=!A.s;if(nuova||A.s===s){A.s=s;N=A}else if(t-zT>130){N=vasca(1-G.cu,nx,ny);if(N.s!==s){N.s=s;N.v.fill(0)}}
+ const a0=Math.floor(X/TL),a1=Math.floor((X+VW-1)/TL),b0=Math.floor(Y/TL),b1=Math.floor((Y+VH-1)/TL);
+ if(N){const L=[],mx=(a0+a1)/2,my=(b0+b1)/2;for(let b=b0-1;b<=b1+1;b++)for(let a=a0-1;a<=a1+1;a++){const n=resto(b,ny)*nx+resto(a,nx),v=N.k[n]===kT(a,b)?N.v[n]:0;if(v===1)continue;const q=b>=b0&&b<=b1&&a>=a0&&a<=a1;if(!v&&q)manca++;L.push([a,b,n,(v?1e3:0)+(q?0:2e3)+Math.hypot(a-mx,b-my),!v&&q])}
+  if(L.length){/* prima quello che si vede e manca (se è poco, o all'inizio, tutto subito), poi ciò che è cambiato, poi un giro di piastrelle attorno, pronte per quando si sposta la vista */
+   const n=manca?nuova||manca<=Math.max(8,BUD)?manca:BUD:Math.min(4,BUD),F0=L.sort((p,q)=>p[3]-q[3]).slice(0,n).sort((p,q)=>p[1]-q[1]||p[0]-q[0]);
+   for(let i=0;i<F0.length;){const[a,b]=F0[i];let k=1;while(k<G.fila&&i+k<F0.length&&F0[i+k][1]===b&&F0[i+k][0]===a+k&&resto(a+k,nx))k++;stendi(N.fb,resto(a,nx)*TL,resto(b,ny)*TL,k*TL,TL,a*TL/s,b*TL/s,s,rdy);for(let q=i;q<i+k;q++){const r=F0[q];if(r[4])manca--;N.k[r[2]]=kT(r[0],r[1]);N.v[r[2]]=1}i+=k}}
+  if(!manca&&N!==A){A.s=0;A.v.fill(0);G.cu=N.i;A=N}}
+ const vw=VW/s,vh=VH/s,x0=X/s,y0=Y/s,R=[];if(N===A&&!manca)return[[19+A.i,A.nx*TL,A.ny*TL,s,[x0,y0,vw,vh],0,0]];
+ const pezzi=C=>{const q=TL/C.s,l=[];for(let n=0;n<C.v.length;n++){if(!C.v[n])continue;const a=kA(C.k[n]),b=kB(C.k[n]);if((a+1)*q>x0&&a*q<x0+vw&&(b+1)*q>y0&&b*q<y0+vh)l.push(a*q,b*q,q,q)}return l},V=A!==N?pezzi(A):[];let sup=0;
+ for(let i=0;i<V.length;i+=4)sup+=Math.max(0,Math.min(V[i]+V[i+2],x0+vw)-Math.max(V[i],x0))*Math.max(0,Math.min(V[i+1]+V[i+3],y0+vh)-Math.max(V[i+1],y0));
+ if(sup<vw*vh*.999){const l=G.lar;if(!l.ok||x0<l.x-.5||y0<l.y-.5||x0+vw>l.x+l.w+.5||y0+vh>l.y+l.h+.5||s/l.s>9||s/l.s<1.5){l.w=vw*1.35;l.h=vh*1.35;l.x=x0-(l.w-vw)/2;l.y=y0-(l.h-vh)/2;l.s=l.pw/l.w;stendi(G.lf,0,0,l.pw,l.ph,l.x,l.y,l.s,rdy);l.ok=true}R.push([21,l.pw,l.ph,l.s,[l.x,l.y,l.w,l.h],l.x,l.y])}
+ if(V.length)R.push([19+A.i,A.nx*TL,A.ny*TL,A.s,V,0,0]);if(N)R.push([19+N.i,N.nx*TL,N.ny*TL,s,pezzi(N),0,0]);return R}
+/* quante piastrelle preparare a ogni quadro: di più se il telefono è svelto, di meno se fatica */
+function ritmo(){const t=performance.now(),d=t-fl;fl=t;if(d<250&&d>0)BUD=d>26?Math.max(3,BUD-2):Math.min(24,BUD+1)}
+/* ---------- che cosa è cambiato ---------- */
+/* strade (D = caselle cambiate), edifici e giacimenti nuovi o spariti: l'erba, i sassi e la ghiaia lì attorno si ricontrollano */
+function cambiate(D){for(const[x,y,a,b]of D)sporcaC(x,y,x+a,y+b);if(D.length)G.rp=1;if(FR%8)return;const m=new Map(),tocca=(x,y,w,h)=>{G.rp=1;sporcaC(x,y,x+w,y+h);for(let b=Math.max(0,y-2);b<Math.min(H,y+h+2);b++)for(let a=Math.max(0,x-2);a<Math.min(W,x+w+2);a++){const l=CL[b*W+a];if(l)TOC.push(...l)}};
+ for(const b of blds)m.set(b.id,[b.x,b.y,b.w,b.h]);if(G.rr!==res||G.rl!==res.length){G.rr=res;G.rl=res.length;G.rm=new Map();for(const r of res)if(!r.vg)G.rm.set('r'+(r.y*W+r.x),[r.x,r.y,1,1])}for(const[k,v]of G.rm)m.set(k,v);
+ const p=G.bl;G.bl=m;if(!p){G.rp=1;return}for(const[i,v]of m){const q=p.get(i);if(!q)tocca(...v);else if(q!==v&&q.join()!==v.join()){tocca(...q);tocca(...v)}}for(const[i,v]of p)if(!m.has(i))tocca(...v)}
+/* strade: se cambia il materiale si rifà tutto, se cambia la forma solo lì */
+function stradeL(){const k=G.rdk,m=G.rdm,r=strade();if(k!==G.rdk||m!==G.rdm)sporca(-1e9,-1e9,1e9,1e9);cambiate(G.rdd||[]);return r}
+/* ---------- un quadro ---------- */
+function terra(){if(!G||G.lost)return;const{gl}=G,w=cv.width,h=cv.height,s=dpr*Z,vw=w/s,vh=h/s,c4=[cam.x+vw/2,cam.y+vh/2,2/vw,-2/vh],sw=w>>1,s2=h>>1;if(cvw.width!==w||cvw.height!==h){cvw.width=w;cvw.height=h}
+ const tela=(k,fk,un,f0,f1,a,b)=>{if(!G[k]){G[k]=gl.createTexture();G[fk]=gl.createFramebuffer()}gl.activeTexture(gl.TEXTURE0+un);gl.bindTexture(gl.TEXTURE_2D,G[k]);gl.texImage2D(gl.TEXTURE_2D,0,f0,a,b,0,f1,gl.UNSIGNED_BYTE,null);for(const[q,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,q,v);gl.bindFramebuffer(gl.FRAMEBUFFER,G[fk]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G[k],0)};
+ if(sw!==G.fw||s2!==G.fh){G.fw=sw;G.fh=s2;tela('ft','fb',11,gl.R8,gl.RED,sw,s2);tela('st','sb',24,gl.R8,gl.RED,sw,s2);G.kw=Math.max(1,w>>2);G.kh=Math.max(1,h>>2);tela('kt','kf',22,gl.R8,gl.RED,G.kw,G.kh);const l=G.lar;l.pw=Math.max(64,Math.round(w*.36));l.ph=Math.max(64,Math.round(h*.36));l.ok=false;tela('lt','lf',21,gl.RGBA8,gl.RGBA,l.pw,l.ph);
+  G.fila=8;G.ow=Math.max(G.fila*TL+16,l.pw+16)+1>>1;G.oh=Math.max(TL+16,l.ph+16)+1>>1;tela('ot','of',23,gl.R8,gl.RED,G.ow,G.oh)}
+ const R=piastrelle(s,stradeL()),om=NGON?24:11;
+ /* ombre degli oggetti vivi, poi i buchi */
+ gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,sw,s2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);vivi(G.om,LO,c4);
+ if(NGON){gl.bindFramebuffer(gl.FRAMEBUFFER,G.sb);gl.useProgram(G.PS);gl.uniform2f(G.us,2.2*s/w,2.2*s/h);gl.bindVertexArray(G.sv);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ const nb=BU.length/5;if(nb){gl.bindFramebuffer(gl.FRAMEBUFFER,G.kf);gl.viewport(0,0,G.kw,G.kh);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.PE);gl.uniform4f(G.ue,...c4);gl.bindVertexArray(G.ev);gl.bindBuffer(gl.ARRAY_BUFFER,G.eb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(BU),gl.STREAM_DRAW);gl.enable(gl.BLEND);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nb);gl.disable(gl.BLEND)}
+ gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ /* il terreno pronto */
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);NGON?gl.clearColor(17/255,15/255,13/255,1):gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.PC);gl.uniform4f(G.uc.cam,...c4);gl.uniform2f(G.uc.vp,w,h);gl.uniform1f(G.uc.ng,NGON?1:0);gl.uniform1i(G.uc.om,om);gl.bindVertexArray(G.cv);
+ for(const[un,a,b,sc,q,ox,oy]of R){if(!q.length)continue;gl.uniform1i(G.uc.ca,un);gl.uniform4f(G.uc.mu,ox,oy,sc/a,sc/b);gl.bindBuffer(gl.ARRAY_BUFFER,G.cb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q),gl.STREAM_DRAW);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,q.length/4)}
+ /* l'acqua che scorre, solo sulle caselle del fiume */
+ {const u=G.ua;gl.useProgram(G.PA);gl.uniform1i(u.om,om);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,s);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/s)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.wa);gl.enable(gl.BLEND);fetta(G.wa0,cam.y,vh,gl.UNSIGNED_SHORT,2);gl.disable(gl.BLEND)}
+ gl.useProgram(G.PT);gl.uniform1f(G.og.kb,nb?1:0);gl.uniform2f(G.og.vp,w,h);vivi(G.og,LO,c4);
+ /* nebbia; lo stencil fa contare una volta sola le caselle che si sovrappongono */
+ let nu=!NVv||NVv.length!==NV.length;for(let k=0;k<NV.length&&!nu;k++)nu=NV[k]!==NVv[k];if(nu){NVv=NV.slice();gl.activeTexture(gl.TEXTURE13);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,W,H,0,gl.RED,gl.UNSIGNED_BYTE,NV);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
+ gl.useProgram(G.PN);gl.uniform4f(G.un.cam,...c4);gl.bindVertexArray(G.vn);gl.clear(gl.STENCIL_BUFFER_BIT);gl.enable(gl.BLEND);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);
+ for(const lv of NGON?[0,2,1]:[0,1]){gl.uniform1i(G.un.lv,lv);gl.stencilOp(gl.KEEP,gl.KEEP,lv===2?gl.KEEP:gl.INCR);if(lv===1)NGON?gl.uniform4f(G.un.col,13/255*.42,12/255*.42,10/255*.42,.42):gl.uniform4f(G.un.col,8/255*.42,16/255*.42,13/255*.42,.42);else NGON?gl.uniform4f(G.un.col,17/255,15/255,13/255,1):gl.uniform4f(G.un.col,11/255,21/255,18/255,1);fetta(G.va0,cam.y,vh,gl.UNSIGNED_INT,4)}
+ gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
+/* ---------- programmi e reti in più ---------- */
+const luogo=(p,n)=>G.gl.getUniformLocation(p,n);
+function gl1(){const{gl}=G,PA=prog(gl,VS,FA),PC=prog(gl,VC,FC),PE=prog(gl,VE,FE),PS=prog(gl,VS1,FS1);
+ gl.useProgram(PA);for(const[n,i]of[['A',0],['C',2],['NN',3],['m4',8],['wt',9],['FL',16],['BD',17],['ST',18]])gl.uniform1i(luogo(PA,n),i);gl.useProgram(PS);gl.uniform1i(luogo(PS,'om'),11);gl.useProgram(G.PT);gl.uniform1i(luogo(G.PT,'bu'),22);gl.useProgram(G.PG);gl.uniform1i(luogo(G.PG,'om'),23);
+ const ind=(p,l)=>Object.fromEntries(l.map(n=>[n,luogo(p,n)]));Object.assign(G,{PA,PC,PE,PS,us:luogo(PS,'d'),lb:gl.createBuffer(),sv:gl.createVertexArray(),ue:luogo(PE,'cam'),ua:ind(PA,['cam','lod','tm','vp','px','om']),uc:ind(PC,['cam','vp','om','ng','ca','mu']),ca:[null,null],cu:0,lar:{ok:false},mt0:Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE)/TL),cb:gl.createBuffer(),eb:gl.createBuffer(),q4:gl.createBuffer(),cv:gl.createVertexArray(),ev:gl.createVertexArray(),ft:null});G.u.vo=luogo(G.PG,'vo');
+ gl.bindBuffer(gl.ARRAY_BUFFER,G.q4);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const at=(P,n,b,z,st,of,dv)=>{const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,gl.FLOAT,false,st,of);if(dv)gl.vertexAttribDivisor(l,1)};
+ gl.bindVertexArray(G.sv);at(PS,'q',G.q4,2,0,0,0);gl.bindVertexArray(G.cv);at(PC,'q',G.q4,2,0,0,0);at(PC,'r',G.cb,4,16,0,1);gl.bindVertexArray(G.ev);at(PE,'q',G.q4,2,0,0,0);at(PE,'r',G.eb,4,20,0,1);at(PE,'k',G.eb,1,20,16,1);gl.bindVertexArray(null)}
+/* per ogni mappa: oggetti, diagonali, caselle con acqua */
+function mapGL1(gb,gva){const{gl,PA}=G;gl.useProgram(PA);gl.uniform1f(luogo(PA,'ng'),NGON&&G.tv?1:0);gl.uniform1f(luogo(PA,'passo'),M0.passo);gl.uniform1f(luogo(PA,'oy'),M0.oy);gl.uniform1f(luogo(PA,'ox'),X0);gl.uniform2f(luogo(PA,'MD'),W,H);
+ for(const E of[G.om,G.og]){E.va=gva();E.dt=luogo(E.P,'dt');gl.bindVertexArray(E.va);for(const[n,b,t,st,dv]of[['q',G.q4,gl.FLOAT,0,0],['h',G.lb,gl.UNSIGNED_SHORT,4,1]]){const l=gl.getAttribLocation(E.P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,t,false,st,0);gl.vertexAttribDivisor(l,dv)}}
+ G.og.kb=luogo(G.PT,'kb');G.og.vp=luogo(G.PT,'vp');
+ const D=G.va0=new Uint32Array(W+H),DW=G.wa0=new Uint32Array(W+H),AA=KM==='vc'?I['p-a']:I.a,c=document.createElement('canvas'),w=c.width=AA.width,h=c.height=AA.height,g=c.getContext('2d',{willReadFrequently:true});g.drawImage(AA,0,0);const a=g.getImageData(0,0,w,h).data,riva=(x,y)=>a[4*(y*w+x)+1]/100-1,bag=new Uint8Array(W*H),ix=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(riva(x,y)<.30)for(const p of[-.3,.3+W/w])for(const r of[-.3,.3+H/h]){const i=x*W/w+p|0,j=y*H/h+r|0;if(i<W&&j<H)bag[j*W+i]=1}
+ /* questo punto è in acqua o sull'orlo? */G.fa=(u,v)=>riva(Math.max(0,Math.min(w-1,u*w/W|0)),Math.max(0,Math.min(h-1,v*h/H|0)))<.22;
+ for(let s=0,q=0;s<W+H-1;s++){for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++){q+=6;if(bag[(s-i)*W+i]){const k=(s-i)*(W+1)+i;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}D[s+1]=q;DW[s+1]=ix.length}
+ G.wa=gva();gl.bindVertexArray(G.wa);gl.bindBuffer(gl.ARRAY_BUFFER,G.vb);const lp=gl.getAttribLocation(PA,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);gl.bindVertexArray(null);G.lo=null;G.bl=null;G.rr=null;NVv=null;svuota()}
+/* ---------- chi è coperto ---------- */
+/* appunti del disegno su personaggi ed edifici: a parte, mai dentro di loro, perché le partite si salvano copiando i loro campi */
+const DIS=new WeakMap(),di=e=>{let d=DIS.get(e);if(!d)DIS.set(e,d={});return d};
+/* mezza larghezza e mezza altezza del buco, e altezza del suo centro sopra i piedi */
+const BUX=e=>e.type==='cart'?[74,64,30]:e.type==='hero'?[46,60,30]:[36,48,20];
+/* alberi e rocce: i personaggi si disegnano comunque sopra, e la figura davanti a loro si apre piano */
+function coperti(x0,y0,x1,y1){BU=[];const F1=new Set();for(const u of units){const du=di(u);if(u.dead||u.ow!==ME&&!visTo(u,ME)){du.cop=0;du.cl=null;continue}const q=NGON&&u.type!=='cart'?OM.pos(u):u,p=iso(q.x,q.y);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1){du.cop=0;du.cl=null;continue}
+  if(!du.cl||(FR+u.id&3)===0){const iu=u.x|0,iv=u.y|0,ut=u.x+u.y,l=[],b=u.type==='hero'?1.4:u.type==='cart'?2:1;du.cv=0;for(let d=Math.max(0,iv-1);d<=Math.min(H-1,iv+5);d++)for(let a=Math.max(0,iu-1);a<=Math.min(W-1,iu+5);a++){const L=CL[d*W+a];if(L)for(const o of L)if((o.on||o.fuori)&&o.t>ut&&o.h>38&&p[0]+11*b>o.px+o.w*.14&&p[0]-11*b<o.px+o.w*.86&&p[1]-4>o.py+o.h*.10&&p[1]-40*b<o.py+o.h*.86){l.push(o);if(p[0]+3>o.px+o.w*.2&&p[0]-3<o.px+o.w*.8)du.cv=1}}if(l.length||!du.cl)du.cl=l}
+  du.cop=(du.cop||0)+((du.cv?1:0)-(du.cop||0))*.16;if(du.cop<.02)continue;const r=BUX(u);for(const o of du.cl)F1.add(o);BU.push(p[0],p[1]-r[2],r[0],r[1],du.cop)}
+ for(const o of FLAG)if(!F1.has(o)){FLAG.delete(o);TOC.push(o)}for(const o of F1)FLAG.add(o)}
+/* case, mura e luoghi: stanno su #g davanti a chi è dietro, quindi il buco si fa nel loro disegno (F.stampa). MAS = dove una figura è piena, in 48x48 */
+const MAS=new WeakMap();let CUD=null;
+function piena(q,x,y){const[im,X,Y,w,h,sx,sy,sw,sh]=q,u=(x-X)/w,v=(y-Y)/h;if(u<0||v<0||u>=1||v>=1)return false;let M=MAS.get(im);if(!M)MAS.set(im,M=new Map());const k=sx+','+sy;let m=M.get(k);if(!m){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,sx,sy,sw,sh,0,0,48,48);try{const a=g.getImageData(0,0,48,48).data;m=Uint8Array.from({length:2304},(_,i)=>a[4*i+3]>120?1:0)}catch(e){m=new Uint8Array(2304)}M.set(k,m)}return m[(v*48|0)*48+(u*48|0)]===1}
+F.apri=L=>{const B=[];L.forEach((it,i)=>{const e=it[1];if(e.kind==='b'||e.kind==='f'){const k=e.kind==='f'?e.p:e,dk=di(k);dk.bu=null;if(dk.im&&!e.gate&&e.type!=='farm')B.push([i,dk])}});
+ L.forEach((it,i)=>{const u=it[1];if(u.kind!=='u'||u.dead)return;const du=di(u),r=BUX(u),y=it[3]-r[2]*.9;if(!du.bl||(FR+u.id&3)===0){const l=[];for(const[j,dk]of B)if(j>i&&(piena(dk.im,it[2],y)||piena(dk.im,it[2]-7,y)&&piena(dk.im,it[2]+7,y)))l.push(dk);du.bv=l.length;if(l.length||!du.bl)du.bl=l}
+  du.bo=(du.bo||0)+((du.bv?1:0)-(du.bo||0))*.16;if(du.bo>.02)for(const dk of du.bl)(dk.bu||(dk.bu=[])).push(it[2],it[3]-r[2],r[0]*.8,r[1]*.8,du.bo)})};
+/* chi si sta disegnando adesso (un edificio o un luogo): le sue figure passano da F.stampa, che ne ricorda la più grande e ci apre i buchi */
+F.cur=e=>{CUD=e?di(e.kind==='f'?e.p:e):null;if(CUD)CUD.im=null};
+F.stampa=(im,sx,sy,sw,sh,x,y,w,h)=>{if(CUD&&(!CUD.im||CUD.im[3]*CUD.im[4]<w*h))CUD.im=[im,x,y,w,h,sx,sy,sw,sh];if(CUD&&CUD.bu)buca(im,sx,sy,sw,sh,x,y,w,h,CUD.bu,.88);else ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h)};
+/* disegna una figura su #g con i buchi (l = x, y, raggi, forza) */
+let CB=null,SFU=null;
+function buca(im,sx,sy,sw,sh,x,y,w,h,l,f){const s=dpr*Z,X=Math.floor(x*s),Y=Math.floor(y*s),lw=Math.ceil((x+w)*s)-X,lh=Math.ceil((y+h)*s)-Y;if(!CB){CB=document.createElement('canvas');SFU=document.createElement('canvas');SFU.width=SFU.height=64;const g=SFU.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=10;i++){const t=Math.max(0,(i/10-.38)/.62);r.addColorStop(i/10,`rgba(0,0,0,${1-t*t*(3-2*t)})`)}g.fillStyle=r;g.fillRect(0,0,64,64)}
+ if(CB.width<lw||CB.height<lh){CB.width=Math.max(CB.width,lw);CB.height=Math.max(CB.height,lh)}const g=CB.getContext('2d');g.clearRect(0,0,lw+1,lh+1);g.imageSmoothingQuality=ctx.imageSmoothingQuality;g.drawImage(im,sx,sy,sw,sh,x*s-X,y*s-Y,w*s,h*s);g.globalCompositeOperation='destination-out';
+ for(let i=0;i<l.length;i+=5){g.globalAlpha=l[i+4]*f;g.drawImage(SFU,(l[i]-l[i+2])*s-X,(l[i+1]-l[i+3])*s-Y,l[i+2]*2*s,l[i+3]*2*s)}g.globalAlpha=1;g.globalCompositeOperation='source-over';ctx.drawImage(CB,0,0,lw,lh,X/s,Y/s,lw/s,lh/s)}
+/* ---------- la scena ---------- */
+/* mette in L ciò che della mappa va su #g: solo l'albero scelto o che lampeggia, sopra il suo anello (tutto, se la scheda grafica si è persa) */
+F.scene=(L,vx0,vy0,vx1,vy1)=>{ritmo();FR++;const okg=G&&!G.lost,x0=vx0+60,y0=vy0+20,x1=vx1-60,y1=vy1-60;if(okg&&G.ngv!==NGON){F.ng(NGON);if(!NGON)G.ngv=NGON}else if(okg&&NGON&&G.rp&&FR%20===0){G.rp=0;ripiedi()}
+ if(!okg){BU=[];if(!TA)margini();for(let i=primo((y0-TB-M0.oy)/24),i1=primo((y1+TA-M0.oy)/24+.01);i<i1;i++){const o=O[i];if(o.px>x1||o.px+o.w<x0||o.py>y1||o.py+o.h<y0||!vis[o.c]||!viva(o))continue;const l=o.L;l[2]=o.px+o.ax;l[3]=o.py+o.ay;L.push(l)}return}
+ if(G.lo!==O||G.lov!==NGON)prepara();
+ const al=e=>e&&(e.vg||KM==='vc'&&e.rt==='tree'),sr=new Set();for(const e of sel)if(al(e))sr.add(e);if(FL&&al(FL.e))sr.add(FL.e);for(const o of FUO)if(!sr.has(resAt[o.c])){o.fuori=0;TOC.push(o);FUO.delete(o)}
+ for(const r of sr)for(const o of CL[r.y*W+r.x]||[])if(o.tree&&vis[o.c]&&viva(o)){if(!o.fuori){o.fuori=1;TOC.push(o);FUO.add(o)}const l=o.L;l[2]=o.px+o.ax;l[3]=o.py+o.ay;L.push(l)}
+ coperti(x0-40,y0-40,x1+40,y1+40);const[i0,i1]=fascia(LO,cam.y-120,y1+20);stati(i0,i1);elenca(LO,i0,i1,cam.x-4,cam.y-4,x1+4,y1+4,i=>LO.st[i])};
 const ingN=(e,x,y)=>{let q,k=1;if(e.kind==='f'||e.type==='rocca'){const l=ngL(e.kind==='f'?e.p.k:'rocca');q=l&&[l[5]/2,l[6]/2,l[3]/2,l[4]/2]}else if(e.type!=='wall'&&e.type!=='market'){const m=bSpr(drawEp(players[e.ow].age),BN[e.type]+'--'+(e.built<1?'costruzione':'completo'),e.ow,e);q=m&&m.ng;k=ngK(e.type,m)}return q&&[x-q[0]*k,y-q[1]*k,x+(q[2]-q[0])*k,y+(q[3]-q[1])*k]};
 const ing=(e,x,y)=>{if(NGON&&(e.kind==='b'||e.kind==='f')){const q=ingN(e,x,y);if(q)return q}if(e.kind==='u')return e.type==='cart'?[x-75,y-95,x+75,y+35]:e.type==='hero'?[x-60,y-96,x+60,y+34]:[x-34,y-62,x+34,y+18];if(e.kind==='r')return[x-45,y-75,x+45,y+30];if(e.kind==='o')return[Math.min(e.px,x-24),e.py,Math.max(e.px+e.w,x+24),Math.max(e.py+e.h,y+14)];if(e.kind==='p')return[x-8,y-102,x+22,y-50];
  if(e.kind==='b'){const f=(e.w+e.h)*24+4,d=D.b1[BN[e.type]+'--'+(e.built<1?'costruzione':'completo')],a=d&&e.type!=='market'&&e.type!=='wall'?[d[4],d[2]-d[4],d[5]+30]:[150,150,240];return[x-Math.max(f,a[0]),y-Math.max(f/2+30,a[2]),x+Math.max(f,a[1]),y+f/2+30]}return[x-150,y-230,x+150,y+60]};
-/* gli alberi stanno sotto #g: dove un albero o una roccia sta davanti a un edificio, a una persona o a un resto (X = ciò che sta a terra), se ne ridisegna su #g solo il pezzo che lo copre */
-F.copri=(L,X)=>{if(!GRI){GRI=new Map();for(const o of O)if(!o.bg)for(let b=Math.floor(o.py/Q);b<=Math.floor((o.py+o.h)/Q);b++)for(let a=Math.floor(o.px/Q);a<=Math.floor((o.px+o.w)/Q);a++){const k=b*QW+a;if(GRI.has(k))GRI.get(k).push(o);else GRI.set(k,[o])}
+/* gli alberi stanno sotto #g: dove un albero o una roccia sta davanti a un edificio o a un resto (X = ciò che sta a terra), se ne ridisegna su #g solo il pezzo che lo copre, subito dopo di lui (F.pezzi).
+   Edifici e resti stanno fermi: i loro pezzi si ricalcolano solo se cambia chi c'è (SV) o la nebbia (NB). I personaggi non ne hanno bisogno: davanti a loro le cose si aprono */
+const PZ=new WeakMap(),PZP=new WeakMap();let NB=0,NBv=null;
+F.copri=(L,X)=>{if(!G||G.lost){NT=[];return}
+ if(!GRI||GRI.o!==LO){GRI=new Map();GRI.o=LO;for(const o of LO.A)for(let b=Math.floor(o.py/Q);b<=Math.floor((o.py+o.h)/Q);b++)for(let a=Math.floor(o.px/Q);a<=Math.floor((o.px+o.w)/Q);a++){const k=b*QW+a;if(GRI.has(k))GRI.get(k).push(o);else GRI.set(k,[o])}
   NG=new Map();for(let t=0;t<W*H;t++){const k=t+(t/W|0),k2=k+W+1,y0=Math.min(YS[k],YS[k+1],YS[k2],YS[k2+1])-2,y1=Math.max(YS[k],YS[k+1],YS[k2],YS[k2+1])+2;for(let b=Math.floor(y0/Q);b<=Math.floor(y1/Q);b++)for(let a=Math.floor((XS[k2]-2)/Q);a<=Math.floor((XS[k+1]+2)/Q);a++){const c=b*QW+a;if(NG.has(c))NG.get(c).push(t);else NG.set(c,[t])}}}
- NT=[];NV.set(vis);if(!G||G.lost)return;
- const m=new Map(),un=(r,it)=>{for(let b=Math.floor(r[1]/Q);b<=Math.floor(r[3]/Q);b++)for(let a=Math.floor(r[0]/Q);a<=Math.floor(r[2]/Q);a++){const nt=NG.get(b*QW+a);if(nt)for(const t of nt)if(vis[t]<2&&NS[t]!==FR){NS[t]=FR;NT.push(t);if(vis[t])NV[t]=3}const l=GRI.get(b*QW+a);if(!l)continue;for(const o of l){if(o.fr!==FR||o.bg)continue;/* ogni quadretto fa solo la sua parte, così un pezzo non si disegna due volte */const x0=Math.max(r[0],o.px,a*Q),y0=Math.max(r[1],o.py,b*Q),x1=Math.min(r[2],o.px+o.w,a*Q+Q),y1=Math.min(r[3],o.py+o.h,b*Q+Q);if(x1<=x0||y1<=y0||(it&&depthCmp(o.L,it)<=0))continue;const q=m.get(o);if(q)q.push([x0,y0,x1,y1]);else m.set(o,[[x0,y0,x1,y1]])}}};
- for(const it of L)un(ing(it[1],it[2],it[3]),it);for(const r of X)un(r,null);for(const[o,R]of m)L.push([o.t,{kind:'q',o,R},o.px+o.ax,o.py+o.ay]);terra(SH,OG)};
-F.pezzi=e=>{const o=e.o,m=M0.meta[o.k],im=o.ro?roccia(o.k,o.q):(NGON?I['ng-atlas']:I.atlas),ox=o.ro?0:m[0],oy=o.ro?0:m[1],kx=m[2]/o.w,ky=m[3]/o.h;if(NGON&&o.ro)ctx.imageSmoothingQuality='medium';for(const[x0,y0,x1,y1]of e.R)ctx.drawImage(im,ox+(x0-o.px)*kx,oy+(y0-o.py)*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0);if(NGON&&o.ro)ctx.imageSmoothingQuality='low'};
+ let nb=!NBv||NBv.length!==W*H;for(let k=0;k<W*H&&!nb;k++)nb=vis[k]!==NBv[k];if(nb){NBv=Uint8Array.from(vis);NB++}
+ NT=[];NV.set(vis);const neb=t=>{if(NS[t]!==FR){NS[t]=FR;NT.push(t);if(vis[t])NV[t]=3}},quadri=(r,f)=>{for(let b=Math.floor(r[1]/Q);b<=Math.floor(r[3]/Q);b++)for(let a=Math.floor(r[0]/Q);a<=Math.floor(r[2]/Q);a++)f(b*QW+a,a,b)},
+ un=(M,e,r,it)=>{let q=M.get(e);if(!q||q.v!==SV||q.n!==NB||q.r.some((v,i)=>v!==r[i])){const T1=new Set(),m=new Map();quadri(r,(k,a,b)=>{for(const t of NG.get(k)||[])if(vis[t]<2)T1.add(t);
+    for(const o of GRI.get(k)||[]){if(!o.on)continue;/* ogni quadretto fa solo la sua parte, così un pezzo non si disegna due volte */const x0=Math.max(r[0],o.px,a*Q),y0=Math.max(r[1],o.py,b*Q),x1=Math.min(r[2],o.px+o.w,a*Q+Q),y1=Math.min(r[3],o.py+o.h,b*Q+Q);if(x1<=x0||y1<=y0||it&&depthCmp(o.L,it)<=0)continue;if(m.has(o))m.get(o).push([x0,y0,x1,y1]);else m.set(o,[[x0,y0,x1,y1]])}});
+   q={v:SV,n:NB,r,t:[...T1],p:[...m].sort((a,b)=>a[0].t-b[0].t)};M.set(e,q)}for(const t of q.t)neb(t);return q.p};
+ for(const r of X){const p=un(PZ,r.e||r,r,null);if(p.length)F.pezzi(p)}
+ for(const it of L){const e=it[1],r=ing(e,it[2],it[3]);if(e.kind==='u'){if(e.ow!==ME)quadri(r,k=>{for(const t of NG.get(k)||[])if(vis[t]<2)neb(t)});continue}const p=e.kind==='p'?un(PZP,e.b,r,it):un(PZ,e.kind==='f'?e.p:e,r,it);if(p.length)it[5]=p}
+ terra()};
+F.pezzi=l=>{for(const[o,R]of l){const m=M0.meta[o.k],im=o.ro?roccia(o.k,o.q):ritaglio(o.k),kx=m[2]/o.w,ky=m[3]/o.h,q=NGON&&o.ro,f=BU.length&&FLAG.has(o);if(q)ctx.imageSmoothingQuality='medium';for(const[x0,y0,x1,y1]of R){const a=[im,(x0-o.px)*kx,(y0-o.py)*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0];if(f)buca(...a,BU,.86);else ctx.drawImage(...a)}if(q)ctx.imageSmoothingQuality='low'}};
+F.draw=o=>{const im=o.ro?roccia(o.k,o.q):ritaglio(o.k),m=M0.meta[o.k];if(BU.length&&FLAG.has(o))buca(im,0,0,m[2],m[3],o.px,o.py,o.w,o.h,BU,.86);else ctx.drawImage(im,o.px,o.py,o.w,o.h)};
+F.leg=()=>({LO,BO,BU,FLAG,G,BUD,svuota,sporca});/* per le prove */
+/* LEGGERO fine */
 /* nebbia: la disegna terra() sotto #g; qui solo le caselle (NT) che possono coprire qualcosa di #g. Quelle in penombra il WebGL le salta (valore 3), così non si scuriscono due volte */
 F.nebbia=(vx0,vy0,vx1,vy1)=>{if(G&&!G.lost){for(const lv of[0,1]){const e=lv?0:2;ctx.beginPath();for(const t of NT){if(vis[t]!==lv)continue;const k=t+(t/W|0),k2=k+W+1;ctx.moveTo(XS[k],YS[k]-e);ctx.lineTo(XS[k+1]+e,YS[k+1]);ctx.lineTo(XS[k2+1],YS[k2+1]+e);ctx.lineTo(XS[k2]-e,YS[k2])}ctx.fillStyle=lv?(NGON?'rgba(13,12,10,.42)':'rgba(8,16,13,.42)'):NGON?'#110f0d':'#0b1512';ctx.fill()}return}
  const lim=(x,y)=>{const a=(x-OX)/48,b=(y-OY)/24;return[(a+b)/2,(b-a)/2]},P=LMAX*M0.passo,i0=Math.max(0,Math.floor(lim(vx0,vy0)[0])),i1=Math.min(W-1,Math.ceil(lim(vx1,vy1+P)[0])),j0=Math.max(0,Math.floor(lim(vx1,vy0)[1])),j1=Math.min(H-1,Math.ceil(lim(vx0,vy1+P)[1]));
@@ -1075,13 +1220,26 @@ function computeTiles(){if(MAPK==='vg'){TT=[];TCL=[];VG.miniB();buildMini();retu
  if(VC){for(let k=0;k<N;k++)if(T[k]===FD){TT[k]=FDK[k]?D.tiles['ponte-0'+(FDO[k]===2?3:1)]:VA.vt['greto-oglio'][k&1];TCL[k]='B'}}else FORDS.forEach((fi,n)=>{let j0=-1,j1=-1;for(let j=0;j<MH;j++)if(T[j*MW+fi]===FD){if(j0<0)j0=j;j1=j}if(j0<0)return;const kd=n%2?'ponte':'guado',vv=n%4<2?'03':'04';
   for(let j=j0;j<=j1;j++){TT[j*MW+fi]=D.tiles[kd+'-'+vv];TCL[j*MW+fi]='B'}if(j0>0)TT[(j0-1)*MW+fi]=D.tiles[kd+'-inizio-'+vv]||TT[(j0-1)*MW+fi];if(j1<MH-1)TT[(j1+1)*MW+fi]=D.tiles[kd+'-fine-'+vv]||TT[(j1+1)*MW+fi]});
  SEED=RS;buildMini();if(VC)VG.piccola()}
-const IMG={},LIST=['terrain','res','vterr','vres','vmont','e1_b','e1_u_uomo','e1_u_donna','e1_u_guerriero','e1_u_arciere'];let loaded=0;
+/* SUBITO inizio — dove c'è la grafica nuova i disegni di prima non si caricano più, e la partita si apre solo quando i nuovi sono pronti (Carlo, 27/12/2026: «quando lancio il gioco è come se la nuova grafica si costruisse su quella vecchia»). Blocco gestito da tools/patch_leggero.py.
+   I disegni di prima restano per la stabile (NGON spenta) e si chiedono uno a uno solo se servono davvero: telefoni senza WebGL2 (LIST), pezzi che la grafica nuova non ha (gI). */
+const NUO=CH==='alpha'||CH==='beta';/* come NGON, che nasce più sotto */
+/* quanto è pronto, da 0 a 1, ciò che si vede appena si comincia nell'epoca e: edifici, natura, abitanti e soldati */
+const quota=(e=1)=>{if(!NGON)return LIST.length?loaded/LIST.length:1;let n=0,t=0;for(const k of['edifici','edifici2','campi','natura']){t++;if(NGI[k]&&NGI[k].ok)n++}t++;if(ngE(e))n++;for(const k of['uomo','donna','guerriero']){t++;if(OM.ha(k,e)===(e===3?k:k+e))n++}for(const k of LIST){t++;if(IMG[k]&&IMG[k].done)n++}return n/t};
+/* si può cominciare? Dopo venti secondi sì comunque: ciò che manca arriva a partita aperta */
+const pronti=()=>quota()>=1||performance.now()>2e4;
+/* sipario sulla mappa finché l'epoca di chi gioca e la mappa piccola (Forgia, Resistenza, multiplayer) non sono pronte; da soli intanto la partita aspetta */
+let sipE=null,sipM='',sipP='',sipT=0;
+function attesa(){if(!NGON||!players.length||sipM===MID)return false;const t=performance.now();if(sipP!==MID){sipP=MID;sipT=t}
+ if(t-sipT>2e4||quota(players[ME].age)>=1&&(MAPK!=='vc'||!VG.sup()||VG.vc()||VG.err)){sipM=MID;if(sipE){const e=sipE;sipE=null;e.style.opacity=0;setTimeout(()=>e.remove(),450)}return false}
+ if(!sipE){sipE=document.createElement('div');sipE.style.cssText='position:fixed;inset:0;z-index:4;background:#110f0d;color:#cfc3a6;display:grid;place-items:center;font:500 15px Rubik,system-ui,sans-serif;transition:opacity .4s';sipE.textContent='Preparo la partita…';document.body.append(sipE)}return true}
+/* SUBITO fine */
+const IMG={},LIST=['terrain','res','vterr','vres','vmont',...NUO?[]:['e1_b','e1_u_uomo','e1_u_donna','e1_u_guerriero','e1_u_arciere']].filter(()=>!NUO||!VG.sup());let loaded=0;
 const loadImg=(n,cb)=>{if(IMG[n]){if(cb)IMG[n].done?cb():IMG[n].cbs.push(cb);return}const im=new Image();im.cbs=cb?[cb]:[];im.onload=im.onerror=()=>{im.done=true;im.ok=im.naturalWidth>0;for(const c of im.cbs)c();im.cbs=[]};im.src='assets/'+n+'.webp';IMG[n]=im};
 const EPSETS=['b','u_uomo','u_donna','u_guerriero','u_arciere'];
-const loadEp=e=>{for(const k of EPSETS)loadImg('e'+e+'_'+k)};
+const loadEp=e=>{if(!NGON)for(const k of EPSETS)loadImg('e'+e+'_'+k)};
 const epReady=e=>EPSETS.every(k=>{const im=IMG['e'+e+'_'+k];return im&&im.done});
 for(const n of HSPR){const f=(r,y)=>[0,1,2,3].slice(0,r[1]).map(c=>[(r[0]+c)*112,y]),o={};for(const[d,y]of[['sud-est',0],['nord-ovest',96]]){o[d+'|cammina']=f([0,4],y);o[d+'|attacco']=o[d+'|tiro']=f([4,3],y);o[d+'|morte']=f([7,2],y)}D.u['h_'+n]=o}
-for(const n of LIST)loadImg(n,()=>{loaded++;if(loaded===LIST.length){for(const h of HSPR){loadImg('h_'+h);loadImg('h_'+h+'_i')}for(let e=1;e<=NAGE;e++){if(e>1)loadEp(e);for(const t of ['uomo','donna','guerriero','arciere'])loadImg('e'+e+'_u_'+t+'_i')}}});
+for(const n of LIST)loadImg(n,()=>{loaded++;if(!NGON&&loaded===LIST.length){for(const h of HSPR){loadImg('h_'+h);loadImg('h_'+h+'_i')}for(let e=1;e<=NAGE;e++){if(e>1)loadEp(e);for(const t of ['uomo','donna','guerriero','arciere'])loadImg('e'+e+'_u_'+t+'_i')}}});
 /* colore squadra: il pack usa il magenta #FF00FF, lo sostituiamo col colore del giocatore */
 const TINT={};
 const hex3=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -1089,7 +1247,7 @@ function tintCanvas(im,sx,sy,w,h,col,nuovo){const c=document.createElement('canv
  try{const d=g.getImageData(0,0,w,h),a=d.data,C=hex3(col);for(let i=0;i<a.length;i+=4){const r=a[i],gg=a[i+1],b=a[i+2];if(a[i+3]&&r>90&&b>90&&gg<Math.min(r,b)*.62){const lum=Math.max(r,b)/255,hl=gg/255;for(let n=0;n<3;n++){const v=C[n]*lum;a[i+n]=v+(255-v)*hl*.7}}else if(NGON&&!nuovo&&a[i+3])vecchio(a,i)}g.putImageData(d,0,0)}catch(e){}
  return c}
 /* epoca effettivamente disegnabile: la più vicina già caricata */
-const drawEp=a=>{for(let e=a;e>1;e--)if(epReady(e))return e;return 1};
+const drawEp=a=>{if(NGON)return a;for(let e=a;e>1;e--)if(epReady(e))return e;return 1};
 /* unità: atlante intero per epoca e giocatore; edifici: singolo sprite (meno memoria) */
 function uImg(e,set,ow){if(set==='prete')set='uomo';if(set[1]==='_'){const k='h'+set+ow;if(TINT[k])return TINT[k];const im=IMG[set];if(!im||!im.ok)return null;return TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color)}const k=e+'u'+set+ow;if(TINT[k])return TINT[k];const im=IMG['e'+e+'_u_'+set];if(!im||!im.ok)return null;return TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color)}
 function iImg(e,set,ow){if(set==='prete')set='uomo';const n=set[1]==='_'?set+'_i':'e'+e+'_u_'+set+'_i',k='i'+n+ow;if(TINT[k])return TINT[k];const im=IMG[n];if(!im||!im.ok)return null;return TINT[k]=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,players[ow].color)}
@@ -1114,13 +1272,13 @@ function ngR(sp,x,y){if(!NGON||!NGI.natura||!NGI.natura.ok)return null;const n=N
 const ngRq=e=>(.88+((e.x*7+e.y*13)%7)*.04)*(e.amt<e.max*.35?.72:1);/* grandezza un po' diversa; quasi finita = più piccola */
 /* luoghi e oggetti delle leggende: ngL(luogo) o ngL('',oggetto) = [foglio,x,y,l,h,appoggio x,y] in px doppi; la prima chiamata chiede i fogli. ngLd lo disegna */
 function ngL(k,o){if(!NGON||!NGJ.lu)return null;const g=(n,T,q)=>{let i=NGI[n];if(!i&&T){i=NGI[n]=new Image();i.onload=()=>{i.ok=true};i.onerror=()=>setTimeout(()=>delete NGI[n],4000);i.src='assets/ng/'+n+'.webp'}return i&&i.ok&&T[q]?[i,...T[q]]:null};const a=g('luoghi',NGJ.lu,k),b=g('oggetti',NGJ.og,o);return o?b:a}
-const ngLd=(l,x,y)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],x-l[5]/2,y-l[6]/2,l[3]/2,l[4]/2);
+const ngLd=(l,x,y)=>VG.stampa(l[0],l[1],l[2],l[3],l[4],x-l[5]/2,y-l[6]/2,l[3]/2,l[4]/2);
 /* disegna un edificio, nuovo o di prima (d = cella del foglio di prima), con l'appoggio in x,y */
-const ngD=(im,x,y,d,k)=>{const q=im.ng||[d[4],d[5],d[2],d[3]];ctx.drawImage(im,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=[0,0,192,240,96,184];
+const ngD=(im,x,y,d,k)=>{const q=im.ng||[d[4],d[5],d[2],d[3]];VG.stampa(im,0,0,im.width,im.height,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=[0,0,192,240,96,184];
 /* scala di un edificio: 75% sull'Alta Valcamonica; i campi hanno la loro, così restano dentro le quattro caselle */
 const ngK=(t,im)=>t!=='farm'?(MAPK==='vg'?.75:1):NGON?(im&&im.ng?.72:.80)*(MAPK==='vg'?1:1.15):1;
 /* mura e porte nuove: ngM = un pezzo nel colore del giocatore (null se la sua epoca non le ha ancora), ngWn = nome preciso del tratto: quattro tratti dritti che si susseguono senza ripetersi, incroci a tre e a quattro */
-function ngM(n,ow){if(!NGON||!players[ow])return null;const e=players[ow].age,M=NGJ.mu[e];if(!M)return null;if(!M[n]&&M[n+'1'])n+='1';const r=M[n];if(!r)return null;const k='nm'+e+n+ow;if(TINT[k])return TINT[k];const im=ngE(e,'m');if(!im)return null;
+function ngM(n,ow){if(!NGON||!players[ow])return null;const e=players[ow].age,M=NGJ.mu[e];if(!M)return null;if(!M[n]&&M[n+'1'])n+='1';const r=M[n];if(!r)return null;const k='nm'+e+n+ow;if(TINT[k])return TINT[k];const im=ngE(e,'m');if(!im){for(const q of[e-1,e+1,1,2,3,4,5,6,7]){const v=NGI['m'+q],p=v&&v.ok&&NGJ.mu[q]&&NGJ.mu[q][n],z='nm'+q+n+ow;if(!p)continue;if(TINT[z])return TINT[z];const c=TINT[z]=tintCanvas(v,p[0],p[1],p[2],p[3],players[ow].color,1);c.ng=[p[4]/2,p[5]/2,p[2]/2,p[3]/2];return c}return null}
  const c=TINT[k]=tintCanvas(im,r[0],r[1],r[2],r[3],players[ow].color,1);c.ng=[r[4]/2,r[5]/2,r[2]/2,r[3]/2];return c}
 function ngWn(b,n){if(!ngM(n,b.ow))return n;if(n==='dritto-b')return n+(b.x&3);if(n==='dritto-a')return n+(b.y&3);
  if(n==='pilastro'){const[E,W,S,N]=wNb(b);return E&&W&&S&&N?'incrocio':E&&W&&S?'t-sud':E&&W&&N?'t-nord':S&&N&&E?'t-est':S&&N&&W?'t-ovest':n}return n}
@@ -1138,7 +1296,7 @@ function ngCa(u,x,y,om){const e=mkA(u.ow),j=NGON&&NGJ.ca&&NGJ.ca[e],im=j&&ngE(e,
  ctx.save();ctx.translate(x,y);if(u.flip)ctx.scale(-1,1);ctx.drawImage(t,Math.floor(s.p*8)*j[0],n*j[1],j[0],j[1],-j[2]/2,-j[3]/2,j[0]/2,j[1]/2);ctx.restore();return true}
 /* disegni di oggi accanto ai nuovi: stessi segni, colori da foto (meno accesi, luci più fredde) */
 function vecchio(a,i){const r=a[i],g=a[i+1],b=a[i+2],L=r*.3+g*.59+b*.11,k=.60,q=L<128?L/128:1;a[i]=(L+(r-L)*k)*.98;a[i+1]=(L+(g-L)*k)*.955;a[i+2]=(L+(b-L)*k)*(.93+.05*(1-q))}
-const GIM={};const gI=n=>gV(n,IMG[n]);const gV=(n,im)=>{if(!NGON||!im||!im.ok&&!im.complete)return im;if(GIM[n])return GIM[n];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);try{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3])vecchio(a,i);g.putImageData(d,0,0)}catch(e){}c.ok=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return GIM[n]=c};
+const GIM={};const gI=n=>{if(!IMG[n])loadImg(n);return gV(n,IMG[n])};const gV=(n,im)=>{if(!NGON||!im||!im.ok&&!im.complete)return im;if(GIM[n])return GIM[n];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);try{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3])vecchio(a,i);g.putImageData(d,0,0)}catch(e){}c.ok=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return GIM[n]=c};
 /* interfaccia: ogni foglio di stile ha il suo gemello con i colori spenti (legno stagionato, ferro, corda) e i disegni di assets/nu/; si accende l'uno o l'altro */
 const UIG=(()=>{const T=new Map(),lim=v=>Math.max(0,Math.min(1,v));
  const tono=(r,g,b)=>{r/=255;g/=255;b/=255;const L=.3*r+.59*g+.11*b,mx=Math.max(r,g,b),mn=Math.min(r,g,b),m=Math.max(mx,1e-3),cal=r>=g*.98?lim((r-b)/m*1.6):0,ar=cal*lim((mx-mn)/m*1.4-.35),k=.5-.2*ar,f=1+.16*lim(1-L*3);
@@ -1204,7 +1362,7 @@ const repBase=b=>b.type==='tc'?{wood:200,stone:150}:BT[b.type].cost;
 const repLeft=b=>{const c=repBase(b),f=Math.max(0,1-b.hp/b.maxhp),o={};for(const k in c)o[k]=Math.ceil(c[k]*.5*f);return o};
 const needRep=b=>b&&!b.dead&&b.built>=1&&b.hp<b.maxhp-.5;
 /*RIP2*/function setRepair(u,b){if(u.st!=='repair')u.rj={st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev};u.st='repair';u.tgt=b;u.path=[];u.lp=-9}
-function backToWork(u){const j=u.rj;u.rj=null;if(!j)return false;const w=j.st==='ret'?j.prev:j.st;if(w==='gather'){const r=j.tgt&&!j.tgt.dead&&j.tgt.kind==='r'&&j.tgt.amt>0?j.tgt:j.gk?nearestRes(u.x,u.y,j.gk,14):null;if(r){setGather(u,r);return true}}if(w==='farm'){const f=j.tgt;if(f&&!f.dead&&f.kind==='b'&&f.type==='farm'&&f.built>=1&&(!f.worker||f.worker.dead||f.worker.tgt!==f||f.worker===u)){setFarm(u,f);return true}}return false}
+function backToWork(u){const j=u.rj;u.rj=null;if(!j)return false;const w=j.st==='ret'?j.prev:j.st;if(w==='gather'){const r=j.tgt&&!j.tgt.dead&&j.tgt.kind==='r'&&j.tgt.amt>0?j.tgt:j.gk?vRis(u,j.gk,14):null;if(r){setGather(u,r);return true}}if(w==='farm'){const f=j.tgt;if(f&&!f.dead&&f.kind==='b'&&f.type==='farm'&&f.built>=1&&(!f.worker||f.worker.dead||f.worker.tgt!==f||f.worker===u)){setFarm(u,f);return true}}return false}
 function repairers(b,o,us,n){const k=u=>dEnt(u,b)-(u.st==='idle'?8:0);let L=us&&us.length?us.filter(u=>u.type==='villager'):n<=0?[]:units.filter(u=>u.ow===o&&u.type==='villager'&&!u.dead&&!(u.st==='repair'&&u.tgt===b)&&u.st!=='build').sort((a,c)=>k(a)-k(c)).slice(0,n);return L}
 /* spostare: costa un quarto del prezzo, l'edificio torna cantiere a metà e i villici devono rimontarlo */
 const MOVF=.25;
@@ -1296,7 +1454,7 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  if(u.path.length&&!(u.root>now)){const[px,py]=u.path[0];const dx=px-u.x,dy=py-u.y,dist=Math.hypot(dx,dy),step=(u.hd?u.hd.spd*(hasTr(u,'mount')?1.2:1):d.speed)*dt*rdSpd(u)*(u.gv&&u.st==='move'?u.gv:1)*(u.slow>now?.5:1)*(u.haste>now?1.5:1)*(vcR()?vSlope(u.x,u.y,px,py)*(T[(u.y|0)*MW+(u.x|0)]===FD&&!brOn((u.y|0)*MW+(u.x|0))?.5:1)*(MAPK==='vg'&&VG.wood(u.x,u.y)?.5:1):1);if(MAPK==='vg')u.phw=(u.phw||0)+dt*(VG.wood(u.x,u.y)?.55:1);
   setDir(u,dx,dy);
   if(dist<=step){u.x=px;u.y=py;u.path.shift()}else{u.x+=dx/dist*step;u.y+=dy/dist*step}u.mv=true;
-  if(u.path.length&&!pas(u.path[0][0]|0,u.path[0][1]|0)){u.path=[];u.lp=-9}}
+  if(u.path.length&&!pas(u.path[0][0]|0,u.path[0][1]|0)&&!(u.wq&&u.path.length===1&&u.path[0][0]===u.wq[1]&&u.path[0][1]===u.wq[2])){u.path=[];u.lp=-9}}
  if(u.type==='cart')updCart(u,dt);
  switch(u.st){
  case 'trade':updTrade(u,dt);break;
@@ -1304,23 +1462,23 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  case 'pray':prayTick(u,dt,p);break;
  case 'idle':u.sc-=dt;if(u.sc<=0){u.sc=.5;if(d.mil){const e=!u.nx&&scEye(u);if(e)setAttack(u,e)}}break;
  case 'move':if(!u.path.length){u.st='idle';if(u.fa&&u.fd){u.fa=0;setDir(u,u.fd[0],u.fd[1])}}break;
- case 'gather':{let r=u.tgt;if(!r||r.dead){r=nearestRes(u.x,u.y,u.gk,12);u.tgt=r;if(!r){u.st=u.carry>0?'ret':'idle';u.prev=null;break}}
+ case 'gather':{let r=u.tgt;if(!r||r.dead){r=vRis(u,u.gk,12);u.tgt=r;if(!r){u.st=u.carry>0?'ret':'idle';u.prev=null;break}}
   if(u.carry>0&&u.ck!==r.rk)u.carry=0;
-  if(distRect(u.x,u.y,r.x,r.y,1,1)<=1.05){u.path=[];u.work=true;const gb=HL.some(h=>h.ow===u.ow&&hasTr(h,'gath')&&Math.hypot(h.x-u.x,h.y-u.y)<5)?1.3:1;const take=Math.min(RATE[r.rt]*(p.fx[r.rk]||1)*p.gm*gb*dt,r.amt,CAP-u.carry);r.amt-=take;u.carry+=take;u.ck=r.rk;if(u.ow===ME&&r.rk!=='food'&&now>(u.snd||0)){u.snd=now+.9+Math.random()*.4;const v=onScr(u.x,u.y);if(v)S(r.rk==='wood'?'chop':'pick',v*.7)}
-   setDir(u,r.x+.5-u.x,r.y+.5-u.y);
+  if(vAl(u,r)){u.work=true;const gb=HL.some(h=>h.ow===u.ow&&hasTr(h,'gath')&&Math.hypot(h.x-u.x,h.y-u.y)<5)?1.3:1;const take=Math.min(RATE[r.rt]*VRIT*(p.fx[r.rk]||1)*p.gm*gb*dt,r.amt,CAP-u.carry);r.amt-=take;u.carry+=take;u.ck=r.rk;if(u.ow===ME&&r.rk!=='food'&&now>(u.snd||0)){u.snd=now+.9+Math.random()*.4;const v=onScr(u.x,u.y);if(v)S(r.rk==='wood'?'chop':'pick',v*.7)}
+   vGuarda(u,r);
    if(r.amt<=0)killRes(r);if(u.carry>=CAP-1e-6){u.prev='gather';u.st='ret'}}
   else if(!u.path.length){goTo(u,adjG(r.x,r.y,1,1),r.x+.5,r.y+.5);if(!u.path.length&&now-u.lp<.05&&distRect(u.x,u.y,r.x,r.y,1,1)>1.05)u.tgt=null}break}
  case 'ret':{const b=nearestDrop(u);if(!b){u.st='idle';break}
-  if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){p.res[u.ck]+=u.carry;if(u.ow===ME)M[u.ck]=(M[u.ck]||0)+u.carry;u.carry=0;u.path=[];u.st=u.prev||'idle';if(u.st==='farm'&&(!u.tgt||u.tgt.dead))u.st='idle'}
+  if(vAl(u,b)){p.res[u.ck]+=u.carry;if(u.ow===ME)M[u.ck]=(M[u.ck]||0)+u.carry;u.carry=0;u.path=[];u.st=u.prev||'idle';if(u.st==='farm'&&(!u.tgt||u.tgt.dead))u.st='idle'}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
  case 'farm':{const f=u.tgt;if(!f||f.dead){u.st='idle';break}if(f.worker&&f.worker!==u&&!f.worker.dead&&f.worker.tgt===f){u.st='idle';break}f.worker=u;
-  if(u.x>f.x&&u.x<f.x+f.w&&u.y>f.y&&u.y<f.y+f.h){u.path=[];u.work=true;u.carry+=RATE.farm*(p.fx.food||1)*p.gm*dt;u.ck='food';if(u.carry>=CAP){u.prev='farm';u.st='ret'}}
+  if(vAl(u,f)){u.work=true;u.carry+=RATE.farm*VRIT*(p.fx.food||1)*p.gm*dt;u.ck='food';if(u.carry>=CAP){u.prev='farm';u.st='ret'}}
   else if(!u.path.length)goTo(u,(i,j)=>i>=f.x&&i<f.x+f.w&&j>=f.y&&j<f.y+f.h,f.x+1,f.y+1);break}
- case 'build':{const b=u.tgt;if(!b||b.dead){u.st='idle';break}if(b.built>=1){afterBuild(u,b);break}
-  if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){u.path=[];u.work=true;setDir(u,b.x+b.w/2-u.x,b.y+b.h/2-u.y);const bt=BT[b.type].time/(p.fx.build||1);b.built=Math.min(1,b.built+dt/bt);if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}b.hp=Math.min(b.maxhp,b.hp+b.maxhp*dt/bt);if(b.built>=1){onBuilt(b);afterBuild(u,b)}}
+ case 'build':{const b=u.tgt;if(!b||b.dead){filPerso(u);break}if(b.built>=1){afterBuild(u,b);break}
+  if(vAl(u,b)){u.work=true;vGuarda(u,b);const bt=BT[b.type].time/(p.fx.build||1);b.built=Math.min(1,b.built+dt/bt);if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}b.hp=Math.min(b.maxhp,b.hp+b.maxhp*dt/bt);if(b.built>=1){onBuilt(b);afterBuild(u,b)}}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
  case 'repair':{const b=u.tgt;if(!b||b.dead||b.built<1||b.ow!==u.ow){u.st='idle';u.tgt=null;break}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;afterBuild(u,b);break}
-  if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){u.path=[];setDir(u,b.x+b.w/2-u.x,b.y+b.h/2-u.y);const bt=BT[b.type].time/(p.fx.build||1),dh=Math.min(b.maxhp-b.hp,b.maxhp*dt/bt),c=repBase(b),fr=dh/b.maxhp*.5,pc={};for(const k in c)pc[k]=c[k]*fr;
+  if(vAl(u,b)){vGuarda(u,b);const bt=BT[b.type].time/(p.fx.build||1),dh=Math.min(b.maxhp-b.hp,b.maxhp*dt/bt),c=repBase(b),fr=dh/b.maxhp*.5,pc={};for(const k in c)pc[k]=c[k]*fr;
    if(!afford(p,pc)){if(isHum(u.ow)&&now-(p.rw||-99)>6){p.rw=now;say(u.ow,'Risorse insufficienti per riparare')}if(!backToWork(u)){u.st='idle';u.tgt=null}break}
    pay(p,pc);b.hp+=dh;u.work=true;if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;if(isHum(u.ow))say(u.ow,BT[b.type].name+(b.type==='market'||b.type==='bridge'?' riparato':' riparata'));afterBuild(u,b)}}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
@@ -1333,6 +1491,44 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  }
  if(u.exp)expTick(u,dt);if(u.at==='d'||u.gd||u.nx)scTick(u,dt);
  if(u.type==='villager'){if(u.mv||u.work||u.st==='idle'||u.st==='move'||u.st==='attack'||u.wst!==u.st){u.wk=now;u.wst=u.st}else if(now-(u.wk||0)>8){u.wk=now;u.path=[];if(abStuck(u));else if(u.carry>0&&u.st!=='ret'&&nearestDrop(u)){u.prev=null;u.st='ret'}else{u.st='idle';u.tgt=null;u.prev=null}u.wst=u.st}}}
+/* VICINO inizio — chi lavora sta accanto a quello che fa. Blocco gestito da tools/patch_vicino.py: modifica tools/vicino.js e rilancia lo script.
+   Prima ci si fermava appena entro una casella dal bersaglio, cioè fino a tre passi più in là (Carlo, 27/12). Ora si arriva alla casella accanto e da lì si va al posto di lavoro:
+   a un palmo dal cespuglio, dalla roccia o dal muro; davanti al tronco vero dell'albero; dentro al campo. In più persone ci si dispone attorno. */
+const VDA=.12,VTRO=.4;/* distanza dal bordo del bersaglio e dal tronco, in caselle */
+const VRIT=1.28;/* chi raccoglie fa qualche passo in più a ogni giro: lavora un po' più svelto, così in un minuto porta a casa quanto prima */
+/* metà del lato del disegno di ogni edificio, in caselle (misurato sui fogli delle sette epoche) */
+const VB={house:.47,depot:.68,barracks:1.31,market:.8,church:.78,tower:.45,tc:1.25};
+const vKey=e=>e.kind==='b'?'b'+e.id:e.y*MW+e.x;
+/* spostamento di lato: diverso per ognuno, così due vicini non si coprono */
+const vLat=u=>(u.id*.37)%1-.5;
+/* strada dal punto in cui si è (già accanto al bersaglio) al posto di lavoro; null = si lavora dove si è */
+function vPosto(u,e){PO=u.ow;const w=e.w||1,h=e.h||1,l=vLat(u),k=vKey(e);
+ if(u.st==='farm')return[[e.x+e.w*.5+l*.8,e.y+e.h*.5+.2]];
+ /* albero della mappa grande: davanti al tronco (a sud-est o a sud-ovest), dove si vede; dietro solo se davanti non c'è posto */
+ const t=e.rt==='tree'&&VG.tronco(e.y*MW+e.x,u.x,u.y),col=units.filter(v=>v!==u&&!v.dead&&v.wq&&v.wq[0]===k&&v.tgt===e);
+ if(t&&e.vg){const A=[[1,0],[0,1],[-1,0],[0,-1]];if(u.id&1)A.unshift(A.splice(1,1)[0]);let b=null,bn=9e9;for(const[a,c]of A){const q=[t[0]+a*VTRO+c*l*.5,t[1]+c*VTRO+a*l*.5];if(!pas(q[0]|0,q[1]|0))continue;const n=col.filter(v=>Math.hypot(v.wq[1]-q[0],v.wq[2]-q[1])<.3).length;if(n<bn){bn=n;b=q}}return b&&[b]}
+ /* il resto: caselle attorno al bersaglio, a piedi da quella in cui si è; si prende la meno affollata, poi la più vicina. Agli angoli ci si ferma solo se non c'è altro */
+ const i0=u.x|0,j0=u.y|0,dentro=(i,j)=>i>=e.x&&i<e.x+w&&j>=e.y&&j<e.y+h,bordo=adjG(e.x,e.y,w,h);if(dentro(i0,j0)||!bordo(i0,j0))return null;
+ const gente=new Map();for(const v of col){gente.set(v.wq[3],(gente.get(v.wq[3])||0)+1)}
+ const Q=[[i0,j0,0,null]],visti=new Set([j0*MW+i0]);let best=null,bv=1e9;
+ for(const q of Q){const[i,j,d]=q,lato=(i>=e.x&&i<e.x+w)||(j>=e.y&&j<e.y+h),v=(gente.get(j*MW+i)||0)*3+d+(lato?0:50);if(v<bv){bv=v;best=q}if(d>=4)continue;
+  for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const x=i+a,y=j+b,c=y*MW+x;if(visti.has(c)||!bordo(x,y)||dentro(x,y)||!pas(x,y))continue;visti.add(c);Q.push([x,y,d+1,q])}}
+ /* gli edifici sono disegnati più piccoli del loro spazio: si arriva fino al muro disegnato (VB), un po' dentro allo spazio */
+ const[i,j]=best,B=VB[e.type]*(MAPK==='vg'?.75:1),cx=e.x+w/2,cy=e.y+h/2;let P;
+ if(B){const p=B+VDA,q=(c,v)=>c+Math.max(-B*.75,Math.min(B*.75,v-c)),li=q(cx,i+.5+l*.6),lj=q(cy,j+.5+l*.6);P=[[i<e.x?cx-p:i>=e.x+w?cx+p:li,j<e.y?cy-p:j>=e.y+h?cy+p:lj]]}
+ else{const m=(q,a)=>Math.max(a+.12,Math.min(a+.88,q)),li=t?m(t[0]+l*.6,i):i+.5+l*.6,lj=t?m(t[1]+l*.6,j):j+.5+l*.6;P=[[i<e.x?e.x-VDA:i>=e.x+w?e.x+w+VDA:li,j<e.y?e.y-VDA:j>=e.y+h?e.y+h+VDA:lj]]}
+ P.lato=j*MW+i;for(let q=best[3];q&&q[3];q=q[3])P.unshift([q[0]+.5,q[1]+.5]);return P}
+/* vero quando u è al suo posto di lavoro presso e. Se è già accanto ce lo porta; se è ancora lontano la strada la cerca chi chiama (goTo) */
+function vAl(u,e){if(u.path.length)return false;const q=u.wq,k=vKey(e);if(q&&q[0]===k&&Math.hypot(u.x-q[1],u.y-q[2])<.06)return true;
+ if(u.st==='farm'?!(u.x>e.x&&u.x<e.x+e.w&&u.y>e.y&&u.y<e.y+e.h):dEnt(u,e)>.75)return false;
+ const P=vPosto(u,e);if(!P){u.wq=[k,u.x,u.y];return true}const f=P[P.length-1];u.wq=[k,f[0],f[1],P.lato||0];if(Math.hypot(u.x-f[0],u.y-f[1])<.06)return true;u.path=P;return false}
+/* finita una risorsa, la prossima dello stesso tipo contando i passi veri e non in linea d'aria: niente alberi di là dal fiume. Se a piedi non ce n'è entro 20 passi si cerca come prima */
+function vRis(u,rk,d){PO=u.ow;const i0=u.x|0,j0=u.y|0;if(!inb(i0,j0))return null;const Q=[[i0,j0,0]],visti=new Set([j0*MW+i0]);
+ for(const[i,j,n]of Q){for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=i+a,y=j+b,k=y*MW+x;if(!inb(x,y))continue;const r=resAt[k];if(r&&!r.dead&&r.rk===rk&&accessible(r))return r;if(a&&b||n>=20||visti.has(k)||!pas(x,y))continue;visti.add(k);Q.push([x,y,n+1])}}
+ return nearestRes(u.x,u.y,rk,d)}
+/* dove guarda chi lavora: il tronco o il punto più vicino del bersaglio */
+function vGuarda(u,e){const t=e.rt==='tree'&&VG.tronco(e.y*MW+e.x,u.x,u.y),w=e.w||1,h=e.h||1,x=t?t[0]:w===1?e.x+.5:Math.max(e.x+.4,Math.min(e.x+w-.4,u.x)),y=t?t[1]:h===1?e.y+.5:Math.max(e.y+.4,Math.min(e.y+h-.4,u.y));setDir(u,x-u.x,y-u.y)}
+/* VICINO fine */
 /* MURA inizio — mura e porte: palizzata nel Bronzo (Codex, assets/mura/e1), dal Ferro un foglio per epoca (Astra, assets/mura/e{N}.webp, tools/prep_astra.py). Blocco gestito da tools/patch_mura.py: modifica tools/mura.js e rilancia lo script. */
 /* tratto di mura = edificio 'wall' di una casella. Porta: b.gate=1 (porticina, 1 casella) o 2 (porta cittadina, 3 caselle in fila).
    Le porte lasciano passare le unità del proprietario e degli alleati (PO = giocatore che sta cercando la strada), i nemici no. */
@@ -1475,7 +1671,7 @@ function bar(x,y,f,c){ctx.fillStyle='#000a';if(NGON){ctx.fillStyle='#1a1712cc';c
 const BN={tc:'centro-villaggio',house:'casa',depot:'deposito',farm:'fattoria',barracks:'caserma',tower:'torre',market:'mercato',church:'chiesa'},UN={priest:'prete',warrior:'guerriero',archer:'arciere'};
 /* eroe delle leggende non ancora sbloccato da questo profilo (IA, multiplayer): in partita si vede solo l'eroe generico della sua arma */
 const hSpr=s=>{const i=HSPR.indexOf(s);return i>=0&&i<7&&FG&&FG.unl&&!FG.unl(i)?HSPR[7+[0,2,0,6,4,2,6][i]]:s};
-const uSet=u=>{if(u.type!=='hero')return u.type==='villager'?(u.id%2?'donna':'uomo'):UN[u.type];const s=u.hd.spr&&hSpr(u.hd.spr);return s&&IMG['h_'+s]&&IMG['h_'+s].ok?'h_'+s:u.hd.base};
+const uSet=u=>{if(u.type!=='hero')return u.type==='villager'?(u.id%2?'donna':'uomo'):UN[u.type];const s=u.hd.spr&&hSpr(u.hd.spr);return s&&(NGON||IMG['h_'+s]&&IMG['h_'+s].ok)?'h_'+s:u.hd.base};
 function drawB(b,x,y){if(b.type==='wall'){drawWall(b,x,y);return}if(b.type==='rocca'){RZ.drawRocca(b,x,y);return}if(b.type==='market'){drawMarket(b,x,y);return}const nm=BN[b.type]+'--'+(b.built<1?'costruzione':'completo'),d=D.b1[nm],im=bSpr(drawEp(players[b.ow].age),nm,b.ow,b);
  const kb=ngK(b.type,im);if(im)ngD(im,x,y,d,kb);
  if(sel.includes(b)){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],null,selC(b))}
@@ -1563,8 +1759,8 @@ function drawU(u,x,y){if(u.type==='cart'){drawCart(u,x,y);return}const set=uSet(
  if(u.mv){act=u.type==='villager'&&u.carry>0?'trasporta':'cammina';fs=seqs[dir+'|'+act];n=Math.floor((u.phw!=null?u.phw:now)*8+u.id)%fs.length}
  else if(u.work){act=u.st==='build'||u.st==='repair'||u.st==='road'?'costruisce':u.st==='farm'||u.st==='pray'?'raccoglie':u.tgt&&u.tgt.rt==='tree'?'taglia-legna':u.tgt&&u.tgt.rt==='berry'?'raccoglie':'scava';fs=seqs[dir+'|'+act];n=Math.floor(now*6+u.id)%fs.length}
  else if(now-u.atkT<.5&&u.type!=='villager'){act=u.type==='archer'?'tiro':'attacco';fs=seqs[dir+'|'+act];n=Math.min(fs.length-1,Math.floor((now-u.atkT)*6))}
- let isx=1,isy=1,f,im;const ep=drawEp(players[u.ow].age);if(!fs){const ii=iImg(ep,set,u.ow);if(ii){im=ii;f=[(Math.floor(now*4.5+u.id*1.37)%6)*112,u.north?96:0]}else{fs=seqs[dir+'|cammina'];n=0}}if(!im){f=fs[n]||fs[0];im=uImg(ep,set,u.ow)}const isSel=sel.includes(u),om=OM.ha(set,ep);
- const H=u.type==='hero',sc=H?1.35:1;if(u.fgP)FG.unitU(u,x,y,1);ctx.save();ctx.translate(x,y);if(u.hid>now)ctx.globalAlpha=.4;if(u.tfA!=null)ctx.globalAlpha=u.tfA;
+ let isx=1,isy=1,f,im;const ep=drawEp(players[u.ow].age);if(!fs){const ii=iImg(ep,set,u.ow);if(ii){im=ii;f=[(Math.floor(now*4.5+u.id*1.37)%6)*112,u.north?96:0]}else{fs=seqs[dir+'|cammina'];n=0}}if(!im){f=fs[n]||fs[0];im=uImg(ep,set,u.ow)}const isSel=sel.includes(u),om=OM.ha(set,ep)||(NGON&&u.type==='hero'?OM.ha(u.hd.base,ep):null);
+ const H=u.type==='hero',sc=H?1.35:1;if(u.fgP)FG.unitU(u,x,y,1);ctx.save();ctx.translate(x,y);if(u.hid>now){ctx.save();ctx.strokeStyle='rgba(226,232,214,.75)';ctx.lineWidth=1.3;ctx.setLineDash([3.2,3.4]);ctx.beginPath();ctx.ellipse(0,0,12.5,6.2,0,0,7);ctx.stroke();ctx.restore()}if(u.tfA!=null)ctx.globalAlpha=u.tfA;
  if(H&&om){ctx.strokeStyle=u.hd.col;ctx.globalAlpha*=.7;ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,0,15,7.5,0,0,7);ctx.stroke();ctx.globalAlpha/=.7}else if(H){const g=ctx.createRadialGradient(0,-14,4,0,-14,34);g.addColorStop(0,u.hd.col+'99');g.addColorStop(1,u.hd.col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-14,34,30,0,0,7);ctx.fill();ctx.strokeStyle=u.hd.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,18,9,0,0,7);ctx.stroke()}
  if(isSel){ctx.strokeStyle=selC(u);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,14*sc,7*sc,0,0,7);ctx.stroke()}
  ctx.scale(isx,isy);if(om)OM.disegna(ctx,u,om);else{if(u.flip)ctx.scale(-1,1);if(im){if(set[1]==='_')ctx.drawImage(im,f[0],f[1],112,96,-31,-47,62,53);else ctx.drawImage(im,f[0],f[1],112,96,-28*sc,-40*sc,56*sc,48*sc)}}ctx.restore();
@@ -1599,32 +1795,31 @@ function drawShadows(L){for(const[,e,x,y]of L){if(e.kind!=='u')continue;/* edifi
  else if(e.kind==='b'){const w=e.w;rx=w*51;ry=w*25.5;ox=0;oy=0;a=e.built<1?.4:.65}
  else{const t=e.rt==='tree';rx=t?20:18;ry=rx*.45;ox=t?2:1;oy=t?2:1;a=t?.75:.6}
  ctx.globalAlpha=a*(NGON&&e.kind==='u'?.55:1);ctx.drawImage(SHD,x+ox-rx,y+oy-ry,rx*2,ry*2)}ctx.globalAlpha=1}
-function render(){const W=cv.width,H=cv.height,s=dpr*Z;const VGM=MAPK==='vg'||VG.vc();ctx.setTransform(1,0,0,1,0,0);if(VGM)ctx.clearRect(0,0,W,H);else{ctx.fillStyle=NGON?'#110f0d':'#0d1c18';ctx.fillRect(0,0,W,H)}if(!TT||!players.length)return;
+function render(){const s=dpr*Z,x=cam.x,y=cam.y;cam.x=Math.round(x*s)/s;cam.y=Math.round(y*s)/s;try{render0()}finally{cam.x=x;cam.y=y}}
+function render0(){const W=cv.width,H=cv.height,s=dpr*Z;const VGM=MAPK==='vg'||VG.vc();ctx.setTransform(1,0,0,1,0,0);if(VGM)ctx.clearRect(0,0,W,H);else{ctx.fillStyle=NGON?'#110f0d':'#0d1c18';ctx.fillRect(0,0,W,H)}if(!TT||!players.length)return;
  ctx.setTransform(s,0,0,s,-cam.x*s,-cam.y*s);ctx.imageSmoothingEnabled=true;
  const vx0=cam.x-160,vy0=cam.y-80,vx1=cam.x+W/s+160,vy1=cam.y+H/s+200,L=[];
  const c0=inv(cam.x,cam.y),c1=inv(cam.x+W/s,cam.y),c2=inv(cam.x,cam.y+H/s),c3=inv(cam.x+W/s,cam.y+H/s);
  const i0=Math.max(0,Math.floor(Math.min(c0[0],c2[0]))-1),i1=Math.min(MW-1,Math.ceil(Math.max(c1[0],c3[0]))+2),j0=Math.max(0,Math.floor(Math.min(c0[1],c1[1]))-1),j1=Math.min(MH-1,Math.ceil(Math.max(c2[1],c3[1]))+3);
- const VCM=MAPK==='vc'&&!VGM,ti=VCM||MAPK!=='vg'?gI('terrain'):IMG.terrain,jb=VCM?Math.min(MH-1,j1+5):j1,ib=VCM?Math.min(MW-1,i1+5):i1;if(!VGM)for(let j=j0;j<=jb;j++)for(let i=i0;i<=ib;i++){const c=iso(i+.5,j+.5),k=j*MW+i,lf=VCM?LIFT[k]:0;if(c[0]<vx0||c[0]>vx1||c[1]<vy0||c[1]-lf>vy1)continue;const r=TT[k],x=c[0],y=c[1];
+ const VCM=MAPK==='vc'&&!VGM,ti=VGM?null:gI('terrain'),jb=VCM?Math.min(MH-1,j1+5):j1,ib=VCM?Math.min(MW-1,i1+5):i1;if(!VGM)for(let j=j0;j<=jb;j++)for(let i=i0;i<=ib;i++){const c=iso(i+.5,j+.5),k=j*MW+i,lf=VCM?LIFT[k]:0;if(c[0]<vx0||c[0]>vx1||c[1]<vy0||c[1]-lf>vy1)continue;const r=TT[k],x=c[0],y=c[1];
   if(lf>0){const sn=T[k]===SN,lb=j<MH-1?LIFT[k+MW]:0,rb=i<MW-1?LIFT[k+1]:0;
    if(lb<lf){ctx.fillStyle=sn?'#aebccb':'#6f6a61';ctx.beginPath();ctx.moveTo(x-48.5,y-lf);ctx.lineTo(x,y+24-lf);ctx.lineTo(x,y+25-lb);ctx.lineTo(x-48.5,y+1-lb);ctx.fill();ctx.fillStyle=sn?'rgba(70,95,125,.28)':'rgba(30,26,22,.3)';for(let h=lb+3+(k%3)*2;h<lf-2;h+=7)ctx.fillRect(x-48.5+((k*7+h*3)%20),y-h+((k*7+h*3)%20)/2,16+(k+h)%14,1.5)}
    if(rb<lf){ctx.fillStyle=sn?'#8b9db1':'#514d46';ctx.beginPath();ctx.moveTo(x,y+24-lf);ctx.lineTo(x+48.5,y-lf);ctx.lineTo(x+48.5,y+1-rb);ctx.lineTo(x,y+25-rb);ctx.fill();ctx.fillStyle=sn?'rgba(50,70,100,.3)':'rgba(15,12,10,.32)';for(let h=rb+4+(k%4)*2;h<lf-2;h+=7)ctx.fillRect(x+2+((k*5+h*3)%22),y+22-h-((k*5+h*3)%22)/2,14+(k+h)%14,1.5)}}
   if(r)ctx.drawImage(r[2]?gI('vterr'):ti,r[0],r[1],192,96,x-48.5,y-24.5-lf,97,49);
   if(VCM){const sh=VSH[k];if(sh>.03||sh<-.03){ctx.fillStyle=sh>0?'rgba(255,246,205,'+sh+')':'rgba(8,18,30,'+(-sh)+')';ctx.beginPath();ctx.moveTo(x-48.5,y-lf);ctx.lineTo(x,y-24.5-lf);ctx.lineTo(x+48.5,y-lf);ctx.lineTo(x,y+24.5-lf);ctx.fill()}}}
  if(!VGM)rdDraw(vx0,vy0,vx1,vy1);brDraw(vx0,vy0,vx1,vy1);
- const VX=[];rdMarks(vx0,vy0,vx1,vy1,VGM?VX:null);if(VGM)for(const b of MAPK==='vc'?[...blds,...VG.pas()]:blds)if(b.type==='bridge'){const c=iso(b.x+b.w/2,b.y+b.h/2),f=(b.w+b.h)*24+40;VX.push([c[0]-f,c[1]-f/2-110,c[0]+f,c[1]+f/2+60])}
- for(const g of decals){const[x,y]=iso(g.x,g.y);if(x<vx0||x>vx1||y<vy0||y>vy1||!vis[(g.y|0)*MW+(g.x|0)])continue;if(VGM)VX.push(g.k==='ruin'?[x-150,y-230,x+150,y+60]:[x-45,y-75,x+45,y+30]);drawDecal(g,x,y-(MAPK==='vc'?LIFT[(g.y|0)*MW+(g.x|0)]:0))}
- if(VCM&&IMG.vmont&&IMG.vmont.ok)for(const t of VMT.t){const tx=t[1]/2,ty=t[2]/2,[x,y]=iso(tx,ty),d=VMT.s[t[0]];if(x<vx0-260||x>vx1+260||y<vy0-140||y-d[5]>vy1||!vis[Math.min(MH-1,ty|0)*MW+Math.min(MW-1,tx|0)])continue;if(t[3])ctx.drawImage(gI('vmont'),d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3]);else L.push([tx+ty,{kind:'m',d},x,y,VMT.f[t[0]].map((v,n)=>n%2?ty+v:tx+v)])}
+ const VX=[];rdMarks(vx0,vy0,vx1,vy1,VGM?VX:null);if(VGM)for(const b of MAPK==='vc'?[...blds,...VG.pas()]:blds)if(b.type==='bridge'){const c=iso(b.x+b.w/2,b.y+b.h/2),f=(b.w+b.h)*24+40;const q=[c[0]-f,c[1]-f/2-110,c[0]+f,c[1]+f/2+60];q.e=b;VX.push(q)}
+ for(const g of decals){const[x,y]=iso(g.x,g.y);if(x<vx0||x>vx1||y<vy0||y>vy1||!vis[(g.y|0)*MW+(g.x|0)])continue;if(VGM){const q=g.k==='ruin'?[x-150,y-230,x+150,y+60]:[x-45,y-75,x+45,y+30];q.e=g;VX.push(q)}drawDecal(g,x,y-(MAPK==='vc'?LIFT[(g.y|0)*MW+(g.x|0)]:0))}
+ if(VCM&&gI('vmont')&&IMG.vmont.ok)for(const t of VMT.t){const tx=t[1]/2,ty=t[2]/2,[x,y]=iso(tx,ty),d=VMT.s[t[0]];if(x<vx0-260||x>vx1+260||y<vy0-140||y-d[5]>vy1||!vis[Math.min(MH-1,ty|0)*MW+Math.min(MW-1,tx|0)])continue;if(t[3])ctx.drawImage(gI('vmont'),d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3]);else L.push([tx+ty,{kind:'m',d},x,y,VMT.f[t[0]].map((v,n)=>n%2?ty+v:tx+v)])}
  if(VGM)VG.scene(L,vx0,vy0,vx1,vy1);
  for(const r of res){if(r.vg||VGM&&r.rt==='tree')continue;const[x,y]=iso(r.x+.5,r.y+.5);if(x<vx0||x>vx1||y<vy0||y>vy1||!vis[r.y*MW+r.x])continue;L.push([r.x+r.y+1,r,x,y,[r.x,r.y,r.x+1,r.y+1]])}
  for(const b of blds){if(b.type==='bridge')continue;const[x,y]=iso(b.x+b.w/2,b.y+b.h/2);if(x<vx0-(NGON?260:60)||x>vx1+60||y<vy0-(NGON?60:0)||y>vy1+60)continue;if(b.ow!==ME&&!visTo(b,ME))continue;L.push([b.x+b.y+(b.w+b.h)/2,b,x,y,[b.x,b.y,b.x+b.w,b.y+b.h]]);if(campo(b))L.push([b.x+b.y+.1,{kind:'p',b},x,y,[b.x,b.y,b.x+.1,b.y+.1]])}
  if(NGON)OM.spazio(units);for(const u of units){const q=NGON&&u.type!=='cart'?OM.pos(u):u,[x,y]=brXY(q);if(x<vx0||x>vx1||y<vy0||y>vy1)continue;if(u.ow!==ME&&!visTo(u,ME))continue;L.push([q.x+q.y,u,x,y])}
- if(FG.on)FG.props(L,vx0,vx1,vy0,vy1);if(VGM)VG.copri(L,VX);L.sort(depthCmp);drawShadows(L);
+ if(FG.on)FG.props(L,vx0,vx1,vy0,vy1);if(VGM)VG.copri(L,VX);L.sort(depthCmp);if(VGM)VG.apri(L);drawShadows(L);
  const fl=FL&&performance.now()-FL.t0<(FL.d||2000)?FL:null;if(FL&&!fl)FL=null;
- const MR=[];let li=0;for(const[,e,x,y]of L){li++;if(e.kind==='m'){const d=e.d;MR.push([li,x-d[4],y-d[5],x-d[4]+d[2],y-d[5]+d[3]])}}li=0;
- for(const[,e,x,y]of L){li++;e._li=li;const hl=fl&&(fl.e===e||(e.kind==='o'&&e.tree&&resAt[e.c]===fl.e)),lt=!hl&&e.kind==='f'&&FG.lit(e);if(lt){ctx.save();ctx.filter='brightness('+(1.16+.08*Math.sin(now*5)).toFixed(3)+')'}if(hl){const k=(performance.now()-fl.t0)/(fl.d||2000),a=fl.d?1-k:Math.min(1,(1-k)*4)*(.75+.25*Math.sin(k*Math.PI*8)),cx=e.kind==='b'?iso(e.x+e.w/2,e.y+e.h/2):[x,y],rr=e.kind==='b'?e.w*26:e.kind==='r'||e.kind==='o'?26:20;ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba('+fl.c+','+a+')';ctx.fillStyle='rgba('+fl.c+','+a*.35+')';ctx.beginPath();ctx.ellipse(cx[0],cx[1]+(e.kind==='r'?4:0),rr,rr/2,0,0,7);ctx.fill();ctx.stroke();ctx.restore();ctx.save();ctx.filter='brightness('+(1+.8*a)+') drop-shadow(0 0 8px rgba('+fl.c+','+a+'))'}
-  if(e.kind==='q')VG.pezzi(e);else if(e.kind==='o'){if(e.tree&&sel.length&&sel.includes(resAt[e.c])){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+2,22,11,0,0,7);ctx.stroke()}VG.draw(e)}else if(e.kind==='m'){const d=e.d;ctx.drawImage(gI('vmont'),d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3])}else if(e.kind==='r'){if(sel.includes(e)){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+4,22,11,0,0,7);ctx.stroke()}const nn=e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena'),d=D.res[nn],nq=ngR(e.sp,e.x,e.y);if(nq){const h=(e.x*7+e.y*13)%16;ctx.save();ctx.translate(x,y);const q=ngRq(e);ctx.scale(e.rt==='berry'&&h&1?-q:q,q);ctx.drawImage(NGI.natura,...nq,-d[4]/2,-d[5]/2,d[2]/2,d[3]/2);ctx.restore()}else ctx.drawImage(d[6]?gI('vres'):gI('res'),d[0],d[1],d[2],d[3],x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2)}else if(e.kind==='f')FG.drawP(e,x,y);else if(e.kind==='p')drawPalo(e.b,x,y);else if(e.kind==='b'){twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1)}else drawU(e,x,y);if(hl||lt)ctx.restore()}
- if(MR.length)for(const[,e,x,y]of L){if(e.kind!=='u')continue;if(MR.some(r=>r[0]>e._li&&x>r[1]+8&&x<r[3]-8&&y-20>r[2]&&y-20<r[4])){ctx.save();ctx.globalAlpha=.6;drawU(e,x,y);ctx.restore()}}
- if(VGM)for(const[,e,x,y]of L)if(e.kind==='u'&&e.cop){ctx.save();ctx.globalAlpha=.62;drawU(e,x,y);ctx.restore()}
+ /* senza WebGL: la montagna davanti a un personaggio si schiarisce, il personaggio resta pieno */const MR=[];let li=0;for(const[,e,x,y]of L){li++;e._li=li;if(e.kind==='m'){const d=e.d;MR.push([li,x-d[4],y-d[5],x-d[4]+d[2],y-d[5]+d[3],e])}}if(MR.length)for(const[,e,x,y]of L)if(e.kind==='u')for(const r of MR)if(r[0]>e._li&&x>r[1]+8&&x<r[3]-8&&y-20>r[2]&&y-20<r[4])r[5].su=1;
+ for(const[,e,x,y,,pz]of L){const hl=fl&&(fl.e===e||(e.kind==='o'&&e.tree&&resAt[e.c]===fl.e)),lt=!hl&&e.kind==='f'&&FG.lit(e);if(lt){ctx.save();ctx.filter='brightness('+(1.16+.08*Math.sin(now*5)).toFixed(3)+')'}if(hl){const k=(performance.now()-fl.t0)/(fl.d||2000),a=fl.d?1-k:Math.min(1,(1-k)*4)*(.75+.25*Math.sin(k*Math.PI*8)),cx=e.kind==='b'?iso(e.x+e.w/2,e.y+e.h/2):[x,y],rr=e.kind==='b'?e.w*26:e.kind==='r'||e.kind==='o'?26:20;ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba('+fl.c+','+a+')';ctx.fillStyle='rgba('+fl.c+','+a*.35+')';ctx.beginPath();ctx.ellipse(cx[0],cx[1]+(e.kind==='r'?4:0),rr,rr/2,0,0,7);ctx.fill();ctx.stroke();ctx.restore();ctx.save();ctx.filter='brightness('+(1+.8*a)+') drop-shadow(0 0 8px rgba('+fl.c+','+a+'))'}
+  if(e.kind==='q')VG.pezzi(e);else if(e.kind==='o'){if(e.tree&&sel.length&&sel.includes(resAt[e.c])){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+2,22,11,0,0,7);ctx.stroke()}VG.draw(e)}else if(e.kind==='m'){const d=e.d;if(e.su)ctx.globalAlpha=.5;ctx.drawImage(gI('vmont'),d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3]);ctx.globalAlpha=1}else if(e.kind==='r'){if(sel.includes(e)){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+4,22,11,0,0,7);ctx.stroke()}const nn=e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena'),d=D.res[nn],nq=ngR(e.sp,e.x,e.y);if(nq){const h=(e.x*7+e.y*13)%16;ctx.save();ctx.translate(x,y);const q=ngRq(e);ctx.scale(e.rt==='berry'&&h&1?-q:q,q);ctx.drawImage(NGI.natura,...nq,-d[4]/2,-d[5]/2,d[2]/2,d[3]/2);ctx.restore()}else ctx.drawImage(d[6]?gI('vres'):gI('res'),d[0],d[1],d[2],d[3],x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2)}else if(e.kind==='f'){VG.cur(e);FG.drawP(e,x,y);VG.cur(null)}else if(e.kind==='p')drawPalo(e.b,x,y);else if(e.kind==='b'){VG.cur(e);twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1);VG.cur(null)}else drawU(e,x,y);if(hl||lt)ctx.restore();if(pz)VG.pezzi(pz)}
  for(const u of units){if(u.type!=='hero'||!(u.cp>0))continue;if(u.ow!==ME&&!visTo(u,ME))continue;const[x,y]=iso(u.x,u.y);ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.beginPath();ctx.arc(x,y-78,13,0,7);ctx.stroke();ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y-78,13,-Math.PI/2,-Math.PI/2+u.cp*Math.PI*2);ctx.stroke();ctx.font='700 13px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd76a';ctx.fillText('⛓',x,y-73)}
  for(const p of proj){const t=Math.min(1,p.t/.35),x=p.x0+(p.x1-p.x0)*t,y=p.y0+(p.y1-p.y0)*t,z=(p.z0||28)*(1-t)+20+Math.sin(Math.PI*t)*32;const a=P(x,y,z),b=P(p.x0+(p.x1-p.x0)*Math.max(0,t-.12),p.y0+(p.y1-p.y0)*Math.max(0,t-.12),(p.z0||28)*(1-t)+20+Math.sin(Math.PI*Math.max(0,t-.12))*32);ctx.strokeStyle='#2b1d12';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(a[0],a[1]);ctx.stroke()}
  if(FG.on||RZ.on)FG.over();
@@ -1806,7 +2001,7 @@ function updSaveBtn(){const b=document.getElementById('bLoad');if(!b)return;cons
  b.innerHTML='Partite salvate ('+L.length+')<small>ultima: '+x.name+'</small>'}
 function renderSaves(){const L=saveList().slice().reverse(),el=$('#saveL');if(!L.length){$('#saveBox').hidden=true;return}
  el.innerHTML=L.map(x=>{const i=x.info||{};return '<div class="savr"><button class="go" data-l="'+x.id+'">'+esc(x.name)+'<small>Tempo '+fmtT(i.t|0)+' · '+((DIFF[i.dk]||DIFF.normale).n)+' · '+(i.foes|0)+' avversari</small></button><button class="sec" data-d="'+x.id+'" aria-label="Elimina">✕</button></div>'}).join('')}
-function openSave(id){if(loaded<LIST.length){toast('Sto caricando la grafica…');return}{const q=readSave(id);if(q&&q.cfg&&q.cfg.mapk==='vg'&&!VG.ok){VG.go('vg',()=>openSave(id));return}}$('#saveBox').hidden=true;$('#menu').hidden=true;
+function openSave(id){if(!pronti()){toast('Sto caricando la grafica…');return}{const q=readSave(id);if(q&&q.cfg&&q.cfg.mapk==='vg'&&!VG.ok){VG.go('vg',()=>openSave(id));return}}$('#saveBox').hidden=true;$('#menu').hidden=true;
  let ok=false;try{ok=loadGame(id)}catch(e){console.error(e)}if(ok){toast('Partita ripresa');return}
  running=false;players=[];delSave(id);$('#menu').hidden=false;renderProf();toast('Questo salvataggio non è più valido per questa versione')}
 $('#bSave').onclick=()=>{const n=saveGame();if(!n){toast('Non riesco a salvare la partita');return}STAT('esci','salvata');netLeave();running=false;$('#pause').hidden=true;$('#menu').hidden=false;renderProf();toast('Partita salvata: '+n)};
@@ -1824,7 +2019,7 @@ const byId=id=>units.find(u=>u.id===id)||blds.find(b=>b.id===id)||null;
 function issue(cmd){if(NET.role==='guest'){if(NET.send)NET.send(cmd);return true}const err=applyCmd(cmd,ME);if(err){toast(err);S('error')}return !err}
 function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  const us=(cmd.u?[].concat(cmd.u):[]).map(byId).filter(u=>u&&u.kind==='u'&&u.ow===o&&!u.dead);
- if(cmd.c!=='ability'&&cmd.c!=='at')for(const u of us){u.ab=0;u.gv=0;u.fa=0;u.nx=0;u.fo=0;u.post=null;if(cmd.c!=='form')u.gd=0;u.sh=cmd.c==='stop'?1:0;if(cmd.c!=='explore')u.exp=0}
+ if(cmd.c!=='ability'&&cmd.c!=='at')for(const u of us){u.ab=0;if(cmd.c!=='place'&&cmd.c!=='wall')u.fl=null;u.gv=0;u.fa=0;u.nx=0;u.fo=0;u.post=null;if(cmd.c!=='form')u.gd=0;u.sh=cmd.c==='stop'?1:0;if(cmd.c!=='explore')u.exp=0}
  for(const u of us)if(u.type==='cart'){u.hold=cmd.c==='stop'?1:0;u.iw=0}
  const b=cmd.b!=null?byId(cmd.b):null,ob=b&&b.kind==='b'&&b.ow===o&&!b.dead?b:null;
  switch(cmd.c){
@@ -1839,10 +2034,10 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  case 'attack':{const e=byId(cmd.t);if(e&&!e.dead&&foe(e.ow,o)){const L=prSep(us,e);if(L.length)scAttack(L,e)}return}
  case 'gather':{const r=resAt[cmd.y*MW+cmd.x];if(!r)return;const mil=[];for(const u of us){if(u.type==='villager')setGather(u,r);else mil.push(u)}const f=formation(r.x+.5,r.y+1.5,mil.length);mil.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
  case 'use':{const e=ob;if(!e)return;let err;for(const u of us){if(u.type!=='villager'){const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5);continue}
-   if(e.built<1)setBuild(u,e);else if(needRep(e)&&!(BT[e.type].drop&&u.carry>0))setRepair(u,e);else if(e.type==='farm'){if(!e.worker||e.worker.dead||e.worker.tgt!==e||e.worker===u)setFarm(u,e);else err='Fattoria già occupata'}else if(e.type==='church'){if(!setPray(u,e))err='Qui pregano già in '+PRAYMAX}else if(BT[e.type].drop&&u.carry>0){u.prev=u.gk?'gather':null;u.tgt=null;u.st='ret';u.path=[];u.lp=-9}else{const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5)}}return err}
+   if(e.built<1)filVai(u,e);else if(needRep(e)&&!(BT[e.type].drop&&u.carry>0))setRepair(u,e);else if(e.type==='farm'){if(!e.worker||e.worker.dead||e.worker.tgt!==e||e.worker===u)setFarm(u,e);else err='Fattoria già occupata'}else if(e.type==='church'){if(!setPray(u,e))err='Qui pregano già in '+PRAYMAX}else if(BT[e.type].drop&&u.carry>0){u.prev=u.gk?'gather':null;u.tgt=null;u.st='ret';u.path=[];u.lp=-9}else{const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5)}}return err}
  case 'place':{const t=cmd.t;if(t==='bridge')return brPlace(cmd,us,p,o);if(!BT[t]||t==='tc')return;if(BT[t].age>p.age)return 'Serve: '+EP[BT[t].age-1].n;const c=costOf(t,p);if(!valid(cmd.x,cmd.y,BT[t].size,o))return 'Qui non si può costruire';if(!afford(p,c))return 'Risorse insufficienti';
-   pay(p,c);const nb=addB(t,o,cmd.x,cmd.y,false);for(const u of us)if(u.type==='villager')setBuild(u,nb);return}
- case 'wall':{const c=costOf('wall',p);let n=0,first=null;for(const q of(cmd.pts||[]).slice(0,48)){const i=q[0]|0,j=q[1]|0;if(!valid(i,j,1,o))continue;if(!afford(p,c))break;pay(p,c);const nb=addB('wall',o,i,j,false);if(!first)first=nb;n++}if(!n)return 'Qui non si possono fare mura';for(const u of us)if(u.type==='villager')setBuild(u,first);return}
+   pay(p,c);const nb=addB(t,o,cmd.x,cmd.y,false);filPosa(us,nb,o);return}
+ case 'wall':{const c=costOf('wall',p);let n=0,first=null;for(const q of(cmd.pts||[]).slice(0,48)){const i=q[0]|0,j=q[1]|0;if(!valid(i,j,1,o))continue;if(!afford(p,c))break;pay(p,c);const nb=addB('wall',o,i,j,false);if(!first)first=nb;n++}if(!n)return 'Qui non si possono fare mura';filPosa(us,first,o);return}
  case 'gate':{if(!ob||ob.type!=='wall')return;const g=gatePlan(ob);if(!g)return 'Qui non si può mettere una porta';if(!afford(p,g.cost))return 'Risorse insufficienti';pay(p,g.cost);makeGate(ob,g);return}
  case 'road':return rdCmd(cmd,us,p,o);
  case 'ability':{const h=us.find(u=>u.type==='hero');if(h&&!useAbility(h))return 'Potere non ancora pronto';return}
@@ -1995,8 +2190,8 @@ function rdWork(u,dt,p){if(rdBld(u))return;let k=u.rdk;if(k==null||k<0||rdO[k]!=
   const f=rdP[k]+dt*(p.fx.build||1)/(resAt[k]?RDT*2.5:RDT);if(f<1)rdP[k]=f;else{if(resAt[k]&&resAt[k].vg)killRes(resAt[k]);rdSet(k,u.ow,1);if(u.ow===ME&&![...rdU].some(q=>rdO[q]===ME+1)){S('built');toast('Strada completata')}}return}
  if(!u.path.length)goTo(u,(a,b)=>a===i&&b===j,i+.5,j+.5);
  if(now-(u.rdt||now)>25||(!u.path.length&&now-u.lp<.05)){(u.rdx||(u.rdx={}))[k]=now+40;u.rdk=-1}}
-/* strade lasciate a metà: ci torna un villico inattivo (non quelli fermati con «Fermi») */
-function rdTick(p){let any=false;for(const k of rdU)if(rdO[k]===p.id+1){any=true;break}if(!any||units.some(u=>u.ow===p.id&&u.st==='road'))return;const u=units.find(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&u.st==='idle'&&!u.sh&&!u.exp&&!u.fgP&&rdNext(u)>=0);if(u)rdGo(u)}
+/* strade lasciate a metà: ci torna un villico inattivo (non quelli fermati con «Fermi»), uno solo e non se c'è già chi fa un ponte della strada */
+function rdTick(p){let any=false;for(const k of rdU)if(rdO[k]===p.id+1){any=true;break}if(!any||units.some(u=>u.ow===p.id&&(u.st==='road'||u.st==='build'&&u.tgt&&u.tgt.rd)))return;const u=units.find(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&u.st==='idle'&&!u.sh&&!u.exp&&!u.fgP&&rdNext(u)>=0);if(u)rdGo(u)}
 /* ---------- comandi ---------- */
 function rdCmd(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono strade';const c=costOf('road',p),L=(Array.isArray(cmd.pts)?cmd.pts:[]).slice(0,RDMAX);
  if(cmd.x){let n=0;for(const q of L){const i=q[0]|0,j=q[1]|0,k=j*MW+i;if(!rdMine(i,j,o))continue;if(rdP[k]<1)pay(p,c,-1);rdSet(k,-1,0);n++}return n?undefined:'Qui non ci sono tue strade'}
@@ -2313,7 +2508,7 @@ function brNear(x,y,R=9){const k=[x.toFixed(1),y.toFixed(1),R,blds.length,now*2|
  for(let j=Math.floor(y-R);j<=y+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){if(!inb(i,j)||T[j*MW+i]!==WA)continue;const d0=Math.hypot(i+.5-x,j+.5-y);if(d0>R||(d0>bd+BRMAX/2))continue;const q=brAt(i,j,ME);if(!q)continue;const d=Math.hypot(q.x+q.w/2-x,q.y+q.h/2-y)+q.n*.4+(R<10&&!brSee(q)?20:0);if(d<bd){bd=d;best=q}}
  BRC={k,v:best};return best}
 function brPlace(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono ponti';const q=brRun(cmd.x|0,cmd.y|0,cmd.a===2?2:1,o),c=costOf('bridge',p);if(!q)return 'Qui non si può fare un ponte';if(!afford(p,c))return 'Risorse insufficienti';
- const b=brMake(q,p,o,c);for(const u of us)if(u.type==='villager')setBuild(u,b)}
+ const b=brMake(q,p,o,c);filPosa(us,b,o)}
 function brMake(q,p,o,c){pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;return b}
 function brFall(b){for(const u of units)if(u.x>=b.x&&u.x<b.x+b.w&&u.y>=b.y&&u.y<b.y+b.h){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
 /* ---------- piazzamento ---------- */
@@ -2341,7 +2536,7 @@ const BRQ=[0,10,10,22,22,22,22,22];
 function brF(b,at=iso,E=brEp(b)){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
 const H=ngPo(E)?NPH[E]:BRQ[E];
  return{I,L,z:s=>{if(s<=0||s>=L)return 0;if(!H)return BRZ*Math.min(1,s/.5,(L-s)/.5);const d=1-Math.min(1,s,L-s);return H*(1-d*d)},p(s,v,z=0){let q;if(s<0||s>L)q=W(s,v);else{const f=s/L,a=W(0,v),c=W(L,v);q=[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f]}return[q[0],q[1]-this.z(s)-z]}}}
-function brPaint(g,b,built,col,at,E=built<1?0:brEp(b)){if(E>0)return brArt(g,b,col,at||iso,E);const F=brF(b,at,E),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain,ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
+function brPaint(g,b,built,col,at,E=built<1?0:brEp(b)){if(E>0)return brArt(g,b,col,at||iso,E);const F=brF(b,at,E),L=F.L,V0=.17,V1=.83,d=D.tiles[F.I?'ponte-01':'ponte-03'],im=IMG.terrain||(loadImg('terrain'),IMG.terrain),ln=(a,c,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()};g.save();g.lineCap='butt';
  /* ombra sull'acqua, verso destra-basso */
  if(built>=1){g.fillStyle='rgba(31,19,11,.42)';brPath(g,[F.p(0,V0),F.p(L,V0),F.p(L,V1),F.p(0,V1)].map(q=>[q[0]+9,q[1]+13]));g.fill()}
  const pile=(s,v)=>{const q=F.p(s,v);g.fillStyle='#3b2616';g.fillRect(q[0]-3,q[1],6,BRZ+7);g.fillStyle='#6d4a2b';g.fillRect(q[0]-3,q[1],2.2,BRZ+6)};
@@ -2369,11 +2564,27 @@ function brDraw(x0,y0,x1,y1){for(const b of VG.pas()){const c=P(b.x+b.w/2,b.y+b.
 function brXY(u){const i=u.x|0,j=u.y|0,b=inb(i,j)&&(bAt[j*MW+i]||MAPK==='vc'&&VG.pasIn(j*MW+i));if(!b||b.type!=='bridge'||b.built<1)return iso(u.x,u.y);const F=brF(b);return F.I?F.p(u.x-b.x,u.y-b.y):F.p(u.y-b.y,u.x-b.x)}
 /* ---------- tasto e scheda ---------- */
 let BRI={};
-function brIc(){const E=brEp({built:1});if(BRI[E]||!IMG.terrain||!IMG.terrain.ok)return BRI[E];const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.scale(.46,.46);brPaint(g,{x:0,y:0,w:2,h:1},1,'#b8452f',(x,y)=>[(x-y)*48+54,(x+y)*24+50],E);return BRI[E]='background:url('+c.toDataURL()+') 50% 50%/112% auto no-repeat'}
+function brIc(){const E=brEp({built:1});if(!E&&!IMG.terrain)loadImg('terrain');if(BRI[E]||!E&&!IMG.terrain.ok)return BRI[E];const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.scale(.46,.46);brPaint(g,{x:0,y:0,w:2,h:1},1,'#b8452f',(x,y)=>[(x-y)*48+54,(x+y)*24+50],E);return BRI[E]='background:url('+c.toDataURL()+') 50% 50%/112% auto no-repeat'}
 function brBtn(btns,p){if(FG.on)return;const c=costOf('bridge',p);btns.push({a:'b:bridge',l:BT.bridge.name,c:cIc(c),no:!afford(p,c),st:brIc()})}
 const brUse='Ci passano anche i nemici.';
 /* PONTI fine */
 
+/* FILA inizio — più edifici piazzati con gli stessi villici si costruiscono in fila, nell'ordine in cui sono stati piazzati (Carlo, 27/12). Blocco gestito da tools/patch_fila.py: modifica tools/fila.js e rilancia lo script.
+   u.fl = id dei cantieri che u farà dopo quello di adesso (c'è, anche vuota, solo se il cantiere è un ordine del giocatore). Finché u costruisce, gli altri non vanno da soli su quelli (abFree);
+   se muore o riceve un altro ordine la fila si scioglie. Finita la fila torna al lavoro che faceva (u.rj). */
+/* ordine di costruire b; coda = mettilo in fila se sta già facendo un altro cantiere per ordine del giocatore. Dà il posto in fila, 0 se comincia subito */
+function filVai(u,b,coda){if(coda&&u.st==='build'&&u.fl&&u.tgt&&!u.tgt.dead&&u.tgt.built<1){u.fl.push(b.id);return u.fl.length+1}
+ if(/^(gather|farm|ret)$/.test(u.st))u.rj={st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev};else if(!/^(build|repair|pray)$/.test(u.st))u.rj=null;
+ u.fl=[];setBuild(u,b);return 0}
+/* edificio appena piazzato: ci vanno i villici scelti */
+function filPosa(us,b,o){let n=0;for(const u of us)if(u.type==='villager')n=Math.max(n,filVai(u,b,1));if(n)say(o,'In fila: lo costruisce dopo ('+n+'° della fila)')}
+/* il prossimo cantiere della fila ancora da fare */
+function filDopo(u){while(u.fl&&u.fl.length){const i=u.fl.shift(),b=blds.find(b=>b.id===i);if(b&&!b.dead&&b.built<1&&b.ow===u.ow)return b}return null}
+/* il cantiere di adesso non c'è più: il prossimo della fila, o il lavoro di prima */
+function filPerso(u){const b=filDopo(u);if(b){setBuild(u,b);return}const f=u.fl;u.fl=null;if(!f||!backToWork(u)){u.st='idle';u.tgt=null}}
+/* cantieri già in fila per qualcuno */
+const filDi=o=>{const L=[];for(const u of units)if(u.ow===o&&!u.dead&&u.st==='build'&&u.fl)for(const i of u.fl){const b=blds.find(b=>b.id===i);if(b&&!b.dead&&b.built<1)L.push(b)}return L};
+/* FILA fine */
 /* TOCCHI inizio — risposta visibile a ogni tocco, tocco su un proprio edificio = selezione, cantieri in sospeso costruiti da soli. Blocco gestito da tools/patch_tocchi.py: modifica tools/tocchi.js e rilancia lo script. */
 /* ---------- cosa c'è sotto il dito ---------- */
 const TCA=new WeakMap();
@@ -2386,7 +2597,7 @@ function tcOn(b,wx,wy){const[fx,fy]=inv(wx,wy);if(fx>=b.x&&fx<b.x+b.w&&fy>=b.y&&
  for(const off of b.type==='wall'?[20,40]:[30,60,90]){const[i,j]=inv(wx,wy+off);if(i>=b.x&&i<b.x+b.w&&j>=b.y&&j<b.y+b.h)return true}return false}
 /* il punto è sul disegno della risorsa (albero, roccia, cespuglio)? */
 const TCS={};
-function tcRes(r,wx,wy){if(r.vg){const[i,j]=inv(wx,wy);return Math.floor(i)===r.x&&Math.floor(j)===r.y}const n=r.sp+(r.amt<r.max*.35?'--quasi-esaurita':'--piena'),d=D.res[n],im=d&&(d[6]?IMG.vres:IMG.res);if(!im||!im.ok)return false;const nq=ngR(r.sp,r.x,r.y);if(nq){const k='ng'+nq[0];let c=TCS[k];if(!c){c=TCS[k]=document.createElement('canvas');c.width=nq[2];c.height=nq[3];c.getContext('2d').drawImage(NGI.natura,...nq,0,0,nq[2],nq[3])}const kq=ngRq(r),a=tcAlpha(c),[x,y]=iso(r.x+.5,r.y+.5),px=Math.floor((wx-x)*2/kq+d[4]),py=Math.floor((wy-y)*2/kq+d[5]);return!!a&&px>=0&&py>=0&&px<nq[2]&&py<nq[3]&&a[py*nq[2]+px]>210}
+function tcRes(r,wx,wy){if(r.vg){const[i,j]=inv(wx,wy);return Math.floor(i)===r.x&&Math.floor(j)===r.y}const n=r.sp+(r.amt<r.max*.35?'--quasi-esaurita':'--piena'),d=D.res[n],im=d&&(d[6]?IMG.vres:IMG.res);const nq=ngR(r.sp,r.x,r.y);if(!nq&&(!im||!im.ok))return false;if(nq){const k='ng'+nq[0];let c=TCS[k];if(!c){c=TCS[k]=document.createElement('canvas');c.width=nq[2];c.height=nq[3];c.getContext('2d').drawImage(NGI.natura,...nq,0,0,nq[2],nq[3])}const kq=ngRq(r),a=tcAlpha(c),[x,y]=iso(r.x+.5,r.y+.5),px=Math.floor((wx-x)*2/kq+d[4]),py=Math.floor((wy-y)*2/kq+d[5]);return!!a&&px>=0&&py>=0&&px<nq[2]&&py<nq[3]&&a[py*nq[2]+px]>210}
  let c=TCS[n];if(!c){c=TCS[n]=document.createElement('canvas');c.width=d[2];c.height=d[3];c.getContext('2d').drawImage(im,d[0],d[1],d[2],d[3],0,0,d[2],d[3])}
  const a=tcAlpha(c),[x,y]=iso(r.x+.5,r.y+.5),px=Math.floor((wx-x)*2+d[4]),py=Math.floor((wy-y)*2+d[5]);return!!a&&px>=0&&py>=0&&px<d[2]&&py<d[3]&&a[py*d[2]+px]>150}
 /* tra edificio e albero vince quello disegnato davanti */
@@ -2429,38 +2640,45 @@ function tcSend(b){const n=(b.type==='farm'||b.type==='church')&&b.built>=1?1:2;
  if(issue({c:'use',u:ids(L),b:b.id})){S('ack');FL={e:b,t0:performance.now(),c:'255,214,80'};toast(L.length>1?L.length+' villici in arrivo':'Un villico in arrivo')}}
 
 /* ---------- cantieri in sospeso ----------
-   Una volta al secondo, per ogni giocatore umano (lo fa chi ospita la partita). Prima vanno i villici inattivi; chi finisce un cantiere passa al prossimo;
+   Una volta al secondo, per ogni giocatore umano (lo fa chi ospita la partita). Da soli si va SOLO nei cantieri dove non c'è nessuno, neanche in arrivo (Carlo, 27/12);
+   se il giocatore ne manda diversi a mano lavorano tutti. Prima vanno i villici inattivi; chi finisce un cantiere passa al prossimo;
    se non basta si stacca chi raccoglie (al massimo ABMAX insieme), che poi torna al suo lavoro. Non parte chi è stato fermato con «Fermi» (u.sh) né verso un cantiere vicino a nemici o a un loro Centro o torre; se chi è partito da solo viene ucciso, quel cantiere aspetta un minuto. */
-const ABMAX=2,ABNEAR=8;
+const ABMAX=2,ABNEAR=8,ABGIRO=60;
 const abSafe=b=>!units.some(e=>foe(e.ow,b.ow)&&UT[e.type].mil&&visTo(e,b.ow)&&dEnt(e,b)<ABNEAR)&&!blds.some(e=>BT[e.type].shoot&&e.built>=1&&foe(e.ow,b.ow)&&visTo(e,b.ow)&&distRect(b.x+b.w/2,b.y+b.h/2,e.x,e.y,e.w,e.h)<BT[e.type].shoot.range+3);
 const abOpen=o=>blds.filter(b=>b.ow===o&&!b.dead&&b.built<1&&!((b.abT||0)>now)&&abSafe(b));
 const abCrew=(o,x)=>units.filter(u=>u!==x&&u.ow===o&&!u.dead&&u.st==='build'&&u.tgt&&!u.tgt.dead&&u.tgt.built<1);
-/* cantieri senza nessuno. Le mura contano come un lavoro solo: chi ci lavora fa da sé i tratti vicini */
-function abFree(o,crew){const w=crew.some(u=>u.tgt.type==='wall');return abOpen(o).filter(b=>b.type==='wall'?!w:!crew.some(u=>u.tgt===b))}
+/* cantieri senza nessuno e non in fila per qualcuno (filDi). Le mura attaccate tra loro contano come un lavoro solo: chi ci lavora fa da sé gli altri tratti */
+function abFree(o,crew){const S=new Set(crew.map(u=>u.tgt).concat(filDi(o)));for(const b of S)if(b.type==='wall')for(let j=b.y-1;j<=b.y+b.h;j++)for(let i=b.x-1;i<=b.x+b.w;i++){const c=inb(i,j)&&bAt[j*MW+i];if(c&&c.type==='wall'&&c.ow===o)S.add(c)}return abOpen(o).filter(b=>!S.has(b))}
 const abNear=(L,k)=>L.reduce((m,x)=>!m||k(x)<k(m)?x:m,null);
-/* strada del villico fino al cantiere: null se non ci si arriva, se il giro è troppo lungo (di là dal fiume) o se passa vicino a nemici conosciuti */
-function abWay(u,b){PO=u.ow;const d=dEnt(u,b),L=d<=1.05?[]:astar(u.x,u.y,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2),e=L.length?L[L.length-1]:[u.x,u.y];if(distRect(e[0],e[1],b.x,b.y,b.w,b.h)>1.05||L.length>d*2+12)return null;
+/* strada del villico fino al cantiere: null se non ci si arriva, se il giro è troppo lungo (oltre ABGIRO caselle, più per i cantieri lontani) o se passa vicino a nemici conosciuti */
+function abWay(u,b){PO=u.ow;const d=dEnt(u,b),L=d<=1.05?[]:astar(u.x,u.y,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2),e=L.length?L[L.length-1]:[u.x,u.y];if(distRect(e[0],e[1],b.x,b.y,b.w,b.h)>1.05||L.length>Math.max(ABGIRO,d*2+12))return null;
  const F=units.filter(x=>foe(x.ow,u.ow)&&UT[x.type].mil&&visTo(x,u.ow)).map(x=>[x.x,x.y,0,0,5]).concat(blds.filter(x=>BT[x.type].shoot&&x.built>=1&&foe(x.ow,u.ow)&&visTo(x,u.ow)).map(x=>[x.x,x.y,x.w,x.h,BT[x.type].shoot.range+1]));
  return L.some(q=>F.some(f=>distRect(q[0],q[1],f[0],f[1],f[2],f[3])<f[4]))?null:L}
 /* il più vicino tra V che ci arriva bene (se ne provano tre); se nessuno ci arriva il cantiere aspetta mezzo minuto */
 function abPick(V,b){const L=V.map(u=>[dEnt(u,b),u]).sort((x,y)=>x[0]-y[0]).slice(0,3);for(const[,u]of L){const w=abWay(u,b);if(w){u.abP=w;return u}}if(L.length)b.abT=now+30;return null}
 const abGo=(u,b)=>{setBuild(u,b);if(u.abP&&u.abP.length){u.path=u.abP;u.lp=now}u.abP=null};
-function abSend(u,b){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null;abGo(u,b);u.ab=1}
-function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&!u.fgP);if(!V.length)return;const crew=abCrew(p.id),free=abFree(p.id,crew),idle=V.filter(u=>u.st==='idle'&&!u.sh&&!u.exp);
+function abSend(u,b){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null;u.fl=null;abGo(u,b);u.ab=1}
+function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&!u.fgP);if(!V.length)return;let crew=abCrew(p.id);
+ /* era partito da solo ma intanto il giocatore ci ha mandato qualcun altro: torna al suo lavoro */
+ for(const u of crew)if(u.ab&&dEnt(u,u.tgt)>1.1&&crew.some(x=>!x.ab&&x.tgt===u.tgt)){u.ab=0;u.path=[];if(!backToWork(u)){u.st='idle';u.tgt=null}}
+ crew=crew.filter(u=>u.st==='build');let free=abFree(p.id,crew);const idle=V.filter(u=>u.st==='idle'&&!u.sh&&!u.exp);
  for(const b of blds)if(b.abW!=null&&!free.includes(b))b.abW=null;
- let wall=false,pulled=crew.filter(u=>u.ab&&u.rj).length;for(const b of free){if(b.type==='wall'&&wall)continue;let u=idle.length?abPick(idle,b):null;if(!u&&b.abT>now)continue;if(u)idle.splice(idle.indexOf(u),1);
+ let pulled=crew.filter(u=>u.ab&&u.rj).length;for(const b of free.slice()){if(!free.includes(b))continue;let u=null;
+  /* se nessun inattivo ci arriva (per mezzo minuto non si riprova con loro) tocca a chi raccoglie */
+  if(idle.length&&!(b.abI>now)){u=abPick(idle,b);if(!u){b.abT=0;b.abI=now+30}}if(u)idle.splice(idle.indexOf(u),1);
   else{if(b.abW==null)b.abW=now;if(pulled>=ABMAX||now-b.abW<(crew.length?20:3))continue;u=abPick(V.filter(x=>/^(gather|farm|ret)$/.test(x.st)),b);if(!u)continue;pulled++}
-  abSend(u,b);crew.push(u);if(b.type==='wall')wall=true}
- /* chi resta inattivo dà una mano: al massimo due per cantiere */
- for(const u of idle){const b=abNear(abOpen(p.id).filter(b=>b.type==='wall'?crew.filter(x=>x.tgt.type==='wall').length<2&&!crew.some(x=>x.tgt===b):crew.filter(x=>x.tgt===b).length<2),b=>dEnt(u,b));if(!b)break;if(!abPick([u],b)){b.abT=0;continue}abSend(u,b);crew.push(u)}}
+  abSend(u,b);crew.push(u);if(b.type==='wall')free=abFree(p.id,crew)}}
 /* finito un cantiere: prima quelli ancora senza nessuno, poi il lavoro di prima (o quello che avrebbe iniziato: la fattoria appena fatta, la risorsa vicino al deposito) */
 function afterBuild(u,b){if(b.rd&&u.st==='build'&&rdNext(u)>=0){u.ab=0;rdGo(u);return}if(u.st!=='build'||!isHum(u.ow)){afterBuild0(u,b);return}
- if(b.type==='wall'){const w=u.ab?abNear(abOpen(u.ow).filter(x=>x.type==='wall'&&dEnt(u,x)<10),x=>dEnt(u,x)):nextWall(u);if(w&&(!u.ab||abPick([u],w))){abGo(u,w);return}}
+ if(b.type==='wall'){const w=u.ab?abNear(abFree(u.ow,abCrew(u.ow,u)).filter(x=>x.type==='wall'&&dEnt(u,x)<10),x=>dEnt(u,x)):nextWall(u);if(w&&(!u.ab||abPick([u],w))){abGo(u,w);return}}
+ const f=filDopo(u);if(f){setBuild(u,f);return}
  let n=abNear(abFree(u.ow,abCrew(u.ow,u)),x=>dEnt(u,x));if(n&&!abPick([u],n))n=null;
- if(u.ab&&u.rj){if(n){abGo(u,n);return}u.ab=0;if(backToWork(u))return}
+ /* chi era stato mandato dal giocatore coltiva il campo appena fatto, raccoglie vicino al deposito, prega: come sempre. Altrimenti il lavoro di prima */
+ if(u.rj&&(u.ab||u.fl&&!/^(farm|depot|church)$/.test(b.type))){if(n){u.fl=null;abGo(u,n);u.ab=1;return}u.ab=0;u.fl=null;if(backToWork(u))return}
+ u.fl=null;
  u.ab=0;afterBuild0(u,b);if(n)abSend(u,n)}
 /* bloccato da 8 secondi (posto non raggiungibile): quel cantiere aspetta mezzo minuto e il villico torna al suo lavoro */
-function abStuck(u){if(u.st!=='build'||!isHum(u.ow))return false;if(u.tgt)u.tgt.abT=now+30;if(!u.ab)return false;u.ab=0;return backToWork(u)}
+function abStuck(u){if(u.st!=='build'||!isHum(u.ow))return false;if(u.tgt)u.tgt.abT=now+30;if(u.fl){filPerso(u);return true}if(!u.ab)return false;u.ab=0;return backToWork(u)}
 /* TOCCHI fine */
 
 let lastTap={id:0,t:0};
@@ -2552,8 +2770,8 @@ let sAge=0,sT=0;function sndTick(){if(!window.SND)return;const t=performance.now
  if(document.getElementById('fgFilm')){SND.want(-1);return} /* Forgia: niente musica di sottofondo mentre c'è un filmato */
  if(running&&p&&!meDone){const a=p.age;if(sAge&&a>sAge)S('ageup');sAge=a;SND.want(a<=2?0:a<=5?1:2)}
  else if(!$('#menu').hidden){sAge=0;SND.want(0)}else if(!$('#end').hidden||meDone){sAge=0;SND.want(-1)}}
-function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t-last)/1000||0);last=t;
- if(running&&!over){const dt=dtR*speed;now+=dt;
+function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t-last)/1000||0);last=t;const att=attesa();
+ if(running&&!over&&!(att&&NET.role==='local')){const dt=dtR*speed;now+=dt;
   if(NET.role==='guest')guestTick();else{HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);
   for(const b of blds.slice())if(!b.dead)updB(b,dt)}if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);
   for(const p of proj)p.t+=dt;proj=proj.filter(p=>p.t<.35);for(const f of fxs)f.t+=dt;if(sched.length){const due=sched.filter(q=>q.at<=now);sched=sched.filter(q=>q.at>now);for(const q of due)q.run()}for(const g of decals)g.t+=dt;decals=decals.filter(g=>g.k==='stump'||g.t<(g.k==='corpse'?12:40));fxs=fxs.filter(f=>f.t<(f.dur||(f.k==='mark'?.6:.7)));
@@ -2561,7 +2779,7 @@ function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t
   tAi+=dt;if(tAi>1){tAi=0;if(NET.role==='host')rpKnow();if(NET.role!=='guest')for(const p of players)if(p.alive){if(p.ai)aiTick(p);else if(isHum(p.id)){abTick(p);rdTick(p)}}checkWin();if(!FG.on&&!placing&&!moving)tipTick()}if(NET.role==='host')capTick(dt)}
  if(NET.role!=='local')netTick(dtR);
  if(keys.size){const v=700*dtR/Z;if(keys.has('a')||keys.has('arrowleft'))cam.x-=v;if(keys.has('d')||keys.has('arrowright'))cam.x+=v;if(keys.has('w')||keys.has('arrowup'))cam.y-=v;if(keys.has('s')||keys.has('arrowdown'))cam.y+=v;clampCam()}
- ghTick(dtR);render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel();mkTick()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
+ ghTick(dtR);if(!att)render();tUi+=dtR;if(tUi>.25&&players.length){tUi=0;updTop();renderPanel();mkTick()}updQueueBar();tMini+=dtR;if(tMini>.3){tMini=0;drawMini()}}
 
 /* ---------- multiplayer (host autorevole, PeerJS) ----------
    L'host simula tutto e manda all'ospite un'istantanea ogni SNAP_DT secondi; l'ospite manda solo comandi (issue → NET.send).
@@ -2942,11 +3160,11 @@ function guestMsg(m){if(m.t==='s'&&NET.conn){NET.conn.sp=0;OSP.t1=performance.no
 function guestLost(c){if(NET.role!=='guest'||NET.conn!==c)return;NET.conn=null;
  if(!NET.started){mpStatus('Collegamento perso. Riprova.');$('#mpGo').disabled=false;return}if(over)return;
  running=false;netRecover(!!c.bye)}
-$('#mpHost').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}mpHost();$('#mpGo').textContent='Inizia'};
+$('#mpHost').onclick=()=>{if(!pronti()){toast('Sto caricando la grafica…');return}mpHost();$('#mpGo').textContent='Inizia'};
 $('#mpW1').onclick=()=>goOn();$('#mpW2').onclick=()=>$('#mpShare').click();$('#mpW3').onclick=()=>$('#bNew').click();
 $('#pzInv').onclick=()=>$('#mpShare').click();
-$('#mpBack').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const q=mpLast();if(!q){backBtn();return}mpJoinUI();$('#mpIn').value=q.c;mpJoin(q.c)};backBtn();
-$('#mpJoin').onclick=()=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}mpJoinUI()};
+$('#mpBack').onclick=()=>{if(!pronti()){toast('Sto caricando la grafica…');return}const q=mpLast();if(!q){backBtn();return}mpJoinUI();$('#mpIn').value=q.c;mpJoin(q.c)};backBtn();
+$('#mpJoin').onclick=()=>{if(!pronti()){toast('Sto caricando la grafica…');return}mpJoinUI()};
 $('#mpGo').onclick=()=>{if(NET.role==='host')hostStart();else mpJoin($('#mpIn').value)};
 $('#mpIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#mpGo').click()});
 $('#mpNo').onclick=()=>{netLeave();$('#mpBox').hidden=true};
@@ -3050,7 +3268,7 @@ const FG=(()=>{
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
- F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+ F.start=n=>{if(!pronti()){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
   STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
@@ -3372,7 +3590,7 @@ const RZ=(()=>{
  function putB(t,cx,cy,m=1){const s=BT[t].size;for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;
    for(let j=y-m;j<y+s+m&&ok;j++)for(let i=x-m;i<x+s+m;i++)if(!inb(i,j)||bAt[j*MW+i]||(T[j*MW+i]!==GR&&T[j*MW+i]!==FO)){ok=false;break}
    if(!ok)continue;for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){const g=resAt[j*MW+i];if(g)unres(i,j)}return addB(t,0,x,y,true)}return null}
- F.start=(ci,mission)=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
+ F.start=(ci,mission)=>{if(!pronti()){toast('Sto caricando la grafica…');return}netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
   if(mission)FG.img('luoghi/rocca');
   setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[ci,ci?0:1],ai:[false,false],teams:[0,1],me:0});
   ST={m:mission?1:0,ci,w:0,next:mission?150:180,won:0};F.on=true;
@@ -3478,7 +3696,7 @@ function renderCards0(){$('#fgRow').innerHTML=FG.row();const av=PROF.adm?999:PRO
 
 /* HZS inizio: sprite animato dell'eroe nella scheda completa (riposo, cammina, attacco) */
 const HZI={},HZA={c:null,raf:0,t0:0,ph:-1},HZBOT=true;
-function hzImg(n){const o=HZI[n];if(o)return o.c||null;HZI[n]={};const im=new Image();im.onload=()=>{HZI[n].c=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,'#3a78d8')};im.src='assets/'+n+'.webp';return null}
+function hzImg(n){if(NGON)return null;const o=HZI[n];if(o)return o.c||null;HZI[n]={};const im=new Image();im.onload=()=>{HZI[n].c=tintCanvas(im,0,0,im.naturalWidth,im.naturalHeight,'#3a78d8')};im.src='assets/'+n+'.webp';return null}
 function hzSprOf(c){if(!hzK)return null;if(hzK[0]==='mycards'){const h=PROF.heroes[hzK[1]];return h?HSPR[7+h.wpn]:null}
  const im=c.querySelector('img.hp'),m=im&&(im.getAttribute('src')||'').match(/hr_([a-z]+)\.webp/);if(m&&HSPR.includes(m[1]))return m[1];return null}
 function hzAnim(){const c=document.querySelector('#hzC>.hc');if(!c)return;const n=hzSprOf(c);if(!n)return;{const li=HSPR.indexOf(n);if(li>=0&&li<7&&hzK&&hzK[0]==='cards'&&!FG.unl(li)){FG.seal(c,li);return}}
@@ -3554,7 +3772,7 @@ const SBT=[['#sMus','m','Musica'],['#sFx','e','Effetti'],['#sMus2','m','Musica']
 function sndUI(){if(!window.SND)return;for(const[id,k,l]of SBT){const b=$(id);if(!b)continue;const on=SND.get(k);b.textContent=l+': '+(on?'sì':'no');b.setAttribute('aria-pressed',on?'true':'false')}}
 for(const[id,k]of SBT){const b=$(id);if(b)b.onclick=()=>{if(!window.SND)return;SND.set(k,!SND.get(k));sndUI()}}sndUI();
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)S('click')},true);
-$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;VG.go(VG.pick(),()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)})};
+$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(!pronti()){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;VG.go(VG.pick(),()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)})};
 try{const v=localStorage.getItem(KP+'diff');if(v&&DIFF[v])$('#diff').value=v;const a=localStorage.getItem(KP+'agg');if(a&&AGG[a])$('#agg').value=a}catch(e){}
 /* MERCATO inizio — mercato, carretto e scambi tra paesi alleati o con un Centro conquistato. Blocco gestito da tools/patch_mercato.py: modifica tools/mercato.js e rilancia lo script.
    Un patto sta sul carretto: u.dl={to,g,w,r,ok,t,ph,n}. to = alleato, g = risorsa mandata, w = risorsa chiesta ('' = regalo), r = si ripete da solo,
@@ -3804,8 +4022,8 @@ function aiFede(p,mb,vill,army,cx,cy){if(fedeOff())return;const o=p.id,ch=mb.fin
   if(Math.hypot(x-u.x,y-u.y)>3.5){const t=freeNear(x|0,y|0);moveU(u,t[0]+.5,t[1]+.5)}}}
 /* FEDE fine */
 window.__dbg={ngon:()=>NGON,vg:()=>VG,rd:()=>({O:rdO,P:rdP,U:rdU,C:rdC,line:(a,b)=>rdLine(a,b),ok:(i,j)=>rdOk(i,j,ME),pack:rdPack,save:()=>snapState(),load:q=>loadState(q),build:rdBuild}),fg:()=>FG,rz:()=>RZ,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
-{const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};
- const tick=()=>{if(done)return;const f=Math.min((performance.now()-t0)/1800,loaded/LIST.length,1);bi.style.width=(f*100)+'%';if(f>=1)setTimeout(fin,350);else requestAnimationFrame(tick)};
+{const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;if(NGON&&VG.sup())setTimeout(()=>VG.need(()=>{}),500);bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};
+ const tick=()=>{if(done)return;const f=Math.min((performance.now()-t0)/1800,pronti()?1:quota(),1);bi.style.width=(f*100)+'%';if(f>=1)setTimeout(fin,350);else requestAnimationFrame(tick)};
  const im=sp.querySelector('img');if(im.complete)requestAnimationFrame(tick);else{im.onload=()=>requestAnimationFrame(tick);im.onerror=fin}sp.addEventListener('click',fin)}
 resize();requestAnimationFrame(loop);
 })();
