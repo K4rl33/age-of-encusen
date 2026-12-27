@@ -153,7 +153,10 @@ r("vec2 q=w/520.;return mix(textureLod(t,q,lod).rgb,textureLod(t,q+vec2(.61,.43)
 r("g=mix(g,ro,S((b.b-.47+fine*.45)*4.+.5));g=mix(g,vec3(.91,.933,.965)*(1.+fine*.05),S((c.r-.47+fine*.4+n1*.35)*5.+.5));","""if(ng>.5){/* i sassi più chiari del foglio escono dall'erba uno a uno, poi la ghiaia si chiude; la neve vecchia si strappa e lascia fuori i sassi */
   float rp=texture(FL,uv/vec2(192.,128.)).b,lr=dot(ro,vec3(.333))-.40,ma=max(b.b,rp*.60),mr=(ma-.41+fine*.16+a2.r*.40+n1*.26+lr*1.25)*15.-9.*S(1.-ma*5.);
   g=mix(g,g*vec3(.86,.84,.82),S((ma-.22+n1*.3)*3.)*.7);g*=1.-.34*S(1.-abs(mr+1.1)/1.3)*cmpx();g=mix(g,mix(vec3(dot(ro,vec3(.333))),ro,.72)*vec3(.97,.965,.95)*(.98+.10*S(mr*.25)),S(mr+.5));
-  float sn=nev(),ms=S((c.r-.50+fine*.16+n1*.38+a2.g*.30-lr*.9+(sn-.5)*.35)*10.+.5);nv=ms;g*=1.-.22*S(1.-abs(ms-.35)/.35);g=mix(g,vec3(.80,.825,.86)*(.74+.52*sn),ms);
+  /* orlo della neve (Carlo, 27/12/2026): si assottiglia, diventa un velo sporco a chiazze e lascia qualche macchia isolata; il gradino prende luce da in alto a sinistra */
+  float sn=nev(),nx=c.r-.50+fine*.16+n1*.38+a2.g*.34-lr*.45+(sn-.5)*.45+a3.g*.15,ve=S(nx*2.6+.80)*S((a3.b*.7+fine*.35+(sn-.5)*1.2-lr*1.5+nx*3.)*1.5+.66)*.80,mp=S(nx*7.+.10),ms=max(mp,ve);nv=ms;
+  vec2 dn=vec2(dFdx(nx),dFdy(nx));float gr=dot(dn,vec2(-.55,.83))/max(length(dn),1e-5)*S(1.-abs(mp-.45)/.45)*cmpx();
+  g*=1.-.24*S(1.-abs(nx+.16)/.20);g=mix(g,mix(vec3(.70,.70,.69),vec3(.80,.825,.86),mp)*(.74+.52*sn)*(1.-.13*gr),ms);
  }else{g=mix(g,ro,S((b.b-.47+fine*.45)*4.+.5));g=mix(g,vec3(.91,.933,.965)*(1.+fine*.05),S((c.r-.47+fine*.4+n1*.35)*5.+.5));}""")
 r("*S(a2.a*5.-.1)*.75);","*S(a2.a*5.-.1)*.75);if(ng>.5){rk=ro*(1.+.55*col*cmp)*(.86+.30*S(sr*1.3))*vec3(.94,.96,1.);rk=mix(rk,al*.72,S((n1+a2.g*.8-.10)*6.)*.55);}")
 r("g=mix(g,vec3(.87,.83,.70)*(1.+fine*.4),ed*up*.62);","g=mix(g,vec3(.87,.83,.70)*(1.+fine*.4),ed*up*(ng>.5?.10:.62));")
