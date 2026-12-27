@@ -19,7 +19,7 @@ function brNear(x,y,R=9){const k=[x.toFixed(1),y.toFixed(1),R,blds.length,now*2|
  for(let j=Math.floor(y-R);j<=y+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){if(!inb(i,j)||T[j*MW+i]!==WA)continue;const d0=Math.hypot(i+.5-x,j+.5-y);if(d0>R||(d0>bd+BRMAX/2))continue;const q=brAt(i,j,ME);if(!q)continue;const d=Math.hypot(q.x+q.w/2-x,q.y+q.h/2-y)+q.n*.4+(R<10&&!brSee(q)?20:0);if(d<bd){bd=d;best=q}}
  BRC={k,v:best};return best}
 function brPlace(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono ponti';const q=brRun(cmd.x|0,cmd.y|0,cmd.a===2?2:1,o),c=costOf('bridge',p);if(!q)return 'Qui non si può fare un ponte';if(!afford(p,c))return 'Risorse insufficienti';
- const b=brMake(q,p,o,c);for(const u of us)if(u.type==='villager')setBuild(u,b)}
+ const b=brMake(q,p,o,c);filPosa(us,b,o)}
 function brMake(q,p,o,c){pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;return b}
 function brFall(b){for(const u of units)if(u.x>=b.x&&u.x<b.x+b.w&&u.y>=b.y&&u.y<b.y+b.h){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
 /* ---------- piazzamento ---------- */

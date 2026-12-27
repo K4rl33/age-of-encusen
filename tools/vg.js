@@ -53,6 +53,8 @@ function ghiaia(){if(GV){const w=I.c.width,h=I.c.height,c=document.createElement
 F.saveR=()=>{const g=[],c=[];for(const[k,a]of R0){const r=resAt[k];if(!r)g.push(k);else if(r.amt!==a)c.push([k,Math.round(r.amt*100)/100])}return{g,c}};
 F.loadR=s=>{for(const k of s.g){const r=resAt[k];if(!r)continue;if(r.vg)cut[k]=1;resAt[k]=null}for(const[k,a]of s.c)if(resAt[k])resAt[k].amt=a;res=res.filter(r=>resAt[r.y*MW+r.x]===r)};
 F.gone=r=>{if(r.vg)cut[r.y*MW+r.x]=1};
+/* il tronco disegnato più vicino a (x,y) nella casella k; null se lì non ci sono alberi disegnati */
+F.tronco=(k,x,y)=>{let b=null,bd=1e9;for(const o of CE&&CE.get(k)||[])if(o.tree){const d=(o.x-x)**2+(o.y-y)**2;if(d<bd){bd=d;b=o}}return b?[b.x,b.y]:null};
 /* ---------- WebGL: terreno, acqua e ombre ---------- */
 const VS=`#version 300 es
 in vec3 p;uniform vec4 cam;uniform float passo,oy;out vec2 uv;out vec2 w;out float z;

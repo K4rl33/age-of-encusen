@@ -60,8 +60,8 @@ const ABMAX=2,ABNEAR=8,ABGIRO=60;
 const abSafe=b=>!units.some(e=>foe(e.ow,b.ow)&&UT[e.type].mil&&visTo(e,b.ow)&&dEnt(e,b)<ABNEAR)&&!blds.some(e=>BT[e.type].shoot&&e.built>=1&&foe(e.ow,b.ow)&&visTo(e,b.ow)&&distRect(b.x+b.w/2,b.y+b.h/2,e.x,e.y,e.w,e.h)<BT[e.type].shoot.range+3);
 const abOpen=o=>blds.filter(b=>b.ow===o&&!b.dead&&b.built<1&&!((b.abT||0)>now)&&abSafe(b));
 const abCrew=(o,x)=>units.filter(u=>u!==x&&u.ow===o&&!u.dead&&u.st==='build'&&u.tgt&&!u.tgt.dead&&u.tgt.built<1);
-/* cantieri senza nessuno. Le mura attaccate tra loro contano come un lavoro solo: chi ci lavora fa da sé gli altri tratti */
-function abFree(o,crew){const S=new Set(crew.map(u=>u.tgt));for(const b of S)if(b.type==='wall')for(let j=b.y-1;j<=b.y+b.h;j++)for(let i=b.x-1;i<=b.x+b.w;i++){const c=inb(i,j)&&bAt[j*MW+i];if(c&&c.type==='wall'&&c.ow===o)S.add(c)}return abOpen(o).filter(b=>!S.has(b))}
+/* cantieri senza nessuno e non in fila per qualcuno (filDi). Le mura attaccate tra loro contano come un lavoro solo: chi ci lavora fa da sé gli altri tratti */
+function abFree(o,crew){const S=new Set(crew.map(u=>u.tgt).concat(filDi(o)));for(const b of S)if(b.type==='wall')for(let j=b.y-1;j<=b.y+b.h;j++)for(let i=b.x-1;i<=b.x+b.w;i++){const c=inb(i,j)&&bAt[j*MW+i];if(c&&c.type==='wall'&&c.ow===o)S.add(c)}return abOpen(o).filter(b=>!S.has(b))}
 const abNear=(L,k)=>L.reduce((m,x)=>!m||k(x)<k(m)?x:m,null);
 /* strada del villico fino al cantiere: null se non ci si arriva, se il giro è troppo lungo (oltre ABGIRO caselle, più per i cantieri lontani) o se passa vicino a nemici conosciuti */
 function abWay(u,b){PO=u.ow;const d=dEnt(u,b),L=d<=1.05?[]:astar(u.x,u.y,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2),e=L.length?L[L.length-1]:[u.x,u.y];if(distRect(e[0],e[1],b.x,b.y,b.w,b.h)>1.05||L.length>Math.max(ABGIRO,d*2+12))return null;
@@ -70,7 +70,7 @@ function abWay(u,b){PO=u.ow;const d=dEnt(u,b),L=d<=1.05?[]:astar(u.x,u.y,adjG(b.
 /* il più vicino tra V che ci arriva bene (se ne provano tre); se nessuno ci arriva il cantiere aspetta mezzo minuto */
 function abPick(V,b){const L=V.map(u=>[dEnt(u,b),u]).sort((x,y)=>x[0]-y[0]).slice(0,3);for(const[,u]of L){const w=abWay(u,b);if(w){u.abP=w;return u}}if(L.length)b.abT=now+30;return null}
 const abGo=(u,b)=>{setBuild(u,b);if(u.abP&&u.abP.length){u.path=u.abP;u.lp=now}u.abP=null};
-function abSend(u,b){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null;abGo(u,b);u.ab=1}
+function abSend(u,b){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null;u.fl=null;abGo(u,b);u.ab=1}
 function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&!u.fgP);if(!V.length)return;let crew=abCrew(p.id);
  /* era partito da solo ma intanto il giocatore ci ha mandato qualcun altro: torna al suo lavoro */
  for(const u of crew)if(u.ab&&dEnt(u,u.tgt)>1.1&&crew.some(x=>!x.ab&&x.tgt===u.tgt)){u.ab=0;u.path=[];if(!backToWork(u)){u.st='idle';u.tgt=null}}
@@ -84,9 +84,12 @@ function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.
 /* finito un cantiere: prima quelli ancora senza nessuno, poi il lavoro di prima (o quello che avrebbe iniziato: la fattoria appena fatta, la risorsa vicino al deposito) */
 function afterBuild(u,b){if(b.rd&&u.st==='build'&&rdNext(u)>=0){u.ab=0;rdGo(u);return}if(u.st!=='build'||!isHum(u.ow)){afterBuild0(u,b);return}
  if(b.type==='wall'){const w=u.ab?abNear(abFree(u.ow,abCrew(u.ow,u)).filter(x=>x.type==='wall'&&dEnt(u,x)<10),x=>dEnt(u,x)):nextWall(u);if(w&&(!u.ab||abPick([u],w))){abGo(u,w);return}}
+ const f=filDopo(u);if(f){setBuild(u,f);return}
  let n=abNear(abFree(u.ow,abCrew(u.ow,u)),x=>dEnt(u,x));if(n&&!abPick([u],n))n=null;
- if(u.ab&&u.rj){if(n){abGo(u,n);return}u.ab=0;if(backToWork(u))return}
+ /* chi era stato mandato dal giocatore coltiva il campo appena fatto, raccoglie vicino al deposito, prega: come sempre. Altrimenti il lavoro di prima */
+ if(u.rj&&(u.ab||u.fl&&!/^(farm|depot|church)$/.test(b.type))){if(n){u.fl=null;abGo(u,n);u.ab=1;return}u.ab=0;u.fl=null;if(backToWork(u))return}
+ u.fl=null;
  u.ab=0;afterBuild0(u,b);if(n)abSend(u,n)}
 /* bloccato da 8 secondi (posto non raggiungibile): quel cantiere aspetta mezzo minuto e il villico torna al suo lavoro */
-function abStuck(u){if(u.st!=='build'||!isHum(u.ow))return false;if(u.tgt)u.tgt.abT=now+30;if(!u.ab)return false;u.ab=0;return backToWork(u)}
+function abStuck(u){if(u.st!=='build'||!isHum(u.ow))return false;if(u.tgt)u.tgt.abT=now+30;if(u.fl){filPerso(u);return true}if(!u.ab)return false;u.ab=0;return backToWork(u)}
 /* TOCCHI fine */

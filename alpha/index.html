@@ -722,6 +722,8 @@ function ghiaia(){const IC=KM==='vc'?I['p-c']:I.c,GU=guadi();if(GU){const w=IC.w
 F.saveR=()=>{const g=[],c=[];for(const[k,a]of R0){const r=resAt[k];if(!r)g.push(k);else if(r.amt!==a)c.push([k,Math.round(r.amt*100)/100])}return{g,c}};
 F.loadR=s=>{for(const k of s.g){const r=resAt[k];if(!r)continue;if(r.vg)cut[k]=1;resAt[k]=null}for(const[k,a]of s.c)if(resAt[k])resAt[k].amt=a;res=res.filter(r=>resAt[r.y*MW+r.x]===r)};
 F.gone=r=>{if(r.vg)cut[r.y*MW+r.x]=1};
+/* il tronco disegnato più vicino a (x,y) nella casella k; null se lì non ci sono alberi disegnati */
+F.tronco=(k,x,y)=>{let b=null,bd=1e9;for(const o of CE&&CE.get(k)||[])if(o.tree){const d=(o.x-x)**2+(o.y-y)**2;if(d<bd){bd=d;b=o}}return b?[b.x,b.y]:null};
 /* ---------- WebGL: terreno, acqua e ombre ---------- */
 const VS=`#version 300 es
 in vec3 p;uniform vec4 cam;uniform float passo,oy,ox;out vec2 uv;out vec2 w;out float z;
@@ -1204,7 +1206,7 @@ const repBase=b=>b.type==='tc'?{wood:200,stone:150}:BT[b.type].cost;
 const repLeft=b=>{const c=repBase(b),f=Math.max(0,1-b.hp/b.maxhp),o={};for(const k in c)o[k]=Math.ceil(c[k]*.5*f);return o};
 const needRep=b=>b&&!b.dead&&b.built>=1&&b.hp<b.maxhp-.5;
 /*RIP2*/function setRepair(u,b){if(u.st!=='repair')u.rj={st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev};u.st='repair';u.tgt=b;u.path=[];u.lp=-9}
-function backToWork(u){const j=u.rj;u.rj=null;if(!j)return false;const w=j.st==='ret'?j.prev:j.st;if(w==='gather'){const r=j.tgt&&!j.tgt.dead&&j.tgt.kind==='r'&&j.tgt.amt>0?j.tgt:j.gk?nearestRes(u.x,u.y,j.gk,14):null;if(r){setGather(u,r);return true}}if(w==='farm'){const f=j.tgt;if(f&&!f.dead&&f.kind==='b'&&f.type==='farm'&&f.built>=1&&(!f.worker||f.worker.dead||f.worker.tgt!==f||f.worker===u)){setFarm(u,f);return true}}return false}
+function backToWork(u){const j=u.rj;u.rj=null;if(!j)return false;const w=j.st==='ret'?j.prev:j.st;if(w==='gather'){const r=j.tgt&&!j.tgt.dead&&j.tgt.kind==='r'&&j.tgt.amt>0?j.tgt:j.gk?vRis(u,j.gk,14):null;if(r){setGather(u,r);return true}}if(w==='farm'){const f=j.tgt;if(f&&!f.dead&&f.kind==='b'&&f.type==='farm'&&f.built>=1&&(!f.worker||f.worker.dead||f.worker.tgt!==f||f.worker===u)){setFarm(u,f);return true}}return false}
 function repairers(b,o,us,n){const k=u=>dEnt(u,b)-(u.st==='idle'?8:0);let L=us&&us.length?us.filter(u=>u.type==='villager'):n<=0?[]:units.filter(u=>u.ow===o&&u.type==='villager'&&!u.dead&&!(u.st==='repair'&&u.tgt===b)&&u.st!=='build').sort((a,c)=>k(a)-k(c)).slice(0,n);return L}
 /* spostare: costa un quarto del prezzo, l'edificio torna cantiere a metà e i villici devono rimontarlo */
 const MOVF=.25;
@@ -1296,7 +1298,7 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  if(u.path.length&&!(u.root>now)){const[px,py]=u.path[0];const dx=px-u.x,dy=py-u.y,dist=Math.hypot(dx,dy),step=(u.hd?u.hd.spd*(hasTr(u,'mount')?1.2:1):d.speed)*dt*rdSpd(u)*(u.gv&&u.st==='move'?u.gv:1)*(u.slow>now?.5:1)*(u.haste>now?1.5:1)*(vcR()?vSlope(u.x,u.y,px,py)*(T[(u.y|0)*MW+(u.x|0)]===FD&&!brOn((u.y|0)*MW+(u.x|0))?.5:1)*(MAPK==='vg'&&VG.wood(u.x,u.y)?.5:1):1);if(MAPK==='vg')u.phw=(u.phw||0)+dt*(VG.wood(u.x,u.y)?.55:1);
   setDir(u,dx,dy);
   if(dist<=step){u.x=px;u.y=py;u.path.shift()}else{u.x+=dx/dist*step;u.y+=dy/dist*step}u.mv=true;
-  if(u.path.length&&!pas(u.path[0][0]|0,u.path[0][1]|0)){u.path=[];u.lp=-9}}
+  if(u.path.length&&!pas(u.path[0][0]|0,u.path[0][1]|0)&&!(u.wq&&u.path.length===1&&u.path[0][0]===u.wq[1]&&u.path[0][1]===u.wq[2])){u.path=[];u.lp=-9}}
  if(u.type==='cart')updCart(u,dt);
  switch(u.st){
  case 'trade':updTrade(u,dt);break;
@@ -1304,23 +1306,23 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  case 'pray':prayTick(u,dt,p);break;
  case 'idle':u.sc-=dt;if(u.sc<=0){u.sc=.5;if(d.mil){const e=!u.nx&&scEye(u);if(e)setAttack(u,e)}}break;
  case 'move':if(!u.path.length){u.st='idle';if(u.fa&&u.fd){u.fa=0;setDir(u,u.fd[0],u.fd[1])}}break;
- case 'gather':{let r=u.tgt;if(!r||r.dead){r=nearestRes(u.x,u.y,u.gk,12);u.tgt=r;if(!r){u.st=u.carry>0?'ret':'idle';u.prev=null;break}}
+ case 'gather':{let r=u.tgt;if(!r||r.dead){r=vRis(u,u.gk,12);u.tgt=r;if(!r){u.st=u.carry>0?'ret':'idle';u.prev=null;break}}
   if(u.carry>0&&u.ck!==r.rk)u.carry=0;
-  if(distRect(u.x,u.y,r.x,r.y,1,1)<=1.05){u.path=[];u.work=true;const gb=HL.some(h=>h.ow===u.ow&&hasTr(h,'gath')&&Math.hypot(h.x-u.x,h.y-u.y)<5)?1.3:1;const take=Math.min(RATE[r.rt]*(p.fx[r.rk]||1)*p.gm*gb*dt,r.amt,CAP-u.carry);r.amt-=take;u.carry+=take;u.ck=r.rk;if(u.ow===ME&&r.rk!=='food'&&now>(u.snd||0)){u.snd=now+.9+Math.random()*.4;const v=onScr(u.x,u.y);if(v)S(r.rk==='wood'?'chop':'pick',v*.7)}
-   setDir(u,r.x+.5-u.x,r.y+.5-u.y);
+  if(vAl(u,r)){u.work=true;const gb=HL.some(h=>h.ow===u.ow&&hasTr(h,'gath')&&Math.hypot(h.x-u.x,h.y-u.y)<5)?1.3:1;const take=Math.min(RATE[r.rt]*VRIT*(p.fx[r.rk]||1)*p.gm*gb*dt,r.amt,CAP-u.carry);r.amt-=take;u.carry+=take;u.ck=r.rk;if(u.ow===ME&&r.rk!=='food'&&now>(u.snd||0)){u.snd=now+.9+Math.random()*.4;const v=onScr(u.x,u.y);if(v)S(r.rk==='wood'?'chop':'pick',v*.7)}
+   vGuarda(u,r);
    if(r.amt<=0)killRes(r);if(u.carry>=CAP-1e-6){u.prev='gather';u.st='ret'}}
   else if(!u.path.length){goTo(u,adjG(r.x,r.y,1,1),r.x+.5,r.y+.5);if(!u.path.length&&now-u.lp<.05&&distRect(u.x,u.y,r.x,r.y,1,1)>1.05)u.tgt=null}break}
  case 'ret':{const b=nearestDrop(u);if(!b){u.st='idle';break}
-  if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){p.res[u.ck]+=u.carry;if(u.ow===ME)M[u.ck]=(M[u.ck]||0)+u.carry;u.carry=0;u.path=[];u.st=u.prev||'idle';if(u.st==='farm'&&(!u.tgt||u.tgt.dead))u.st='idle'}
+  if(vAl(u,b)){p.res[u.ck]+=u.carry;if(u.ow===ME)M[u.ck]=(M[u.ck]||0)+u.carry;u.carry=0;u.path=[];u.st=u.prev||'idle';if(u.st==='farm'&&(!u.tgt||u.tgt.dead))u.st='idle'}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
  case 'farm':{const f=u.tgt;if(!f||f.dead){u.st='idle';break}if(f.worker&&f.worker!==u&&!f.worker.dead&&f.worker.tgt===f){u.st='idle';break}f.worker=u;
-  if(u.x>f.x&&u.x<f.x+f.w&&u.y>f.y&&u.y<f.y+f.h){u.path=[];u.work=true;u.carry+=RATE.farm*(p.fx.food||1)*p.gm*dt;u.ck='food';if(u.carry>=CAP){u.prev='farm';u.st='ret'}}
+  if(vAl(u,f)){u.work=true;u.carry+=RATE.farm*VRIT*(p.fx.food||1)*p.gm*dt;u.ck='food';if(u.carry>=CAP){u.prev='farm';u.st='ret'}}
   else if(!u.path.length)goTo(u,(i,j)=>i>=f.x&&i<f.x+f.w&&j>=f.y&&j<f.y+f.h,f.x+1,f.y+1);break}
- case 'build':{const b=u.tgt;if(!b||b.dead){u.st='idle';break}if(b.built>=1){afterBuild(u,b);break}
-  if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){u.path=[];u.work=true;setDir(u,b.x+b.w/2-u.x,b.y+b.h/2-u.y);const bt=BT[b.type].time/(p.fx.build||1);b.built=Math.min(1,b.built+dt/bt);if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}b.hp=Math.min(b.maxhp,b.hp+b.maxhp*dt/bt);if(b.built>=1){onBuilt(b);afterBuild(u,b)}}
+ case 'build':{const b=u.tgt;if(!b||b.dead){filPerso(u);break}if(b.built>=1){afterBuild(u,b);break}
+  if(vAl(u,b)){u.work=true;vGuarda(u,b);const bt=BT[b.type].time/(p.fx.build||1);b.built=Math.min(1,b.built+dt/bt);if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}b.hp=Math.min(b.maxhp,b.hp+b.maxhp*dt/bt);if(b.built>=1){onBuilt(b);afterBuild(u,b)}}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
  case 'repair':{const b=u.tgt;if(!b||b.dead||b.built<1||b.ow!==u.ow){u.st='idle';u.tgt=null;break}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;afterBuild(u,b);break}
-  if(distRect(u.x,u.y,b.x,b.y,b.w,b.h)<=1.05){u.path=[];setDir(u,b.x+b.w/2-u.x,b.y+b.h/2-u.y);const bt=BT[b.type].time/(p.fx.build||1),dh=Math.min(b.maxhp-b.hp,b.maxhp*dt/bt),c=repBase(b),fr=dh/b.maxhp*.5,pc={};for(const k in c)pc[k]=c[k]*fr;
+  if(vAl(u,b)){vGuarda(u,b);const bt=BT[b.type].time/(p.fx.build||1),dh=Math.min(b.maxhp-b.hp,b.maxhp*dt/bt),c=repBase(b),fr=dh/b.maxhp*.5,pc={};for(const k in c)pc[k]=c[k]*fr;
    if(!afford(p,pc)){if(isHum(u.ow)&&now-(p.rw||-99)>6){p.rw=now;say(u.ow,'Risorse insufficienti per riparare')}if(!backToWork(u)){u.st='idle';u.tgt=null}break}
    pay(p,pc);b.hp+=dh;u.work=true;if(u.ow===ME&&now>(u.snd||0)){u.snd=now+.7+Math.random()*.3;const v=onScr(u.x,u.y);if(v)S('hammer',v*.7)}if(b.hp>=b.maxhp-.01){b.hp=b.maxhp;if(isHum(u.ow))say(u.ow,BT[b.type].name+(b.type==='market'||b.type==='bridge'?' riparato':' riparata'));afterBuild(u,b)}}
   else if(!u.path.length)goTo(u,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2);break}
@@ -1333,6 +1335,44 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  }
  if(u.exp)expTick(u,dt);if(u.at==='d'||u.gd||u.nx)scTick(u,dt);
  if(u.type==='villager'){if(u.mv||u.work||u.st==='idle'||u.st==='move'||u.st==='attack'||u.wst!==u.st){u.wk=now;u.wst=u.st}else if(now-(u.wk||0)>8){u.wk=now;u.path=[];if(abStuck(u));else if(u.carry>0&&u.st!=='ret'&&nearestDrop(u)){u.prev=null;u.st='ret'}else{u.st='idle';u.tgt=null;u.prev=null}u.wst=u.st}}}
+/* VICINO inizio — chi lavora sta accanto a quello che fa. Blocco gestito da tools/patch_vicino.py: modifica tools/vicino.js e rilancia lo script.
+   Prima ci si fermava appena entro una casella dal bersaglio, cioè fino a tre passi più in là (Carlo, 27/12). Ora si arriva alla casella accanto e da lì si va al posto di lavoro:
+   a un palmo dal cespuglio, dalla roccia o dal muro; davanti al tronco vero dell'albero; dentro al campo. In più persone ci si dispone attorno. */
+const VDA=.12,VTRO=.4;/* distanza dal bordo del bersaglio e dal tronco, in caselle */
+const VRIT=1.28;/* chi raccoglie fa qualche passo in più a ogni giro: lavora un po' più svelto, così in un minuto porta a casa quanto prima */
+/* metà del lato del disegno di ogni edificio, in caselle (misurato sui fogli delle sette epoche) */
+const VB={house:.47,depot:.68,barracks:1.31,market:.8,church:.78,tower:.45,tc:1.25};
+const vKey=e=>e.kind==='b'?'b'+e.id:e.y*MW+e.x;
+/* spostamento di lato: diverso per ognuno, così due vicini non si coprono */
+const vLat=u=>(u.id*.37)%1-.5;
+/* strada dal punto in cui si è (già accanto al bersaglio) al posto di lavoro; null = si lavora dove si è */
+function vPosto(u,e){PO=u.ow;const w=e.w||1,h=e.h||1,l=vLat(u),k=vKey(e);
+ if(u.st==='farm')return[[e.x+e.w*.5+l*.8,e.y+e.h*.5+.2]];
+ /* albero della mappa grande: davanti al tronco (a sud-est o a sud-ovest), dove si vede; dietro solo se davanti non c'è posto */
+ const t=e.rt==='tree'&&VG.tronco(e.y*MW+e.x,u.x,u.y),col=units.filter(v=>v!==u&&!v.dead&&v.wq&&v.wq[0]===k&&v.tgt===e);
+ if(t&&e.vg){const A=[[1,0],[0,1],[-1,0],[0,-1]];if(u.id&1)A.unshift(A.splice(1,1)[0]);let b=null,bn=9e9;for(const[a,c]of A){const q=[t[0]+a*VTRO+c*l*.5,t[1]+c*VTRO+a*l*.5];if(!pas(q[0]|0,q[1]|0))continue;const n=col.filter(v=>Math.hypot(v.wq[1]-q[0],v.wq[2]-q[1])<.3).length;if(n<bn){bn=n;b=q}}return b&&[b]}
+ /* il resto: caselle attorno al bersaglio, a piedi da quella in cui si è; si prende la meno affollata, poi la più vicina. Agli angoli ci si ferma solo se non c'è altro */
+ const i0=u.x|0,j0=u.y|0,dentro=(i,j)=>i>=e.x&&i<e.x+w&&j>=e.y&&j<e.y+h,bordo=adjG(e.x,e.y,w,h);if(dentro(i0,j0)||!bordo(i0,j0))return null;
+ const gente=new Map();for(const v of col){gente.set(v.wq[3],(gente.get(v.wq[3])||0)+1)}
+ const Q=[[i0,j0,0,null]],visti=new Set([j0*MW+i0]);let best=null,bv=1e9;
+ for(const q of Q){const[i,j,d]=q,lato=(i>=e.x&&i<e.x+w)||(j>=e.y&&j<e.y+h),v=(gente.get(j*MW+i)||0)*3+d+(lato?0:50);if(v<bv){bv=v;best=q}if(d>=4)continue;
+  for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const x=i+a,y=j+b,c=y*MW+x;if(visti.has(c)||!bordo(x,y)||dentro(x,y)||!pas(x,y))continue;visti.add(c);Q.push([x,y,d+1,q])}}
+ /* gli edifici sono disegnati più piccoli del loro spazio: si arriva fino al muro disegnato (VB), un po' dentro allo spazio */
+ const[i,j]=best,B=VB[e.type]*(MAPK==='vg'?.75:1),cx=e.x+w/2,cy=e.y+h/2;let P;
+ if(B){const p=B+VDA,q=(c,v)=>c+Math.max(-B*.75,Math.min(B*.75,v-c)),li=q(cx,i+.5+l*.6),lj=q(cy,j+.5+l*.6);P=[[i<e.x?cx-p:i>=e.x+w?cx+p:li,j<e.y?cy-p:j>=e.y+h?cy+p:lj]]}
+ else{const m=(q,a)=>Math.max(a+.12,Math.min(a+.88,q)),li=t?m(t[0]+l*.6,i):i+.5+l*.6,lj=t?m(t[1]+l*.6,j):j+.5+l*.6;P=[[i<e.x?e.x-VDA:i>=e.x+w?e.x+w+VDA:li,j<e.y?e.y-VDA:j>=e.y+h?e.y+h+VDA:lj]]}
+ P.lato=j*MW+i;for(let q=best[3];q&&q[3];q=q[3])P.unshift([q[0]+.5,q[1]+.5]);return P}
+/* vero quando u è al suo posto di lavoro presso e. Se è già accanto ce lo porta; se è ancora lontano la strada la cerca chi chiama (goTo) */
+function vAl(u,e){if(u.path.length)return false;const q=u.wq,k=vKey(e);if(q&&q[0]===k&&Math.hypot(u.x-q[1],u.y-q[2])<.06)return true;
+ if(u.st==='farm'?!(u.x>e.x&&u.x<e.x+e.w&&u.y>e.y&&u.y<e.y+e.h):dEnt(u,e)>.75)return false;
+ const P=vPosto(u,e);if(!P){u.wq=[k,u.x,u.y];return true}const f=P[P.length-1];u.wq=[k,f[0],f[1],P.lato||0];if(Math.hypot(u.x-f[0],u.y-f[1])<.06)return true;u.path=P;return false}
+/* finita una risorsa, la prossima dello stesso tipo contando i passi veri e non in linea d'aria: niente alberi di là dal fiume. Se a piedi non ce n'è entro 20 passi si cerca come prima */
+function vRis(u,rk,d){PO=u.ow;const i0=u.x|0,j0=u.y|0;if(!inb(i0,j0))return null;const Q=[[i0,j0,0]],visti=new Set([j0*MW+i0]);
+ for(const[i,j,n]of Q){for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=i+a,y=j+b,k=y*MW+x;if(!inb(x,y))continue;const r=resAt[k];if(r&&!r.dead&&r.rk===rk&&accessible(r))return r;if(a&&b||n>=20||visti.has(k)||!pas(x,y))continue;visti.add(k);Q.push([x,y,n+1])}}
+ return nearestRes(u.x,u.y,rk,d)}
+/* dove guarda chi lavora: il tronco o il punto più vicino del bersaglio */
+function vGuarda(u,e){const t=e.rt==='tree'&&VG.tronco(e.y*MW+e.x,u.x,u.y),w=e.w||1,h=e.h||1,x=t?t[0]:w===1?e.x+.5:Math.max(e.x+.4,Math.min(e.x+w-.4,u.x)),y=t?t[1]:h===1?e.y+.5:Math.max(e.y+.4,Math.min(e.y+h-.4,u.y));setDir(u,x-u.x,y-u.y)}
+/* VICINO fine */
 /* MURA inizio — mura e porte: palizzata nel Bronzo (Codex, assets/mura/e1), dal Ferro un foglio per epoca (Astra, assets/mura/e{N}.webp, tools/prep_astra.py). Blocco gestito da tools/patch_mura.py: modifica tools/mura.js e rilancia lo script. */
 /* tratto di mura = edificio 'wall' di una casella. Porta: b.gate=1 (porticina, 1 casella) o 2 (porta cittadina, 3 caselle in fila).
    Le porte lasciano passare le unità del proprietario e degli alleati (PO = giocatore che sta cercando la strada), i nemici no. */
@@ -1824,7 +1864,7 @@ const byId=id=>units.find(u=>u.id===id)||blds.find(b=>b.id===id)||null;
 function issue(cmd){if(NET.role==='guest'){if(NET.send)NET.send(cmd);return true}const err=applyCmd(cmd,ME);if(err){toast(err);S('error')}return !err}
 function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  const us=(cmd.u?[].concat(cmd.u):[]).map(byId).filter(u=>u&&u.kind==='u'&&u.ow===o&&!u.dead);
- if(cmd.c!=='ability'&&cmd.c!=='at')for(const u of us){u.ab=0;u.gv=0;u.fa=0;u.nx=0;u.fo=0;u.post=null;if(cmd.c!=='form')u.gd=0;u.sh=cmd.c==='stop'?1:0;if(cmd.c!=='explore')u.exp=0}
+ if(cmd.c!=='ability'&&cmd.c!=='at')for(const u of us){u.ab=0;if(cmd.c!=='place'&&cmd.c!=='wall')u.fl=null;u.gv=0;u.fa=0;u.nx=0;u.fo=0;u.post=null;if(cmd.c!=='form')u.gd=0;u.sh=cmd.c==='stop'?1:0;if(cmd.c!=='explore')u.exp=0}
  for(const u of us)if(u.type==='cart'){u.hold=cmd.c==='stop'?1:0;u.iw=0}
  const b=cmd.b!=null?byId(cmd.b):null,ob=b&&b.kind==='b'&&b.ow===o&&!b.dead?b:null;
  switch(cmd.c){
@@ -1839,10 +1879,10 @@ function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  case 'attack':{const e=byId(cmd.t);if(e&&!e.dead&&foe(e.ow,o)){const L=prSep(us,e);if(L.length)scAttack(L,e)}return}
  case 'gather':{const r=resAt[cmd.y*MW+cmd.x];if(!r)return;const mil=[];for(const u of us){if(u.type==='villager')setGather(u,r);else mil.push(u)}const f=formation(r.x+.5,r.y+1.5,mil.length);mil.forEach((u,n)=>moveU(u,f[n][0],f[n][1]));return}
  case 'use':{const e=ob;if(!e)return;let err;for(const u of us){if(u.type!=='villager'){const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5);continue}
-   if(e.built<1)setBuild(u,e);else if(needRep(e)&&!(BT[e.type].drop&&u.carry>0))setRepair(u,e);else if(e.type==='farm'){if(!e.worker||e.worker.dead||e.worker.tgt!==e||e.worker===u)setFarm(u,e);else err='Fattoria già occupata'}else if(e.type==='church'){if(!setPray(u,e))err='Qui pregano già in '+PRAYMAX}else if(BT[e.type].drop&&u.carry>0){u.prev=u.gk?'gather':null;u.tgt=null;u.st='ret';u.path=[];u.lp=-9}else{const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5)}}return err}
+   if(e.built<1)filVai(u,e);else if(needRep(e)&&!(BT[e.type].drop&&u.carry>0))setRepair(u,e);else if(e.type==='farm'){if(!e.worker||e.worker.dead||e.worker.tgt!==e||e.worker===u)setFarm(u,e);else err='Fattoria già occupata'}else if(e.type==='church'){if(!setPray(u,e))err='Qui pregano già in '+PRAYMAX}else if(BT[e.type].drop&&u.carry>0){u.prev=u.gk?'gather':null;u.tgt=null;u.st='ret';u.path=[];u.lp=-9}else{const t=freeNear(e.x+e.w,e.y+e.h);moveU(u,t[0]+.5,t[1]+.5)}}return err}
  case 'place':{const t=cmd.t;if(t==='bridge')return brPlace(cmd,us,p,o);if(!BT[t]||t==='tc')return;if(BT[t].age>p.age)return 'Serve: '+EP[BT[t].age-1].n;const c=costOf(t,p);if(!valid(cmd.x,cmd.y,BT[t].size,o))return 'Qui non si può costruire';if(!afford(p,c))return 'Risorse insufficienti';
-   pay(p,c);const nb=addB(t,o,cmd.x,cmd.y,false);for(const u of us)if(u.type==='villager')setBuild(u,nb);return}
- case 'wall':{const c=costOf('wall',p);let n=0,first=null;for(const q of(cmd.pts||[]).slice(0,48)){const i=q[0]|0,j=q[1]|0;if(!valid(i,j,1,o))continue;if(!afford(p,c))break;pay(p,c);const nb=addB('wall',o,i,j,false);if(!first)first=nb;n++}if(!n)return 'Qui non si possono fare mura';for(const u of us)if(u.type==='villager')setBuild(u,first);return}
+   pay(p,c);const nb=addB(t,o,cmd.x,cmd.y,false);filPosa(us,nb,o);return}
+ case 'wall':{const c=costOf('wall',p);let n=0,first=null;for(const q of(cmd.pts||[]).slice(0,48)){const i=q[0]|0,j=q[1]|0;if(!valid(i,j,1,o))continue;if(!afford(p,c))break;pay(p,c);const nb=addB('wall',o,i,j,false);if(!first)first=nb;n++}if(!n)return 'Qui non si possono fare mura';filPosa(us,first,o);return}
  case 'gate':{if(!ob||ob.type!=='wall')return;const g=gatePlan(ob);if(!g)return 'Qui non si può mettere una porta';if(!afford(p,g.cost))return 'Risorse insufficienti';pay(p,g.cost);makeGate(ob,g);return}
  case 'road':return rdCmd(cmd,us,p,o);
  case 'ability':{const h=us.find(u=>u.type==='hero');if(h&&!useAbility(h))return 'Potere non ancora pronto';return}
@@ -2313,7 +2353,7 @@ function brNear(x,y,R=9){const k=[x.toFixed(1),y.toFixed(1),R,blds.length,now*2|
  for(let j=Math.floor(y-R);j<=y+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){if(!inb(i,j)||T[j*MW+i]!==WA)continue;const d0=Math.hypot(i+.5-x,j+.5-y);if(d0>R||(d0>bd+BRMAX/2))continue;const q=brAt(i,j,ME);if(!q)continue;const d=Math.hypot(q.x+q.w/2-x,q.y+q.h/2-y)+q.n*.4+(R<10&&!brSee(q)?20:0);if(d<bd){bd=d;best=q}}
  BRC={k,v:best};return best}
 function brPlace(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono ponti';const q=brRun(cmd.x|0,cmd.y|0,cmd.a===2?2:1,o),c=costOf('bridge',p);if(!q)return 'Qui non si può fare un ponte';if(!afford(p,c))return 'Risorse insufficienti';
- const b=brMake(q,p,o,c);for(const u of us)if(u.type==='villager')setBuild(u,b)}
+ const b=brMake(q,p,o,c);filPosa(us,b,o)}
 function brMake(q,p,o,c){pay(p,c);const b=addB('bridge',o,q.x,q.y,false);b.w=q.w;b.h=q.h;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b;return b}
 function brFall(b){for(const u of units)if(u.x>=b.x&&u.x<b.x+b.w&&u.y>=b.y&&u.y<b.y+b.h){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
 /* ---------- piazzamento ---------- */
@@ -2374,6 +2414,22 @@ function brBtn(btns,p){if(FG.on)return;const c=costOf('bridge',p);btns.push({a:'
 const brUse='Ci passano anche i nemici.';
 /* PONTI fine */
 
+/* FILA inizio — più edifici piazzati con gli stessi villici si costruiscono in fila, nell'ordine in cui sono stati piazzati (Carlo, 27/12). Blocco gestito da tools/patch_fila.py: modifica tools/fila.js e rilancia lo script.
+   u.fl = id dei cantieri che u farà dopo quello di adesso (c'è, anche vuota, solo se il cantiere è un ordine del giocatore). Finché u costruisce, gli altri non vanno da soli su quelli (abFree);
+   se muore o riceve un altro ordine la fila si scioglie. Finita la fila torna al lavoro che faceva (u.rj). */
+/* ordine di costruire b; coda = mettilo in fila se sta già facendo un altro cantiere per ordine del giocatore. Dà il posto in fila, 0 se comincia subito */
+function filVai(u,b,coda){if(coda&&u.st==='build'&&u.fl&&u.tgt&&!u.tgt.dead&&u.tgt.built<1){u.fl.push(b.id);return u.fl.length+1}
+ if(/^(gather|farm|ret)$/.test(u.st))u.rj={st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev};else if(!/^(build|repair|pray)$/.test(u.st))u.rj=null;
+ u.fl=[];setBuild(u,b);return 0}
+/* edificio appena piazzato: ci vanno i villici scelti */
+function filPosa(us,b,o){let n=0;for(const u of us)if(u.type==='villager')n=Math.max(n,filVai(u,b,1));if(n)say(o,'In fila: lo costruisce dopo ('+n+'° della fila)')}
+/* il prossimo cantiere della fila ancora da fare */
+function filDopo(u){while(u.fl&&u.fl.length){const i=u.fl.shift(),b=blds.find(b=>b.id===i);if(b&&!b.dead&&b.built<1&&b.ow===u.ow)return b}return null}
+/* il cantiere di adesso non c'è più: il prossimo della fila, o il lavoro di prima */
+function filPerso(u){const b=filDopo(u);if(b){setBuild(u,b);return}const f=u.fl;u.fl=null;if(!f||!backToWork(u)){u.st='idle';u.tgt=null}}
+/* cantieri già in fila per qualcuno */
+const filDi=o=>{const L=[];for(const u of units)if(u.ow===o&&!u.dead&&u.st==='build'&&u.fl)for(const i of u.fl){const b=blds.find(b=>b.id===i);if(b&&!b.dead&&b.built<1)L.push(b)}return L};
+/* FILA fine */
 /* TOCCHI inizio — risposta visibile a ogni tocco, tocco su un proprio edificio = selezione, cantieri in sospeso costruiti da soli. Blocco gestito da tools/patch_tocchi.py: modifica tools/tocchi.js e rilancia lo script. */
 /* ---------- cosa c'è sotto il dito ---------- */
 const TCA=new WeakMap();
@@ -2436,8 +2492,8 @@ const ABMAX=2,ABNEAR=8,ABGIRO=60;
 const abSafe=b=>!units.some(e=>foe(e.ow,b.ow)&&UT[e.type].mil&&visTo(e,b.ow)&&dEnt(e,b)<ABNEAR)&&!blds.some(e=>BT[e.type].shoot&&e.built>=1&&foe(e.ow,b.ow)&&visTo(e,b.ow)&&distRect(b.x+b.w/2,b.y+b.h/2,e.x,e.y,e.w,e.h)<BT[e.type].shoot.range+3);
 const abOpen=o=>blds.filter(b=>b.ow===o&&!b.dead&&b.built<1&&!((b.abT||0)>now)&&abSafe(b));
 const abCrew=(o,x)=>units.filter(u=>u!==x&&u.ow===o&&!u.dead&&u.st==='build'&&u.tgt&&!u.tgt.dead&&u.tgt.built<1);
-/* cantieri senza nessuno. Le mura attaccate tra loro contano come un lavoro solo: chi ci lavora fa da sé gli altri tratti */
-function abFree(o,crew){const S=new Set(crew.map(u=>u.tgt));for(const b of S)if(b.type==='wall')for(let j=b.y-1;j<=b.y+b.h;j++)for(let i=b.x-1;i<=b.x+b.w;i++){const c=inb(i,j)&&bAt[j*MW+i];if(c&&c.type==='wall'&&c.ow===o)S.add(c)}return abOpen(o).filter(b=>!S.has(b))}
+/* cantieri senza nessuno e non in fila per qualcuno (filDi). Le mura attaccate tra loro contano come un lavoro solo: chi ci lavora fa da sé gli altri tratti */
+function abFree(o,crew){const S=new Set(crew.map(u=>u.tgt).concat(filDi(o)));for(const b of S)if(b.type==='wall')for(let j=b.y-1;j<=b.y+b.h;j++)for(let i=b.x-1;i<=b.x+b.w;i++){const c=inb(i,j)&&bAt[j*MW+i];if(c&&c.type==='wall'&&c.ow===o)S.add(c)}return abOpen(o).filter(b=>!S.has(b))}
 const abNear=(L,k)=>L.reduce((m,x)=>!m||k(x)<k(m)?x:m,null);
 /* strada del villico fino al cantiere: null se non ci si arriva, se il giro è troppo lungo (oltre ABGIRO caselle, più per i cantieri lontani) o se passa vicino a nemici conosciuti */
 function abWay(u,b){PO=u.ow;const d=dEnt(u,b),L=d<=1.05?[]:astar(u.x,u.y,adjG(b.x,b.y,b.w,b.h),b.x+b.w/2,b.y+b.h/2),e=L.length?L[L.length-1]:[u.x,u.y];if(distRect(e[0],e[1],b.x,b.y,b.w,b.h)>1.05||L.length>Math.max(ABGIRO,d*2+12))return null;
@@ -2446,7 +2502,7 @@ function abWay(u,b){PO=u.ow;const d=dEnt(u,b),L=d<=1.05?[]:astar(u.x,u.y,adjG(b.
 /* il più vicino tra V che ci arriva bene (se ne provano tre); se nessuno ci arriva il cantiere aspetta mezzo minuto */
 function abPick(V,b){const L=V.map(u=>[dEnt(u,b),u]).sort((x,y)=>x[0]-y[0]).slice(0,3);for(const[,u]of L){const w=abWay(u,b);if(w){u.abP=w;return u}}if(L.length)b.abT=now+30;return null}
 const abGo=(u,b)=>{setBuild(u,b);if(u.abP&&u.abP.length){u.path=u.abP;u.lp=now}u.abP=null};
-function abSend(u,b){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null;abGo(u,b);u.ab=1}
+function abSend(u,b){u.rj=/^(gather|farm|ret)$/.test(u.st)?{st:u.st,tgt:u.tgt,gk:u.gk,prev:u.prev}:null;u.fl=null;abGo(u,b);u.ab=1}
 function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&!u.fgP);if(!V.length)return;let crew=abCrew(p.id);
  /* era partito da solo ma intanto il giocatore ci ha mandato qualcun altro: torna al suo lavoro */
  for(const u of crew)if(u.ab&&dEnt(u,u.tgt)>1.1&&crew.some(x=>!x.ab&&x.tgt===u.tgt)){u.ab=0;u.path=[];if(!backToWork(u)){u.st='idle';u.tgt=null}}
@@ -2460,11 +2516,14 @@ function abTick(p){const V=units.filter(u=>u.ow===p.id&&u.type==='villager'&&!u.
 /* finito un cantiere: prima quelli ancora senza nessuno, poi il lavoro di prima (o quello che avrebbe iniziato: la fattoria appena fatta, la risorsa vicino al deposito) */
 function afterBuild(u,b){if(b.rd&&u.st==='build'&&rdNext(u)>=0){u.ab=0;rdGo(u);return}if(u.st!=='build'||!isHum(u.ow)){afterBuild0(u,b);return}
  if(b.type==='wall'){const w=u.ab?abNear(abFree(u.ow,abCrew(u.ow,u)).filter(x=>x.type==='wall'&&dEnt(u,x)<10),x=>dEnt(u,x)):nextWall(u);if(w&&(!u.ab||abPick([u],w))){abGo(u,w);return}}
+ const f=filDopo(u);if(f){setBuild(u,f);return}
  let n=abNear(abFree(u.ow,abCrew(u.ow,u)),x=>dEnt(u,x));if(n&&!abPick([u],n))n=null;
- if(u.ab&&u.rj){if(n){abGo(u,n);return}u.ab=0;if(backToWork(u))return}
+ /* chi era stato mandato dal giocatore coltiva il campo appena fatto, raccoglie vicino al deposito, prega: come sempre. Altrimenti il lavoro di prima */
+ if(u.rj&&(u.ab||u.fl&&!/^(farm|depot|church)$/.test(b.type))){if(n){u.fl=null;abGo(u,n);u.ab=1;return}u.ab=0;u.fl=null;if(backToWork(u))return}
+ u.fl=null;
  u.ab=0;afterBuild0(u,b);if(n)abSend(u,n)}
 /* bloccato da 8 secondi (posto non raggiungibile): quel cantiere aspetta mezzo minuto e il villico torna al suo lavoro */
-function abStuck(u){if(u.st!=='build'||!isHum(u.ow))return false;if(u.tgt)u.tgt.abT=now+30;if(!u.ab)return false;u.ab=0;return backToWork(u)}
+function abStuck(u){if(u.st!=='build'||!isHum(u.ow))return false;if(u.tgt)u.tgt.abT=now+30;if(u.fl){filPerso(u);return true}if(!u.ab)return false;u.ab=0;return backToWork(u)}
 /* TOCCHI fine */
 
 let lastTap={id:0,t:0};
