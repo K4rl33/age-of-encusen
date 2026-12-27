@@ -6,7 +6,7 @@ Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 22 · alpha 1.7.3 build 9
 ## 2026-12-27
 - **Beta 1.7.3 build 22 (cache 88)** (Claude): **uguale all'alpha 98 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 98 (cache 87)** (Claude), sopra la 97. Stabile non toccata.
-  - **Montagne più varie**, su richiesta di Carlo («mi farebbe davvero piacere che aggiornassi anche le montagne»): 22 rilievi nuovi (6 cime innevate, 6 cime di roccia, 4 creste, 6 rocce affioranti). Il disegno di ogni rilievo è scelto perché il suo gemello stia il più lontano possibile. Il terreno si disegna una volta sola, quindi il peso per quadro non cambia.
+  - **Montagne più varie**, su richiesta di Carlo («mi farebbe davvero piacere che aggiornassi anche le montagne»): 22 rilievi nuovi (4 cime innevate, 6 cime di roccia, 4 creste, 8 rocce affioranti). Il disegno di ogni rilievo è scelto perché il suo gemello stia il più lontano possibile. Il terreno si disegna una volta sola, quindi il peso per quadro non cambia.
   - **Bordo della neve** che si assottiglia in un velo a chiazze, senza taglio netto.
   - **Bordi della mappa neri a mappa coperta**, segnalato da Carlo («i bordi si vedano a mappa coperta»): l'ultima fila di vertici della nebbia restava senza coordinate e scopriva una striscia di terreno illuminato. Ora la nebbia copre anche il margine esterno, su tutte le mappe.
   - **Fumetti di Fabbro e Bettinzone** (7 tavole) nello stile della grafica nuova; testi, riquadri e cornice di prima.
