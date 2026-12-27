@@ -20,4 +20,7 @@ def salva(l,nome):
     a=np.clip(np.round(np.stack(l,-1)),0,255).astype('u1');Image.fromarray(a).save(R/'alpha/assets/vg'/nome,lossless=True,quality=100,method=6);print(nome,a.shape,(R/'alpha/assets/vg'/nome).stat().st_size//1024,'KB')
 salva(((np.clip(sh,-.5,.5)+.5)*255//4*4,(np.clip(f,-1,1.55)+1)*100,np.zeros_like(f)),'p-a.webp')
 n=4;q6=lambda x:np.clip(x,0,1)*63*4;cam=lambda c,t=.45:sf(su(np.isin(M,c),n,cv2.INTER_NEAREST),n*t)
-salva((q6(cam((1,2))),q6(cam((3,4,5))),q6(cam((4,),.4)*1.05)),'p-b.webp');salva((q6(cam((5,),.4)),np.zeros((H*n,W*n)),q6(cam((0,9,6,7,8)))),'p-c.webp')
+salva((q6(cam((1,2))),q6(cam((3,4,5))),q6(cam((4,),.4)*1.05)),'p-b.webp');# neve: l'orlo delle caselle, che in prospettiva dava righe dritte, viene spostato da un rumore largo (fino a una casella circa) e sfumato
+yy,xx=np.mgrid[0:H*n,0:W*n].astype('f4');sp=lambda k:(rum(n,2.6,k)*.85+rum(n,1.1,k+1)*.40)*n
+nv=sf(cv2.remap(su(M==5,n,cv2.INTER_NEAREST),xx+sp(3),yy+sp(5),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE),n*.5)
+salva((q6(nv),np.zeros((H*n,W*n)),q6(cam((0,9,6,7,8)))),'p-c.webp')
