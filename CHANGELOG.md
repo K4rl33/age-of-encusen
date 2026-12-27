@@ -1,9 +1,15 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 16 · alpha 1.7.3 build 85.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 16 · alpha 1.7.3 build 86.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 86 (cache 72)** (Claude), su richiesta di Carlo («Devi rifare T U T T O», «montali e poi ok push te lo do già»): **edifici nuovi in tutte e sette le epoche**. Beta e stabile non toccate.
+  - Rifatti dal Bronzo alla Grande Guerra: centro del villaggio, 4 case diverse, deposito, caserma, mercato e torre, ognuno anche in cantiere e in rovina (dal Moderno in poi le rovine mancanti usano quelle dell'epoca prima); 6 campi coltivati diversi; mura, porte e torri romane con cantieri e macerie.
+  - Ombra e bandiera della squadra le mette il gioco; ogni foglio di Astra viene raddrizzato sulla griglia 2:1 pezzo per pezzo (errore medio dei lati sotto 1 px).
+  - Restano ancora i disegni di prima con i colori avvicinati: mura e porte delle altre epoche, strade, piazze e ponti, carretti e mezzi, abitanti e soldati dal Rinascimento in poi, mappa di Forgia, Resistenza e multiplayer. Astra è ferma su ordine di Carlo dalle 02:17 del 27/12.
+  - Codice: fogli `alpha/assets/ng/e1..e7.webp`, `campi.webp`, `m3.webp`, misure in `tools/grafica/ng.json` (`ep`, `mu`, `orti`); ogni epoca si carica quando serve (`ngE`). `tools/patch_grafica.py` va applicato su un `index.html` senza grafica nuova: gli agganci degli edifici sono cambiati rispetto alla build 85.
+  - Prove Playwright: paesi, cantieri, rovine e sagoma di costruzione delle sette epoche, mura romane, zero errori. Da provare su un telefono vero.
 - **Alpha 1.7.3 build 85 (cache 71)** (Claude), su richiesta di Carlo («in alpha metti già la grafica nuova», «l'alpha è il lab della nuova grafica»): **grafica nuova, come la foto di un modellino, accesa da subito e solo in alpha**. Beta e stabile non toccate.
   - Nuovi su tutta l'Alta Valcamonica: prati, erba alta, cespugli, alberi, fiume che scorre, sassi, montagne, neve, sentieri e strade romane. Nuovi il paese romano (centro, case, orto, deposito, caserma, mercato, ponte di pietra), i 14 eroi in ogni epoca, villici e arcieri dal Bronzo al Medioevo, il legionario romano, con movimenti a 8 direzioni. Interfaccia con gli stessi disegni e colori più spenti. Disegni di Astra.
   - Dove manca il disegno nuovo resta quello di oggi con i colori avvicinati (`vecchio` in `tools/grafica/base.js`): edifici, mura, torri, carretti e soldati delle altre epoche, cantieri e rovine, e tutta la mappa vecchia di Forgia, Resistenza e multiplayer.

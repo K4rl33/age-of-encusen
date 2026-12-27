@@ -1,13 +1,31 @@
 /* GRAFICA NUOVA inizio — aspetto da foto di un modellino (Carlo, 27/12/2026). Blocco gestito da tools/patch_grafica.py: modifica tools/grafica/*.js e rilancia lo script, sempre per ultimo.
    NGC = il canale ce l'ha (per ora solo l'alpha), NGON = accesa: lo è da subito, si cambia da Pausa o Profilo. Chi non ha ancora il disegno nuovo tiene quello di oggi, con i colori avvicinati (vecchio). */
 const NGC=CH==='alpha';let NGON=NGC;try{if(localStorage.getItem(KP+'gr')==='0')NGON=false}catch(e){}
-const NGJ=__J__,NGI={},NGB={'centro-villaggio--completo':'centro','casa--completo':'casa','fattoria--completo':'orto','deposito--completo':'deposito','caserma--completo':'caserma',mercato:'mercato'},NGH=['casa','casa2','casa3','casa4'];
+const NGJ=__J__,NGI={},NGB={'centro-villaggio':'centro',casa:'casa',fattoria:'orto',deposito:'deposito',caserma:'caserma',torre:'torre',mercato:'mercato'},NGH=['casa','casa2','casa3','casa4'];
 /* immagini nuove: si chiedono solo se la grafica nuova è accesa */
-function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','ponti','natura']){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}OM.via()}
+function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','campi','ponti','natura']){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}if(players.length){ngE(players[ME].age);ngE(players[ME].age,'m')}OM.via()}
+/* foglio di un'epoca (e = edifici, m = mura e porte), chiesto la prima volta che serve; appena arriva quello dell'epoca del giocatore si chiede anche il prossimo */
+function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(t==='e'?NGJ.ep:NGJ.mu)[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(players.length&&players[ME].age===e)ngE(e+1,t);if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}return i&&i.ok?i:null}
 function ngSwitch(v){NGON=NGC&&!!v;try{localStorage.setItem(KP+'gr',NGON?'1':'0')}catch(e){}ngLoad();for(const k in TINT)delete TINT[k];for(const k in HZI)delete HZI[k];BRI={};rdIC={};rdV++;rdH=new Map();for(let k=0;k<N;k++)if(rdO[k])rdD.add(k);ngUI();if(players.length)renderPanel(true)}
 let NGS=null;const I_ng=()=>{if(NGS)return NGS;const i=VG.im('ng-strada');if(!i)return null;NGS=document.createElement('canvas');NGS.width=NGS.height=1536;const g=NGS.getContext('2d');for(let y=0;y<3;y++)for(let x=0;x<3;x++)g.drawImage(i,x*512,y*512);return NGS};
-/* quattro case diverse: la scelta dipende solo dalla casella, quindi resta sempre quella */
-const ngP=(nm,ow,b)=>{let p=NGB[nm];if(p==='casa'&&b)p=NGH[(b.x*5+b.y*3+(b.x*b.y>>1))&3];if(p==='orto'&&b&&(b.x+b.y)%2)p='orto2';const k='ng'+p+ow,e2=NGJ.e2[p];return TINT[k]||(TINT[k]=tintCanvas(e2?NGI.edifici2:NGI.edifici,...(e2||NGJ.ed[p]),players[ow].color,1))};
+/* disegno nuovo di un edificio (finito, in cantiere o in rovina), a risoluzione doppia e col suo punto d'appoggio in .ng = [ax,ay,larghezza,altezza] in px di gioco; null se quell'epoca non ce l'ha ancora.
+   Quattro case diverse e più campi: la scelta dipende solo dalla casella, quindi resta sempre quella. Finché il foglio di un'epoca non è arrivato si vede l'epoca prima. */
+function ngP(e,nome,ow,b){let[p,st]=nome.split('--');p=NGB[p];if(!p)return null;st=st==='costruzione'?'_c':st==='distrutto'?'_r':'';
+ if(p==='orto'){e=0;if(!st&&b)p=NGJ.orti[(b.x*7+b.y*3+(b.x*b.y>>1))%NGJ.orti.length]}else if(p==='casa'&&!st&&b)p=NGH[(b.x*5+b.y*3+(b.x*b.y>>1))&3];p+=st;
+ for(let q=e;q>=0;q--){const r=NGJ.ep[q]&&NGJ.ep[q][p];if(!r){if(q===e&&!st)return null;continue}/* cantieri e rovine che mancano sono quelli dell'epoca prima */const k='ng'+q+p+ow;if(TINT[k])return TINT[k];const im=r[6]?r[6]==='m'+q?ngE(q,'m'):NGI[r[6]]&&NGI[r[6]].ok&&NGI[r[6]]:ngE(q);if(!im)continue;
+  const c=TINT[k]=tintCanvas(im,r[0],r[1],r[2],r[3],players[ow].color,1);c.ng=[r[4]/2,r[5]/2,r[2]/2,r[3]/2];return c}return null}
+/* disegna un edificio, nuovo o di prima (d = cella del foglio di prima), con l'appoggio in x,y */
+const ngD=(im,x,y,d,k)=>{const q=im.ng||[d[4],d[5],d[2],d[3]];ctx.drawImage(im,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=[0,0,192,240,96,184];
+/* scala di un edificio: 75% sull'Alta Valcamonica; i campi hanno la loro, così restano dentro le quattro caselle */
+const ngK=(t,im)=>t!=='farm'?(MAPK==='vg'?.75:1):NGON?(im&&im.ng?.72:.80)*(MAPK==='vg'?1:1.15):1;
+/* mura e porte nuove: ngM = un pezzo nel colore del giocatore (null se la sua epoca non le ha ancora), ngWn = nome preciso del tratto: quattro tratti dritti che si susseguono senza ripetersi, incroci a tre e a quattro */
+function ngM(n,ow){if(!NGON||!players[ow])return null;const e=players[ow].age,M=NGJ.mu[e];if(!M)return null;if(!M[n]&&M[n+'1'])n+='1';const r=M[n];if(!r)return null;const k='nm'+e+n+ow;if(TINT[k])return TINT[k];const im=ngE(e,'m');if(!im)return null;
+ const c=TINT[k]=tintCanvas(im,r[0],r[1],r[2],r[3],players[ow].color,1);c.ng=[r[4]/2,r[5]/2,r[2]/2,r[3]/2];return c}
+function ngWn(b,n){if(!ngM(n,b.ow))return n;if(n==='dritto-b')return n+(b.x&3);if(n==='dritto-a')return n+(b.y&3);
+ if(n==='pilastro'){const[E,W,S,N]=wNb(b);return E&&W&&S&&N?'incrocio':E&&W&&S?'t-sud':E&&W&&N?'t-nord':S&&N&&E?'t-est':S&&N&&W?'t-ovest':n}return n}
+/* testa del muro verso chi guarda, dove il tratto finisce */
+function ngCapo(b,n,x,y){if(!n.startsWith('dritto-'))return;const i=n[7]==='b';if(wNb(b)[i?0:2])return;const c=ngM('capo-'+n[7],b.ow);if(c)ngD(c,x,y,NGM,1)}
+const NGG=[0,0,280,300,140,220];
 /* disegni di oggi accanto ai nuovi: stessi segni, colori da foto (meno accesi, luci più fredde) */
 function vecchio(a,i){const r=a[i],g=a[i+1],b=a[i+2],L=r*.3+g*.59+b*.11,k=.60,q=L<128?L/128:1;a[i]=(L+(r-L)*k)*.98;a[i+1]=(L+(g-L)*k)*.955;a[i+2]=(L+(b-L)*k)*(.93+.05*(1-q))}
 const GIM={};const gI=n=>gV(n,IMG[n]);const gV=(n,im)=>{if(!NGON||!im||!im.ok&&!im.complete)return im;if(GIM[n])return GIM[n];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);try{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3])vecchio(a,i);g.putImageData(d,0,0)}catch(e){}c.ok=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return GIM[n]=c};

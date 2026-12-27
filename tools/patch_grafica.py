@@ -26,11 +26,26 @@ omini=leggi('omini.js')
 blocco('/* ===== PERSONAGGI NUOVI','return{ha,via,scheda,pos,spazio,disegna,caduto,foto,J:()=>J,S}})();\n',omini)
 
 # edifici: disegni a risoluzione doppia, stesse tele e stessi appoggi
-r("function bSpr(e,name,ow){const k=",base+leggi("bspr.js").rstrip("\n"))
+if"function bSpr(e,name,ow,b){" in s:s=re.sub(r"function bSpr\(e,name,ow,b\)\{.*?const k=",lambda m:leggi("bspr.js").rstrip("\n"),s,count=1)
+else:r("function bSpr(e,name,ow){const k=",base+leggi("bspr.js").rstrip("\n"))
 r("d=D.b1[nm],im=bSpr(drawEp(players[b.ow].age),nm,b.ow);\n const kb=","d=D.b1[nm],im=bSpr(drawEp(players[b.ow].age),nm,b.ow,b);\n const kb=")
-r("if(im)ctx.drawImage(im,x-d[4]*kb,y-d[5]*kb,d[2]*kb,d[3]*kb);\n if(sel.includes(b))","if(im){const w2=im.width>d[2]*1.5?im.width/2:d[2];ctx.drawImage(im,x-d[4]*kb,y-d[5]*kb,w2*kb,d[3]*kb)}\n if(sel.includes(b))")
-r("const kb=MAPK==='vg'&&b.type!=='farm'?.75:1;if(im)","const kb=b.type!=='farm'?(MAPK==='vg'?.75:1):NGON?(b.built>=1&&drawEp(players[b.ow].age)===3?.72:.80)*(MAPK==='vg'?1:1.15):1;if(im)")
-r("function drawPalo(b,x,y){","function drawPalo(b,x,y){if(NGON&&b.built>=1&&drawEp(players[b.ow].age)===3)return;")
+r("if(im)ctx.drawImage(im,x-d[4]*kb,y-d[5]*kb,d[2]*kb,d[3]*kb);\n if(sel.includes(b))","if(im)ngD(im,x,y,d,kb);\n if(sel.includes(b))")
+r("const kb=MAPK==='vg'&&b.type!=='farm'?.75:1;if(im)","const kb=ngK(b.type,im);if(im)")
+r("function drawPalo(b,x,y){","function drawPalo(b,x,y){if(NGON)return;")
+r("const d=D.b1[g.name],ri=bSpr(g.ep||1,g.name,g.ow),kb=MAPK==='vg'&&!g.name.startsWith('fattoria')?.75:1;","const d=D.b1[g.name],ri=bSpr(g.ep||1,g.name,g.ow),kb=ngK(g.name.startsWith('fattoria')?'farm':'',ri);")
+r("if(ri)ctx.drawImage(ri,x-d[4]*kb,y-d[5]*kb,d[2]*kb,d[3]*kb);","if(ri)ngD(ri,x,y,d,kb);")
+# sagoma mentre si piazza e tocco sul disegno
+r("const kb=MAPK==='vg'&&type!=='farm'?.75:1,q=mk?[192,240,96,184]:d.slice(2,6);ctx.drawImage(im,c[0]-q[2]*kb,c[1]-q[3]*kb,q[0]*kb,q[1]*kb)}","ngD(im,c[0],c[1],mk?NGM:d,ngK(type,im))}")
+r("d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);","d&&bSpr(drawEp(players[ME].age),nm,ME,{x,y}),c=P(x+s/2,y+s/2);")
+r("im=d&&bSpr(drawEp(players[b.ow].age),nm,b.ow),a=im&&tcAlpha(im);\n if(a){const k=MAPK==='vg'&&b.type!=='farm'?.75:1,[x,y]=iso(b.x+b.w/2,b.y+b.h/2),px=Math.floor(((wx-x)/k+d[4])*im.width/d[2]),py=Math.floor(((wy-y)/k+d[5])*im.height/d[3]);","im=d&&bSpr(drawEp(players[b.ow].age),nm,b.ow,b),a=im&&tcAlpha(im);\n if(a){const k=ngK(b.type,im),g=im.ng||[d[4],d[5],d[2],d[3]],[x,y]=iso(b.x+b.w/2,b.y+b.h/2),px=Math.floor(((wx-x)/k+g[0])*im.width/g[2]),py=Math.floor(((wy-y)/k+g[1])*im.height/g[3]);")
+# mercato: stesso disegno nuovo in ogni stato
+# mura e porte: stessi pezzi di sempre, piu' le varianti; dove l'epoca non le ha ancora restano quelle di prima
+r("function mTint(n,ow){for(","function mTint(n,ow){const nw=ngM(n,ow);if(nw)return nw;for(")
+r("function drawWall(b,x,y){const nm=wallSpr(b),","function drawWall(b,x,y){const nm=ngWn(b,wallSpr(b)),")
+r("if(im)ctx.drawImage(im,x-(big?140:96),y-(big?220:184));else{ctx.fillStyle='#7a5530'","if(im){ngD(im,x,y,big?NGG:NGM,1);ngCapo(b,nm,x,y)}else{ctx.fillStyle='#7a5530'")
+r("const im=mTint(di?'dritto-b':'dritto-a',b.ow);if(!im)continue;","const na=ngM('braccio-'+(di?'b':'a')+(f?1:0),b.ow);if(na){ngD(na,x,y,NGM,1);continue}const im=mTint(di?'dritto-b':'dritto-a',b.ow);if(!im)continue;")
+r("if(im)ctx.drawImage(im,x-(big?140:96),y-(big?220:184));ctx.globalAlpha=1}","if(im)ngD(im,x,y,big?NGG:NGM,1);ctx.globalAlpha=1}")
+r("return 'background:url('+MUB[k].u+') 50% 70%/'+z+' auto no-repeat'}","return 'background:url('+MUB[k].u+') 50% 70%/'+(c.ng?parseFloat(z)*c.ng[2]/192+z.replace(/[\\d.]+/,''):z)+' auto no-repeat'}")
 # erba alta, cespuglietti e sassi sparsi: solo bellezza, non bloccano e non si raccolgono
 r(" O.sort((a,b)=>a.t-b.t);O.forEach(",""" if(NGC){if(!M0.keys.includes('ngs1'))for(let i=1;i<10;i++){M0.keys.push('ngs'+i);M0.meta.push([0,0,1,1,176,204,88,150]);M0.rocce.push(1)}
  if(!M0.keys.includes('ngc1'))for(let i=1;i<9;i++){M0.keys.push('nge'+i);M0.meta.push([0,0,1,1,88,50.67,44,47]);M0.rocce.push(0)}
@@ -72,7 +87,9 @@ r("ctx.drawImage(im,f[0],f[1],112,96,-28*sc,-40*sc,56*sc,48*sc)}ctx.restore();",
 r("if(u.carry>0&&!u.mv){","if(u.carry>0&&!u.mv&&!om){")
 r("function drawDecal(g,x,y){if(g.k==='corpse'){","function drawDecal(g,x,y){const oc=g.k==='corpse'&&OM.ha(g.set,g.ep||1);if(oc){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,(12-g.t)/3));ctx.translate(x,y);OM.caduto(ctx,g,oc);ctx.restore()}else if(g.k==='corpse'){")
 r("decals.push({k:'corpse',","decals.push({k:'corpse',vd:e.vd,")
-r("if(im)ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z);else poly(q,'#7a5530'","const nm=NGON&&b.built>=1&&mkA(b.ow)===3&&NGI.edifici2&&NGI.edifici2.ok&&ngP('mercato',b.ow);if(nm)ctx.drawImage(nm,x-96*z,y-184*z,nm.width/2*z,240*z);else if(im)ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z);else poly(q,'#7a5530'")
+r("if(im)ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z);else poly(q,'#7a5530'","if(im)ngD(im,x,y,NGM,z);else poly(q,'#7a5530'")
+r("if(im){const z=mkZ();ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z)}","if(im)ngD(im,x,y,NGM,mkZ());")
+r("function mkEp(a,n,ow){return","function mkEp(a,n,ow){if(NGON&&n.startsWith('mercato')){const i=ngP(a,n.replace('-cantiere','--costruzione').replace('-rovina','--distrutto'),ow);if(i)return i}return")
 r("g.drawImage(im,...c,-96,-184,192,240);g.restore()}","if(NGON&&E===3&&NGI.ponti&&NGI.ponti.ok)g.drawImage(NGI.ponti,n==='testa1'?0:n==='campata'?384:768,x==='a'?0:480,384,480,-96,-184,192,240);else g.drawImage(im,...c,-96,-184,192,240);g.restore()}")
 # le rocce nuove hanno già i loro colori: niente tinte
 r("D[b]=o.ro?(o.q-2)/2*.75:0;D[b+1]=o.ro?TLU[o.q]:1","const nr=NGON&&NGJ.atlas[M0.keys[o.k]];D[b]=o.ro&&!nr?(o.q-2)/2*.75:0;D[b+1]=o.ro&&!nr?TLU[o.q]:1")
@@ -209,10 +226,10 @@ r("window.__dbg={vg:","window.__dbg={ng:v=>ngSwitch(v),ngon:()=>NGON,vg:")
 (A/'index.html').write_bytes(s.encode('utf8'))
 # --- numeri e copia offline
 SW=A/'sw.js';w=SW.read_text(encoding='utf8')
-L=['assets/ng/'+n for n in('edifici.webp','edifici2.webp','ponti.webp','natura.webp','carichi.webp','omini.json',*[k+q+'.webp' for q in('uomo','donna','guerriero','arciere') for k in('om-','fa-')])]
+L=['assets/ng/'+n for n in('edifici.webp','edifici2.webp','ponti.webp','natura.webp','carichi.webp','campi.webp','m3.webp',*['e%d.webp'%e for e in range(1,8)],'omini.json',*[k+q+'.webp' for q in('uomo','donna','guerriero','arciere') for k in('om-','fa-')])]
 L+=['assets/vg/'+f.name for f in sorted((A/'assets/vg').glob('ng-*.webp'))]+['assets/nu/'+f.name for f in sorted((A/'assets/nu').glob('*.webp'))]
 m=[f for f in L if '"'+f+'"' not in w]
-if m:w=w.replace('"assets/mercato/icona-carretto.png"]','"assets/mercato/icona-carretto.png", '+', '.join('"%s"'%f for f in m)+']',1);assert all('"'+f+'"' in w for f in m)
+if m:w=w.replace('"assets/mercato/icona-carretto.png"','"assets/mercato/icona-carretto.png", '+', '.join('"%s"'%f for f in m),1);assert all('"'+f+'"' in w for f in m)
 for f in L:assert (A/f).exists(),f
 if len(sys.argv)>4:
     b,c,n=int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]
