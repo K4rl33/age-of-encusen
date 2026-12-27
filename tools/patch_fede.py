@@ -7,10 +7,10 @@ H=os.path.dirname(os.path.abspath(__file__));C=os.path.join(os.path.dirname(H),s
 s=io.open(p,encoding='utf-8',newline='').read()
 JS=io.open(os.path.join(H,'fede.js'),encoding='utf-8').read().strip().replace('__CHC__',json.dumps(json.load(open(C+'/assets/chiesa/disegni.json'))['riquadro']))
 def offline():
-    # nella copia offline solo quello che serve per cominciare; le chiese delle altre epoche ci entrano al primo uso
-    q=C+'/sw.js';w=io.open(q,encoding='utf-8',newline='').read();m=[f for f in('icone','fede','e1','e2') if '"assets/chiesa/%s.webp"'%f not in w];k='"assets/mercato/icona-carretto.png"'
+    # nella copia offline solo quello che serve per cominciare; le chiese e i fedeli in ginocchio delle altre epoche ci entrano al primo uso
+    q=C+'/sw.js';w=io.open(q,encoding='utf-8',newline='').read();m=[f for f in(*['assets/chiesa/%s.webp'%n for n in('icone','fede','e1','e2')],*['assets/ng/%s%sp.webp'%(k,n) for n in('uomo1','donna1','uomo2','donna2') for k in('om-','fa-')]) if '"%s"'%f not in w];k='"assets/mercato/icona-carretto.png"'
     if m:
-        assert w.count(k)==1;io.open(q,'w',encoding='utf-8',newline='').write(w.replace(k,k+', '+', '.join('"assets/chiesa/%s.webp"'%f for f in m)))
+        assert w.count(k)==1;io.open(q,'w',encoding='utf-8',newline='').write(w.replace(k,k+', '+', '.join('"%s"'%f for f in m)))
 offline()
 if '/* FEDE inizio' in s:
     s=re.sub(r'/\* FEDE inizio.*?/\* FEDE fine \*/',lambda m:JS,s,flags=re.S);io.open(p,'w',encoding='utf-8',newline='').write(s);print('blocco aggiornato');sys.exit()

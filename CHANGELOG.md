@@ -1,9 +1,15 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 93.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 94.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 94 (cache 80)** (Claude), dopo lo zoom chiesto da Carlo («fammi vedere uno zoom sul monaco che benedice le truppe»): **gesti di preti e fedeli**. Sopra la 93. Beta e stabile non toccate, nessun disegno nuovo di Astra.
+  - Chi prega sta davvero in ginocchio, a mani giunte e capo chino, uomini e donne delle sette epoche (prima sembrava chinato a raccogliere).
+  - Il prete benedice per 2,3 secondi: alza bastone e mano, tiene, riposa (prima mezzo secondo). Vale per tutti e tre i poteri.
+  - Croce, teschio e anello del bastone guardano avanti: di fronte e di spalle si vedono larghi.
+  - Codice: `inGinocchio` e `BENE`/`benF` in `tools/grafica/omini.js`; fogli `om-/fa-<abitante>p.webp` (47-55 KB l'uno), caricati solo quando qualcuno prega.
+  - Prove Playwright: sette epoche, poteri, battaglia, salvataggio, due telefoni simulati (il gesto si vede anche dall'ospite), zero errori. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 93 (cache 79)** (Claude), su richiesta di Carlo («Devi rifare T U T T O»; «Puoi continuare la creazione con astra»): **ultimi disegni nuovi di Astra**. Sopra la 92 (chiesa e fede). Beta e stabile non toccate.
   - Abitanti e soldati propri di Bronzo, Ferro, Medioevo e Grande Guerra: ora tutte e sette le epoche hanno la loro gente nuova. Romani, Moderna, Ottocento ed eroi ritoccati (mantello che resta sulla schiena quando cadono, niente strappi chiari sotto le braccia).
   - Luoghi della Forgia e della Resistenza (miniera, forgia, crollo, Rocca) e orti in cantiere e in rovina con i disegni nuovi.

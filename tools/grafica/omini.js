@@ -38,7 +38,11 @@ function muovi(u,s){const dt=Math.min(.12,Math.max(0,now-s.t));s.t=now;if(dt<=0)
  const j=J&&J[s.n];if(j){const G=s.corre?j.gc:j.gp;s.ph=(s.ph+d/G)%1}
  let t=verso(u);if(s.v>.35&&D>.03)t=Math.atan2(X+Y,X-Y);const da=giro(t-s.a),mx=11*dt;s.a=giro(s.a+Math.max(-mx,Math.min(mx,da*(1-Math.exp(-dt/.06)))));volta(s)}
 /* quale movimento, quale fotogramma */
-const COLPO={guerriero:[.5,.92],arciere:[.585,1.25],astario:[.585,1.35],arco:[.585,1.35],fionda:[.65,1.3],lancia:[.48,.95],fabbro:[.5,1.1],custode:[.5,1.15],stria:[.54,1.2],ecia:[.54,1.2],bastone:[.54,1.2],prete:[.54,1.2]};
+const COLPO={guerriero:[.5,.92],arciere:[.585,1.25],astario:[.585,1.35],arco:[.585,1.35],fionda:[.65,1.3],lancia:[.48,.95],fabbro:[.5,1.1],custode:[.5,1.15],stria:[.54,1.2],ecia:[.54,1.2],bastone:[.54,1.2]};
+/* il prete benedice: alza bastone e mano (7 fotogrammi), tiene (4), riposa (7) */
+const BENE=2.3,benF=t=>t<.62?t/.62*7|0:t<1.72?7+((t-.62)/.275|0):11+((t-1.72)/.58*7|0);
+/* chi prega ha un foglio piccolo a parte (uomop, donna5p...), chiesto solo quando serve */
+const inGinocchio=(u,n,s)=>{if(!u.work||u.st!=='pray'||s.v>.10)return null;const k=pronta(n+'p',+n.slice(-1)||3);if(!k)return null;s.n=n;s.corre=false;const e=J[k].m.prega,p=now/5.5+u.id*.37;return[k,e,(p-Math.floor(p))*e.n|0]};
 function posa(u,n,s){const m=J[n].m,vil=u.type==='villager',f=(a,p)=>[m[a],Math.min(m[a].n-1,Math.floor((p-Math.floor(p))*m[a].n))];s.n=n;
  if(s.v>.10){const lento=s.corre?s.v<.85:s.v<1.0;s.corre=vil&&u.carry>0?true:!lento;return f(vil&&u.carry>0?'carico':s.corre?'corsa':'passo',s.ph)}
  s.corre=false;
@@ -47,6 +51,7 @@ function posa(u,n,s){const m=J[n].m,vil=u.type==='villager',f=(a,p)=>[m[a],Math.
   if(a==='raccogli')return f(a,now/2.2+u.id*.37);const im=a==='zappa'?.34:.38;/* il colpo cade quando si sente il rumore */
   if(u.snd&&u.snd!==s.tN){s.tI=now;s.tN=u.snd}if(s.tN>now-.02&&s.tN-s.tI>.3)return f(a,im+Math.min(.999,(now-s.tI)/(s.tN-s.tI)));return f(a,now/.95+u.id*.37)}
  if(vil){const t=now-u.atkT;if(t>=0&&t<.6)return f('taglia',.38+t)}
+ else if(u.type==='priest'){const t=now-u.atkT;if(t>=0&&t<BENE)return[m.colpo,Math.min(m.colpo.n-1,benF(t))]}
  else if(m.colpo){const[im,D0]=COLPO[base(n)]||[.5,.95],cd=UT[u.type].cd,D=Math.min(D0,cd*.97),t=now-u.atkT;
   if(t>=0&&im+t/D<1)return f('colpo',im+t/D);
   if(u.st==='attack'&&t<cd+.6)return f('colpo',Math.max(0,Math.min(im-.001,im-(cd-t)/D)))}
@@ -58,7 +63,7 @@ function foto(c,n,ow,e,d,j,ck,ombra){const F=e.f,p=(d*e.n+j)*e.k,x=F[p+4]/2,y=F[
  if(ombra){const a=c.globalAlpha;c.save();c.globalAlpha=a*.55;c.transform(1,0,-1.5,-.40,0,0);c.drawImage(sagoma(n),F[p]/2-1,F[p+1]/2-1,w/2+2,h/2+2,x-1,y-1,w/2+2,h/2+2);c.restore()}
  const q=e.k===15&&ck&&J.carichi[ck],ca=()=>c.drawImage(I.carichi,q[0],q[1],q[2],q[3],F[p+12]/2-q[2]/4,F[p+13]/2-q[3]*.31,q[2]/2,q[3]/2);
  if(q&&!F[p+14])ca();c.drawImage(I[n],F[p],F[p+1],w,h,x,y,w/2,h/2);if(F[p+8]>1)c.drawImage(tinta(n,ow),F[p+6],F[p+7],F[p+8],F[p+9],F[p+10]/2,F[p+11]/2,F[p+8]/2,F[p+9]/2);if(q&&F[p+14])ca()}
-const disegna=(c,u,n)=>{const s=stato(u),[e,j]=posa(u,n,s);foto(c,n,u.ow,e,s.d,j,u.ck,1)};
+const disegna=(c,u,n)=>{const s=stato(u),g=inGinocchio(u,n,s);if(g)return foto(c,g[0],u.ow,g[1],s.d,g[2],null,1);const[e,j]=posa(u,n,s);foto(c,n,u.ow,e,s.d,j,u.ck,1)};
 const caduto=(c,g,n)=>{const e=J[n].m.caduta;if(g.dv==null){const a=verso(g);let b=9;for(let i=0;i<8;i++){const q=Math.abs(giro(a-VE[i]));if(q<b){b=q;g.dv=i}}}foto(c,n,g.ow,e,g.dv,Math.min(e.n-1,Math.floor(g.t/.72*e.n)),null,0)};
 /* l'eroe grande nelle schede del menu: k = 0 riposo, 1 cammina, 2 attacco; row = girato dall'altra parte */
 const scheda=(g,h,k,t,row,x,y,S)=>{const n=ha('h_'+h,0);if(!n)return false;const e=J[n].m[['fermo','passo','colpo'][k]],p=k===2?t/1.05:k?t/1.0:t/5.2;g.save();g.translate(x,y);g.scale(S,S);g.imageSmoothingQuality='high';foto(g,n,'#3a78d8',e,row?5:1,Math.floor((p-Math.floor(p))*e.n),null,0);g.restore();return true};
