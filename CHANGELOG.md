@@ -1,9 +1,18 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 91.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 92.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 92 (cache 78)** (Claude), su richiesta di Carlo («Dobbiamo inserire anche la chiesa e la risorsa fede»; «aggiungi la possibilità di creare il prete che fa quelle robe lì»; «sciamano, sacerdote, ecc ecc»): **chiesa, fede e prete**. Beta e stabile non toccate.
+  - Chiesa (120 legno e 80 pietra, 2x2) dalla prima epoca, con nome e aspetto di ogni epoca: Rocce incise, Santuario, Tempio, Pieve, Chiesa, Parrocchiale, Cappella al fronte. Fino a 5 abitanti pregano in ginocchio davanti; chi la costruisce comincia da solo. Fede = quinta risorsa in alto, massimo 300, non si scambia.
+  - Prete (60 cibo e 20 fede, massimo 3) creato alla chiesa: Sciamano, Sacerdote, Flamine, Monaco, Curato, Parroco, Cappellano. Non combatte e segue le truppe a qualche passo. Con la fede, entro 6 caselle: Benedici (60: attacco +25%, danni subiti -20% per 30 s), Guarisci (40: metà vita ai feriti), Ispira (50: potere dell'eroe pronto, o eroe che può tornare subito).
+  - Il computer costruisce la chiesa, prega, crea il prete e usa i poteri in battaglia. Niente fede in Forgia e Resistenza.
+  - Barra in alto: cinque risorse leggibili da 320 px in su, icone non più tagliate sui telefoni stretti.
+  - Multiplayer: `NV` 5 (fede in fondo alla riga del giocatore, `bless` tra i tempi delle unità); chi prega continua anche se cambia chi ospita.
+  - Grafica nuova di Astra (15 fogli): sette chiese con cantiere e rovina, sette preti in 8 direzioni con il loro bastone, medaglione della fede. Ombre, bandiera e fascia di squadra le mette il montaggio.
+  - Codice: `tools/fede.js` + `python tools/patch_fede.py <cartella>`, prima di `patch_grafica.py`; disegni in `alpha/assets/chiesa/`; preti in `alpha/assets/ng/` (`om-/fa-prete<epoca>`, il romano senza numero).
+  - Prove Playwright: singolo, tre difficoltà del computer, due e tre telefoni simulati con uscita di chi ospita, salvataggio dell'alpha 91 riaperto, Forgia, Resistenza, verticale da 320 a 412 px e orizzontale, zero errori. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 91 (cache 77)** (Claude), su richiesta di Carlo («devo migliorare il fiume»; «le strisce sono troppo lunghe e non seguono bene le anse»; «una punta di azzurro»): **fiume rifatto** su tutte le mappe. Beta e stabile non toccate.
   - La corrente segue le anse: ogni punto d'acqua sa quanto è sceso lungo il fiume e quanto è lontano dal mezzo (linee di mezzo in `tools/grafica/fiumi.json`, fatte da `tools/fiumi.py`), e schiuma e increspature si disegnano in quelle coordinate. Scorre senza stacchi: non ci sono più due copie che si danno il cambio.
   - Schiuma corta e varia: nasce nelle rapide, dietro i massi e a tratti lungo la riva; nelle pozze l'acqua è calma. Massi nella corrente a gruppetti, girati in modi diversi.

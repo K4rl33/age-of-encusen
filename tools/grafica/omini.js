@@ -9,10 +9,12 @@ let vi=0;const via=()=>{if(vi)return;vi=1;carica('carichi','carichi');posti(0);p
 const nome=set=>set[1]==='_'?set.slice(2):set;
 /* c'è la persona nuova per questa unità? Gli eroi sono uguali in ogni epoca; abitanti e soldati hanno un foglio per epoca (NGJ.om = epoche pronte: uomo5, arciere6..., i Romani senza numero).
    Finché il foglio dell'epoca non è arrivato (o non è ancora disegnato) si tiene quello più vicino fra quelli già pronti, dove ha senso (EPO) */
-const EPO={uomo:[1,4],donna:[1,4],arciere:[1,4],guerriero:[3,3]},US={},chiave=(n,e)=>e===3?n:(NGJ.om[e]||[]).includes(n)?n+e:null,base=n=>n.replace(/\d$/,'');
+const EPO={uomo:[1,4],donna:[1,4],arciere:[1,4],guerriero:[3,3],prete:[3,3]},US={},chiave=(n,e)=>e===3?n:(NGJ.om[e]||[]).includes(n)?n+e:null,base=n=>n.replace(/\d$/,'');
 const pronta=(k,e)=>{US[k]=now;if(!J||!J[k])posti(e);if(!I[k]){carica(k,'om-'+k);carica('f'+k,'fa-'+k)}return J&&J[k]&&I[k].ok&&I['f'+k]&&I['f'+k].ok?k:null};
 const prepara=(e,solo)=>{for(const n of NM)for(const q of solo?[e]:[e,e+1]){const k=chiave(n,q);if(k)pronta(k,q);else if(q>=EPO[n][0]&&q<=EPO[n][1])pronta(n,3)}};
-const ha=(set,ep)=>{if(!NGON||!J)return null;const n=nome(set);if(set[1]==='_')return J[n]?pronta(n,0):null;/* gli eroi si caricano solo quando entrano in campo */
+/* il prete ha un foglio per epoca; finché non c'è si vede un abitante */
+const ha=(set,ep)=>ha0(set,ep)||(set==='prete'?ha0('uomo',ep):null);
+const ha0=(set,ep)=>{if(!NGON||!J)return null;const n=nome(set);if(set[1]==='_')return J[n]?pronta(n,0):null;/* gli eroi si caricano solo quando entrano in campo */
  const E=EPO[n];if(!E)return null;ep=ep||1;const k=chiave(n,ep),q=k&&pronta(k,ep);if(q)return q;
  for(let d=1;d<7;d++)for(const e of[ep-d,ep+d]){const z=e>0&&e<8&&chiave(n,e);if(z&&I[z]&&I[z].ok&&I['f'+z]&&I['f'+z].ok&&J[z]){US[z]=now;return z}}
  return ep>=E[0]&&ep<=E[1]?pronta(n,3):null};
@@ -36,15 +38,16 @@ function muovi(u,s){const dt=Math.min(.12,Math.max(0,now-s.t));s.t=now;if(dt<=0)
  const j=J&&J[s.n];if(j){const G=s.corre?j.gc:j.gp;s.ph=(s.ph+d/G)%1}
  let t=verso(u);if(s.v>.35&&D>.03)t=Math.atan2(X+Y,X-Y);const da=giro(t-s.a),mx=11*dt;s.a=giro(s.a+Math.max(-mx,Math.min(mx,da*(1-Math.exp(-dt/.06)))));volta(s)}
 /* quale movimento, quale fotogramma */
-const COLPO={guerriero:[.5,.92],arciere:[.585,1.25],astario:[.585,1.35],arco:[.585,1.35],fionda:[.65,1.3],lancia:[.48,.95],fabbro:[.5,1.1],custode:[.5,1.15],stria:[.54,1.2],ecia:[.54,1.2],bastone:[.54,1.2]};
+const COLPO={guerriero:[.5,.92],arciere:[.585,1.25],astario:[.585,1.35],arco:[.585,1.35],fionda:[.65,1.3],lancia:[.48,.95],fabbro:[.5,1.1],custode:[.5,1.15],stria:[.54,1.2],ecia:[.54,1.2],bastone:[.54,1.2],prete:[.54,1.2]};
 function posa(u,n,s){const m=J[n].m,vil=u.type==='villager',f=(a,p)=>[m[a],Math.min(m[a].n-1,Math.floor((p-Math.floor(p))*m[a].n))];s.n=n;
  if(s.v>.10){const lento=s.corre?s.v<.85:s.v<1.0;s.corre=vil&&u.carry>0?true:!lento;return f(vil&&u.carry>0?'carico':s.corre?'corsa':'passo',s.ph)}
  s.corre=false;
+ if(u.work&&u.st==='pray')return f('raccogli',.30+.08*Math.sin(now*.7+u.id*1.9));/* in ginocchio, quasi fermi */
  if(u.work&&vil){const rt=u.tgt&&u.tgt.rt,a=u.st==='build'||u.st==='repair'?'martella':u.st==='farm'||u.st==='road'?'zappa':rt==='tree'?'taglia':rt==='berry'?'raccogli':'scava';
   if(a==='raccogli')return f(a,now/2.2+u.id*.37);const im=a==='zappa'?.34:.38;/* il colpo cade quando si sente il rumore */
   if(u.snd&&u.snd!==s.tN){s.tI=now;s.tN=u.snd}if(s.tN>now-.02&&s.tN-s.tI>.3)return f(a,im+Math.min(.999,(now-s.tI)/(s.tN-s.tI)));return f(a,now/.95+u.id*.37)}
  if(vil){const t=now-u.atkT;if(t>=0&&t<.6)return f('taglia',.38+t)}
- else{const[im,D0]=COLPO[base(n)]||[.5,.95],cd=UT[u.type].cd,D=Math.min(D0,cd*.97),t=now-u.atkT;
+ else if(m.colpo){const[im,D0]=COLPO[base(n)]||[.5,.95],cd=UT[u.type].cd,D=Math.min(D0,cd*.97),t=now-u.atkT;
   if(t>=0&&im+t/D<1)return f('colpo',im+t/D);
   if(u.st==='attack'&&t<cd+.6)return f('colpo',Math.max(0,Math.min(im-.001,im-(cd-t)/D)))}
  return f('fermo',now/5.2+u.id*.137)}
