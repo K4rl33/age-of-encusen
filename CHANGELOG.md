@@ -4,6 +4,8 @@ Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, c
 Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 22 · alpha 1.7.3 build 98.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 99** (Claude), sopra la 98. Stabile non toccata.
+  - **Un solo cerchio, verde, su chi si seleziona**, segnalato da Carlo («come mai quando clicco un villico fa un doppio cerchio?»; «devi lasciare quello verde»): al tocco si sovrapponevano il cerchietto chiaro del dito, il lampo verde e il cerchio chiaro della selezione. Ora il cerchio verde parte largo e si stringe, anche su soldati, eroi e carretti. Sul bersaglio di un ordine c'è solo il lampo, sul terreno solo il segno di arrivo; il bosco ha un cerchio per casella, non uno per albero. Codice: `tools/tocchi.js`, `tools/patch_cerchio.py`.
 - **Beta 1.7.3 build 22 (cache 88)** (Claude): **uguale all'alpha 98 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 98 (cache 87)** (Claude), sopra la 97. Stabile non toccata.
   - **Montagne più varie**, su richiesta di Carlo («mi farebbe davvero piacere che aggiornassi anche le montagne»): 22 rilievi nuovi (4 cime innevate, 6 cime di roccia, 4 creste, 8 rocce affioranti). Il disegno di ogni rilievo è scelto perché il suo gemello stia il più lontano possibile. Il terreno si disegna una volta sola, quindi il peso per quadro non cambia.

@@ -22,10 +22,17 @@ function pickAt(sx,sy){const wx=cam.x+sx/Z,wy=cam.y+sy/Z,m=Math.max(1,.8/Z);let 
 /* il dito è grosso: se non prende niente di preciso si guarda poco intorno. Con unità selezionate vale solo per i nemici, altrimenti un passo vicino a un albero diventerebbe un ordine di raccolta */
 function tcPick(sx,sy,touch,myU){const e=pickAt(sx,sy);if(e||!touch)return e;for(const r of[12,22])for(let n=0;n<8;n++){const q=pickAt(sx+Math.cos(n*Math.PI/4)*r,sy+Math.sin(n*Math.PI/4)*r);if(q&&(!myU||(q.ow!=null&&foe(q.ow,ME))))return q}return null}
 
-/* ---------- risposta al tocco: un cerchietto dove si è toccato e un lampo su ciò che si è preso ---------- */
+/* ---------- risposta al tocco: UN segno solo (Carlo, 27/12). Ciò che si è preso si illumina e, se è selezionato, il suo cerchio si stringe;
+   un ordine sul terreno mostra il segno di arrivo; il cerchietto chiaro c'è solo dove non c'è altro. n = effetti che c'erano prima del tocco ---------- */
 let TCR=null;
-function tcFx(sx,sy,e){const t=performance.now();TCR={x:cam.x+sx/Z,y:cam.y+sy/Z,t};if(!e)return;if(FL&&FL.e===e&&t-FL.t0<60)return;
+const tcSu=(f,e)=>e.kind==='b'?distRect(f.x,f.y,e.x,e.y,e.w,e.h)<=0:e.kind==='r'?f.x>=e.x&&f.x<=e.x+1&&f.y>=e.y&&f.y<=e.y+1:Math.hypot(f.x-e.x,f.y-e.y)<1;
+function tcFx(sx,sy,e,n){const t=performance.now();TCR=null;let m=0;for(let k=fxs.length-1;k>=n;k--)if(fxs[k].k==='mark'){if(e&&tcSu(fxs[k],e))fxs.splice(k,1);else m=1}
+ if(!e){if(!m&&!(e===null&&sel[0]&&sel[0].kind==='rd'))TCR={x:cam.x+sx/Z,y:cam.y+sy/Z,t};return}
+if(FL&&FL.e===e&&t-FL.t0<60)return;
  FL={e,t0:t,d:600,c:e.ow==null?'255,214,80':e.ow===ME?'166,255,143':foe(e.ow,ME)?'255,80,64':'127,200,255'}}
+/* quanto è fresco il tocco su e: 1 appena toccato, 0 dopo un terzo di secondo */
+function selQ(e){return FL&&FL.e===e?Math.max(0,1-(performance.now()-FL.t0)/330)**2:0}
+function selRing(u,x,y,r){const q=selQ(u),k=r*(1+Math.min(1,16/r)*q);ctx.save();ctx.filter='none';ctx.strokeStyle=selC(u);ctx.lineWidth=2+2*q;ctx.beginPath();ctx.ellipse(x,y,k,k/2,0,0,7);ctx.stroke();ctx.restore()}
 function tcDraw(){if(!TCR)return;const q=(performance.now()-TCR.t)/420;if(q>=1){TCR=null;return}const x=(TCR.x-cam.x)*Z,y=(TCR.y-cam.y)*Z,r=9+20*Math.sqrt(q);
  ctx.save();ctx.globalAlpha=1-q*q;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.lineWidth=6;ctx.strokeStyle='#2a1a0ccc';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#ffe9b0';ctx.stroke();ctx.restore()}
 /* tasti, schede e minimappa: lo stesso cerchietto sopra l'interfaccia */

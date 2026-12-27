@@ -100,6 +100,9 @@ Aggiorna questa sezione quando cambi una build.
 ### Pagina che non si ingrandisce (alpha e beta)
 - `tools/schermo.js` + `python tools/patch_schermo.py alpha` (blocco `SCHERMO`). Alcuni telefoni ignorano `user-scalable=no`: lo zoom della PAGINA portava numeri e tasti fuori dallo schermo. Non togliere `touch-action` da `html,body` e non mettere `touch-action:auto` su elementi nuovi. Lo zoom del gioco sta negli eventi pointer della mappa.
 
+### Un tocco, un segno solo (alpha e beta)
+- `tools/tocchi.js` (`tcFx`, `selRing`) + `python tools/patch_cerchio.py alpha`, dopo `patch_leggero.py`. Regola di Carlo (27/12/2026: «come mai quando clicco un villico fa un doppio cerchio?», «devi lasciare quello verde»): chi è selezionato ha UN cerchio verde, che al tocco parte largo e si stringe. Il lampo a terra è solo per il bersaglio di un ordine, il cerchietto chiaro solo dove non c'è nessun altro segno. Ogni tocco deve comunque vedersi. Un comando nuovo non deve aggiungere cerchi: basta `FL` sul bersaglio o `marker` sul terreno.
+
 ### Tracciare e cancellare (alpha e beta)
 - `tools/linea.js` + `python tools/patch_linea.py alpha` (blocco `LINEA`, già applicato: rilanciarlo aggiorna solo il blocco). Mura e strade si disegnano a mano libera: `TR` è la linea in attesa, `trOut` dice caselle, ponti e costo, `trBuild` la costruisce. **Niente si paga prima della conferma.** Regola di Carlo (26/12): un tracciato per volta, poi si esce.
 - `tools/fili.js` + `python tools/patch_fili.py alpha` (blocco `FILI`, già applicato). Regola di Carlo (27/12): un muro appena ordinato è **solo paletti e fili tesi**, mai un muro a metà (`filiOn`, sotto `FILIF` di lavoro fatto).
