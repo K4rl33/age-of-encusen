@@ -90,13 +90,19 @@ r("decals.push({k:'corpse',","decals.push({k:'corpse',vd:e.vd,")
 r("if(im)ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z);else poly(q,'#7a5530'","if(im)ngD(im,x,y,NGM,z);else poly(q,'#7a5530'")
 r("if(im){const z=mkZ();ctx.drawImage(im,x-96*z,y-184*z,192*z,240*z)}","if(im)ngD(im,x,y,NGM,mkZ());")
 r("function mkEp(a,n,ow){return","function mkEp(a,n,ow){if(NGON&&n.startsWith('mercato')){const i=ngP(a,n.replace('-cantiere','--costruzione').replace('-rovina','--distrutto'),ow);if(i)return i}return")
-r("g.drawImage(im,...c,-96,-184,192,240);g.restore()}","if(NGON&&E===3&&NGI.ponti&&NGI.ponti.ok)g.drawImage(NGI.ponti,n==='testa1'?0:n==='campata'?384:768,x==='a'?0:480,384,480,-96,-184,192,240);else g.drawImage(im,...c,-96,-184,192,240);g.restore()}")
+r("g.drawImage(im,...c,-96,-184,192,240);g.restore()}","const np=ngPo(E);if(np)g.drawImage(np,n==='testa1'?0:n==='campata'?384:768,x==='a'?0:480,384,480,-96,-184,192,240);else g.drawImage(im,...c,-96,-184,192,240);g.restore()}")
+# mezzi dei mercanti
+r("function cartShd(u,x,y){","function cartShd(u,x,y){if(ngCa(u,x,y,1))return;")
+r(" const im=mkEp(mkA(u.ow),'carretto-'"," const nc=ngCa(u,x,y),im=nc?null:mkEp(mkA(u.ow),'carretto-'")
+r("if(im){const n=Math.max(1,Math.round(im.width/W));ctx","if(nc);else if(im){const n=Math.max(1,Math.round(im.width/W));ctx")
 # le rocce nuove hanno già i loro colori: niente tinte
 r("D[b]=o.ro?(o.q-2)/2*.75:0;D[b+1]=o.ro?TLU[o.q]:1","const nr=NGON&&NGJ.atlas[M0.keys[o.k]];D[b]=o.ro&&!nr?(o.q-2)/2*.75:0;D[b+1]=o.ro&&!nr?TLU[o.q]:1")
 r("function roccia(k,q){","function roccia(k,q){if(NGON&&NGJ.atlas[M0.keys[k]])q=2;")
 # strada di terra battuta e ponte di legno
-r("function rdIm(l){l=rdArt(l);","function rdIm(l){l=rdArt(l);if(NGON&&(l===1||l===3)){const f=I_ng();if(f)return f;l=1}")
-r("/* dal foglio di Astra: schiena d'asino, sale e scende in una casella */const H=BRQ[E];","const H=NGON&&E===3?13:BRQ[E];")
+r("function rdIm(l){l=rdArt(l);","function rdIm(l){l=rdArt(l);if(NGON){let i=rdNg[l];if(!i){i=rdNg[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>{delete rdNg[l]};i.src='assets/ng/s'+l+'.webp'}return i.ok?i:null}")
+r("rdIms={},rdArt=","rdIms={},rdNg={},rdArt=")
+r("k=L.join();","k=L.join()+NGON;")
+r("/* dal foglio di Astra: schiena d'asino, sale e scende in una casella */const H=BRQ[E];","const H=ngPo(E)?NPH[E]:BRQ[E];")
 # terreno: le due serie di materiali si scambiano al volo
 r("'m-greto','acqua','atlas'].map(im)","'m-greto','acqua','atlas',...(NGC?['ng-prato','ng-alpeggio','ng-greto','ng-acqua','ng-sottobosco','ng-strada','ng-atlas','ng-letto','ng-roccia']:[])].map(im)")
 r("F.q=()=>RS;","""F.q=()=>RS;F.im=n=>I[n];
@@ -209,7 +215,6 @@ r("const ti=IMG.terrain,VCM=MAPK==='vc',","const VCM=MAPK==='vc',ti=VCM||MAPK!==
 r("ctx.drawImage(r[2]?IMG.vterr:ti,","ctx.drawImage(r[2]?gI('vterr'):ti,")
 r("if(t[3])ctx.drawImage(IMG.vmont,","if(t[3])ctx.drawImage(gI('vmont'),")
 r("const d=e.d;ctx.drawImage(IMG.vmont,","const d=e.d;ctx.drawImage(gI('vmont'),")
-r("vec3 c=rdM(uv,e);if(e>2)c*=1.-.2*S((d+.07)/.03);","vec3 c=rdM(uv,e);if(e>2)c*=1.-.2*S((d+.07)/.03);if(ng>.5)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.62)*vec3(.98,.955,.93);")
 r("L=F.L,x=F.I?'b':'a',im=mImg('',E),","L=F.L,x=F.I?'b':'a',im=gV('m'+E,mImg('',E)),")
 # le rocce rimpicciolite molto perdono i puntini solo con il filtro buono
 r("for(const[x0,y0,x1,y1]of e.R)ctx.drawImage(im,","if(NGON&&o.ro)ctx.imageSmoothingQuality='medium';for(const[x0,y0,x1,y1]of e.R)ctx.drawImage(im,")
@@ -226,8 +231,11 @@ r("window.__dbg={vg:","window.__dbg={ng:v=>ngSwitch(v),ngon:()=>NGON,vg:")
 (A/'index.html').write_bytes(s.encode('utf8'))
 # --- numeri e copia offline
 SW=A/'sw.js';w=SW.read_text(encoding='utf8')
-L=['assets/ng/'+n for n in('edifici.webp','edifici2.webp','ponti.webp','natura.webp','carichi.webp','campi.webp','m3.webp',*['e%d.webp'%e for e in range(1,8)],'omini.json',*[k+q+'.webp' for q in('uomo','donna','guerriero','arciere') for k in('om-','fa-')])]
+# nella copia offline subito solo quello che serve per cominciare (Bronzo e Ferro); il resto ci entra da solo la prima volta che si usa
+L=['assets/ng/'+n for n in('edifici.webp','edifici2.webp','natura.webp','carichi.webp','campi.webp','omini.json',*[k+q+'.webp' for q in('e1','e2','m1','m2','s1','s2','p1','p2','c2') for k in('',)],*[f'omini-e{e}.json' for e in(1,2) if str(e) in J.get('om',{})],*[k+q+'.webp' for q in('uomo','donna','arciere') for k in('om-','fa-') if q not in J.get('om',{}).get('1',[])],*[k+q+(str(e) if e!=3 else '')+'.webp' for e in(1,2) for q in J.get('om',{}).get(str(e),[]) for k in('om-','fa-')])]
 L+=['assets/vg/'+f.name for f in sorted((A/'assets/vg').glob('ng-*.webp'))]+['assets/nu/'+f.name for f in sorted((A/'assets/nu').glob('*.webp'))]
+tolti=[f for f in re.findall(r'"(assets/ng/[^"]+)"',w) if f not in L]
+for f in tolti:w=w.replace('"%s", '%f,'',1)
 m=[f for f in L if '"'+f+'"' not in w]
 if m:w=w.replace('"assets/mercato/icona-carretto.png"','"assets/mercato/icona-carretto.png", '+', '.join('"%s"'%f for f in m),1);assert all('"'+f+'"' in w for f in m)
 for f in L:assert (A/f).exists(),f

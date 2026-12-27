@@ -1,9 +1,16 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 17 · alpha 1.7.3 build 87.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 17 · alpha 1.7.3 build 88.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 88 (cache 74)** (Claude), su richiesta di Carlo («Devi rifare T U T T O», «Puoi continuare la creazione con astra»): **grafica nuova anche per mura, strade, ponti, carri, cantieri e abitanti**. Beta e stabile non toccate.
+  - Nuovi, 53 fogli di Astra: mura, porticine, porte cittadine e torri di Bronzo, Ferro, Medioevo, Rinascimento, Ottocento e Grande Guerra (con cantieri e macerie); 7 pavimentazioni per strade e piazze; 6 ponti; 6 mezzi dei mercanti; cantieri e rovine delle ultime tre epoche; abitanti e soldati di Rinascimento e Ottocento, fante della Grande Guerra; 16 armi e scudi.
+  - I mezzi camminano davvero: gambe e ruote seguono la strada percorsa (8 momenti), ombra lunga per i 4 versi, gualdrappa o fascia col colore della squadra.
+  - Soldati nuovi: picchieri, moschettieri, fanti con baionetta e tiratori mirano, sparano e colpiscono con movimenti propri.
+  - Restano per la prossima: abitanti e soldati di Bronzo, Ferro e Medioevo, villici e tiratore della Grande Guerra (per ora usano quelli dell'epoca vicina), campo in cantiere e in rovina, luoghi della Forgia e della Resistenza, mappe di Forgia, Resistenza e multiplayer.
+  - Codice: `alpha/assets/ng/` m1-m7 (mura), p1-p7 (ponti), s1-s7 (strade), c2-c7 (mezzi), om-/fa-<nome><epoca> e omini-e<epoca>.json (abitanti); misure in `tools/grafica/ng.json` (`po`, `ca`, `om`). Ogni foglio si carica la prima volta che serve e, se nessuno lo usa da un minuto, si libera; la copia offline iniziale contiene solo Bronzo e Ferro, il resto ci entra al primo uso.
+  - Prove Playwright: mura, strade, cantieri, rovine, ponti nei due versi con carri e persone sopra, partita verticale da telefono dal Bronzo alla Grande Guerra, tasto «Grafica: di prima», zero errori. Da provare su un telefono vero.
 - **Alpha 1.7.3 build 87 (cache 73) e Beta 1.7.3 build 17 (cache 75)** (Claude), su segnalazione di Carlo (partita con un amico tra Wi-Fi e rete mobile: omini a scatti, uscita dalla partita, poi secondi di ritardo): **multiplayer leggero e rientro rapido**.
   - Causa: chi ospitava spediva tutta la partita 10 volte al secondo su un canale ordinato e lasciava accumulare fino a 48 KB in coda. Con la rete debole l'ospite restava indietro di secondi. Il cambio di rete si notava solo dopo 10 s di silenzio.
   - Ora parte solo ciò che è cambiato, l'ospite conferma ogni aggiornamento e, se le conferme tardano, l'host aspetta invece di accumulare. L'ospite muove le unità con un piccolo anticipo di dati, regolato sulla rete. Colpi, effetti e resti partono una volta per ogni ospite (prima il secondo ospite ne perdeva una parte).

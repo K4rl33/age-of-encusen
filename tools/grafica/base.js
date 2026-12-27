@@ -3,11 +3,11 @@
 const NGC=CH==='alpha';let NGON=NGC;try{if(localStorage.getItem(KP+'gr')==='0')NGON=false}catch(e){}
 const NGJ=__J__,NGI={},NGB={'centro-villaggio':'centro',casa:'casa',fattoria:'orto',deposito:'deposito',caserma:'caserma',torre:'torre',mercato:'mercato'},NGH=['casa','casa2','casa3','casa4'];
 /* immagini nuove: si chiedono solo se la grafica nuova è accesa */
-function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','campi','ponti','natura']){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}if(players.length){ngE(players[ME].age);ngE(players[ME].age,'m')}OM.via()}
-/* foglio di un'epoca (e = edifici, m = mura e porte), chiesto la prima volta che serve; appena arriva quello dell'epoca del giocatore si chiede anche il prossimo */
-function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(t==='e'?NGJ.ep:NGJ.mu)[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(players.length&&players[ME].age===e)ngE(e+1,t);if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}return i&&i.ok?i:null}
+function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','campi','natura']){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}if(players.length){ngE(players[ME].age);ngE(players[ME].age,'m')}OM.via()}
+/* foglio di un'epoca (e = edifici, m = mura e porte, p = ponti, c = mezzi dei mercanti), chiesto la prima volta che serve; appena arriva quello dell'epoca del giocatore si chiede anche il prossimo */
+const NGT={e:'ep',m:'mu',p:'po',c:'ca'};
+function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(NGJ[NGT[t]]||{})[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(players.length&&players[ME].age===e)ngE(e+1,t);if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}return i&&i.ok?i:null}
 function ngSwitch(v){NGON=NGC&&!!v;try{localStorage.setItem(KP+'gr',NGON?'1':'0')}catch(e){}ngLoad();for(const k in TINT)delete TINT[k];for(const k in HZI)delete HZI[k];BRI={};rdIC={};rdV++;rdH=new Map();for(let k=0;k<N;k++)if(rdO[k])rdD.add(k);ngUI();if(players.length)renderPanel(true)}
-let NGS=null;const I_ng=()=>{if(NGS)return NGS;const i=VG.im('ng-strada');if(!i)return null;NGS=document.createElement('canvas');NGS.width=NGS.height=1536;const g=NGS.getContext('2d');for(let y=0;y<3;y++)for(let x=0;x<3;x++)g.drawImage(i,x*512,y*512);return NGS};
 /* disegno nuovo di un edificio (finito, in cantiere o in rovina), a risoluzione doppia e col suo punto d'appoggio in .ng = [ax,ay,larghezza,altezza] in px di gioco; null se quell'epoca non ce l'ha ancora.
    Quattro case diverse e più campi: la scelta dipende solo dalla casella, quindi resta sempre quella. Finché il foglio di un'epoca non è arrivato si vede l'epoca prima. */
 function ngP(e,nome,ow,b){let[p,st]=nome.split('--');p=NGB[p];if(!p)return null;st=st==='costruzione'?'_c':st==='distrutto'?'_r':'';
@@ -25,7 +25,16 @@ function ngWn(b,n){if(!ngM(n,b.ow))return n;if(n==='dritto-b')return n+(b.x&3);i
  if(n==='pilastro'){const[E,W,S,N]=wNb(b);return E&&W&&S&&N?'incrocio':E&&W&&S?'t-sud':E&&W&&N?'t-nord':S&&N&&E?'t-est':S&&N&&W?'t-ovest':n}return n}
 /* testa del muro verso chi guarda, dove il tratto finisce */
 function ngCapo(b,n,x,y){if(!n.startsWith('dritto-'))return;const i=n[7]==='b';if(wNb(b)[i?0:2])return;const c=ngM('capo-'+n[7],b.ow);if(c)ngD(c,x,y,NGM,1)}
+/* ponti nuovi: p{N}.webp, stessi tagli in ogni epoca; NPH = altezza del piano di ognuno */
+const NPH=[0,10,10,13,14,13,13,13],ngPo=E=>NGON?ngE(E,'p'):null;
 const NGG=[0,0,280,300,140,220];
+/* mezzi dei mercanti: c{N}.webp = 2 versi x 8 momenti (le gambe e le ruote seguono la strada percorsa), sotto le ombre lunghe dei 4 versi; NGV = caselle per un giro completo */
+const NGV=[0,0,.58,.5,.5,.5,.5,.36],NGW=new WeakMap();
+function ngCa(u,x,y,om){const e=mkA(u.ow),j=NGON&&NGJ.ca&&NGJ.ca[e],im=j&&ngE(e,'c');if(!im)return false;const n=u.north?1:0;
+ if(om){ctx.globalAlpha=1;ctx.drawImage(im,(u.flip?3-n:n)*j[4],j[1]*2,j[4],j[5],x-j[6],y-j[7],j[4],j[5]);return true}
+ let s=NGW.get(u);if(!s)NGW.set(u,s={x:u.x,y:u.y,p:(u.id*.37)%1});const d=Math.hypot(u.x-s.x,u.y-s.y);if(d<1)s.p=(s.p+d/NGV[e])%1;s.x=u.x;s.y=u.y;
+ const k='ca'+e+u.ow,t=TINT[k]||(TINT[k]=tintCanvas(im,0,0,j[0]*8,j[1]*2,players[u.ow].color,1));
+ ctx.save();ctx.translate(x,y);if(u.flip)ctx.scale(-1,1);ctx.drawImage(t,Math.floor(s.p*8)*j[0],n*j[1],j[0],j[1],-j[2]/2,-j[3]/2,j[0]/2,j[1]/2);ctx.restore();return true}
 /* disegni di oggi accanto ai nuovi: stessi segni, colori da foto (meno accesi, luci più fredde) */
 function vecchio(a,i){const r=a[i],g=a[i+1],b=a[i+2],L=r*.3+g*.59+b*.11,k=.60,q=L<128?L/128:1;a[i]=(L+(r-L)*k)*.98;a[i+1]=(L+(g-L)*k)*.955;a[i+2]=(L+(b-L)*k)*(.93+.05*(1-q))}
 const GIM={};const gI=n=>gV(n,IMG[n]);const gV=(n,im)=>{if(!NGON||!im||!im.ok&&!im.complete)return im;if(GIM[n])return GIM[n];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);try{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3])vecchio(a,i);g.putImageData(d,0,0)}catch(e){}c.ok=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return GIM[n]=c};

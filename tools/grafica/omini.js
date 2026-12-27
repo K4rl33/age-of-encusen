@@ -2,13 +2,22 @@
    Ogni persona è una foto di Astra mossa da un manichino: 8 direzioni vere, passi legati alla strada percorsa.
    om-*.webp = persona, fa-*.webp = la sola fascia (si colora per squadra), omini.json = dove sta ogni fotogramma. */
 const OM=(()=>{let J=null;const I={},TI={},SI={},S=new WeakMap(),NM=['uomo','donna','guerriero','arciere'],GR=Math.PI/180;
-const carica=(k,f)=>{const i=new Image();i.onload=()=>i.ok=true;i.src='assets/ng/'+f+'.webp';I[k]=i};
-let vi=0;const via=()=>{if(vi)return;vi=1;for(const n of NM){carica(n,'om-'+n);carica('f'+n,'fa-'+n)}carica('carichi','carichi');
- fetch('assets/ng/omini.json').then(r=>r.json()).then(j=>{for(const n in j)if(j[n].m)for(const a in j[n].m){const e=j[n].m[a];e.k=a==='carico'?15:12}J=j}).catch(()=>{vi=0})};
+const carica=(k,f)=>{const i=new Image();i.onload=()=>i.ok=true;i.onerror=()=>setTimeout(()=>delete I[k],4000);i.src='assets/ng/'+f+'.webp';I[k]=i};
+/* le posizioni dei fotogrammi: omini.json = eroi e Romani, omini-e{N}.json = abitanti e soldati di quell'epoca; ogni file si chiede la prima volta che serve */
+const PJ={},posti=e=>{const k=e===3||!e?'':'-e'+e;if(PJ[k])return;PJ[k]=1;fetch('assets/ng/omini'+k+'.json').then(r=>r.json()).then(j=>{for(const n in j)if(j[n].m)for(const a in j[n].m){const e=j[n].m[a];e.k=a==='carico'?15:12}J=Object.assign(J||{},j)}).catch(()=>{setTimeout(()=>{PJ[k]=0},4000)})};
+let vi=0;const via=()=>{if(vi)return;vi=1;carica('carichi','carichi');posti(0);prepara(players.length?players[ME].age:1,1)};
 const nome=set=>set[1]==='_'?set.slice(2):set;
-/* c'è la persona nuova per questa unità? Gli eroi in ogni epoca; villici e arcieri dal Bronzo al Medioevo, il legionario solo con i Romani: le altre epoche tengono i loro finché non sono pronte le nuove */
-const EPO={uomo:[1,4],donna:[1,4],arciere:[1,4],guerriero:[3,3]};
-const ha=(set,ep)=>{if(!NGON||!J)return null;const n=nome(set),E=set[1]==='_'?null:EPO[n];if(set[1]!=='_'&&(!E||ep<E[0]||ep>E[1]))return null;if(J[n]&&!I[n]){carica(n,'om-'+n);carica('f'+n,'fa-'+n)}/* gli eroi si caricano solo quando entrano in campo */return J[n]&&I[n]&&I[n].ok&&I['f'+n].ok?n:null};
+/* c'è la persona nuova per questa unità? Gli eroi sono uguali in ogni epoca; abitanti e soldati hanno un foglio per epoca (NGJ.om = epoche pronte: uomo5, arciere6..., i Romani senza numero).
+   Finché il foglio dell'epoca non è arrivato (o non è ancora disegnato) si tiene quello più vicino fra quelli già pronti, dove ha senso (EPO) */
+const EPO={uomo:[1,4],donna:[1,4],arciere:[1,4],guerriero:[3,3]},US={},chiave=(n,e)=>e===3?n:(NGJ.om[e]||[]).includes(n)?n+e:null,base=n=>n.replace(/\d$/,'');
+const pronta=(k,e)=>{US[k]=now;if(!J||!J[k])posti(e);if(!I[k]){carica(k,'om-'+k);carica('f'+k,'fa-'+k)}return J&&J[k]&&I[k].ok&&I['f'+k]&&I['f'+k].ok?k:null};
+const prepara=(e,solo)=>{for(const n of NM)for(const q of solo?[e]:[e,e+1]){const k=chiave(n,q);if(k)pronta(k,q);else if(q>=EPO[n][0]&&q<=EPO[n][1])pronta(n,3)}};
+const ha=(set,ep)=>{if(!NGON||!J)return null;const n=nome(set);if(set[1]==='_')return J[n]?pronta(n,0):null;/* gli eroi si caricano solo quando entrano in campo */
+ const E=EPO[n];if(!E)return null;ep=ep||1;const k=chiave(n,ep),q=k&&pronta(k,ep);if(q)return q;
+ for(let d=1;d<7;d++)for(const e of[ep-d,ep+d]){const z=e>0&&e<8&&chiave(n,e);if(z&&I[z]&&I[z].ok&&I['f'+z]&&I['f'+z].ok&&J[z]){US[z]=now;return z}}
+ return ep>=E[0]&&ep<=E[1]?pronta(n,3):null};
+/* memoria leggera: i fogli che nessuno usa da un minuto si lasciano andare (restano nella copia locale) */
+let tP=-99;const pulizia=()=>{if(now-tP<9)return;tP=now;const a=players.length?players[ME].age:0;prepara(a);for(const k in US)if(now-US[k]>60){delete US[k];delete I[k];delete I['f'+k];delete SI[k];for(const t in TI)if(t.startsWith(k+'#'))delete TI[t]}};
 const giro=a=>a-Math.PI*2*Math.round(a/(Math.PI*2));
 /* angolo sullo schermo del terreno: 0 = destra, 90° = verso chi guarda */
 const VE=[90,45,0,-45,-90,-135,180,135].map(a=>a*GR),verso=u=>u.vd!=null?u.vd:u.north?(u.flip?-45:-135)*GR:(u.flip?135:45)*GR;
@@ -18,7 +27,7 @@ function volta(s,su){if(!su&&Math.abs(giro(s.a-VE[s.d]))<29*GR)return;let b=9;fo
 /* posizione morbida: chi parte prende velocità, chi arriva rallenta, le svolte si arrotondano; il gioco sotto non cambia di un millimetro */
 function pos(u){const s=stato(u);muovi(u,s);s.p.x=s.x+s.ox;s.p.y=s.y+s.oy;return s.p}
 /* chi finisce nello stesso punto si fa un po' di posto (al massimo un terzo di casella): niente persone una dentro l'altra */
-let tS=0;function spazio(L){const dt=Math.min(.1,Math.max(0,now-tS));tS=now;if(!dt)return;const G=new Map(),q=[];for(const u of L){if(u.type==='cart'||u.dead)continue;const s=stato(u),b=bAt[(s.y|0)*MW+(s.x|0)];s.fx=s.fy=0;s.po=b&&b.type==='bridge';if(s.po)continue;const k=(s.x|0)+(s.y|0)*1e3;let c=G.get(k);if(!c)G.set(k,c=[]);c.push(s);s.id=u.id;q.push(s)}
+let tS=0;function spazio(L){pulizia();const dt=Math.min(.1,Math.max(0,now-tS));tS=now;if(!dt)return;const G=new Map(),q=[];for(const u of L){if(u.type==='cart'||u.dead)continue;const s=stato(u),b=bAt[(s.y|0)*MW+(s.x|0)];s.fx=s.fy=0;s.po=b&&b.type==='bridge';if(s.po)continue;const k=(s.x|0)+(s.y|0)*1e3;let c=G.get(k);if(!c)G.set(k,c=[]);c.push(s);s.id=u.id;q.push(s)}
  for(const s of q)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const c=G.get((s.x|0)+i+((s.y|0)+j)*1e3);if(c)for(const z of c){if(z===s)continue;let X=s.x+s.ox-z.x-z.ox,Y=s.y+s.oy-z.y-z.oy,d=Math.hypot(X,Y);if(d>.46)continue;if(d<.02){const a=s.id*2.4;X=Math.cos(a);Y=Math.sin(a);d=1;s.fx+=X*.23;s.fy+=Y*.23}else{const f=(.46-d)/2/d;s.fx+=X*f;s.fy+=Y*f}}}
  const k=1-Math.exp(-dt*7),r=Math.exp(-dt*1.2);for(const u of L){const s=S.get(u);if(!s)continue;s.ox=(s.ox+(s.fx||0)*k)*(s.fx||s.fy?1:r);s.oy=(s.oy+(s.fy||0)*k)*(s.fx||s.fy?1:r);const m=Math.hypot(s.ox,s.oy),M=s.po?0:.34;if(m>M){const f=1-(1-M/m)*k;s.ox*=f;s.oy*=f}}}
 function muovi(u,s){const dt=Math.min(.12,Math.max(0,now-s.t));s.t=now;if(dt<=0)return;
@@ -35,7 +44,7 @@ function posa(u,n,s){const m=J[n].m,vil=u.type==='villager',f=(a,p)=>[m[a],Math.
   if(a==='raccogli')return f(a,now/2.2+u.id*.37);const im=a==='zappa'?.34:.38;/* il colpo cade quando si sente il rumore */
   if(u.snd&&u.snd!==s.tN){s.tI=now;s.tN=u.snd}if(s.tN>now-.02&&s.tN-s.tI>.3)return f(a,im+Math.min(.999,(now-s.tI)/(s.tN-s.tI)));return f(a,now/.95+u.id*.37)}
  if(vil){const t=now-u.atkT;if(t>=0&&t<.6)return f('taglia',.38+t)}
- else{const[im,D0]=COLPO[n]||[.5,.95],cd=UT[u.type].cd,D=Math.min(D0,cd*.97),t=now-u.atkT;
+ else{const[im,D0]=COLPO[base(n)]||[.5,.95],cd=UT[u.type].cd,D=Math.min(D0,cd*.97),t=now-u.atkT;
   if(t>=0&&im+t/D<1)return f('colpo',im+t/D);
   if(u.st==='attack'&&t<cd+.6)return f('colpo',Math.max(0,Math.min(im-.001,im-(cd-t)/D)))}
  return f('fermo',now/5.2+u.id*.137)}
