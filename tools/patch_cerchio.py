@@ -20,7 +20,7 @@ r("selC=e=>NGON?(e.ow===ME?'#dfe3bd':", "selC=e=>NGON?(e.ow===ME?'#a6ff8f':")
 r("ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba('+fl.c+','+a+')';", "if(!sel.includes(fl.e)){ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba('+fl.c+','+a+')';")
 r("rr,rr/2,0,0,7);ctx.fill();ctx.stroke();ctx.restore();ctx.save();ctx.filter='brightness('+(1+.8*a)", "rr,rr/2,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}ctx.save();ctx.filter='brightness('+(1+.8*a)")
 # una casella di bosco ha più alberi: un cerchio solo al centro della casella, non uno per albero
-r("const MR=[];let li=0;for(const[,e,x,y", "const MR=[];let li=0,cr=0;for(const[,e,x,y")
+r("if(FL&&!fl)FL=null;", "if(FL&&!fl)FL=null;let cr=0;")
 r("if(!sel.includes(fl.e)){ctx.save();", "if(!sel.includes(fl.e)&&(e.kind!=='o'||!cr++)){ctx.save();")
 r("cx=e.kind==='b'?iso(e.x+e.w/2,e.y+e.h/2):[x,y]", "cx=e.kind==='b'?iso(e.x+e.w/2,e.y+e.h/2):e.kind==='o'?iso(fl.e.x+.5,fl.e.y+.5):[x,y]")
 r("if(e.tree&&sel.length&&sel.includes(resAt[e.c])){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+2,22,11,0,0,7);ctx.stroke()}", "if(e.tree&&sel.length&&sel.includes(resAt[e.c])&&!cr++){const q=iso(resAt[e.c].x+.5,resAt[e.c].y+.5);ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q[0],q[1]+2,26,13,0,0,7);ctx.stroke()}")
