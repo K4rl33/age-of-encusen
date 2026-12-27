@@ -117,9 +117,9 @@ Aggiorna questa sezione quando cambi una build.
 - Fede = `p.res.faith`: non è tra le risorse che si raccolgono o si scambiano, quindi i cicli su cibo, legno, oro e pietra non vanno allargati. Stato `pray` degli abitanti (`tgt` = chiesa, `ps` = posto in fila); `u.bless` = fine della benedizione. `fedeOff()` la spegne in Forgia e Resistenza.
 - Disegni in `alpha/assets/chiesa/`: `e1..e7.webp` = tre riquadri uguali (finita, cantiere, rovina), misura in `disegni.json`; `icone.webp` = 7 icone da 48 px; `fede.webp` = medaglione. Preti: `om-/fa-prete<epoca>.webp` in `alpha/assets/ng/`, posizioni in `omini-e<epoca>.json` (il romano, `prete`, in `omini.json`). Chi prega: fogli a parte `om-/fa-<uomo|donna><epoca>p.webp`, movimento `prega`.
 
-### Nomi dei villici (alpha, dalla build 98)
-- `tools/nomi.js` + `python tools/patch_nomi.py alpha` (blocco `NOMI`, rilanciabile: poi aggiorna solo il blocco; dopo `patch_conquista.py` e `patch_rete.py`). Richiesta di Carlo (27/12): nomi adatti all'epoca con qualche tocco camuno, che si leggono selezionando il villico.
-- `u.nm` = numero del nome (epoca di nascita × 100 + posto + 1), dato in `addU` e mai cambiato; viaggia in fondo a `snapU` (`a[14]`). Le liste si allungano **solo in fondo**, altrimenti nelle partite salvate i nomi cambiano. Uomo o donna lo decide `uSet`. Mai nomi di eroi.
+### Nomi dei villici (alpha e beta)
+- `tools/nomi.js` + `python tools/patch_nomi.py alpha` (blocco `NOMI`, rilanciabile: poi aggiorna solo il blocco; dopo `patch_conquista.py` e `patch_rete.py`). Regola di Carlo (27/12): nomi italiani di una volta e diminutivi di valle (Bortolo, Maffeo, Costante, Gino, Tone, Pasquina, Rina, Magartì), gli stessi in tutte le epoche, letti selezionando il villico. Niente nomi che suonano del sud, inventati, latini o di popoli antichi. Mai nomi di eroi. La lista la decide lui.
+- `u.nm` = 1001 + posto nella lista, dato in `addU` e mai cambiato; viaggia in fondo a `snapU` (`a[14]`). Sotto 1000 sono i numeri dell'alpha 98: valgono come «senza nome» e se ne dà uno nuovo. Le liste si allungano **solo in fondo**, altrimenti nelle partite salvate i nomi cambiano. Uomo o donna lo decide `uSet`.
 - Scritta della selezione: nome, mestiere (`.rl`), vita e attacco. In verticale, se manca posto, `nmFit` accorcia o toglie il mestiere, mai nome e vita.
 
 ### Voci in dialetto (solo alpha)

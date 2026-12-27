@@ -11,6 +11,8 @@ js = (root / 'tools' / 'nomi.js').read_text(encoding='utf8').strip()
 
 if '/* NOMI inizio' in s:
     s = re.sub(r'/\* NOMI inizio.*?/\* NOMI fine \*/', lambda m: js, s, flags=re.S)
+    # dall'alpha 98: i numeri sotto 1000 (nomi per epoca) non si leggono più
+    s = s.replace("if(a[14])u.nm=a[14]|0;", "if(a[14]>1000)u.nm=a[14]|0;")
     p.write_bytes(s.encode('utf8')); sys.exit('blocco aggiornato')
 
 def r(a, b):
@@ -19,7 +21,7 @@ def r(a, b):
     s = s.replace(a, b)
 
 r("/* CONQUISTA inizio", js + "\n/* CONQUISTA inizio")
-# il nome si dà alla nascita, con l'epoca di quel momento
+# il nome si dà alla nascita
 r("units.push(u);return u}", "units.push(u);nmDai(u);return u}")
 # scritta della selezione: il nome in grande, il mestiere accanto alla vita
 r("(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>'+whoTag(e)+'<small>Vita ",
@@ -36,6 +38,6 @@ elif b not in t: sys.exit('punto non trovato in conquista.js')
 # multiplayer: il numero del nome viaggia in fondo alla riga dell'unità, una volta sola perché non cambia mai.
 # NV resta uguale: chi ha la versione di prima ignora il campo, chi lo aspetta e non lo riceve sceglie un nome da sé
 r("if(ex)a.push(ex);return a}", "a.push(ex||0,nmDai(u));return a}")
-r("for(const k of TMR)u[k]=0;u.cp=0;", "if(a[14])u.nm=a[14]|0;for(const k of TMR)u[k]=0;u.cp=0;")
+r("for(const k of TMR)u[k]=0;u.cp=0;", "if(a[14]>1000)u.nm=a[14]|0;for(const k of TMR)u[k]=0;u.cp=0;")
 p.write_bytes(s.encode('utf8'))
 print('fatto')
