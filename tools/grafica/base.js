@@ -3,7 +3,7 @@
 const NGC=CH==='alpha';let NGON=NGC;try{if(localStorage.getItem(KP+'gr')==='0')NGON=false}catch(e){}
 const NGJ=__J__,NGI={},NGB={'centro-villaggio':'centro',casa:'casa',fattoria:'orto',deposito:'deposito',caserma:'caserma',torre:'torre',mercato:'mercato'},NGH=['casa','casa2','casa3','casa4'];
 /* immagini nuove: si chiedono solo se la grafica nuova è accesa */
-function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','campi','natura']){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}if(players.length){ngE(players[ME].age);ngE(players[ME].age,'m')}OM.via()}
+function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','campi','natura',...NGJ.ep[0].orto_c?['campi2']:[]]){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}if(players.length){ngE(players[ME].age);ngE(players[ME].age,'m')}OM.via()}
 /* foglio di un'epoca (e = edifici, m = mura e porte, p = ponti, c = mezzi dei mercanti), chiesto la prima volta che serve; appena arriva quello dell'epoca del giocatore si chiede anche il prossimo */
 const NGT={e:'ep',m:'mu',p:'po',c:'ca'};
 function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(NGJ[NGT[t]]||{})[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(players.length&&players[ME].age===e)ngE(e+1,t);if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}return i&&i.ok?i:null}
@@ -12,8 +12,11 @@ function ngSwitch(v){NGON=NGC&&!!v;try{localStorage.setItem(KP+'gr',NGON?'1':'0'
    Quattro case diverse e più campi: la scelta dipende solo dalla casella, quindi resta sempre quella. Finché il foglio di un'epoca non è arrivato si vede l'epoca prima. */
 function ngP(e,nome,ow,b){let[p,st]=nome.split('--');p=NGB[p];if(!p)return null;st=st==='costruzione'?'_c':st==='distrutto'?'_r':'';
  if(p==='orto'){e=0;if(!st&&b)p=NGJ.orti[(b.x*7+b.y*3+(b.x*b.y>>1))%NGJ.orti.length]}else if(p==='casa'&&!st&&b)p=NGH[(b.x*5+b.y*3+(b.x*b.y>>1))&3];p+=st;
- for(let q=e;q>=0;q--){const r=NGJ.ep[q]&&NGJ.ep[q][p];if(!r){if(q===e&&!st)return null;continue}/* cantieri e rovine che mancano sono quelli dell'epoca prima */const k='ng'+q+p+ow;if(TINT[k])return TINT[k];const im=r[6]?r[6]==='m'+q?ngE(q,'m'):NGI[r[6]]&&NGI[r[6]].ok&&NGI[r[6]]:ngE(q);if(!im)continue;
+ for(let q=e;q>=0;q--){const Q=NGJ.ep[q],r=Q&&(Q[p]||p==='casa'&&Q.casa1);if(!r){if(q===e&&!st)return null;continue}/* cantieri e rovine che mancano sono quelli dell'epoca prima */const k='ng'+q+p+ow;if(TINT[k])return TINT[k];const im=r[6]?r[6]==='m'+q?ngE(q,'m'):NGI[r[6]]&&NGI[r[6]].ok&&NGI[r[6]]:ngE(q);if(!im)continue;
   const c=TINT[k]=tintCanvas(im,r[0],r[1],r[2],r[3],players[ow].color,1);c.ng=[r[4]/2,r[5]/2,r[2]/2,r[3]/2];return c}return null}
+/* luoghi e oggetti delle leggende: ngL(luogo) o ngL('',oggetto) = [foglio,x,y,l,h,appoggio x,y] in px doppi; la prima chiamata chiede i fogli. ngLd lo disegna */
+function ngL(k,o){if(!NGON||!NGJ.lu)return null;const g=(n,T,q)=>{let i=NGI[n];if(!i&&T){i=NGI[n]=new Image();i.onload=()=>{i.ok=true};i.onerror=()=>setTimeout(()=>delete NGI[n],4000);i.src='assets/ng/'+n+'.webp'}return i&&i.ok&&T[q]?[i,...T[q]]:null};const a=g('luoghi',NGJ.lu,k),b=g('oggetti',NGJ.og,o);return o?b:a}
+const ngLd=(l,x,y)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],x-l[5]/2,y-l[6]/2,l[3]/2,l[4]/2);
 /* disegna un edificio, nuovo o di prima (d = cella del foglio di prima), con l'appoggio in x,y */
 const ngD=(im,x,y,d,k)=>{const q=im.ng||[d[4],d[5],d[2],d[3]];ctx.drawImage(im,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=[0,0,192,240,96,184];
 /* scala di un edificio: 75% sull'Alta Valcamonica; i campi hanno la loro, così restano dentro le quattro caselle */

@@ -73,8 +73,8 @@ r("GRI=new Map();for(const o of O)for(let b=","GRI=new Map();for(const o of O)if
 r("if(o.fr!==FR)continue;/* ogni quadretto","if(o.fr!==FR||o.bg)continue;/* ogni quadretto")
 r("if(!o.ro)sh.push(o);","if(!o.ro||o.ng&&!o.ns||NGON&&o.nu)sh.push(o);")
 # bacche, oro e pietra
-r("const d=D.res[e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena')];ctx.drawImage(d[6]","const nn=e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena'),d=D.res[nn],nq=NGON&&NGI.natura&&NGI.natura.ok&&NGJ.res[nn];if(nq)ctx.drawImage(NGI.natura,...nq,x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2);else ctx.drawImage(d[6]")
-r("else{const d=D.res[g.name];ctx.drawImage(d[6]","else{const d=D.res[g.name],nq=NGON&&NGI.natura&&NGI.natura.ok&&NGJ.res[g.name];if(nq)ctx.drawImage(NGI.natura,...nq,x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2);else ctx.drawImage(d[6]")
+r("const d=D.res[e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena')];ctx.drawImage(d[6]","const nn=e.sp+(e.amt<e.max*.35?'--quasi-esaurita':'--piena'),d=D.res[nn],nq=NGON&&NGI.natura&&NGI.natura.ok&&NGJ.res[e.sp+'--piena'];if(nq)ctx.drawImage(NGI.natura,...nq,x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2);else ctx.drawImage(d[6]")
+r("else{const d=D.res[g.name];ctx.drawImage(d[6]","else{const d=D.res[g.name],es=g.name[0]==='m',nq=NGON&&NGI.natura&&NGI.natura.ok&&NGJ.res[es?'cava-pietra--piena':g.name],kq=es?.42:1;/* la miniera finita resta un mucchietto di sassi */if(nq)ctx.drawImage(NGI.natura,...nq,x-d[4]/2*kq,y-d[5]/2*kq,d[2]/2*kq,d[3]/2*kq);else ctx.drawImage(d[6]")
 # personaggi nuovi: omini.js (direzioni vere, passi legati alla strada, partenze e arresti morbidi)
 r("ctx.globalAlpha=a;ctx.drawImage(SHD,x+ox-rx","ctx.globalAlpha=a*(NGON&&e.kind==='u'?.55:1);ctx.drawImage(SHD,x+ox-rx")
 r("function drawU(u,x,y){",omini+"function drawU(u,x,y){")
@@ -228,12 +228,87 @@ r('<button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></butto
 r('</head>','<style data-ui="nuova" media="not all">#age,.ib.on,.ab.hi{color:#c9b48c!important}.pb i{background:#a8956c!important}.ab.hi svg.ic{stroke:#c9b48c!important}</style></head>')
 r("window.__dbg={vg:","window.__dbg={ng:v=>ngSwitch(v),ngon:()=>NGON,vg:")
 
+# guado: il fondo sale a chiazze, tra l'acqua bassa affiorano ghiaia e ciottoli, così si vede dove si passa
+r("float f=texture(A,(uv+nn.rg*.16)/vec2(192.,128.)).g*2.55-1.;","float f=texture(A,(uv+nn.rg*.16)/vec2(192.,128.)).g*2.55-1.;if(ng>.5){float gu=S((texture(C,uv/vec2(192.,128.)).g+n1*.25-.30)*2.4);f=mix(f,max(f,min(.07,-.09+a2.r*1.0+a3.g*.55)),gu);}")
+# oro e pietra: stessa figura, ma ognuna girata, storta e grande a modo suo
+r("if(nq)ctx.drawImage(NGI.natura,...nq,x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2);else ctx.drawImage(d[6]?gI('vres'):gI('res'),d[0],d[1],d[2],d[3],x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2)}else if(e.kind==='f')","if(nq){const h=(e.x*7+e.y*13)%16;ctx.save();ctx.translate(x,y);ctx.rotate(e.rt==='berry'?0:(h%5-2)*.05);const q=(.86+(h%7)*.045)*(e.amt<e.max*.35?.72:1);/* quasi finita = più piccola */ctx.scale(e.rt!=='stone'&&h&1?-q:q,q);ctx.drawImage(NGI.natura,...nq,-d[4]/2,-d[5]/2,d[2]/2,d[3]/2);ctx.restore()}else ctx.drawImage(d[6]?gI('vres'):gI('res'),d[0],d[1],d[2],d[3],x-d[4]/2,y-d[5]/2,d[2]/2,d[3]/2)}else if(e.kind==='f')")
+# --- ingombro vero dei disegni nuovi (hanno l'ombra lunga): senza, l'ombra di un edificio passava sopra gli alberi che ha davanti, con un taglio dritto
+r("const ing=(e,x,y)=>{","const ingN=(e,x,y)=>{let q,k=1;if(e.kind==='f'||e.type==='rocca'){const l=ngL(e.kind==='f'?e.p.k:'rocca');q=l&&[l[5]/2,l[6]/2,l[3]/2,l[4]/2]}else if(e.type!=='wall'&&e.type!=='market'){const m=bSpr(drawEp(players[e.ow].age),BN[e.type]+'--'+(e.built<1?'costruzione':'completo'),e.ow,e);q=m&&m.ng;k=ngK(e.type,m)}return q&&[x-q[0]*k,y-q[1]*k,x+(q[2]-q[0])*k,y+(q[3]-q[1])*k]};\nconst ing=(e,x,y)=>{if(NGON&&(e.kind==='b'||e.kind==='f')){const q=ingN(e,x,y);if(q)return q}")
+r("if(x<vx0-60||x>vx1+60||y<vy0||y>vy1+60)continue;if(b.ow!==ME&&!visTo(b,ME))continue;L.push([b.x+b.y+(b.w+b.h)/2","if(x<vx0-(NGON?260:60)||x>vx1+60||y<vy0-(NGON?60:0)||y>vy1+60)continue;if(b.ow!==ME&&!visTo(b,ME))continue;L.push([b.x+b.y+(b.w+b.h)/2")
+# --- luoghi e oggetti delle leggende (Forgia, Resistenza): ngL = disegno nuovo col suo appoggio, o niente finché non è arrivato
+r("const fimg=p=>{let im=FI[p];","const fimg=p=>{if(p[0]==='l')ngL('');let im=FI[p];")
+r("big=im&&im.width>200,ax=big?140:96,ay=big?220:184;","nl=ngL(op?'gabbia-aperta':p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184;")
+r("  if(im)ctx.drawImage(im,x-ax,y-ay);\n","  if(nl)ngLd(nl,x,y);else if(im)ctx.drawImage(im,x-ax,y-ay);\n")
+r("top=im?y-ay+topOf(im)+6:y-120;","top=nl?y-nl[6]/2:im?y-ay+topOf(im)+6:y-120;")
+r("{const c=fimg('oggetti/'+ST.carry);if(c)","{const no=ngL('',ST.carry),c=fimg('oggetti/'+ST.carry);if(no)ctx.drawImage(no[0],no[1],no[2],no[3],no[4],x+7,y-63,28,28);else if(c)")
+r("const im=FG.img('luoghi/rocca');if(im)ctx.drawImage(im,x-140,y-220);","const im=FG.img('luoghi/rocca'),nl=ngL('rocca');if(nl)ngLd(nl,x,y);else if(im)ctx.drawImage(im,x-140,y-220);")
+# --- la mappa piccola (Forgia, Resistenza, multiplayer) con lo stesso disegno dell'Alta Valcamonica: vgpic.js, fogli p-a/p-b/p-c di tools/valle-piccola.py
+if 'F.mappa=' not in s:
+    i=s.index('const VG=(()=>{');j=s.index('/* VALLE GRANDE fine */',i);v=s[i:j]
+    def q(a,b,n=1):
+        global v
+        if a not in v:sys.exit('mappa piccola, punto non trovato: '+a[:110])
+        v=v.replace(a,b) if n==0 else v.replace(a,b,n)
+    q("W=192,H=128,F12=12;let M0=null,","F12=12;let W=192,H=128,X0=6144,KM='vg',M0=null,")
+    q("vec2(192.,128.)","MD",0);q("6144.","ox",0);q("uniform float passo,oy;","uniform float passo,oy,ox;");q("uniform sampler2D FL,BD;uniform float ron,ng;","uniform sampler2D FL,BD;uniform vec2 MD;uniform float ron,ng;")
+    q("uniform int lv;uniform highp","uniform int lv,mw;uniform highp");q("ivec2(k%192,k/192)","ivec2(k%mw,k/mw)")
+    # dati(): semina (sassi, cespugli, erba) e ordine valgono per tutte e due le mappe
+    a=v.index(" if(NGC){if(!M0.keys.includes('ngs1'))");b=v.index(" O.sort((a,b)=>a.t-b.t);O.forEach(",a);c=v.index("LV[k]*M0.passo}}",b)+len("LV[k]*M0.passo}}")
+    v=v[:a]+" semina();ordina()}\nfunction semina(){"+v[a:b].lstrip().replace('6144','X0').replace('I.a','AA')+"}\nfunction ordina(){"+v[b:c].lstrip().replace('6144','X0')+v[c:]
+    q("function semina(){","function semina(){const AA=KM==='vc'?I['p-a']:I.a;")
+    q("'ng-letto','ng-roccia']","'ng-letto','ng-roccia','p-a','p-b','p-c']")
+    # scheda grafica: i pezzi della mappa si rifanno quando si cambia mappa
+    a=v.index("function gl0(){");b=v.index("/* risoluzione del solo terreno",a);g=v[a:b]
+    def gq(x,y):
+        global g
+        if x not in g:sys.exit('gl0, punto non trovato: '+x[:110])
+        g=g.replace(x,y,1)
+    gq("tex(0,I.a);tex(1,I.b);tex(2,I.cg||I.c);tex(3,ns,1);","tex(3,ns,1);")
+    x=g.index(" const nv=(W+1)*(H+1)");y=g.index(" /* due elenchi",x);mesh=g[x:y];g=g[:x]+g[y:]
+    x=g.index(" /* due elenchi");y=g.index(" /* nebbia: 4 vertici",x);el=g[x:y];g=g[:x]+g[y:]
+    x=g.index(",vn=gl.createVertexArray(),fv=");y=g.index(" gl.activeTexture(gl.TEXTURE13)",x);neb=g[x+1:y];g=g[:x]+";\n"+g[y:]
+    gq("gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);","")
+    x=g.index(" gl.bindVertexArray(null);G={");g=g[:x]+" G={gl,PN,PG,PO,PT,tex,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron','rs'].map(n=>[n,U(PG,n)])),lost:false};mapGL()}\n"
+    mg="""/* i pezzi che cambiano con la mappa: rilievo e tinte (0, 1, 2), rete del terreno, elenchi di figure, nebbia, corrente e piedi delle rocce (16, in F.ng) */
+function mapGL(){const{gl,PG,PO,PT,PN,tex}=G,U=(p,n)=>gl.getUniformLocation(p,n),vc=KM==='vc';for(const t of G.mt||[])gl.deleteTexture(t);for(const b of G.mb||[])gl.deleteBuffer(b);for(const a of G.ma||[])gl.deleteVertexArray(a);G.mt=[];G.mb=[];G.ma=[];G.fl=0;G.rdm=null;
+ const gb=()=>{const b=gl.createBuffer();G.mb.push(b);return b},gva=()=>{const a=gl.createVertexArray();G.ma.push(a);return a},tx=(u,i)=>{tex(u,i);G.mt.push(gl.getParameter(gl.TEXTURE_BINDING_2D))};
+ tx(0,vc?I['p-a']:I.a);tx(1,vc?I['p-b']:I.b);tx(2,I.cg||(vc?I['p-c']:I.c));gl.useProgram(PG);gl.uniform1f(U(PG,'passo'),M0.passo);gl.uniform1f(U(PG,'oy'),M0.oy);gl.uniform1f(U(PG,'ox'),X0);gl.uniform2f(U(PG,'MD'),W,H);gl.useProgram(PN);gl.uniform1i(U(PN,'mw'),W);
+"""+(mesh+el+' const '+neb).replace('gl.createBuffer()','gb()').replace('gl.createVertexArray()','gva()')+" gl.bindVertexArray(null);Object.assign(G,{vn,nn:fi.length,va,n:ib.length,om:elenco(PO),og:elenco(PT)})}\n"
+    v=v[:a]+g+mg+v[b:]
+    # corrente e piedi rifatti per mappa; i materiali si scambiano solo se cambia la grafica
+    a=v.index("F.ng=v=>{");b=v.index("F.show=v=>",a)
+    v=v[:a]+"""F.ng=v=>{if(!G||G.lost||!I['ng-atlas'])return;G.ngv=v;const gl=G.gl,T=(u,f,r)=>{gl.activeTexture(gl.TEXTURE0+u);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);f();const w=r?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,r?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(r)gl.generateMipmap(gl.TEXTURE_2D);return t};
+ if(!G.bd){G.bd=T(17,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I['ng-letto']),1);gl.useProgram(G.PG);gl.uniform1i(gl.getUniformLocation(G.PG,'FL'),16);gl.uniform1i(gl.getUniformLocation(G.PG,'BD'),17)}
+ if(!G.fl){G.fl=1;if(!vs){vs=1;vesti()}G.mt.push(T(16,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W*4,H*4,0,gl.RGBA,gl.UNSIGNED_BYTE,piedi(corrente()))))}
+ if(!!G.tv!==v){G.tv=v;G.rdk='';for(const[u,a,b]of[[4,'m-prato','ng-prato'],[6,'m-alpeggio','ng-alpeggio'],[5,'m-sottobosco','ng-sottobosco'],[8,'m-greto','ng-greto'],[7,'m-roccia','ng-roccia'],[10,'atlas','ng-atlas'],[9,'acqua','ng-acqua']]){gl.activeTexture(gl.TEXTURE0+u);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,u===10);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I[v?b:a]);gl.generateMipmap(gl.TEXTURE_2D)}}
+ M0.m0=M0.m0||M0.meta;M0.meta=v?M0.keys.map((k,i)=>NGJ.atlas[k]?[...NGJ.atlas[k],...M0.m0[i].slice(4)]:M0.m0[i]):M0.m0;for(const o of O)if(o.nu)Object.assign(o,v?o.nu:o.ve);GRI=null;TA=0;HOT.clear();TINTE.clear();for(const E of[G.om,G.og]){gl.useProgram(E.P);gl.uniform2f(gl.getUniformLocation(E.P,'as'),...(v?NGJ.as:M0.atlas));gl.uniform1f(gl.getUniformLocation(E.P,'ng'),v?1:0)}gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0)};
+"""+v[b:]
+    q("if(G&&!G.lost&&!!G.ngv!==NGON)F.ng(NGON);","if(G&&!G.lost&&G.ngv!==NGON)F.ng(NGON);")
+    q("F.show=v=>{","F.show=v=>{if(v&&MAPK==='vg'&&F.ok)F.mappa('vg');")
+    q("F.gen=()=>{","F.gen=()=>{F.mappa('vg');")
+    # guadi: ghiaia anche sulla mappa piccola
+    q("function ghiaia(){if(GV){const w=I.c.width,h=I.c.height,","function ghiaia(){const IC=KM==='vc'?I['p-c']:I.c,GU=guadi();if(GU){const w=IC.width,h=IC.height,");q("g.drawImage(I.c,0,0);","g.drawImage(IC,0,0);")
+    q("let m=9;for(const f of GVF)m=Math.min(m,Math.hypot((x+.5)*W/w-f[0],(y+.5)*H/h-f[1]));","let m=9;for(const f of GU)m=Math.min(m,Math.hypot((x+.5)*W/w-f[0],(y+.5)*H/h-f[1])+2.4-f[2]);");q("I.cg||I.c)}}","I.cg||IC)}}")
+    # gli alberi della mappa piccola sono la legna di sempre
+    q("if(o.tree){if(!r||!r.vg)return false}","if(o.tree){if(!r||!r.vg&&(KM==='vg'||r.rt!=='tree'))return false}")
+    q("for(const e of sel)if(e.vg)sr.add(e);if(FL&&FL.e&&FL.e.vg)sr.add(FL.e)","const al=e=>e&&(e.vg||KM==='vc'&&e.rt==='tree');for(const e of sel)if(al(e))sr.add(e);if(FL&&al(FL.e))sr.add(FL.e)")
+    q("let HOT=new Set(),",leggi('vgpic.js')+"let HOT=new Set(),")
+    s=s[:i]+v+s[j:]
+r("const VGM=MAPK==='vg';","const VGM=MAPK==='vg'||VG.vc();");r("const VCM=MAPK==='vc',ti=","const VCM=MAPK==='vc'&&!VGM,ti=")
+r("for(const r of res){if(r.vg)continue;","for(const r of res){if(r.vg||VGM&&r.rt==='tree')continue;")
+r("for(const b of blds)if(b.type==='bridge'){const c=iso(","for(const b of MAPK==='vc'?[...blds,...VG.pas()]:blds)if(b.type==='bridge'){const c=iso(")
+r("function brDraw(x0,y0,x1,y1){for(const b of blds)","function brDraw(x0,y0,x1,y1){for(const b of VG.pas()){const c=P(b.x+b.w/2,b.y+b.h/2);if(c[0]>x0-250&&c[0]<x1+250&&c[1]>y0-150&&c[1]<y1+150&&vis[b.y*MW+b.x])brPaint(ctx,b,1,'#7d6b4e')}for(const b of blds)")
+r("b=inb(i,j)&&bAt[j*MW+i];if(!b||b.type!=='bridge'","b=inb(i,j)&&(bAt[j*MW+i]||MAPK==='vc'&&VG.pasIn(j*MW+i));if(!b||b.type!=='bridge'")
+r("function drawMini(){if(!miniBase)return;if(MAPK==='vg'){","function drawMini(){if(!miniBase)return;if(MAPK==='vg'||VG.vc()){")
+r("SEED=RS;buildMini()}","SEED=RS;buildMini();if(VC)VG.piccola()}")
+r("NGON=NGC&&!!v;try","NGON=NGC&&!!v;if(MAPK==='vc'&&players.length)VG.piccola();try")
+
 (A/'index.html').write_bytes(s.encode('utf8'))
 # --- numeri e copia offline
 SW=A/'sw.js';w=SW.read_text(encoding='utf8')
 # nella copia offline subito solo quello che serve per cominciare (Bronzo e Ferro); il resto ci entra da solo la prima volta che si usa
 L=['assets/ng/'+n for n in('edifici.webp','edifici2.webp','natura.webp','carichi.webp','campi.webp','omini.json',*[k+q+'.webp' for q in('e1','e2','m1','m2','s1','s2','p1','p2','c2') for k in('',)],*[f'omini-e{e}.json' for e in(1,2) if str(e) in J.get('om',{})],*[k+q+'.webp' for q in('uomo','donna','arciere') for k in('om-','fa-') if q not in J.get('om',{}).get('1',[])],*[k+q+(str(e) if e!=3 else '')+'.webp' for e in(1,2) for q in J.get('om',{}).get(str(e),[]) for k in('om-','fa-')])]
-L+=['assets/vg/'+f.name for f in sorted((A/'assets/vg').glob('ng-*.webp'))]+['assets/nu/'+f.name for f in sorted((A/'assets/nu').glob('*.webp'))]
+L+=['assets/vg/'+f.name for f in sorted([*(A/'assets/vg').glob('ng-*.webp'),*(A/'assets/vg').glob('p-?.webp')])]+['assets/nu/'+f.name for f in sorted((A/'assets/nu').glob('*.webp'))]
 tolti=[f for f in re.findall(r'"(assets/ng/[^"]+)"',w) if f not in L]
 for f in tolti:w=w.replace('"%s", '%f,'',1)
 m=[f for f in L if '"'+f+'"' not in w]

@@ -1,9 +1,16 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 89.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 90.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 90 (cache 76)** (Claude), su richiesta di Carlo («Devi rifare T U T T O»): **terreno nuovo anche sulla mappa di Forgia, Resistenza e partite con amici**. Beta e stabile non toccate.
+  - La mappa piccola usa lo stesso disegno in WebGL dell'Alta Valcamonica: prati, fiume che scorre, boschi, montagne, neve, ghiaia sui guadi e passerelle di legno. Regole, caselle e risorse sono quelle di prima. Senza WebGL2 resta il terreno di prima.
+  - Corretto: in tutte le epoche tranne la Romana una casa su quattro (e l'icona della casa) mostrava ancora il disegno di prima; anche oro, pietra e bacche quasi finiti e la miniera esaurita. L'ombra lunga degli edifici non taglia più gli alberi che stanno davanti.
+  - I guadi si riconoscono (acqua bassa, ciottoli affioranti); oro e pietra non sono più copie identiche.
+  - Pronto ma ancora senza disegni: luoghi e oggetti delle leggende (`ngL`), campo in cantiere e in rovina. Restano da rifare anche abitanti e soldati di Bronzo, Ferro e Medioevo, villici e tiratore della Grande Guerra.
+  - Codice: `tools/valle-piccola.py` (fa `alpha/assets/vg/p-a|p-b|p-c.webp`), `tools/grafica/vgpic.js` (`VG.mappa`, `VG.piccola`, `VG.vc()`), sezione «la mappa piccola» in `tools/patch_grafica.py`.
+  - Prove Playwright: Forgia, Resistenza con la Rocca, passaggio partita classica → Resistenza → classica, tasto «Grafica», alberi tagliati, telefono senza WebGL2, controllo automatico di edifici, mura, ponti e mezzi in tutte le epoche, zero errori. Le partite con amici usano la stessa mappa ma non sono state provate fra due telefoni; fluidità da provare su un telefono vero.
 - **Alpha 1.7.3 build 89 (cache 75) e Beta 1.7.3 build 18 (cache 76)** (Claude), su richiesta di Carlo: **statistiche complete**, chi torna e dove si lascia una partita. Nel gioco non cambia nulla.
   - Ogni partita ha una riga sola nel database, aggiornata mentre si gioca: secondi giocati davvero (senza pause e senza app in secondo piano), epoca, abitanti ed esito (vittoria, sconfitta, uscita, salvata, app chiusa, collegamento caduto). Senza rete i dati aspettano sul telefono e partono dopo.
   - Corretto: le partite di Forgia e Resistenza venivano contate all'inizio ma mai alla fine.
