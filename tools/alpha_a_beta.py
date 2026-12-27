@@ -1,7 +1,7 @@
 """Porta l'alpha in beta, tutta: dal 26/12/2026 anche Bettinzone e la Resistenza (deciso da Carlo).
 Uso: python tools/alpha_a_beta.py <build beta> <cache beta> "<nota di version.json>"
 Riscrive beta/index.html, beta/sw.js, beta/online.js e beta/version.json partendo da alpha/ e copia gli assets nuovi.
-Non tocca manifest, icone e splash della beta. Le differenze tra i canali (salvataggi, account) le decide CH nel codice."""
+Copia anche splash.jpg (dal 27/12/2026 la beta ha le schermate nuove); non tocca manifest e icone della beta. Le differenze tra i canali (salvataggi, account) le decide CH nel codice."""
 import sys, re, json, shutil, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 A, B = root / 'alpha', root / 'beta'
@@ -22,6 +22,7 @@ v = json.loads((B / 'version.json').read_text(encoding='utf8')); v['build'] = bu
 (B / 'sw.js').write_bytes(w.encode('utf8'))
 (B / 'version.json').write_bytes(json.dumps(v, ensure_ascii=False).encode('utf8'))
 shutil.copyfile(A / 'online.js', B / 'online.js')
+shutil.copyfile(A / 'splash.jpg', B / 'splash.jpg')
 for f in (A / 'assets').rglob('*'):
     q = f.relative_to(A)
     if f.is_dir(): continue

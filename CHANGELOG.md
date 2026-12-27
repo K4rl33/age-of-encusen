@@ -1,9 +1,20 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 94.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 95.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 95 (cache 81)** (Claude), su richiesta di Carlo («Devi fare un controllo di tutto (comprese le leggende) e correggere anche la grafica degli eroi e degli asset legati alle leggende»; «Correggi anche le schermate introduttive e tutto quello che serve, per fare tutto coerente con la nuova grafica»): **eroi, leggende e schermate nello stile foto**. Sopra la 94. Stabile non toccata.
+  - Schermate nuove: caricamento (telefono e PC), menu, vittoria e sconfitta (in piedi e di traverso). Fotografie di Astra dentro la cornice camuna di sempre, con le lettere d'oro di sempre.
+  - Leggende: 14 ritratti, 7 scene più quella della valle, scheda rifatta con l'eroe grande e nitido davanti alla sua scena e il tasto principale sempre in vista; a leggenda vinta compare il ritratto dell'eroe. Un eroe bloccato è solo sagoma e lucchetto, anche nei gettoni (`assets/forgia/sagome/`).
+  - Eroi in campo: fogli rimontati, fascia di squadra tutta del colore giusto (al Fabbro restava viola), niente toppe sul petto.
+  - Terra inesplorata: nero caldo che sfuma nella prima casella, al posto del verde scuro a scalini; stessi colori sulla mappa piccola.
+  - Tolto il tasto «Grafica: nuova / di prima» da Pausa e Profilo (Carlo, 27/12: «non voglio che ci sia questa cosa»): la grafica nuova è l'unica e chi aveva scelto quella di prima passa da solo alla nuova (`enca-gr` si cancella). Senza WebGL2 la mappa ripiega da sola come prima.
+  - Tolti gli ultimi verdi e gli ultimi titoli in Georgia dell'interfaccia (ora Rubik, come il resto); caselle da scrivere e cancello dell'alpha in legno scuro. In Resistenza il suggerimento non copre più il riquadro dell'ondata.
+  - Tolto «Genera un eroe tuo», l'eroe a caso per 25 gloria (Carlo, 27/12: «questa cosa non ci deve essere, ci deve solo essere crea il tuo eroe e deve essere spento»). Chi ne ha già li conserva e li usa, rinomina, migliora e scambia come prima; «I tuoi eroi» si vede solo se ce n'è almeno uno, «Ricevi un eroe» resta per i codici già mandati. Codice: `python tools/patch_eroi.py <cartella>`, prima di `patch_grafica.py`. Nella stabile c'è ancora: arriva col prossimo rilascio.
+  - Restano nello stile di prima le 7 tavole a fumetti di Fabbro e Bettinzone (prossimo credito Astra). «Crea il tuo eroe» resta solo «In arrivo» (Carlo, 27/12).
+  - Codice: `tools/forgia.js`, `tools/grafica/base.js` e `omini.js` (`grande`, `scheda`), nebbia e colori in `tools/patch_grafica.py`. Eroi grandi in `alpha/assets/ng/gr-*`/`gf-*` (8,7 MB in tutto, ognuno chiesto solo quando si apre la sua scheda).
+  - Prove Playwright: menu, schede bloccate e no, le due leggende dall'inizio alla fine, ondate di Resistenza, sette epoche, due telefoni simulati, telefono in piedi e di traverso e PC, zero errori. Non provato su telefoni veri.
 - **Alpha 1.7.3 build 94 (cache 80)** (Claude), dopo lo zoom chiesto da Carlo («fammi vedere uno zoom sul monaco che benedice le truppe»): **gesti di preti e fedeli**. Sopra la 93. Beta e stabile non toccate, nessun disegno nuovo di Astra.
   - Chi prega sta davvero in ginocchio, a mani giunte e capo chino, uomini e donne delle sette epoche (prima sembrava chinato a raccogliere).
   - Il prete benedice per 2,3 secondi: alza bastone e mano, tiene, riposa (prima mezzo secondo). Vale per tutti e tre i poteri.

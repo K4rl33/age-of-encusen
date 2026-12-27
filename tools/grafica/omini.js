@@ -66,5 +66,12 @@ function foto(c,n,ow,e,d,j,ck,ombra){const F=e.f,p=(d*e.n+j)*e.k,x=F[p+4]/2,y=F[
 const disegna=(c,u,n)=>{const s=stato(u),g=inGinocchio(u,n,s);if(g)return foto(c,g[0],u.ow,g[1],s.d,g[2],null,1);const[e,j]=posa(u,n,s);foto(c,n,u.ow,e,s.d,j,u.ck,1)};
 const caduto=(c,g,n)=>{const e=J[n].m.caduta;if(g.dv==null){const a=verso(g);let b=9;for(let i=0;i<8;i++){const q=Math.abs(giro(a-VE[i]));if(q<b){b=q;g.dv=i}}}foto(c,n,g.ow,e,g.dv,Math.min(e.n-1,Math.floor(g.t/.72*e.n)),null,0)};
 /* l'eroe grande nelle schede del menu: k = 0 riposo, 1 cammina, 2 attacco; row = girato dall'altra parte */
-const scheda=(g,h,k,t,row,x,y,S)=>{const n=ha('h_'+h,0);if(!n)return false;const e=J[n].m[['fermo','passo','colpo'][k]],p=k===2?t/1.05:k?t/1.0:t/5.2;g.save();g.translate(x,y);g.scale(S,S);g.imageSmoothingQuality='high';foto(g,n,'#3a78d8',e,row?5:1,Math.floor((p-Math.floor(p))*e.n),null,0);g.restore();return true};
+/* eroi grandi e nitidi per le schede del menu: fogli a parte (gr-/gf-<nome>.webp, grandi.json), presi solo quando la scheda si apre; ne restano in memoria tre */
+let GJ=null,GQ=0;const GL=[];
+const grande=k=>{if(!GQ){GQ=1;fetch('assets/ng/grandi.json').then(r=>r.json()).then(j=>GJ=j).catch(()=>{setTimeout(()=>GQ=0,4000)})}
+ const n='G'+k;if(GL[0]!==n){const i=GL.indexOf(n);if(i>=0)GL.splice(i,1);GL.unshift(n);while(GL.length>6){const v=GL.pop();delete I[v];delete I['f'+v];for(const t in TI)if(t.startsWith(v+'#'))delete TI[t]}}
+ if(!GJ||!GJ[k])return null;if(!I[n]){carica(n,'gr-'+k);carica('f'+n,'gf-'+k)}return I[n].ok&&I['f'+n]&&I['f'+n].ok?n:null};
+const scheda=(g,h,k,t,row,x,y,S)=>{const n=ha('h_'+h,0),mo=['fermo','passo','colpo'][k],p=k===2?t/1.05:k?t/1.0:t/5.2,fr=p-Math.floor(p),K=h+(row?'-r':''),q=NGON&&grande(K);
+ if(q){const E=GJ[K],e=E.m[mo],F=e.f,i=Math.floor(fr*e.n)%e.n*12,z=S/E.s;g.save();g.translate(x,y);g.imageSmoothingQuality='high';g.drawImage(I[q],F[i],F[i+1],F[i+2],F[i+3],F[i+4]*z,F[i+5]*z,F[i+2]*z,F[i+3]*z);if(F[i+8]>1)g.drawImage(tinta(q,'#3a78d8'),F[i+6],F[i+7],F[i+8],F[i+9],F[i+10]*z,F[i+11]*z,F[i+8]*z,F[i+9]*z);g.restore();return true}
+ if(!n)return false;const e=J[n].m[mo];g.save();g.translate(x,y);g.scale(S,S);g.imageSmoothingQuality='high';foto(g,n,'#3a78d8',e,row?5:1,Math.floor(fr*e.n),null,0);g.restore();return true};
 return{ha,via,scheda,pos,spazio,disegna,caduto,foto,J:()=>J,S}})();

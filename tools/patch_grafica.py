@@ -4,7 +4,7 @@ Va lanciato PER ULTIMO, dopo ogni altro patch_*.py: si può rilanciare quando si
 (per esempio dopo che un altro script ha riscritto il suo blocco). Codice in tools/grafica/: base.js (interruttore, colori dei pezzi vecchi,
 interfaccia), omini.js (personaggi), ng.json (dove sta ogni figura negli atlanti). Immagini: assets/ng/ (edifici, personaggi, ponti),
 assets/vg/ng-* (terreno, alberi, montagne), assets/nu/ (interfaccia). I disegni sono di Astra; gli script che preparano gli atlanti
-stanno in out/grafica-nuova sul PC di Carlo. In beta e stabile resta spenta e nascosta (NGC) finché Carlo non lo chiede."""
+stanno in out/grafica-nuova sul PC di Carlo. Accesa in alpha e, dal 27/12/2026, in beta (NGC), senza tasto per tornare a quella di prima; nella stabile resta spenta finché Carlo non lo chiede."""
 import sys,re,json,pathlib
 R=pathlib.Path(__file__).resolve().parent;A=R.parent/sys.argv[1];G=R/'grafica'
 leggi=lambda f:(G/f).read_text(encoding='utf-8')
@@ -200,12 +200,10 @@ r("for(const[x0,y0,x1,y1]of e.R)ctx.drawImage(im,","if(NGON&&o.ro)ctx.imageSmoot
 r("(y1-y0)*ky,x0,y0,x1-x0,y1-y0)};","(y1-y0)*ky,x0,y0,x1-x0,y1-y0);if(NGON&&o.ro)ctx.imageSmoothingQuality='low'};")
 # --- eroe animato nelle schede del menu
 r(" const im=P[1]==='i'?hzImg('h_'+HZA.n+'_i'):hzImg('h_'+HZA.n);if(!im)return;"," if(OM.scheda(g,HZA.n,k,t,row,cx,fy+2,3.4))return;const im=P[1]==='i'?hzImg('h_'+HZA.n+'_i'):hzImg('h_'+HZA.n);if(!im)return;")
-r("const ph=Math.floor(t/4)%2,im=hzImg(ph?'h_'+sp:'h_'+sp+'_i');if(!im)return;","const ph=Math.floor(t/4)%2;if(OM.scheda(g,sp,ph,t%4,0,100,136,3))return;const im=hzImg(ph?'h_'+sp:'h_'+sp+'_i');if(!im)return;")
+r("const ph=Math.floor(t/4)%2,im=hzImg(ph?'h_'+sp:'h_'+sp+'_i');if(!im)return;","const ph=Math.floor(t/4)%2;if(OM.scheda(g,sp,ph,t%4,0,96,212,4.6))return;const im=hzImg(ph?'h_'+sp:'h_'+sp+'_i');if(!im)return;")
 # --- tasto: Profilo e Pausa
-r('<h2>Audio</h2><div class="row"><button class="sec" id="sMus"></button><button class="sec" id="sFx"></button></div>','<h2>Audio</h2><div class="row"><button class="sec" id="sMus"></button><button class="sec" id="sFx"></button></div><div data-gr hidden><h2>Grafica</h2><div class="row"><button class="sec" id="sGr"></button></div></div>')
-r('<button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div>','<button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row" data-gr hidden><button class="sec" id="sGr2"></button></div>')
 r('</head>','<style data-ui="nuova" media="not all">#age,.ib.on,.ab.hi{color:#c9b48c!important}.pb i{background:#a8956c!important}.ab.hi svg.ic{stroke:#c9b48c!important}</style></head>')
-r("window.__dbg={vg:","window.__dbg={ng:v=>ngSwitch(v),ngon:()=>NGON,vg:")
+r("window.__dbg={vg:","window.__dbg={ngon:()=>NGON,vg:")
 
 # guado: il fondo sale a chiazze, tra l'acqua bassa affiorano ghiaia e ciottoli, così si vede dove si passa
 r("float f=texture(A,(uv+nn.rg*.16)/vec2(192.,128.)).g*2.55-1.;","float f=texture(A,(uv+nn.rg*.16)/vec2(192.,128.)).g*2.55-1.;if(ng>.5){float gu=S((texture(C,uv/vec2(192.,128.)).g+n1*.25-.30)*2.4);f=mix(f,max(f,min(.07,-.09+a2.r*1.0+a3.g*.55)),gu);}")
@@ -280,8 +278,27 @@ r("function brDraw(x0,y0,x1,y1){for(const b of blds)","function brDraw(x0,y0,x1,
 r("b=inb(i,j)&&bAt[j*MW+i];if(!b||b.type!=='bridge'","b=inb(i,j)&&(bAt[j*MW+i]||MAPK==='vc'&&VG.pasIn(j*MW+i));if(!b||b.type!=='bridge'")
 r("function drawMini(){if(!miniBase)return;if(MAPK==='vg'){","function drawMini(){if(!miniBase)return;if(MAPK==='vg'||VG.vc()){")
 r("SEED=RS;buildMini()}","SEED=RS;buildMini();if(VC)VG.piccola()}")
-r("NGON=NGC&&!!v;try","NGON=NGC&&!!v;if(MAPK==='vc'&&players.length)VG.piccola();try")
 
+# --- nebbia: nero caldo al posto del verde scuro, e bordo sfumato dentro la prima casella esplorata (lv 2)
+r("in vec2 p;uniform vec4 cam;uniform int lv,mw;uniform highp sampler2D V;\nvoid main(){int k=gl_VertexID/4,c=gl_VertexID%4;int v=int(texelFetch(V,ivec2(k%mw,k/mw),0).r*255.+.5);\n if(v!=lv)","in vec2 p;uniform vec4 cam;uniform int lv,mw;uniform highp sampler2D V;flat out vec4 an;out vec2 q;\nfloat Z(ivec2 t){t=clamp(t,ivec2(0),textureSize(V,0)-1);return texelFetch(V,t,0).r<.002?1.:0.;}\nvoid main(){int k=gl_VertexID/4,c=gl_VertexID%4;int v=int(texelFetch(V,ivec2(k%mw,k/mw),0).r*255.+.5);an=vec4(1);q=vec2(c==1||c==2?1:0,c>1?1:0);\n if(lv==2){if(v==0){gl_Position=vec4(2,2,0,1);return;}ivec2 t=ivec2(k%mw,k/mw);float n=Z(t+ivec2(0,-1)),e=Z(t+ivec2(1,0)),s=Z(t+ivec2(0,1)),w=Z(t+ivec2(-1,0));\n  an=vec4(max(max(n,w),Z(t+ivec2(-1,-1))),max(max(n,e),Z(t+ivec2(1,-1))),max(max(s,e),Z(t+ivec2(1,1))),max(max(s,w),Z(t+ivec2(-1,1))));if(an==vec4(0)){gl_Position=vec4(2,2,0,1);return;}gl_Position=vec4((p-cam.xy)*cam.zw,0,1);return;}\n if(v!=lv)")
+r("precision mediump float;uniform vec4 col;out vec4 o;void main(){o=col;}","precision mediump float;uniform vec4 col;flat in vec4 an;in vec2 q;out vec4 o;void main(){float a=mix(mix(an.x,an.y,q.x),mix(an.w,an.z,q.x),q.y);o=col*a*a*(3.-2.*a);}")
+r("for(const lv of[0,1]){gl.uniform1i(G.un.lv,lv);if(lv)gl.uniform4f(G.un.col,8/255*.42,16/255*.42,13/255*.42,.42);else gl.uniform4f(G.un.col,11/255,21/255,18/255,1);","for(const lv of NGON?[0,2,1]:[0,1]){gl.uniform1i(G.un.lv,lv);gl.stencilOp(gl.KEEP,gl.KEEP,lv===2?gl.KEEP:gl.INCR);if(lv===1)NGON?gl.uniform4f(G.un.col,13/255*.42,12/255*.42,10/255*.42,.42):gl.uniform4f(G.un.col,8/255*.42,16/255*.42,13/255*.42,.42);else NGON?gl.uniform4f(G.un.col,17/255,15/255,13/255,1):gl.uniform4f(G.un.col,11/255,21/255,18/255,1);")
+r("gl.clearColor(.051,.11,.094,1)","NGON?gl.clearColor(17/255,15/255,13/255,1):gl.clearColor(.051,.11,.094,1)")
+r("ctx.fillStyle=lv?'rgba(8,16,13,.42)':'#0b1512'","ctx.fillStyle=lv?(NGON?'rgba(13,12,10,.42)':'rgba(8,16,13,.42)'):NGON?'#110f0d':'#0b1512'",9)
+r("ctx.fillStyle=lv===0?'#0b1512':'rgba(8,16,13,.42)'","ctx.fillStyle=lv===0?(NGON?'#110f0d':'#0b1512'):NGON?'rgba(13,12,10,.42)':'rgba(8,16,13,.42)'")
+r("a[k*4]=5;a[k*4+1]=10;a[k*4+2]=8;","a[k*4]=NGON?14:5;a[k*4+1]=NGON?12:10;a[k*4+2]=NGON?10:8;")
+r("else{ctx.fillStyle='#0d1c18';ctx.fillRect(0,0,W,H)}","else{ctx.fillStyle=NGON?'#110f0d':'#0d1c18';ctx.fillRect(0,0,W,H)}")
+r("const g=miniBase.getContext('2d');g.fillStyle='#0d1c18'","const g=miniBase.getContext('2d');g.fillStyle=NGON?'#191712':'#0d1c18'")
+r("mc.fillStyle=lv?'rgba(0,0,0,.4)':'#0b1512'","mc.fillStyle=lv?'rgba(0,0,0,.4)':NGON?'#110f0d':'#0b1512'")
+r("ctx.strokeStyle='#0d1c18cc';ctx.strokeText(c.name","ctx.strokeStyle=NGON?'#110f0dcc':'#0d1c18cc';ctx.strokeText(c.name")
+
+# --- un carattere solo: i titoli rimasti in Georgia passano a quello di tutta l'interfaccia
+for a in("Georgia,'Times New Roman',serif",'Georgia,serif'):s=s.replace(a,'Rubik,system-ui,sans-serif')
+# --- ultimi verdi scuri della vecchia interfaccia (fondi, veli, riquadri): bruno quasi nero
+for a,b in(('#0b1714','#14110e'),('#2a5446','#3a2d20'),('height:100%;overflow:hidden;background:#0d1c18','height:100%;overflow:hidden;background:#110f0d')):s=s.replace(a,b)
+
+# --- scene delle leggende: ora sono fotografie .webp anche nella sconfitta di Bettinzone (tools/resistenza.js)
+s=s.replace('assets/forgia/storie/bettinzone.png','assets/forgia/storie/bettinzone.webp')
 (A/'index.html').write_bytes(s.encode('utf8'))
 # --- numeri e copia offline
 SW=A/'sw.js';w=SW.read_text(encoding='utf8')
