@@ -123,6 +123,11 @@ Aggiorna questa sezione quando cambi una build.
 - `u.nm` = 1001 + posto nella lista, dato in `addU` e mai cambiato; viaggia in fondo a `snapU` (`a[14]`). Sotto 1000 sono i numeri dell'alpha 98: valgono come «senza nome» e se ne dà uno nuovo. Le liste si allungano **solo in fondo**, altrimenti nelle partite salvate i nomi cambiano. Uomo o donna lo decide `uSet`.
 - Scritta della selezione: nome, mestiere (`.rl`), vita e attacco. In verticale, se manca posto, `nmFit` accorcia o toglie il mestiere, mai nome e vita.
 
+### Volume di musica ed effetti (alpha e beta)
+- `tools/volume.js` + `python tools/patch_volume.py alpha` (blocco `VOLUME`, rilanciabile: poi aggiorna solo il blocco; dopo `patch_voci.py`, `patch_forgia.py` e `patch_resistenza.py`). Cursori in `#volP` (pausa) e `#volM` (Profilo).
+- Il livello sta in `window.SND`: `vol(k)` / `vol(k,v)` con `k` = `m` (musica) o `e` (effetti) e `v` da 0 a 1, `set(k,sì/no)` spegne e riaccende. `VN` = .7 è il volume di sempre. Salvato in `<prefisso>snd` = `{m,e,vm,ve}`.
+- **Ogni file audio o video nuovo** deve passare da `SND.media(el,'m'|'f',base)`, mai da `el.volume`: su iPhone e iPad `el.volume` vale sempre 1 e non si può cambiare. Per chiuderlo piano, `sfuma()` sull'oggetto che rende.
+
 ### Voci in dialetto (solo alpha)
 - `tools/voci.js` + `python tools/patch_voci.py alpha` (blocco `VOCI`, rilanciabile). Frasi registrate da Carlo il 27/12/2026; le assegnazioni le ha approvate lui: villico toccato, villico che riceve un ordine, soldati che attaccano, prete. Stanno in `tools/voci-elenco.txt` (lettere spiegate in cima a `tools/voci.js`): non cambiarle e non aggiungere voci sintetiche senza chiederglielo.
 - `voDi(sel)` va chiamata in ogni punto nuovo dove il giocatore seleziona gente; gli ordini passano già tutti da `issue()` (`voOrd`), gli attacchi spontanei da `setAttack` (`voGrida`). Decidono loro quando tacere (`VOP`, `VOS`, `VOO`, `VOG`). Seguono «Effetti». Solo su questo dispositivo: niente passa nel multiplayer.

@@ -297,7 +297,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div id="mpRoom" class="mpl"></div><div id="mpOpt" hidden><div class="row"><button class="sec" id="mpAddPc">+ Aggiungi computer</button><div class="sf"><label for="mpAgg">Aggressività</label><select id="mpAgg"><option value="pacifica">Pacifici</option><option value="equilibrata" selected>Equilibrati</option><option value="aggressiva">Aggressivi</option><option value="furiosa">Furiosi</option></select></div></div><p class="help" style="margin:4px 0 0">Tocca <b>Squadra</b> per cambiarla: stesso numero = alleati. Sul computer tocca lo stemma per cambiare paese e il livello per la bravura; ✕ lo toglie.</p></div>
  <p class="help" id="mpS" style="min-height:2.6em"></p>
  <div class="row"><button class="go" id="mpGo">Inizia</button><button class="sec" id="mpNo">Annulla</button></div></div></div></div>
- <div id="tabProf" hidden><div id="onl"></div><div id="prof"></div><h2>Audio</h2><div class="row"><button class="sec" id="sMus"></button><button class="sec" id="sFx"></button></div></div>
+ <div id="tabProf" hidden><div id="onl"></div><div id="prof"></div><h2>Audio</h2><div class="vols" id="volM"></div></div>
  <div id="tabHelp" hidden>
  <div class="row" style="justify-content:center"><button class="sec" id="bTips"></button></div>
  <p class="help" style="text-align:center;margin:0">Se sono attivi, durante la partita compaiono consigli su cosa fare (si chiudono toccandoli).</p>
@@ -345,28 +345,34 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div class="ov ovc" id="trBox" hidden><div class="buybox" id="trIn"></div></div><div id="trReq" hidden></div>
 <div id="mpWait" hidden><div class="buybox"><h2 id="mpWT" style="margin-top:0"></h2><p id="mpWP"></p><div class="row"><button class="go" id="mpW1">Continua senza</button><button class="sec" id="mpW2">Manda il codice</button><button class="sec" id="mpW3">Torna al menu</button></div></div></div>
 <div class="ov ovc" id="mpLost" hidden><div class="buybox"><h2 style="margin-top:0">Collegamento</h2><p id="mpLT"></p><div class="row"><button class="go" id="mpL1"></button><button class="sec" id="mpL2"></button></div></div></div>
-<div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><p id="pzCode" hidden></p><div class="row"><button class="sec" id="pzInv" hidden>Invita un amico</button></div><div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div><div class="row"><button class="sec" id="bSave">Salva ed esci</button><button class="sec" id="bNew">Nuova partita</button></div></div></div>
+<div class="ov" id="pause" hidden><div class="pz"><i class="em" id="pzEm"></i><h1>Pausa</h1><p id="pzInfo"></p><div class="pzs" id="pzStat"></div><div class="row"><button class="go" id="bResume">Riprendi</button></div><p id="pzCode" hidden></p><div class="row"><button class="sec" id="pzInv" hidden>Invita un amico</button></div><div class="vols" id="volP"></div><div class="row"><button class="sec" id="bSave">Salva ed esci</button><button class="sec" id="bNew">Nuova partita</button></div></div></div>
 <div class="ov" id="end" hidden><img id="endImg" src="assets/vittoria.jpg" alt="Vittoria" hidden><div class="ez"><h1 id="endT"></h1><p id="endP"></p><ul class="sum" id="endS"></ul><div id="endL"></div><div class="row"><button class="go" id="bAgain">Nuova partita</button></div></div></div>
 
 <script>
 /* ---------- audio: musica e effetti generati con Web Audio (nessun file) ----------
    window.SND.want(k): brano di sottofondo (0 alpeggio, 1 borgo, 2 fronte, -1 silenzio), con dissolvenza.
-   window.SND.sfx(nome,vol): effetto sonoro. Impostazioni in localStorage <prefisso>snd = {m:musica,e:effetti}. */
+   window.SND.sfx(nome,vol): effetto sonoro. Impostazioni in localStorage <prefisso>snd = {m:musica,e:effetti,vm,ve}: accesi o spenti e livello 0..1.
+   window.SND.vol(k) dice il livello scelto (anche da spento), vol(k,v) lo cambia (0 = spento); set(k,sì/no) spegne e riaccende allo stesso livello.
+   Livello .7 = volume di sempre, 1 = circa il doppio. window.SND.media(el,k,base) dà quel volume a un file audio o video. */
 window.SND=(()=>{
 const KS=(/\/alpha\//.test(location.pathname)?'enca-':/\/beta\//.test(location.pathname)?'encb-':'enc-')+'snd';
-let O={m:true,e:true};try{const v=JSON.parse(localStorage.getItem(KS));if(v&&typeof v==='object')O={m:v.m!==false,e:v.e!==false}}catch(e){}
+const VN=.7,lvl=v=>typeof v==='number'&&v>0&&v<=1?v:VN,BG={m:.55,e:.9}; /* BG = guadagno dei due canali al livello normale */
+let O={m:true,e:true,vm:VN,ve:VN};try{const v=JSON.parse(localStorage.getItem(KS));if(v&&typeof v==='object')O={m:v.m!==false,e:v.e!==false,vm:lvl(v.vm),ve:lvl(v.ve)}}catch(e){}
+const rel=k=>O[k]?(O['v'+k]/VN)**2:0,amp=k=>BG[k]*rel(k);
 const save=()=>{try{localStorage.setItem(KS,JSON.stringify(O))}catch(e){}};
 let A=null,mBus,sBus,wet,noise,cur=null,want=-1,live=0;const last={};
 const hz=m=>440*2**((m-69)/12);
 function init(){if(A)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{A=new AC()}catch(e){return false}
- const out=A.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=4;out.connect(A.destination);
- mBus=A.createGain();mBus.gain.value=O.m?.55:0;mBus.connect(out);sBus=A.createGain();sBus.gain.value=O.e?.9:0;sBus.connect(out);
+ const out=A.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=4;
+ /* freno finale: col volume alto i suoni forti insieme non gracchiano. Il compressore alza da solo di circa 1,7 dB, il guadagno dopo li toglie */
+ const fr=A.createDynamicsCompressor(),fg=A.createGain();fr.threshold.value=-3;fr.knee.value=0;fr.ratio.value=20;fr.attack.value=.001;fr.release.value=.1;fg.gain.value=.82;out.connect(fr);fr.connect(fg);fg.connect(A.destination);
+ mBus=A.createGain();mBus.gain.value=amp('m');mBus.connect(out);sBus=A.createGain();sBus.gain.value=amp('e');sBus.connect(out);
  const cv=A.createConvolver(),n=A.sampleRate*2.5|0,ir=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
  cv.buffer=ir;wet=A.createGain();wet.gain.value=.3;wet.connect(cv);cv.connect(mBus);
  noise=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  setInterval(tick,50);return true}
 function unlock(){if(!init())return;if(A.state!=='running'&&!document.hidden)A.resume().catch(()=>{});if(want>=0&&!cur&&O.m)start(want)}
-addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
+for(const k of['pointerdown','touchend','click','keydown'])addEventListener(k,unlock,true);
 document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden)A.suspend().catch(()=>{});else A.resume().catch(()=>{})});
 
 /* ---- composizione: [battito, strumento, midi, durata, volume], 64 battiti per giro ---- */
@@ -449,9 +455,19 @@ function carica(u){return VB[u]=VB[u]||fetch(u).then(q=>{if(!q.ok)throw 0;return
 function voce(u,vol=1,rate=1){if(!A||!O.e||A.state!=='running')return Promise.resolve(0);const t=A.currentTime;
  return carica(u).then(b=>b&&new Promise((si,no)=>{const q=A.decodeAudioData(b.slice(0),si,no);if(q&&q.catch)q.catch(no)})).then(b=>{if(!b||!O.e||A.currentTime-t>.8)return 0;const c=A.createBufferSource(),g=A.createGain();c.buffer=b;c.playbackRate.value=rate;g.gain.value=vol;c.connect(g);g.connect(sBus);if(VC)VC.gain.setTargetAtTime(0,A.currentTime,.03);VC=g;c.start();return b.duration/rate}).catch(()=>0)}
 
-function set(k,on){O[k]=!!on;save();if(!A)return;const b=k==='m'?mBus:sBus,v=k==='m'?.55:.9;b.gain.setTargetAtTime(on?v:0,A.currentTime,.1);
- if(k==='m'){if(on&&want>=0&&!cur)start(want);if(!on)setTimeout(()=>{if(!O.m)stopCur(.2)},600)}}
-return{want:setWant,sfx,carica,voce,set,get:k=>O[k],_ev:ev};
+function set(k,on){O[k]=!!on;save();appl(k,.1)}
+function vol(k,v){if(v===undefined)return O['v'+k];v=Math.max(0,Math.min(1,+v||0));if(v)O['v'+k]=v;O[k]=v>0;save();appl(k,.03)}
+function appl(k,t){if(!A)return;(k==='m'?mBus:sBus).gain.setTargetAtTime(amp(k),A.currentTime,t);
+ if(k==='m'){if(O.m&&want>=0&&!cur)start(want);if(!O.m)setTimeout(()=>{if(!O.m)stopCur(.2)},600)}}
+
+/* ---- file audio e video (fumetti, filmati, trailer): canale 'm' = musica, 'f' = filmato (volume della musica o, se è spenta, degli effetti).
+   Su iPhone e iPad el.volume non si può cambiare, vale sempre 1: lì il suono passa da Web Audio. sfuma() abbassa, ferma e libera il file. ---- */
+const VOLOK=(()=>{const a=document.createElement('audio');a.volume=.5;return a.volume===.5})();
+function media(el,k,base=1){const v=Math.min(1,base*rel(k==='f'?O.m?'m':'e':k));let g=null;
+ if(!VOLOK&&A&&A.state==='running')try{const q=A.createMediaElementSource(el);g=A.createGain();q.connect(g);g.connect(A.destination)}catch(e){g=null}
+ const liv=x=>{if(g)g.gain.value=x;else el.volume=x};liv(v);if(!v)el.muted=true;
+ return{sfuma(){let x=1;const f=setInterval(()=>{x-=.1;if(x>.05){liv(v*x);return}clearInterval(f);el.pause();el.removeAttribute('src');if(g)g.disconnect()},50)}}}
+return{want:setWant,sfx,carica,voce,set,vol,media,get:k=>O[k],_ev:ev};
 })();
 </script>
 <script>
@@ -3667,10 +3683,10 @@ const FG=(()=>{
  const hasFum=m=>!!FUM[m.st+'-1'];
  function fumetto(m,fine,after,fail){const V=[];for(let i=fine?3:1;FUM[m.st+'-'+i]&&(fine||i<3);i++)FUM[m.st+'-'+i][2].forEach((q,k)=>V.push({p:m.st+'-'+i,q,t:Math.max(2.4,1.4+.27*FUM[m.st+'-'+i][3][k])}));
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button></div>');
-  const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null;
+  const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null,af=null;
   const music=()=>{if(au&&au.paused&&!au.ended&&!document.hidden)au.play().catch(()=>{})};
   const end=ok=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(to);removeEventListener('resize',lay);removeEventListener('keydown',key,true);box.remove();
-   if(au){const a=au,f=setInterval(()=>{if(a.volume>.08)a.volume-=.08;else{clearInterval(f);a.pause();a.removeAttribute('src')}},50)}
+   if(au){if(af)af.sfuma();else au.pause()}
    if(ok===false&&fail)fail();else if(after)after()};
   /* sistema la tavola: scala e spostamento per la vista corrente, vignette ancora da leggere coperte */
   function lay(){if(cur<0)return;const v=V[cur],f=FUM[v.p],W=innerWidth,H=innerHeight,ver=H>W,q=ver?[0,0,f[0],f[1]]:v.q,z=Math.min(W/(q[2]-q[0]),(H-(ver?0:8))/(q[3]-q[1]));
@@ -3685,7 +3701,7 @@ const FG=(()=>{
   to=setTimeout(()=>end(false),12000);
   Promise.all([...new Set(V.map(v=>v.p))].map(k=>new Promise((y,n)=>{const f=FUM[k],g=document.createElement('div');g.className='fgpg';g.style.width=f[0]+'px';g.style.height=f[1]+'px';
    const im=new Image();im.alt='';im.onload=y;im.onerror=n;im.src=A+'fumetti/'+k+'.webp';g.append(im);for(const q of f[2]){const c=document.createElement('i');c.style.cssText='left:'+q[0]+'px;top:'+q[1]+'px;width:'+(q[2]-q[0])+'px;height:'+(q[3]-q[1])+'px';g.append(c)}st.append(g);PG[k]=g}))).then(()=>{if(fin)return;clearTimeout(to);
-   if(!window.SND||SND.get('m')){au=new Audio(A+'fumetti/'+m.st+'.mp3');au.volume=.8;const s=(FUMA[m.st]||[0,0])[fine?1:0];if(s)au.addEventListener('loadedmetadata',()=>{au.currentTime=s},{once:true});music()}
+   if(!window.SND||SND.get('m')){au=new Audio(A+'fumetti/'+m.st+'.mp3');if(window.SND)af=SND.media(au,'m',.8);const s=(FUMA[m.st]||[0,0])[fine?1:0];if(s)au.addEventListener('loadedmetadata',()=>{au.currentTime=s},{once:true});music()}
    addEventListener('resize',lay);addEventListener('keydown',key,true);go(0);
    iv=setInterval(()=>{if(document.hidden){if(au&&!au.paused)au.pause();return}music();if(auto&&cur<V.length-1&&(el+=.1)>=V[cur].t)go(cur+1)},100)}).catch(()=>end(false))}
  F.fum={V:FUM};
@@ -3695,7 +3711,7 @@ const FG=(()=>{
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><button class="sec fgskip">Salta ›</button></div>');
   const box=$('#fgFilm'),v=box.querySelector('.fgv');box.querySelector('.fgskip').onclick=end;
   fetch(A+'video/'+m.st+'-intro.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(x=>URL.createObjectURL(x)).catch(()=>A+'video/'+m.st+'-intro.mp4').then(bl=>{if(fin)return;url=bl;
-   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=end;
+   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;if(window.SND)SND.media(vd,'f');vd.onended=end;vd.onerror=end;
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(end)};
  /* --- filmato finale: video locale se esiste (anche offline dopo la prima volta), altrimenti finale animato --- */
@@ -3705,7 +3721,7 @@ const FG=(()=>{
   const end=()=>{if(fin)return;fin=true;box.remove();if(url)URL.revokeObjectURL(url);if(after)after()};box.querySelector('.fgskip').onclick=end;
   const anim=()=>{v.innerHTML='<img class="fgbg" src="'+A+'storie/'+m.st+'.webp" alt=""><img class="fgkb" src="'+A+'storie/'+m.st+'.webp" alt=""><img class="fgpr" src="assets/hr_'+m.st+'.webp" alt="">';box.classList.add('fga');S('clang');setTimeout(()=>{if(!fin){nm.classList.add('on');S('ageup')}},2600);setTimeout(end,7500)};
   fetch(A+'video/'+m.st+'.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(x=>URL.createObjectURL(x)).catch(()=>A+'video/'+m.st+'.mp4').then(b=>{if(fin)return;url=b;
-   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=()=>{if(!fin){v.innerHTML='';anim()}};
+   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;if(window.SND)SND.media(vd,'f');vd.onended=end;vd.onerror=()=>{if(!fin){v.innerHTML='';anim()}};
    vd.ontimeupdate=()=>{if(vd.duration&&vd.currentTime>vd.duration-2)nm.classList.add('on')};
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(()=>{if(!fin)anim()})};
@@ -3901,7 +3917,7 @@ const RZ=(()=>{
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"><video playsinline preload="auto" src="assets/promo/resistenza.mp4"></video></div><button class="sec fgskip">Salta ›</button></div>');
   const box=$('#fgFilm'),vd=box.querySelector('video');
   const end=()=>{if(fin)return;fin=true;vd.pause();vd.removeAttribute('src');vd.load();box.remove()};
-  box.querySelector('.fgskip').onclick=end;vd.onended=end;vd.onerror=end;
+  box.querySelector('.fgskip').onclick=end;vd.onended=end;vd.onerror=end;if(window.SND)SND.media(vd,'f');
   vd.play().catch(()=>{if(fin)return;vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})};
  F.go=()=>{if(mode!=='r')return false;F.start(pick,false);return true};
  F.init=()=>{if(!$('#rzTr'))$('#rzRec').insertAdjacentHTML('afterend','<button class="sec" id="rzTr">Guarda il trailer</button>');$('#rzTr').onclick=()=>F.trailer();$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};
@@ -3997,11 +4013,48 @@ $('#updGo').onclick=()=>{if(!updInfo)return;if(window.EncusenApp&&updInfo.apk)wi
 $('#updNo').onclick=()=>{try{localStorage.setItem(KP+'skip',updInfo.version)}catch(e){}$('#upd').hidden=true};
 checkUpdate();
 if(BETA){document.title='Encüsen '+CH.toUpperCase();const h=document.querySelector('#menu h1');if(h)h.insertAdjacentHTML('beforeend',' <small style="font-size:.45em;background:#c0392b;color:#fff;padding:2px 8px;border-radius:6px;vertical-align:middle">'+CH.toUpperCase()+' '+APP_VERSION+' · '+BETA_N+'</small>')}
-/* opzioni audio: musica ed effetti accesi o spenti (menu e pausa) */
-$('#tip').onclick=()=>{$('#tip').hidden=true};tipsUI();$('#bTips').onclick=()=>{TIPS=!TIPS;try{localStorage.setItem(KP+'tips',TIPS?'1':'0')}catch(e){}tipsUI();if(!TIPS)$('#tip').hidden=true};
-const SBT=[['#sMus','m','Musica'],['#sFx','e','Effetti'],['#sMus2','m','Musica'],['#sFx2','e','Effetti']];
-function sndUI(){if(!window.SND)return;for(const[id,k,l]of SBT){const b=$(id);if(!b)continue;const on=SND.get(k);b.textContent=l+': '+(on?'sì':'no');b.setAttribute('aria-pressed',on?'true':'false')}}
-for(const[id,k]of SBT){const b=$(id);if(b)b.onclick=()=>{if(!window.SND)return;SND.set(k,!SND.get(k));sndUI()}}sndUI();
+/* VOLUME inizio — musica ed effetti si alzano e si abbassano (Carlo, 27/12/2026: «mettere la possibilità di alzare abbassare volume musica ed effetti»).
+   Blocco gestito da tools/patch_volume.py: modifica tools/volume.js e rilancia lo script.
+   Due righe uguali nella pausa (#volP) e in Profilo > Audio (#volM): altoparlante che spegne e riaccende, cursore, percentuale. Il volume vero sta in
+   window.SND (vol, set, get): 70 è il livello di sempre, 100 circa il doppio. Le voci in dialetto seguono «Effetti». */
+{const e=document.createElement('style');e.textContent=`
+#pause{overflow:auto}#pause .pz{margin:auto}
+.vols{display:grid;gap:6px;max-width:460px;margin:8px 0}#pause .vols{margin:10px auto}
+.vol{display:grid;grid-template-columns:46px 1fr auto;align-items:center;column-gap:4px;text-align:left}
+.vol .vmu,#pause .pz .vol .vmu{grid-row:1/3;width:46px;height:52px;min-width:0;min-height:0;margin:0;padding:9px 6px;background:none;border:0;color:#e9d9b4}
+.vol .vmu svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px #000)}.vol .vx,.vol.off .vo{display:none}.vol.off .vx{display:inline}.vol.off .vmu{opacity:.6}
+.vol b{color:#f4e6c8;font-size:15px}.vol i{font-style:normal;font-size:14px;color:#ffd76a;font-variant-numeric:tabular-nums}.vol.off i{color:#e9d9b4;opacity:.75}
+.vol span{grid-column:2/4;display:block;touch-action:pan-y;cursor:pointer}
+.vol input{pointer-events:none;display:block;width:100%;height:34px;margin:0;padding:0;background:none;border:0;-webkit-appearance:none;appearance:none}
+.vol input::-webkit-slider-runnable-track{height:10px;border-radius:5px;border:1px solid #0009;box-shadow:inset 0 2px 3px #000b,0 1px 0 #ffffff1f;background:linear-gradient(90deg,#b98a45 var(--v),#1a120b var(--v))}
+.vol input::-moz-range-track{height:8px;border-radius:5px;border:1px solid #0009;background:linear-gradient(90deg,#b98a45 var(--v),#1a120b var(--v))}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;border:2px solid #1c130c;background:radial-gradient(circle at 38% 32%,#a39682,#6f6455 55%,#453c31);box-shadow:0 2px 4px #000a,inset 0 0 0 2px #ffffff14}
+.vol input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:2px solid #1c130c;background:radial-gradient(circle at 38% 32%,#a39682,#6f6455 55%,#453c31)}
+.vol input:focus-visible{outline:2px solid #ffe9b0;outline-offset:2px;border-radius:6px}
+@media (max-height:500px){#pause .vols{grid-template-columns:1fr 1fr;gap:4px 18px;margin:4px auto;max-width:none}}`;document.head.append(e);
+ const R=[],TH=28; /* TH = larghezza del pomello */
+ const mostra=()=>{for(const q of R){const on=SND.get(q.k),n=on?Math.round(SND.vol(q.k)*100):0;q.d.classList.toggle('off',!on);q.r.value=n;q.r.style.setProperty('--v',`calc(${TH/2}px + (100% - ${TH}px)*${n/100})`);
+  q.r.setAttribute('aria-valuetext',on?n+' per cento':q.no);q.i.textContent=on?n+'%':q.no;q.b.setAttribute('aria-pressed',on?'true':'false')}};
+ const prova=k=>{if(k==='e')S('chop')}; /* un colpo d'ascia per sentire quanto è forte; la musica si sente già */
+ if(window.SND)for(const id of['#volP','#volM']){const box=$(id);if(!box)continue;for(const[k,l,no]of[['m','Musica','spenta'],['e','Effetti','spenti']]){
+  const d=document.createElement('div');d.className='vol';
+  d.innerHTML=`<button type="button" class="vmu" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 9.5h4L12 5v14l-5-4.5H3z" fill="currentColor" stroke-linejoin="round"/><g class="vo"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.3 6.3a8 8 0 0 1 0 11.4"/></g><path class="vx" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><b>${l}</b><i></i><span><input type="range" min="0" max="100" step="5" aria-label="Volume ${l.toLowerCase()}"></span>`;
+  const q={k,no,d,b:d.querySelector('button'),i:d.querySelector('i'),r:d.querySelector('input')};R.push(q);box.append(d);
+  q.b.onclick=()=>{SND.set(k,!SND.get(k));mostra();prova(k)};
+  /* portato a zero si spegne; riaccendendolo torna al livello che aveva prima di essere trascinato */
+  let pr=0;const metti=v=>{if(!pr)pr=SND.vol(k);SND.vol(k,v/100);mostra();prova(k)},lascia=()=>{if(pr&&!SND.get(k)){SND.vol(k,pr);SND.set(k,false);mostra()}pr=0};
+  q.r.oninput=()=>metti(+q.r.value);q.r.onchange=lascia; /* tastiera e lettori di schermo */
+  /* dito e mouse: li legge la riga, non il cursore del browser, così è uguale ovunque (iPhone muove solo il pomello, Android cambia il volume anche a chi sta scorrendo il menu).
+     Col dito si muove solo dopo 6 px di lato, o con un tocco secco; se il dito scorre in su o in giù la pagina si prende il gesto e il volume resta com'era */
+  const z=q.r.parentNode,dove=x=>{const c=q.r.getBoundingClientRect();return Math.max(0,Math.min(100,Math.round((x-c.left-TH/2)/(c.width-TH)*20)*5))};let t=null;
+  const va=x=>{const v=dove(x);if(v!==(SND.get(k)?Math.round(SND.vol(k)*100):0))metti(v)};
+  z.onpointerdown=e=>{if(e.button||t)return;t={id:e.pointerId,x:e.clientX,on:e.pointerType!=='touch'};try{z.setPointerCapture(e.pointerId)}catch(_){}if(t.on)va(e.clientX)};
+  z.onpointermove=e=>{if(!t||e.pointerId!==t.id)return;if(Math.abs(e.clientX-t.x)>6)t.on=true;if(t.on)va(e.clientX)};
+  z.onpointerup=e=>{if(!t||e.pointerId!==t.id)return;t=null;va(e.clientX);lascia()};
+  z.onpointercancel=e=>{if(!t||e.pointerId!==t.id)return;t=null;lascia()};
+ }}
+ if(window.SND)mostra()}
+/* VOLUME fine */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)S('click')},true);
 $('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(!pronti()){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;VG.go(VG.pick(),()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)})};
 try{const v=localStorage.getItem(KP+'diff');if(v&&DIFF[v])$('#diff').value=v;const a=localStorage.getItem(KP+'agg');if(a&&AGG[a])$('#agg').value=a}catch(e){}

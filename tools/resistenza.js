@@ -103,7 +103,7 @@ const RZ=(()=>{
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"><video playsinline preload="auto" src="assets/promo/resistenza.mp4"></video></div><button class="sec fgskip">Salta ›</button></div>');
   const box=$('#fgFilm'),vd=box.querySelector('video');
   const end=()=>{if(fin)return;fin=true;vd.pause();vd.removeAttribute('src');vd.load();box.remove()};
-  box.querySelector('.fgskip').onclick=end;vd.onended=end;vd.onerror=end;
+  box.querySelector('.fgskip').onclick=end;vd.onended=end;vd.onerror=end;if(window.SND)SND.media(vd,'f');
   vd.play().catch(()=>{if(fin)return;vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})};
  F.go=()=>{if(mode!=='r')return false;F.start(pick,false);return true};
  F.init=()=>{if(!$('#rzTr'))$('#rzRec').insertAdjacentHTML('afterend','<button class="sec" id="rzTr">Guarda il trailer</button>');$('#rzTr').onclick=()=>F.trailer();$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};

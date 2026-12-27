@@ -226,10 +226,10 @@ const FG=(()=>{
  const hasFum=m=>!!FUM[m.st+'-1'];
  function fumetto(m,fine,after,fail){const V=[];for(let i=fine?3:1;FUM[m.st+'-'+i]&&(fine||i<3);i++)FUM[m.st+'-'+i][2].forEach((q,k)=>V.push({p:m.st+'-'+i,q,t:Math.max(2.4,1.4+.27*FUM[m.st+'-'+i][3][k])}));
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button></div>');
-  const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null;
+  const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null,af=null;
   const music=()=>{if(au&&au.paused&&!au.ended&&!document.hidden)au.play().catch(()=>{})};
   const end=ok=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(to);removeEventListener('resize',lay);removeEventListener('keydown',key,true);box.remove();
-   if(au){const a=au,f=setInterval(()=>{if(a.volume>.08)a.volume-=.08;else{clearInterval(f);a.pause();a.removeAttribute('src')}},50)}
+   if(au){if(af)af.sfuma();else au.pause()}
    if(ok===false&&fail)fail();else if(after)after()};
   /* sistema la tavola: scala e spostamento per la vista corrente, vignette ancora da leggere coperte */
   function lay(){if(cur<0)return;const v=V[cur],f=FUM[v.p],W=innerWidth,H=innerHeight,ver=H>W,q=ver?[0,0,f[0],f[1]]:v.q,z=Math.min(W/(q[2]-q[0]),(H-(ver?0:8))/(q[3]-q[1]));
@@ -244,7 +244,7 @@ const FG=(()=>{
   to=setTimeout(()=>end(false),12000);
   Promise.all([...new Set(V.map(v=>v.p))].map(k=>new Promise((y,n)=>{const f=FUM[k],g=document.createElement('div');g.className='fgpg';g.style.width=f[0]+'px';g.style.height=f[1]+'px';
    const im=new Image();im.alt='';im.onload=y;im.onerror=n;im.src=A+'fumetti/'+k+'.webp';g.append(im);for(const q of f[2]){const c=document.createElement('i');c.style.cssText='left:'+q[0]+'px;top:'+q[1]+'px;width:'+(q[2]-q[0])+'px;height:'+(q[3]-q[1])+'px';g.append(c)}st.append(g);PG[k]=g}))).then(()=>{if(fin)return;clearTimeout(to);
-   if(!window.SND||SND.get('m')){au=new Audio(A+'fumetti/'+m.st+'.mp3');au.volume=.8;const s=(FUMA[m.st]||[0,0])[fine?1:0];if(s)au.addEventListener('loadedmetadata',()=>{au.currentTime=s},{once:true});music()}
+   if(!window.SND||SND.get('m')){au=new Audio(A+'fumetti/'+m.st+'.mp3');if(window.SND)af=SND.media(au,'m',.8);const s=(FUMA[m.st]||[0,0])[fine?1:0];if(s)au.addEventListener('loadedmetadata',()=>{au.currentTime=s},{once:true});music()}
    addEventListener('resize',lay);addEventListener('keydown',key,true);go(0);
    iv=setInterval(()=>{if(document.hidden){if(au&&!au.paused)au.pause();return}music();if(auto&&cur<V.length-1&&(el+=.1)>=V[cur].t)go(cur+1)},100)}).catch(()=>end(false))}
  F.fum={V:FUM};
@@ -254,7 +254,7 @@ const FG=(()=>{
   document.body.insertAdjacentHTML('beforeend','<div id="fgFilm"><div class="fgv"></div><button class="sec fgskip">Salta ›</button></div>');
   const box=$('#fgFilm'),v=box.querySelector('.fgv');box.querySelector('.fgskip').onclick=end;
   fetch(A+'video/'+m.st+'-intro.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(x=>URL.createObjectURL(x)).catch(()=>A+'video/'+m.st+'-intro.mp4').then(bl=>{if(fin)return;url=bl;
-   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=end;
+   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;if(window.SND)SND.media(vd,'f');vd.onended=end;vd.onerror=end;
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(end)};
  /* --- filmato finale: video locale se esiste (anche offline dopo la prima volta), altrimenti finale animato --- */
@@ -264,7 +264,7 @@ const FG=(()=>{
   const end=()=>{if(fin)return;fin=true;box.remove();if(url)URL.revokeObjectURL(url);if(after)after()};box.querySelector('.fgskip').onclick=end;
   const anim=()=>{v.innerHTML='<img class="fgbg" src="'+A+'storie/'+m.st+'.webp" alt=""><img class="fgkb" src="'+A+'storie/'+m.st+'.webp" alt=""><img class="fgpr" src="assets/hr_'+m.st+'.webp" alt="">';box.classList.add('fga');S('clang');setTimeout(()=>{if(!fin){nm.classList.add('on');S('ageup')}},2600);setTimeout(end,7500)};
   fetch(A+'video/'+m.st+'.mp4').then(r=>{if(!r.ok||!/video|octet/.test(r.headers.get('content-type')||'video'))throw 0;return r.blob()}).then(x=>URL.createObjectURL(x)).catch(()=>A+'video/'+m.st+'.mp4').then(b=>{if(fin)return;url=b;
-   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;vd.onended=end;vd.onerror=()=>{if(!fin){v.innerHTML='';anim()}};
+   v.innerHTML='<video playsinline preload="auto"></video>';const vd=v.querySelector('video');vd.src=url;if(window.SND)SND.media(vd,'f');vd.onended=end;vd.onerror=()=>{if(!fin){v.innerHTML='';anim()}};
    vd.ontimeupdate=()=>{if(vd.duration&&vd.currentTime>vd.duration-2)nm.classList.add('on')};
    vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})
   }).catch(()=>{if(!fin)anim()})};
