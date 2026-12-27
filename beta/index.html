@@ -560,7 +560,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=23;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=24;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 /* MIEI inizio — «I tuoi eroi» mostra solo quelli creati dal giocatore (Carlo, 27/12/2026: «non deve avere eroi perché non ne ho creati»). Blocco gestito da tools/patch_miei.py: modifica tools/miei.js e rilancia lo script.
@@ -4026,6 +4026,8 @@ $('#updGo').onclick=()=>{if(!updInfo)return;if(window.EncusenApp&&updInfo.apk)wi
 $('#updNo').onclick=()=>{try{localStorage.setItem(KP+'skip',updInfo.version)}catch(e){}$('#upd').hidden=true};
 checkUpdate();
 if(BETA){document.title='Encüsen '+CH.toUpperCase();const h=document.querySelector('#menu h1');if(h)h.insertAdjacentHTML('beforeend',' <small style="font-size:.45em;background:#c0392b;color:#fff;padding:2px 8px;border-radius:6px;vertical-align:middle">'+CH.toUpperCase()+' '+APP_VERSION+' · '+BETA_N+'</small>')}
+/* suggerimenti: un tocco chiude il consiglio, il tasto in Aiuto li spegne e li riaccende */
+$('#tip').onclick=()=>{$('#tip').hidden=true};tipsUI();$('#bTips').onclick=()=>{TIPS=!TIPS;try{localStorage.setItem(KP+'tips',TIPS?'1':'0')}catch(e){}tipsUI();if(!TIPS)$('#tip').hidden=true};
 /* VOLUME inizio — musica ed effetti si alzano e si abbassano (Carlo, 27/12/2026: «mettere la possibilità di alzare abbassare volume musica ed effetti»).
    Blocco gestito da tools/patch_volume.py: modifica tools/volume.js e rilancia lo script.
    Due righe uguali nella pausa (#volP) e in Profilo > Audio (#volM): altoparlante che spegne e riaccende, cursore, percentuale. Il volume vero sta in

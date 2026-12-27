@@ -50,9 +50,12 @@ return{want:setWant,sfx,carica,voce,set,vol,media,get:k=>O[k],_ev:ev};""")
 # ---- pagina: due righe al posto dei quattro tasti
 r("""<div class="row"><button class="sec" id="sMus2"></button><button class="sec" id="sFx2"></button></div>""","""<div class="vols" id="volP"></div>""")
 r("""<div class="row"><button class="sec" id="sMus"></button><button class="sec" id="sFx"></button></div>""","""<div class="vols" id="volM"></div>""")
-a=s.index("/* opzioni audio: musica ed effetti accesi o spenti (menu e pausa) */");fine="SND.set(k,!SND.get(k));sndUI()}}sndUI();";b=s.index(fine,a)+len(fine)
-assert b-a<1200,b-a
+r("/* opzioni audio: musica ed effetti accesi o spenti (menu e pausa) */\n","")
+# solo le tre righe dei tasti sì/no: subito prima c'è quella dei suggerimenti ($('#tip'), $('#bTips')), che deve restare
+a=s.index("const SBT=[");fine="SND.set(k,!SND.get(k));sndUI()}}sndUI();";b=s.index(fine,a)+len(fine)
+assert s.count("const SBT=[")==1 and s[a:b].count('\n')==2,s[a:b]
 s=s[:a]+JS+s[b:]
+assert "$('#bTips').onclick=" in s
 # ---- fumetti, filmati e trailer (già così in tools/forgia.js e tools/resistenza.js)
 if 'SND.media(' not in s.split('window.SND=(()=>{',1)[1].split('})();',1)[1]:
     r("au=null;\n  const music=","au=null,af=null;\n  const music=")

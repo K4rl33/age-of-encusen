@@ -1,9 +1,12 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 23 · alpha 1.7.3 build 99.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 24 · alpha 1.7.3 build 100.
 
 ## 2026-12-27
+- **Beta 1.7.3 build 24 (cache 92)** (Claude): **uguale all'alpha 100 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
+- **Alpha 1.7.3 build 100 (cache 91)** (Claude), sopra la 99. Stabile non toccata.
+  - **Torna il tasto dei suggerimenti** nella scheda Aiuto, segnalato da Carlo («in beta non mi mostra togli metti suggerimenti»): dalla 99 era senza scritta e non rispondeva, e un tocco sul consiglio in partita non lo chiudeva più. Nel mettere i cursori del volume `tools/patch_volume.py` aveva cancellato anche la riga di quei due comandi, che stava in mezzo ai vecchi tasti dell'audio. Riga rimessa e script corretto.
 - **Beta 1.7.3 build 23 (cache 90)** (Claude): **uguale all'alpha 99 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 99 (cache 89)** (Claude), sopra la 98. Stabile non toccata.
   - **Un solo cerchio, verde, su chi si seleziona**, segnalato da Carlo («come mai quando clicco un villico fa un doppio cerchio?»; «devi lasciare quello verde»): al tocco si sovrapponevano il cerchietto chiaro del dito, il lampo verde e il cerchio chiaro della selezione. Ora il cerchio verde parte largo e si stringe, anche su soldati, eroi e carretti. Sul bersaglio di un ordine c'è solo il lampo, sul terreno solo il segno di arrivo; il bosco ha un cerchio per casella, non uno per albero. Codice: `tools/tocchi.js`, `tools/patch_cerchio.py`.
