@@ -1,11 +1,16 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 21 · alpha 1.7.3 build 97.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 22 · alpha 1.7.3 build 98.
 
 ## 2026-12-27
-- **Nomi dei villici, per la prossima alpha (98)** (Claude), sopra la 97. Beta e stabile non toccate.
-  - Ogni villico nasce con un nome suo, che si legge quando lo si seleziona, chiesto da Carlo («sarebbe fico se assegnassi nomi casuali a villici»). 38 nomi da uomo e 38 da donna per ognuna delle 7 epoche: inventati per il Bronzo, da iscrizioni camune, retiche e leponzie per il Ferro, da lapidi della valle e del Bresciano per la Romana, nomi in uso in valle dal Medioevo in poi. Due compaesani vivi non hanno mai lo stesso nome; il nome resta per tutta la vita, nei salvataggi e uguale per tutti in multiplayer (NV resta 5). Codice: `tools/nomi.js`, `tools/patch_nomi.py`.
+- **Beta 1.7.3 build 22 (cache 88)** (Claude): **uguale all'alpha 98 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
+- **Alpha 1.7.3 build 98 (cache 87)** (Claude), sopra la 97. Stabile non toccata.
+  - **Montagne più varie**, su richiesta di Carlo («mi farebbe davvero piacere che aggiornassi anche le montagne»): 22 rilievi nuovi (6 cime innevate, 6 cime di roccia, 4 creste, 6 rocce affioranti). Il disegno di ogni rilievo è scelto perché il suo gemello stia il più lontano possibile. Il terreno si disegna una volta sola, quindi il peso per quadro non cambia.
+  - **Bordo della neve** che si assottiglia in un velo a chiazze, senza taglio netto.
+  - **Bordi della mappa neri a mappa coperta**, segnalato da Carlo («i bordi si vedano a mappa coperta»): l'ultima fila di vertici della nebbia restava senza coordinate e scopriva una striscia di terreno illuminato. Ora la nebbia copre anche il margine esterno, su tutte le mappe.
+  - **Fumetti di Fabbro e Bettinzone** (7 tavole) nello stile della grafica nuova; testi, riquadri e cornice di prima.
+  - **Nomi dei villici**: ognuno nasce con un nome suo, che si legge quando lo si seleziona, chiesto da Carlo («sarebbe fico se assegnassi nomi casuali a villici»). 38 nomi da uomo e 38 da donna per ognuna delle 7 epoche: inventati per il Bronzo, da iscrizioni camune, retiche e leponzie per il Ferro, da lapidi della valle e del Bresciano per la Romana, nomi in uso in valle dal Medioevo in poi. Due compaesani vivi non hanno mai lo stesso nome; il nome resta per tutta la vita, nei salvataggi e uguale per tutti in multiplayer (NV resta 5). Codice: `tools/nomi.js`, `tools/patch_nomi.py`.
 - **Beta 1.7.3 build 21 (cache 86)** (Claude): **uguale all'alpha 97 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 97 (cache 85)** (Claude), sopra la 96. Stabile non toccata.
   - **Numeri in alto e tasti sempre sullo schermo**, segnalato dai giocatori della beta («spariscono i numeri in alto e non si possono fare più villici»): su iPhone e Samsung Internet due dita sulla barra ingrandivano la pagina e dalla mappa non si tornava indietro. Un dito «perso» non blocca più i tocchi, un errore nel disegno non ferma più numeri e tasti. Codice: `tools/schermo.js`, `tools/patch_schermo.py`. Provato con telefoni simulati, non su telefoni veri.
