@@ -89,9 +89,10 @@ const RZ=(()=>{
   if(s){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+3,b.y),P(b.x+3,b.y+3),P(b.x,b.y+3)],null,'#a6ff8f')}if(s||b.hp<b.maxhp)bar(x,y-150,b.hp/b.maxhp)};
  /* --- riquadro in partita: ondata, prossimo arrivo e direzione. Un tocco porta la visuale sul valico --- */
  function hud(){let h=document.getElementById('rzHud');const v=F.on&&ST&&running&&!over;if(!v){if(h)h.hidden=true;return}
-  if(!h){document.body.insertAdjacentHTML('beforeend','<div id="rzHud"></div>');h=$('#rzHud');h.onclick=()=>{if(!ST)return;const L=from(ST.w&&horde().length?ST.w:ST.w+1),p=PASS[L[(ST.v=(ST.v|0)+1)%L.length]];centerOn(p.x,p.y)}}
+  if(!h)h=riq('rzHud',()=>{sig='';hud()},()=>{if(!ST)return;const L=from(ST.w&&horde().length?ST.w:ST.w+1),p=PASS[L[(ST.v=(ST.v|0)+1)%L.length]];centerOn(p.x,p.y)});
   h.hidden=false;const n=horde().length,last=ST.m&&ST.w>=WIN,tl=Math.max(0,Math.ceil(ST.next-now)),r=ST.m&&rocca(),rp=r?Math.ceil(r.hp/r.maxhp*100):0,s=[ST.w,n,last,tl,rp,ST.won].join('|');if(s===sig)return;sig=s;
-  h.innerHTML='<b>'+(ST.won?'Hai resistito!':ST.w?'Ondata '+ST.w+(ST.m?' di '+WIN:''):'Preparati')+'</b>'+(last?'<p>Ultima ondata: sconfiggi tutti.</p>':'<p>Prossima <em>'+fromT(ST.w+1)+'</em> tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span></p>')+(n?'<p>Nemici in campo: '+n+'</p>':'')+(r?'<p>Rocca di Mu: '+rp+'%</p>':'')}
+  if(chiuso.rzHud){h.lastChild.innerHTML='<b>'+(ST.won?'Hai resistito!':last?'Ultima ondata':'Ondata '+(ST.w+1)+' tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span>')+'</b>';return}
+  h.lastChild.innerHTML='<b>'+(ST.won?'Hai resistito!':ST.w?'Ondata '+ST.w+(ST.m?' di '+WIN:''):'Preparati')+'</b>'+(last?'<p>Ultima ondata: sconfiggi tutti.</p>':'<p>Prossima <em>'+fromT(ST.w+1)+'</em> tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span></p>')+(n?'<p>Nemici in campo: '+n+'</p>':'')+(r?'<p>Rocca di Mu: '+rp+'%</p>':'')}
  F.hud=()=>{const h=document.getElementById('rzHud');if(h){const v=F.on&&running&&!over;if(h.hidden===v)hud()}};
  /* --- menu: scelta Classica / Resistenza nella scheda Gioca --- */
  let mode='c';

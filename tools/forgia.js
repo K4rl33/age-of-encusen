@@ -135,16 +135,18 @@ const FG=(()=>{
  /* --- interfaccia in partita --- */
  let hudSig='',hudOpen=false;
  function hud(show){let h=document.getElementById('fgHud');if(!show){if(h)h.hidden=true;return}
-  if(!h){document.body.insertAdjacentHTML('beforeend','<div id="fgHud"></div>');h=$('#fgHud');h.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k==='pick'){F.pick();return}if(b&&b.dataset.k==='go'){const s=step(),u=presc();if(s&&s.at!=null)centerOn(PR[s.at].x,PR[s.at].y);else if(u)centerOn(u.x,u.y);return}hudOpen=!hudOpen;hudSig=''}}
+  if(!h)h=riq('fgHud',()=>{hudSig=''},b=>{if(b&&b.dataset.k==='pick'){F.pick();return}if(b&&b.dataset.k==='go'){const s=step(),u=presc();if(s&&s.at!=null)centerOn(PR[s.at].x,PR[s.at].y);else if(u)centerOn(u.x,u.y);return}hudOpen=!hudOpen;hudSig=''});
   h.hidden=!(running&&!over);
   const s=step(),m=M_(),u=presc(),tl=ST.alarm&&!ST.rf?Math.max(0,Math.ceil(ST.alarm-now)):-1,canPick=s&&s.pick&&sel.length===1&&sel[0].ow===ME&&sel[0].type==='villager';
   const sig=[ST.step,hudOpen,tl,canPick,ST.blk,Math.round(ST.pr*20),!!u,ST.won].join('|');if(sig===hudSig)return;hudSig=sig;
   const ic=k=>'<img src="'+A+'interfaccia/'+k+'.png" alt="">';
+  /* chiuso: solo la targhetta, con quello che serve comunque (conto alla rovescia, avanzamento, «Scegli») */
+  if(chiuso.fgHud){h.lastChild.innerHTML='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<b>'+(ST.won?'Leggenda compiuta!':tl>=0?'Rinforzi tra '+fmtT(tl):'Obiettivo')+'</b></div>'+(canPick?'<button class="go" data-k="pick">Scegli</button>':'')+(ST.pr>0&&!ST.won?'<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div>':'');return}
   let x='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<div><b>'+(ST.won?'Leggenda compiuta!':s.t)+'</b>'+(tl>=0?'<span class="fgt">Rinforzi tra '+fmtT(tl)+'</span>':ST.rf&&!ST.won?'<span class="fgt">I rinforzi sono qui!</span>':'')+'</div></div>';
   if(!ST.won){x+='<p>'+s.d+'</p>';if(ST.blk)x+='<p class="fgw">Le guardie sono troppo vicine alla gabbia.</p>';else if(ST.pr>0)x+='<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div><p class="fgw">'+s.lab+'…</p>';
    x+='<div class="fgr">'+(s.pick?'<button class="go" data-k="pick"'+(canPick?'':' disabled')+'>Scegli</button>':'')+'<button class="sec" data-k="go">'+(s.at!=null?'Mostra la meta':'Mostra il prescelto')+'</button></div>'}
   if(hudOpen)x+='<ol class="fgl">'+m.steps.map((q,i)=>'<li class="'+(i<ST.step||ST.won?'ok':i===ST.step?'on':'')+'">'+ic(i<ST.step||ST.won?'completato':'aperto')+q.t+'</li>').join('')+'</ol>';
-  h.innerHTML=x}
+  h.lastChild.innerHTML=x}
  /* --- disegno sulla mappa --- */
  F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.tx,p.ty,p.tx+p.s,p.ty+p.s]])}};
  /* --- luoghi selezionabili: un tocco mostra nome, a cosa serve e lo stato dell'obiettivo --- */
@@ -225,7 +227,7 @@ const FG=(()=>{
  const FUMA={bettinzone:[0,0],fabbro:[0,18.2]};/* secondo da cui parte la musica: introduzione, vittoria */
  const hasFum=m=>!!FUM[m.st+'-1'];
  function fumetto(m,fine,after,fail){const V=[];for(let i=fine?3:1;FUM[m.st+'-'+i]&&(fine||i<3);i++)FUM[m.st+'-'+i][2].forEach((q,k)=>V.push({p:m.st+'-'+i,q,t:Math.max(2.4,1.4+.27*FUM[m.st+'-'+i][3][k])}));
-  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button>'+XCH+'</div>');
   const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null,af=null;
   const music=()=>{if(au&&au.paused&&!au.ended&&!document.hidden)au.play().catch(()=>{})};
   const end=ok=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(to);removeEventListener('resize',lay);removeEventListener('keydown',key,true);box.remove();
@@ -239,7 +241,7 @@ const FG=(()=>{
    bar.style.width=(cur+1)/V.length*100+'%';sk.textContent=cur===V.length-1?'Continua ›':'Salta ›'}
   const go=k=>{if(k<0||fin)return;if(k>=V.length){end();return}cur=k;el=0;lay()};
   const key=e=>{const k=e.key;if(!['ArrowRight','ArrowLeft',' ','Enter','Escape'].includes(k))return;e.preventDefault();e.stopPropagation();if(k==='Escape')end();else if(k==='ArrowLeft'){auto=false;go(cur-1)}else go(cur+1)};
-  sk.onclick=e=>{e.stopPropagation();end()};
+  sk.onclick=box.querySelector('.xch').onclick=e=>{e.stopPropagation();end()};
   box.onclick=e=>{if(cur<0)return;box.querySelector('.fghn').classList.add('via');music();if(e.clientX<innerWidth*.3){auto=false;go(cur-1)}else go(cur+1)};
   to=setTimeout(()=>end(false),12000);
   Promise.all([...new Set(V.map(v=>v.p))].map(k=>new Promise((y,n)=>{const f=FUM[k],g=document.createElement('div');g.className='fgpg';g.style.width=f[0]+'px';g.style.height=f[1]+'px';

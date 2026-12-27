@@ -126,6 +126,7 @@ Aggiorna questa sezione quando cambi una build.
 
 ### Volume di musica ed effetti (alpha e beta)
 - `tools/volume.js` + `python tools/patch_volume.py alpha` (blocco `VOLUME`, rilanciabile: poi aggiorna solo il blocco; dopo `patch_voci.py`, `patch_forgia.py` e `patch_resistenza.py`). Cursori in `#volP` (pausa) e `#volM` (Profilo).
+- `tools/chiudi.js` + `python tools/patch_chiudi.py alpha` (blocco `CHIUDI`, rilanciabile; dopo `patch_volume.py`, `patch_forgia.py` e `patch_resistenza.py`; modifica anche `tools/forgia.js` e `tools/resistenza.js`). Regola di Carlo (27/12/2026): tutto ciò che compare sopra la mappa durante una missione si chiude con una X facile da toccare (`XCH`, almeno 44 px) e, chiuso, non torna da solo. Un riquadro nuovo si crea con `riq(id,rifai,tocco)`: il testo va in `h.lastChild`, mai in `h.innerHTML` (cancellerebbe la X); da chiuso mostra una targhetta con ciò che serve per giocare.
 - Il livello sta in `window.SND`: `vol(k)` / `vol(k,v)` con `k` = `m` (musica) o `e` (effetti) e `v` da 0 a 1, `set(k,sì/no)` spegne e riaccende. `VN` = .7 è il volume di sempre. Salvato in `<prefisso>snd` = `{m,e,vm,ve}`.
 - **Ogni file audio o video nuovo** deve passare da `SND.media(el,'m'|'f',base)`, mai da `el.volume`: su iPhone e iPad `el.volume` vale sempre 1 e non si può cambiare. Per chiuderlo piano, `sfuma()` sull'oggetto che rende.
 

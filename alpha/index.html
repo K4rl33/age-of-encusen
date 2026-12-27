@@ -2992,11 +2992,33 @@ function spawnStart(){for(const p of players){const c=p.civ;addB('tc',p.id,c.cx-
 function profBonus(use){const r={};let vx=0;for(let l=2;l<=PROF.lvl;l++){const x=LV[l];if(!x)continue;for(const k in x){if(k==='vill')vx++;else if(k!=='glory')r[k]=(r[k]||0)+x[k]}}
  if(PROF.supply){for(const k in PROF.supply)r[k]=(r[k]||0)+PROF.supply[k];if(use){PROF.supply=null;saveProf()}}return{res:r,vx}}
 function applyBonus(p,b){if(!b||!b.res)return;for(const k in b.res)if(k in p.res)p.res[k]+=Math.max(0,Math.min(1000,+b.res[k]||0));for(let n=0;n<Math.min(b.vx|0,5);n++){const t=freeNear(p.civ.cx+3,p.civ.cy+1);addU('villager',p.id,t[0]+.5,t[1]+.5)}}
+/* CHIUDI inizio — X per chiudere i fumetti delle missioni (Carlo, 27/12/2026: «nelle missioni togli quei fumetti o meglio metti la x per toglierli»). Blocco gestito da tools/patch_chiudi.py: modifica tools/chiudi.js e rilancia lo script.
+   Un tasto solo per tutti (.xch, 46 px da toccare): suggerimenti (#tip), riquadro dell'obiettivo (#fgHud), riquadro delle ondate (#rzHud), tavole a fumetti.
+   I due riquadri chiusi diventano una targhetta di una riga, che li riapre con un tocco: restano chiusi per tutte le partite finché non si ricarica il gioco. */
+const XCH='<button class="xch" aria-label="Chiudi">✕</button>';
+const chiuso={fgHud:false,rzHud:false},tipX={};let tipK='';
+/* suggerimento chiuso a mano: non torna più, e il prossimo aspetta almeno 45 s */
+function tipOff(){$('#tip').hidden=true;clearTimeout(tipT);if(tipK)tipX[tipK]=1;tipLast=now+31}
+/* riquadro con la sua X, che non si ridisegna insieme al testo: così il tocco non va perso quando il conto alla rovescia cambia. rifai() lo ridisegna.
+   Quando cambia altezza rifà le misure (--hb): suggerimenti e avvisi stanno sempre sopra, mai addosso */
+function riq(id,rifai,tocco){document.body.insertAdjacentHTML('beforeend','<div id="'+id+'">'+XCH+'<div class="rqt"></div></div>');const h=$('#'+id),m=v=>{chiuso[id]=v;h.classList.toggle('chiuso',v);S('click');rifai()};h.classList.toggle('chiuso',chiuso[id]);
+ h.onclick=e=>{const b=e.target.closest('button');if(b&&b.className==='xch')m(true);else if(chiuso[id]&&!b)m(false);else tocco(b)};new ResizeObserver(rpFit).observe(h);return h}
+{const e=document.createElement('style');e.textContent=`
+.xch{position:absolute;top:0;right:0;z-index:4;width:46px;height:46px;min-height:0;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;display:grid;place-items:center;font:800 16px/1 Rubik,system-ui,sans-serif;color:#ffe7a6;text-shadow:none;cursor:pointer;touch-action:manipulation}
+.xch::before{content:'';position:absolute;z-index:-1;inset:7px;border-radius:50%;border:2px solid #c9a24d;background:#1c130b}
+#tip{padding-right:42px}#tip .xch{top:-7px;right:-7px}
+#fgHud .xch,#rzHud .xch{top:-5px;right:-5px}#fgHud,#rzHud{overflow:visible!important}.rqt{max-height:inherit;overflow:auto}.rqt::before{content:'';float:right;width:36px;height:37px}
+#fgHud.chiuso,#rzHud.chiuso{width:auto;min-width:46px}.chiuso>.xch,.chiuso>.rqt::before{display:none}#fgHud.chiuso .rqt,#rzHud.chiuso .rqt{min-height:30px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}#fgHud.chiuso .rqt>*,#rzHud.chiuso .rqt>*{padding:0;margin:0}
+#fgHud.chiuso .fgb{flex:1 0 100%}#fgHud.chiuso .fgh{white-space:nowrap}#rzHud.chiuso b{font-size:13px}
+#fgFilm .xch{top:calc(4px + env(safe-area-inset-top));right:4px;width:56px;height:56px;font-size:20px}#fgFilm.fgfu .fgskip{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}
+@media (orientation:portrait){html.ng body:has(#rzHud:not([hidden])) #tip#tip{bottom:calc(var(--pl,0px) + var(--hb,116px) + 32px)}}
+@media (orientation:landscape){body:has(#rzHud:not([hidden])) #tip{left:calc(50% + 60px);max-width:min(400px,50vw)}}`;document.head.append(e)}
+/* CHIUDI fine */
 /* suggerimenti in partita (scheda Aiuto, salvati in <prefisso>tips): ognuno una volta per partita, al massimo uno ogni 14 s */
 let TIPS=true;try{TIPS=localStorage.getItem(KP+'tips')!=='0'}catch(e){}
 const tipsUI=()=>{const b=$('#bTips');if(b)b.textContent='Suggerimenti in partita: '+(TIPS?'sì':'no')};
 let tipDone={},tipLast=-99,tipT=0;
-function showTip(m){const t=$('#tip');t.innerHTML=m+'<i>✕</i>';t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,9000)}
+function showTip(m,k){const t=$('#tip');tipK=k||'';t.innerHTML=m+XCH;t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,9000)}
 function tipTick(){if(!TIPS||over||now-tipLast<14)return;const p=players[ME];if(!p||!p.alive)return;const mu=units.filter(u=>u.ow===ME),mb=blds.filter(b=>b.ow===ME),has=t=>mb.some(b=>b.type===t),vil=mu.filter(u=>u.type==='villager'),mil=mu.filter(u=>UT[u.type].mil&&u.type!=='hero'),ac=AGEC[p.age];
  const L=[['start',now>1,'Tocca un <b>villico</b> e poi <b>Legno</b> o <b>Cibo</b> nella barra: va da solo al più vicino. Oppure tocca tu l\'albero o il cespuglio.'],
  ['idle',now>25&&vil.some(u=>u.st==='idle'),'Hai villici fermi: tocca il <b>villico con il numero</b> per trovarli, tienilo premuto per selezionarli tutti e mandarli a lavorare.'],
@@ -3011,7 +3033,7 @@ function tipTick(){if(!TIPS||over||now-tipLast<14)return;const p=players[ME];if(
  ['atk',now-lastAlert<6&&lastAlert>0,'Sei sotto attacco! Tocca lo <b>scudo</b> in basso, poi <b>Proteggi</b> e l\'edificio da difendere.'],
  ['hero',!!heroDefFor(ME)&&!mu.some(u=>u.type==='hero')&&now>p.heroCd&&afford(p,UT.hero.cost),'Puoi evocare il tuo <b>eroe</b> dal Centro del villaggio: ha un potere speciale.'],
  ['army',mil.length>=8,'Hai un buon esercito: tocca lo <b>scudo</b> in basso e poi un edificio nemico.']];
- for(const[k,c,m]of L)if(!tipDone[k]&&c){tipDone[k]=1;tipLast=now;showTip(m);return}}
+ for(const[k,c,m]of L)if(!tipDone[k]&&!tipX[k]&&c){tipDone[k]=1;tipLast=now;showTip(m,k);return}}
 function finishStart(){tipDone={};tipLast=-99;$('#tip').hidden=true;$('#bSpd').hidden=NET.role!=='local';if(NET.role!=='local'){speed=1;$('#bSpd').textContent='x1'}
  resize();Z=innerWidth<700?.8:.8;matchStart=0;updVis();centerOn(players[ME].civ.cx+.5,players[ME].civ.cy+1.5);running=true;updTop();resize();renderPanel(true);
  if(!TIPS)toast('Tocca un villico e poi Legno o Cibo per iniziare')}
@@ -3605,16 +3627,18 @@ const FG=(()=>{
  /* --- interfaccia in partita --- */
  let hudSig='',hudOpen=false;
  function hud(show){let h=document.getElementById('fgHud');if(!show){if(h)h.hidden=true;return}
-  if(!h){document.body.insertAdjacentHTML('beforeend','<div id="fgHud"></div>');h=$('#fgHud');h.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k==='pick'){F.pick();return}if(b&&b.dataset.k==='go'){const s=step(),u=presc();if(s&&s.at!=null)centerOn(PR[s.at].x,PR[s.at].y);else if(u)centerOn(u.x,u.y);return}hudOpen=!hudOpen;hudSig=''}}
+  if(!h)h=riq('fgHud',()=>{hudSig=''},b=>{if(b&&b.dataset.k==='pick'){F.pick();return}if(b&&b.dataset.k==='go'){const s=step(),u=presc();if(s&&s.at!=null)centerOn(PR[s.at].x,PR[s.at].y);else if(u)centerOn(u.x,u.y);return}hudOpen=!hudOpen;hudSig=''});
   h.hidden=!(running&&!over);
   const s=step(),m=M_(),u=presc(),tl=ST.alarm&&!ST.rf?Math.max(0,Math.ceil(ST.alarm-now)):-1,canPick=s&&s.pick&&sel.length===1&&sel[0].ow===ME&&sel[0].type==='villager';
   const sig=[ST.step,hudOpen,tl,canPick,ST.blk,Math.round(ST.pr*20),!!u,ST.won].join('|');if(sig===hudSig)return;hudSig=sig;
   const ic=k=>'<img src="'+A+'interfaccia/'+k+'.png" alt="">';
+  /* chiuso: solo la targhetta, con quello che serve comunque (conto alla rovescia, avanzamento, «Scegli») */
+  if(chiuso.fgHud){h.lastChild.innerHTML='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<b>'+(ST.won?'Leggenda compiuta!':tl>=0?'Rinforzi tra '+fmtT(tl):'Obiettivo')+'</b></div>'+(canPick?'<button class="go" data-k="pick">Scegli</button>':'')+(ST.pr>0&&!ST.won?'<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div>':'');return}
   let x='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<div><b>'+(ST.won?'Leggenda compiuta!':s.t)+'</b>'+(tl>=0?'<span class="fgt">Rinforzi tra '+fmtT(tl)+'</span>':ST.rf&&!ST.won?'<span class="fgt">I rinforzi sono qui!</span>':'')+'</div></div>';
   if(!ST.won){x+='<p>'+s.d+'</p>';if(ST.blk)x+='<p class="fgw">Le guardie sono troppo vicine alla gabbia.</p>';else if(ST.pr>0)x+='<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div><p class="fgw">'+s.lab+'…</p>';
    x+='<div class="fgr">'+(s.pick?'<button class="go" data-k="pick"'+(canPick?'':' disabled')+'>Scegli</button>':'')+'<button class="sec" data-k="go">'+(s.at!=null?'Mostra la meta':'Mostra il prescelto')+'</button></div>'}
   if(hudOpen)x+='<ol class="fgl">'+m.steps.map((q,i)=>'<li class="'+(i<ST.step||ST.won?'ok':i===ST.step?'on':'')+'">'+ic(i<ST.step||ST.won?'completato':'aperto')+q.t+'</li>').join('')+'</ol>';
-  h.innerHTML=x}
+  h.lastChild.innerHTML=x}
  /* --- disegno sulla mappa --- */
  F.props=(L,vx0,vx1,vy0,vy1)=>{if(!F.on)return;for(const p of PR){const[x,y]=iso(p.x,p.y);if(x<vx0-120||x>vx1+120||y<vy0-60||y>vy1+200)continue;L.push([p.x+p.y,{kind:'f',p},x,y,[p.tx,p.ty,p.tx+p.s,p.ty+p.s]])}};
  /* --- luoghi selezionabili: un tocco mostra nome, a cosa serve e lo stato dell'obiettivo --- */
@@ -3695,7 +3719,7 @@ const FG=(()=>{
  const FUMA={bettinzone:[0,0],fabbro:[0,18.2]};/* secondo da cui parte la musica: introduzione, vittoria */
  const hasFum=m=>!!FUM[m.st+'-1'];
  function fumetto(m,fine,after,fail){const V=[];for(let i=fine?3:1;FUM[m.st+'-'+i]&&(fine||i<3);i++)FUM[m.st+'-'+i][2].forEach((q,k)=>V.push({p:m.st+'-'+i,q,t:Math.max(2.4,1.4+.27*FUM[m.st+'-'+i][3][k])}));
-  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button>'+XCH+'</div>');
   const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null,af=null;
   const music=()=>{if(au&&au.paused&&!au.ended&&!document.hidden)au.play().catch(()=>{})};
   const end=ok=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(to);removeEventListener('resize',lay);removeEventListener('keydown',key,true);box.remove();
@@ -3709,7 +3733,7 @@ const FG=(()=>{
    bar.style.width=(cur+1)/V.length*100+'%';sk.textContent=cur===V.length-1?'Continua ›':'Salta ›'}
   const go=k=>{if(k<0||fin)return;if(k>=V.length){end();return}cur=k;el=0;lay()};
   const key=e=>{const k=e.key;if(!['ArrowRight','ArrowLeft',' ','Enter','Escape'].includes(k))return;e.preventDefault();e.stopPropagation();if(k==='Escape')end();else if(k==='ArrowLeft'){auto=false;go(cur-1)}else go(cur+1)};
-  sk.onclick=e=>{e.stopPropagation();end()};
+  sk.onclick=box.querySelector('.xch').onclick=e=>{e.stopPropagation();end()};
   box.onclick=e=>{if(cur<0)return;box.querySelector('.fghn').classList.add('via');music();if(e.clientX<innerWidth*.3){auto=false;go(cur-1)}else go(cur+1)};
   to=setTimeout(()=>end(false),12000);
   Promise.all([...new Set(V.map(v=>v.p))].map(k=>new Promise((y,n)=>{const f=FUM[k],g=document.createElement('div');g.className='fgpg';g.style.width=f[0]+'px';g.style.height=f[1]+'px';
@@ -3916,9 +3940,10 @@ const RZ=(()=>{
   if(s){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+3,b.y),P(b.x+3,b.y+3),P(b.x,b.y+3)],null,'#a6ff8f')}if(s||b.hp<b.maxhp)bar(x,y-150,b.hp/b.maxhp)};
  /* --- riquadro in partita: ondata, prossimo arrivo e direzione. Un tocco porta la visuale sul valico --- */
  function hud(){let h=document.getElementById('rzHud');const v=F.on&&ST&&running&&!over;if(!v){if(h)h.hidden=true;return}
-  if(!h){document.body.insertAdjacentHTML('beforeend','<div id="rzHud"></div>');h=$('#rzHud');h.onclick=()=>{if(!ST)return;const L=from(ST.w&&horde().length?ST.w:ST.w+1),p=PASS[L[(ST.v=(ST.v|0)+1)%L.length]];centerOn(p.x,p.y)}}
+  if(!h)h=riq('rzHud',()=>{sig='';hud()},()=>{if(!ST)return;const L=from(ST.w&&horde().length?ST.w:ST.w+1),p=PASS[L[(ST.v=(ST.v|0)+1)%L.length]];centerOn(p.x,p.y)});
   h.hidden=false;const n=horde().length,last=ST.m&&ST.w>=WIN,tl=Math.max(0,Math.ceil(ST.next-now)),r=ST.m&&rocca(),rp=r?Math.ceil(r.hp/r.maxhp*100):0,s=[ST.w,n,last,tl,rp,ST.won].join('|');if(s===sig)return;sig=s;
-  h.innerHTML='<b>'+(ST.won?'Hai resistito!':ST.w?'Ondata '+ST.w+(ST.m?' di '+WIN:''):'Preparati')+'</b>'+(last?'<p>Ultima ondata: sconfiggi tutti.</p>':'<p>Prossima <em>'+fromT(ST.w+1)+'</em> tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span></p>')+(n?'<p>Nemici in campo: '+n+'</p>':'')+(r?'<p>Rocca di Mu: '+rp+'%</p>':'')}
+  if(chiuso.rzHud){h.lastChild.innerHTML='<b>'+(ST.won?'Hai resistito!':last?'Ultima ondata':'Ondata '+(ST.w+1)+' tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span>')+'</b>';return}
+  h.lastChild.innerHTML='<b>'+(ST.won?'Hai resistito!':ST.w?'Ondata '+ST.w+(ST.m?' di '+WIN:''):'Preparati')+'</b>'+(last?'<p>Ultima ondata: sconfiggi tutti.</p>':'<p>Prossima <em>'+fromT(ST.w+1)+'</em> tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span></p>')+(n?'<p>Nemici in campo: '+n+'</p>':'')+(r?'<p>Rocca di Mu: '+rp+'%</p>':'')}
  F.hud=()=>{const h=document.getElementById('rzHud');if(h){const v=F.on&&running&&!over;if(h.hidden===v)hud()}};
  /* --- menu: scelta Classica / Resistenza nella scheda Gioca --- */
  let mode='c';
@@ -4027,7 +4052,7 @@ $('#updNo').onclick=()=>{try{localStorage.setItem(KP+'skip',updInfo.version)}cat
 checkUpdate();
 if(BETA){document.title='Encüsen '+CH.toUpperCase();const h=document.querySelector('#menu h1');if(h)h.insertAdjacentHTML('beforeend',' <small style="font-size:.45em;background:#c0392b;color:#fff;padding:2px 8px;border-radius:6px;vertical-align:middle">'+CH.toUpperCase()+' '+APP_VERSION+' · '+BETA_N+'</small>')}
 /* suggerimenti: un tocco chiude il consiglio, il tasto in Aiuto li spegne e li riaccende */
-$('#tip').onclick=()=>{$('#tip').hidden=true};tipsUI();$('#bTips').onclick=()=>{TIPS=!TIPS;try{localStorage.setItem(KP+'tips',TIPS?'1':'0')}catch(e){}tipsUI();if(!TIPS)$('#tip').hidden=true};
+$('#tip').onclick=tipOff;tipsUI();$('#bTips').onclick=()=>{TIPS=!TIPS;try{localStorage.setItem(KP+'tips',TIPS?'1':'0')}catch(e){}tipsUI();if(!TIPS)$('#tip').hidden=true;else for(const k in tipX)delete tipX[k]};
 /* VOLUME inizio — musica ed effetti si alzano e si abbassano (Carlo, 27/12/2026: «mettere la possibilità di alzare abbassare volume musica ed effetti»).
    Blocco gestito da tools/patch_volume.py: modifica tools/volume.js e rilancia lo script.
    Due righe uguali nella pausa (#volP) e in Profilo > Audio (#volM): altoparlante che spegne e riaccende, cursore, percentuale. Il volume vero sta in
