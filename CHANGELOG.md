@@ -1,9 +1,14 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 95.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 19 · alpha 1.7.3 build 95.
 
 ## 2026-12-27
+- **Beta 1.7.3 build 19 (cache 82)** (Claude), su richiesta di Carlo («Ok push, alpha e uguale all'alpha anche la beta»): **la beta è l'alpha 95 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
+  - Entrano in beta: grafica nuova (sempre accesa, senza tasto per tornare indietro), chiesa, fede e prete, gente nuova di ogni epoca, eroi, leggende e schermate nello stile foto. Esce «Genera un eroe tuo»: chi ne ha già li conserva.
+  - Restano della beta i salvataggi (`encb-`), l'icona e gli account facoltativi. Il multiplayer passa alla versione 5: chi gioca insieme deve avere la beta 19.
+  - `alpha_a_beta.py` copia anche `splash.jpg` e toglie dalla beta i disegni che l'alpha non ha più.
+  - Prove Playwright sul canale beta: aggiornamento dalla 18 con la copia offline vera (profilo, due eroi generati, partita salvata e ripresa), schede, le due leggende dall'inizio alla fine, ondate di Resistenza, sette epoche, due telefoni simulati con chiesa e prete, PC e telefono, zero errori. Non provata su telefoni veri.
 - **Alpha 1.7.3 build 95 (cache 81)** (Claude), su richiesta di Carlo («Devi fare un controllo di tutto (comprese le leggende) e correggere anche la grafica degli eroi e degli asset legati alle leggende»; «Correggi anche le schermate introduttive e tutto quello che serve, per fare tutto coerente con la nuova grafica»): **eroi, leggende e schermate nello stile foto**. Sopra la 94. Stabile non toccata.
   - Schermate nuove: caricamento (telefono e PC), menu, vittoria e sconfitta (in piedi e di traverso). Fotografie di Astra dentro la cornice camuna di sempre, con le lettere d'oro di sempre.
   - Leggende: 14 ritratti, 7 scene più quella della valle, scheda rifatta con l'eroe grande e nitido davanti alla sua scena e il tasto principale sempre in vista; a leggenda vinta compare il ritratto dell'eroe. Un eroe bloccato è solo sagoma e lucchetto, anche nei gettoni (`assets/forgia/sagome/`).

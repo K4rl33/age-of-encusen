@@ -29,4 +29,7 @@ for f in (A / 'assets').rglob('*'):
     d = B / q
     if not d.exists() or d.read_bytes() != f.read_bytes():
         d.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(f, d); print('+', q)
+# disegni che l'alpha non ha più: via anche dalla beta
+for f in (B / 'assets').rglob('*'):
+    if f.is_file() and not (A / f.relative_to(B)).exists(): f.unlink(); print('-', f.relative_to(B))
 print('ok: beta build', build, 'cache', cache)
