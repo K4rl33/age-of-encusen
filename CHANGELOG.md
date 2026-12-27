@@ -1,10 +1,11 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 22 · alpha 1.7.3 build 98.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 23 · alpha 1.7.3 build 99.
 
 ## 2026-12-27
-- **Alpha 1.7.3 build 99** (Claude), sopra la 98. Stabile non toccata.
+- **Beta 1.7.3 build 23 (cache 90)** (Claude): **uguale all'alpha 99 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
+- **Alpha 1.7.3 build 99 (cache 89)** (Claude), sopra la 98. Stabile non toccata.
   - **Un solo cerchio, verde, su chi si seleziona**, segnalato da Carlo («come mai quando clicco un villico fa un doppio cerchio?»; «devi lasciare quello verde»): al tocco si sovrapponevano il cerchietto chiaro del dito, il lampo verde e il cerchio chiaro della selezione. Ora il cerchio verde parte largo e si stringe, anche su soldati, eroi e carretti. Sul bersaglio di un ordine c'è solo il lampo, sul terreno solo il segno di arrivo; il bosco ha un cerchio per casella, non uno per albero. Codice: `tools/tocchi.js`, `tools/patch_cerchio.py`.
   - **Nomi tutti in dialetto** a villici e preti, gli stessi in tutte le epoche, chiesto da Carlo («io voglio nomi italiani tipo Bortolo, Maffeo», «togli nomi del sud», «non metterne neanche uno in italiano, tutti in dialetto»): 40 da uomo e 38 da donna al posto di quelli per epoca dell'alpha 98. Venti li ha scritti lui, gli altri sono forme del bresciano e dei dialetti vicini. Le partite già salvate prendono i nomi nuovi da sole.
   - **Preti col «Don»** e il nome in dialetto («Don Bortol», «Don Tone») dal Medioevo in poi, chiesto da Carlo; sciamano, sacerdote e flamine hanno solo il nome.
