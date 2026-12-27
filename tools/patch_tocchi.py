@@ -60,5 +60,5 @@ r("</style>\n</head>","</style>\n<style id=\"tocchiCss\">*{-webkit-tap-highlight
 
 # --- guida
 r("poi tocca un albero, una miniera, un cespuglio o un punto della mappa.","poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio.")
-r("un cantiere rende tutto, un edificio finito metà del costo.</p>","un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici: prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>")
+r("un cantiere rende tutto, un edificio finito metà del costo.</p>","un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici, uno per cantiere (se ne vuoi di più, mandali tu): prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>")
 io.open(p,'w',encoding='utf-8',newline='').write(s);print('fatto')

@@ -44,8 +44,8 @@ function rdWork(u,dt,p){if(rdBld(u))return;let k=u.rdk;if(k==null||k<0||rdO[k]!=
   const f=rdP[k]+dt*(p.fx.build||1)/(resAt[k]?RDT*2.5:RDT);if(f<1)rdP[k]=f;else{if(resAt[k]&&resAt[k].vg)killRes(resAt[k]);rdSet(k,u.ow,1);if(u.ow===ME&&![...rdU].some(q=>rdO[q]===ME+1)){S('built');toast('Strada completata')}}return}
  if(!u.path.length)goTo(u,(a,b)=>a===i&&b===j,i+.5,j+.5);
  if(now-(u.rdt||now)>25||(!u.path.length&&now-u.lp<.05)){(u.rdx||(u.rdx={}))[k]=now+40;u.rdk=-1}}
-/* strade lasciate a metà: ci torna un villico inattivo (non quelli fermati con «Fermi») */
-function rdTick(p){let any=false;for(const k of rdU)if(rdO[k]===p.id+1){any=true;break}if(!any||units.some(u=>u.ow===p.id&&u.st==='road'))return;const u=units.find(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&u.st==='idle'&&!u.sh&&!u.exp&&!u.fgP&&rdNext(u)>=0);if(u)rdGo(u)}
+/* strade lasciate a metà: ci torna un villico inattivo (non quelli fermati con «Fermi»), uno solo e non se c'è già chi fa un ponte della strada */
+function rdTick(p){let any=false;for(const k of rdU)if(rdO[k]===p.id+1){any=true;break}if(!any||units.some(u=>u.ow===p.id&&(u.st==='road'||u.st==='build'&&u.tgt&&u.tgt.rd)))return;const u=units.find(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&u.st==='idle'&&!u.sh&&!u.exp&&!u.fgP&&rdNext(u)>=0);if(u)rdGo(u)}
 /* ---------- comandi ---------- */
 function rdCmd(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono strade';const c=costOf('road',p),L=(Array.isArray(cmd.pts)?cmd.pts:[]).slice(0,RDMAX);
  if(cmd.x){let n=0;for(const q of L){const i=q[0]|0,j=q[1]|0,k=j*MW+i;if(!rdMine(i,j,o))continue;if(rdP[k]<1)pay(p,c,-1);rdSet(k,-1,0);n++}return n?undefined:'Qui non ci sono tue strade'}
