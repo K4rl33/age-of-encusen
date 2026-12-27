@@ -27,24 +27,43 @@ function ghDraw(){if(!ghOn())return;if(!GP)ghStart();const s=ghSz(),[x,y]=ghAt()
  const nm=(BN[type]||BN.house)+'--completo',d=D.b1[nm],im=d&&bSpr(drawEp(players[ME].age),nm,ME),c=P(x+s/2,y+s/2);
  if(im){ctx.globalAlpha=ok||home?.78:.5;ctx.drawImage(im,c[0]-d[4],c[1]-d[5])}
  ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=home?'#f2c14e':ok?'#a6ff8f':'#ff6b5a';ctx.beginPath();[P(x,y),P(x+s,y),P(x+s,y+s),P(x,y+s)].forEach((q,n)=>n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
-function ghBtns(p){if(placing==='road')return rdBtns();if(placing==='wall')return[{a:'cancel',l:'Annulla',c:'niente mura',hi:1}];if(!GP)ghStart();
+function ghBtns(p){if(trOn())return trBtns(p);if(!GP)ghStart();
  const ok=ghOk(),c=moving?movCost(moving):costOf(placing,p),af=afford(p,c);
  return[{a:'ghok',l:moving?'Sposta qui':'Costruisci qui',c:ghHome()?'prima trascinalo':!ok?'posto non valido':af?costStr(c)||'gratis':'risorse insufficienti',no:!ok||!af},{a:'cancel',l:'Annulla',c:moving?'resta dov\'è':'non costruire'}]}
 function ghConfirm(){if(!GP)return;if(ghHome()){toast('Trascina l\'edificio nel nuovo posto');return}if(moving)tryMove(GP.x,GP.y);else if(placing)tryPlace(GP.x,GP.y)}
 
-/* cancellare: un cantiere rende tutto, un edificio finito metà del costo; se è danneggiato rende meno in proporzione */
+/* CANCELLARE (Carlo, 27/12: ciò che nessuno ha ancora toccato non deve costare niente). Che cosa si annulla:
+   sito = cantiere: rende tutto; porta = porta in costruzione: torna il muro e rende la porta; trasloco = spostamento che nessuno ha iniziato: l'edificio torna dov'era e rende lo spostamento;
+   '' = edificio finito, o trasloco già iniziato: rende metà del costo, meno se è danneggiato */
 const canDem=(b,o)=>!!b&&b.kind==='b'&&!b.dead&&b.ow===o&&b.type!=='tc'&&b.type!=='rocca';
-function demBack(b){const p=players[b.ow],c=costOf(b.type,p),site=b.built<1&&!b.mvg&&!b.gate,f=site?Math.min(1,b.hp/(b.maxhp*b.built+1)):.5*Math.min(1,b.hp/(b.maxhp*(b.built<1?b.built:1)||1)),o={};for(const k in c)o[k]=Math.floor(c[k]*f+.02);return o}
+const demKind=b=>b.built>=1?'':b.gate?'porta':b.mvg?b.mv0&&b.built<=.5?'trasloco':'':'sito';
+function demBack(b){const p=players[b.ow],t=demKind(b);if(t==='porta')return b.gate===2?{wood:60,stone:30}:{wood:20};if(t==='trasloco')return movCost(b);
+ const c=costOf(b.type,p),f=t?Math.min(1,b.hp/(b.maxhp*b.built+1)):.5*Math.min(1,b.hp/(b.maxhp*(b.built<1?b.built:1)||1)),o={};for(const k in c)o[k]=Math.floor(c[k]*f+.02);return o}
+const demSum=L=>{const o={};for(const c of L)for(const k in c)o[k]=(o[k]||0)+c[k];return o};
+/* mura ancora da finire attaccate a b: si cancellano anche tutte insieme */
+function demGrp(b){if(b.type!=='wall'||demKind(b)!=='sito')return[b];const S0=new Set([b]),q=[b];while(q.length){const a=q.pop();for(const[i,j]of RD8){const x=a.x+i,y=a.y+j,n=inb(x,y)&&bAt[y*MW+x];if(n&&!S0.has(n)&&n.type==='wall'&&n.ow===b.ow&&!n.dead&&demKind(n)==='sito'){S0.add(n);q.push(n)}}}return[...S0]}
 /* edificio da cancellare: quello selezionato, oppure il cantiere a cui lavorano i villici selezionati */
 function demT(){const e=sel[0];if(!e||e.ow!==ME)return null;if(e.kind==='b')return canDem(e,ME)?e:null;const u=sel.find(x=>x.kind==='u'&&x.ow===ME&&x.st==='build'&&x.tgt&&x.tgt.built<1&&canDem(x.tgt,ME));return u?u.tgt:null}
-function demBtn(){const b=demT();if(!b)return null;const c=costStr(demBack(b)),two=DEM&&DEM.id===b.id&&performance.now()-DEM.t<4000;if(DEM&&!two)DEM=null;
- return two?{a:'dem2:'+b.id,l:'Sicuro?',c:'tocca ancora'}:{a:'dem:'+b.id,l:'Cancella',c:c?'+'+c.replace(/ · /g,' +'):'non rende nulla',st:'background:none;font:700 22px/26px Georgia,serif;color:#ff9c8a',ch:'✕'}}
-/* due tocchi: il primo chiede conferma; il secondo vale solo dopo un attimo, così un doppio tocco non demolisce */
-function demTap(id,second){const b=byId(id);if(!canDem(b,ME)){DEM=null;return}const t=performance.now();if(!second||!DEM||DEM.id!==id){DEM={id,t};S('click');return}if(t-DEM.t<450)return;DEM=null;
- const n=b.type==='wall'?wallName(b):bName(b.type,players[ME]),c=costStr(demBack(b));if(issue({c:'demol',b:id})){sel=sel.filter(s=>s!==b);toast(n+': cancellato'+(c?' · riprendi '+c:''))}}
-function demol(b,p){const c=demBack(b),site=b.built<1;for(const q of b.queue)pay(p,q.type==='age'?q.c:UT[q.type].cost,-1);pay(p,c,-1);
- for(const u of units)if(u.tgt===b){u.tgt=null;u.path=[];u.sc=0;u.st='idle'}
- kill(b);if(site&&decals.length&&decals[decals.length-1].k==='ruin')decals.pop()}
+/* tasti: ciò che rende tutto si cancella con un tocco, un edificio fatto chiede conferma */
+const demNota='<small>Se cancelli riprendi tutto</small>';
+function demBtns(){const X={st:'background:none;font:700 22px/26px Rubik,system-ui,sans-serif;color:#ff9c8a',ch:'✕'},piu=c=>{const t=cIc(c);return t?'+'+t:'non rende nulla'},L=[],g=rdDa();
+ if(g)L.push({a:'demR',l:sel[0].kind==='u'?'Cancella':'Cancella strada',c:piu(rdRende(g)),...X});const b=demT();if(!b)return L;const t=demKind(b),G=demGrp(b),c=piu(demBack(b));
+ if(!t){const two=DEM&&DEM.id===b.id&&performance.now()-DEM.t<4000;if(DEM&&!two)DEM=null;L.push(two?{a:'dem2:'+b.id,l:'Sicuro?',c:'tocca ancora'}:{a:'dem:'+b.id,l:'Cancella',c,...X});return L}
+ if(sel[0].kind==='u'){/* con i villici scelti lo spazio serve agli edifici: un tasto solo */L.push({a:(G.length>1?'demA:':'dem1:')+b.id,l:t==='sito'?'Cancella':t==='porta'?'Togli porta':'Rimetti',t:G.length>1?'Cancella tutte le mura di questo tratto':'',c:piu(demSum(G.map(demBack))),...X});return L}
+ if(G.length>1)L.push({a:'demA:'+b.id,l:'Cancella tutte',t:'Cancella tutte le mura di questo tratto',c:piu(demSum(G.map(demBack))),...X});
+ L.push({a:'dem1:'+b.id,l:t==='sito'?G.length>1?'Solo questa':'Cancella':t==='porta'?'Togli porta':'Annulla spostamento',c,...X});return L}
+/* k: '' primo tocco, 2 conferma (vale solo dopo un attimo, così un doppio tocco non demolisce), 1 subito, A tutto il tratto di mura */
+function demTap(id,k){const b=byId(id);if(!canDem(b,ME)){DEM=null;return}const t=performance.now(),q=demKind(b);
+ if(!q){if(k!=='2'||!DEM||DEM.id!==id){DEM={id,t};S('click');return}if(t-DEM.t<450)return}DEM=null;
+ const G=k==='A'?demGrp(b):[b],c=costStr(demSum(G.map(demBack))),n=G.length>1?G.length+' tratti di mura cancellati':q==='porta'?'Porta tolta, resta il muro':q==='trasloco'?'Spostamento annullato':(b.type==='wall'?wallName(b):bName(b.type,players[ME]))+': cancellato';
+ if(issue(G.length>1?{c:'demol',b:id,bs:ids(G)}:{c:'demol',b:id})){if(q!=='porta'&&q!=='trasloco')sel=sel.filter(s=>!G.includes(s));toast(n+(c?' · riprendi '+c:''))}}
+function demol(b,p){const c=demBack(b),t=demKind(b),via=()=>{for(const u of units)if(u.tgt===b){u.path=[];u.sc=0;if(u.st==='build')filPerso(u);else{u.tgt=null;u.st='idle'}}};
+ if(t==='trasloco'){const[x,y]=b.mv0;if(!validMove(b,x,y,b.ow))return 'Non può tornare indietro: al vecchio posto ora c\'è altro';pay(p,c,-1);moveB(b,x,y);b.built=1;b.mvg=0;b.mv0=0;via();return}
+ pay(p,c,-1);
+ if(t==='porta'){/* la vita del muro di prima: la porta ne aveva tre decimi */const f=Math.max(.05,Math.min(1,(b.hp-b.maxhp*(b.built-.3))/(b.maxhp*.3))),A=[];if(b.gate===2){const i=b.w>1;A.push([b.x,b.y],[b.x+(i?2:0),b.y+(i?0:2)]);if(i)b.x++;else b.y++;b.w=b.h=1}
+  b.gate=0;b.built=1;b.maxhp=BT.wall.hp;b.hp=b.maxhp*f;for(const[x,y]of A){const w=addB('wall',b.ow,x,y,true);w.hp=w.maxhp*f}via();return}
+ for(const q of b.queue)pay(p,q.type==='age'?q.c:UT[q.type].cost,-1);
+ kill(b,t);via();if(b.built<1&&!filiOn(b)&&decals.length&&decals[decals.length-1].k==='ruin')decals.pop()}
 
 /* tenere premuto un terzo di secondo con un dito fermo: toglie la selezione; se poi si trascina disegna il riquadro */
 const HOLD_MS=333;

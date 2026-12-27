@@ -18,7 +18,7 @@ const wallAt=(i,j)=>{const q=inb(i,j)&&bAt[j*MW+i];return q&&q.type==='wall'&&!q
 const twAt=(i,j,o)=>{const q=inb(i,j)&&bAt[j*MW+i];return!!q&&q.type==='tower'&&!q.dead&&q.built>=1&&q.ow===o};
 function wNb(b){const i=b.x,j=b.y,L=[!!wallAt(i+1,j),!!wallAt(i-1,j),!!wallAt(i,j+1),!!wallAt(i,j-1)];if(L[0]+L[1]+L[2]+L[3]<2){const o=b.ow;L[0]=L[0]||twAt(i+1,j,o);L[1]=L[1]||twAt(i-1,j,o);L[2]=L[2]||twAt(i,j+1,o);L[3]=L[3]||twAt(i,j-1,o)}return L}
 /* la torre fa parte delle mura: il muro continua dentro la sua casella, dietro (f=0) e davanti (f=1) al disegno della torre */
-function twArm(b,x,y,f){if(b.type!=='tower'||b.built<1)return;for(const[n,di,dj]of f?[[0,1,0],[2,0,1]]:[[1,-1,0],[3,0,-1]]){const i=b.x+di,j=b.y+dj,big=wallAt(i,j);if(!big||big.ow!==b.ow||!(big.gate===2?(big.w>1)===(di!==0):wNb(big)[n^1]))continue;
+function twArm(b,x,y,f){if(b.type!=='tower'||b.built<1)return;for(const[n,di,dj]of f?[[0,1,0],[2,0,1]]:[[1,-1,0],[3,0,-1]]){const i=b.x+di,j=b.y+dj,big=wallAt(i,j);if(!big||filiOn(big)||big.ow!==b.ow||!(big.gate===2?(big.w>1)===(di!==0):wNb(big)[n^1]))continue;
  const im=mTint(di?'dritto-b':'dritto-a',b.ow);if(!im)continue;/* taglio: davanti dal fianco della torre in fuori, dietro fin sotto la torre; segue lo spessore del muro */const e=di?1:-1,s=f?.27:.05,t=.12,h=30,d=f?e:-e,p=v=>[x+e*48*(s-v),y+24*(s+v)],A=p(-t),B=p(t),X=x+d*140;
   ctx.save();ctx.beginPath();ctx.moveTo(X,y-150);ctx.lineTo(A[0],y-150);ctx.lineTo(A[0],A[1]-h);ctx.lineTo(B[0],B[1]-h);ctx.lineTo(B[0],y+60);ctx.lineTo(X,y+60);ctx.clip();ctx.drawImage(im,x-96,y-184);ctx.restore()}}
 /* direzione del tratto: 'i' = lungo x della griglia (sullo schermo da in alto a sinistra a in basso a destra, sprite "-b"), 'j' = l'altra (sprite "-a") */
@@ -35,7 +35,7 @@ function wallSpr(b){const d=wallDir(b),ax=d==='i'?'b':'a';
  return'pilastro'}
 const wallName=b=>b.gate===2?'Porta cittadina':b.gate?'Porta':'Mura';
 const wallUse=b=>b.gate?'Le tue unità passano, i nemici no.':'Fermano i nemici. Tocca un tratto dritto e premi «Metti porta» per aprire un passaggio.';
-function drawWall(b,x,y){const nm=wallSpr(b),im=mTint(nm,b.ow),big=nm.startsWith('portacitta');
+function drawWall(b,x,y){if(filiOn(b)){drawFili(b,x,y);return}const nm=wallSpr(b),im=mTint(nm,b.ow),big=nm.startsWith('portacitta');
  if(sel.includes(b)){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],null,'#a6ff8f')}
  if(im)ctx.drawImage(im,x-(big?140:96),y-(big?220:184));else{ctx.fillStyle='#7a5530';poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)],'#7a5530')}
  const ty=y-(big?150:72);if(b.built<1)bar(x,ty,b.built,'#f2c14e');else if(b.hp<b.maxhp||sel.includes(b))bar(x,ty,b.hp/b.maxhp)}
@@ -61,18 +61,5 @@ function nextWall(u){let best=null,bd=10;for(const b of blds)if(b.type==='wall'&
 function wallBlock(u,goal,hx,hy){const p=u.path,e=p.length?p[p.length-1]:[u.x,u.y];if(goal(e[0]|0,e[1]|0)||Math.hypot(e[0]-hx,e[1]-hy)<1.6)return;
  let best=null,bd=2.6;for(const b of blds){if(b.type!=='wall'||b.dead||!foe(b.ow,u.ow))continue;const d=distRect(e[0],e[1],b.x,b.y,b.w,b.h)+distRect(hx,hy,b.x,b.y,b.w,b.h)*.05;if(d<bd){bd=d;best=b}}
  if(best&&u.tgt!==best){u.wb=u.tgt;setAttack(u,best)}}
-/* disegno della linea mentre la si traccia */
-let WD=null;
-function wallGhost(){if(placing==='road'){rdGhost();return}if(placing!=='wall'){WD=null;return}const p=players[ME],c=costOf('wall',p);let pts;
- if(WD)pts=wallLine(WD.a,WD.b);else if(hover){const[fx,fy]=inv(cam.x+hover[0]/Z,cam.y+hover[1]/Z);pts=[[Math.floor(fx),Math.floor(fy)]]}else return;
- let n=0,left={...p.res};ctx.globalAlpha=.55;for(const[i,j]of pts){let ok=valid(i,j,1,ME);if(ok){let af=true;for(const k in c)if((left[k]||0)<c[k])af=false;if(af){for(const k in c)left[k]-=c[k];n++}else ok=false}poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],ok?'#7ee36a':'#e5533d','#fff')}ctx.globalAlpha=1;
- if(WD){const l=pts[pts.length-1],q=P(l[0]+.5,l[1]+.5),tot={};for(const k in c)tot[k]=c[k]*n;const s=n+' tratti · '+(costStr(tot)||'gratis');ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#3a2410';ctx.strokeText(s,q[0],q[1]-30);ctx.fillStyle='#ffe9b0';ctx.fillText(s,q[0],q[1]-30)}}
 const tileOf=(sx,sy)=>{const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);return[Math.floor(fx),Math.floor(fy)]};
-function wallFinish(){if(placing==='road'){rdFinish();return}const pts=wallLine(WD.a,WD.b).filter(([i,j])=>valid(i,j,1,ME));WD=null;
- if(!pts.length){toast('Qui non si possono fare mura');S('error');return}
- const r=issue({c:'wall',pts,u:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))});if(r!==false){S('place');placing=null}renderPanel(true)}
-/* tocco/clic sulla mappa in modalità mura: trascina da A a B, oppure tocca A e poi B */
-function wallUp(e,d){if(d.btn===2){placing=null;WD=null;renderPanel(true);return}const t=tileOf(e.clientX,e.clientY);
- if(!WD)WD={a:t,b:t};if(d.moved){WD.b=t;wallFinish();return}
- if(WD.fix){WD.b=t;wallFinish();return}WD={a:t,b:t,fix:true};toast(placing==='road'?'Ora tocca dove finisce':'Ora tocca dove finiscono le mura')}
 /* MURA fine */

@@ -4,7 +4,7 @@
    Quattro caselle finite in quadrato (2x2) diventano piazza da sole.
    Disegno: rdM è una texture a RDQ punti per casella con la distanza dal bordo della strada (R) e della piazza (G) l'epoca (B) e la strada in testa a un ponte (A), la sola che può stare sul greto.
    Sull'Alta Valcamonica la legge lo shader del terreno (tools/vg.js), sulla mappa vecchia rdDraw. Il materiale di ogni epoca è di Astra: assets/strade/m{N}.webp, 24x24 caselle ricomposte senza giunte (tools/prep_astra.py), lo stesso per strada e piazza. */
-const RDQ=8,RDMAX=60,RDT=1.5;
+const RDQ=8,RDMAX=120,RDT=1.5;
 /* per epoca (1..7): mezza larghezza in caselle, passo. Strada e piazza hanno sempre lo stesso materiale (regola di Carlo, 26/12) */
 const RDK=[[.23,1.25],[.28,1.3],[.33,1.35],[.33,1.4],[.36,1.45],[.36,1.5],[.39,1.5]];
 const RDN=['Sentiero','Selciato','Lastricato','Acciottolato','Strada di pietra','Strada a cubetti','Strada a cubetti'];
@@ -47,13 +47,27 @@ function rdWork(u,dt,p){if(rdBld(u))return;let k=u.rdk;if(k==null||k<0||rdO[k]!=
 /* strade lasciate a metà: ci torna un villico inattivo (non quelli fermati con «Fermi»), uno solo e non se c'è già chi fa un ponte della strada */
 function rdTick(p){let any=false;for(const k of rdU)if(rdO[k]===p.id+1){any=true;break}if(!any||units.some(u=>u.ow===p.id&&(u.st==='road'||u.st==='build'&&u.tgt&&u.tgt.rd)))return;const u=units.find(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&u.st==='idle'&&!u.sh&&!u.exp&&!u.fgP&&rdNext(u)>=0);if(u)rdGo(u)}
 /* ---------- comandi ---------- */
-function rdCmd(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono strade';const c=costOf('road',p),L=(Array.isArray(cmd.pts)?cmd.pts:[]).slice(0,RDMAX);
- if(cmd.x){let n=0;for(const q of L){const i=q[0]|0,j=q[1]|0,k=j*MW+i;if(!rdMine(i,j,o))continue;if(rdP[k]<1)pay(p,c,-1);rdSet(k,-1,0);n++}return n?undefined:'Qui non ci sono tue strade'}
+function rdCmd(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono strade';const c=costOf('road',p),L=(Array.isArray(cmd.pts)?cmd.pts:[]).slice(0,cmd.x?600:RDMAX);
+ if(cmd.go!=null){const k=cmd.go|0;if(rdO[k]===o+1&&rdP[k]<1)for(const u of us)if(u.type==='villager'){rdGo(u);u.rdk=k;u.rdt=now}return}
+ if(cmd.x){let n=0;for(const i of cmd.bs||[]){const b=byId(i);if(canDem(b,o)&&b.rd&&demKind(b)==='sito'){demol(b,p);n++}}for(const q of L){const i=q[0]|0,j=q[1]|0,k=j*MW+i;if(!rdMine(i,j,o))continue;if(rdP[k]<1)pay(p,c,-1);rdSet(k,-1,0);n++}return n?undefined:'Qui non ci sono tue strade'}
  /* prima i ponti, poi la strada fino alle loro teste */let n=0,poor=false;const cb=costOf('bridge',p);for(const q of(Array.isArray(cmd.br)?cmd.br:[]).slice(0,4)){const r=brRun(q[0]|0,q[1]|0,q[2]===2?2:1,o,1);if(!r)continue;if(!afford(p,cb)){poor=true;continue}brMake(r,p,o,cb).rd=1;n++}
  for(const q of L){const i=q[0]|0,j=q[1]|0;if(!rdOk(i,j,o))continue;if(!afford(p,c)){poor=true;break}pay(p,c);rdSet(j*MW+i,o,0);n++}
  if(!n)return poor?'Risorse insufficienti':'Qui non si può fare una strada';for(const u of us)if(u.type==='villager')rdGo(u);if(poor)return 'Risorse finite: strada incompleta'}
-/* un edificio (non mura né ponti) cancella la strada che ha sotto */
-function rdUnder(b){if(b.type==='wall'||b.type==='bridge')return;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(rdO[j*MW+i])rdSet(j*MW+i,-1,0)}
+/* pezzo di strada non finito attorno alla casella k0: K = caselle, B = ponti nati con lei */
+function rdGrp(k0,o){const K=[],B=new Set(),S0=new Set([k0]),q=[k0],pon=k=>{const b=bAt[k];return b&&b.type==='bridge'&&b.rd&&b.built<1&&b.ow===o?b:null},da=k=>rdO[k]===o+1&&rdP[k]<1;
+ while(q.length){const k=q.pop(),b=pon(k);if(b)B.add(b);else if(da(k))K.push(k);for(const[u,v]of RD8){const i=k%MW+u,j=((k/MW)|0)+v,n=j*MW+i;if(inb(i,j)&&!S0.has(n)&&(da(n)||pon(n))){S0.add(n);q.push(n)}}}return{K,B:[...B]}}
+/* strada ancora da fare toccata col dito: si seleziona come un cantiere */
+function rdEnt(k){const L=rdGrp(k,ME).K;return{kind:'rd',id:'rd'+k,type:'road',ow:ME,w:1,h:1,queue:[],get k(){const a=q=>rdO[q]===ME+1&&rdP[q]<1;if(!a(k))k=L.find(a)??-1;return k},get x(){return this.k%MW},get y(){return(this.k/MW)|0},get dead(){return this.k<0}}}
+/* il pezzo di strada scelto: quello selezionato, o quello a cui lavorano i villici selezionati */
+function rdDa(){const e=sel[0];if(!e||e.ow!==ME||(e.kind!=='rd'&&e.kind!=='u'))return null;let k=-1;if(e.kind==='rd')k=e.k;else{const u=sel.find(u=>u.kind==='u'&&u.ow===ME&&(u.st==='road'||u.st==='build'&&u.tgt&&u.tgt.rd));if(u)k=u.st==='build'?u.tgt.y*MW+u.tgt.x:u.rdk>=0&&rdP[u.rdk]<1?u.rdk:rdNext(u)}if(k<0)return null;const g=rdGrp(k,ME);return g.K.length||g.B.length?g:null}
+const rdRende=g=>demSum(g.K.map(()=>costOf('road',players[ME])).concat(g.B.map(demBack)));
+function rdVia(){const g=rdDa();if(!g)return;const c=costStr(rdRende(g));if(issue({c:'road',x:1,pts:g.K.map(k=>[k%MW,(k/MW)|0]),bs:ids(g.B)})){sel=sel.filter(e=>e.kind!=='rd');toast('Strada cancellata · riprendi '+c)}}
+const rdInfo=e=>{const g=rdGrp(e.k,ME),n=g.K.length;return '<b>Strada da fare</b><small>'+n+(n===1?' casella':' caselle')+(g.B.length?' e un ponte':'')+'</small>'+demNota};
+/* tocco su una strada da fare: i villici scelti ci vanno, senza nessuno scelto si seleziona. true = tocco usato */
+function rdToc(fx,fy,e,myU){const i=Math.floor(fx),j=Math.floor(fy),k=j*MW+i;if((e&&e.kind!=='r')||!inb(i,j)||rdO[k]!==ME+1||rdP[k]>=1)return false;const v=sel.filter(u=>u.kind==='u'&&u.ow===ME&&u.type==='villager');
+ if(v.length){issue({c:'road',go:k,u:ids(v)});marker(i+.5,j+.5,'#a6ff8f');S('ack');return true}if(myU)return false;sel=[rdEnt(k)];S('select');renderPanel(true);return true}
+/* un edificio (non mura né ponti) cancella la strada che ha sotto; se non era ancora fatta si riprende quello che è costata */
+function rdUnder(b){if(b.type==='wall'||b.type==='bridge')return;for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)if(rdO[j*MW+i]){const q=players[rdO[j*MW+i]-1];if(q&&rdP[j*MW+i]<1)pay(q,costOf('road',q),-1);rdSet(j*MW+i,-1,0)}}
 /* paese sconfitto: le strade passano a chi lo ha preso */
 function rdTake(a,b){for(let k=0;k<N;k++)if(rdO[k]===a+1)rdSet(k,b,rdP[k])}
 /* istantanea e salvataggio: un numero per casella */
@@ -71,22 +85,8 @@ function rdPlan(a,b){const x0=Math.max(0,Math.min(a[0],b[0])-12),y0=Math.max(0,M
    if(d<4&&!B0&&!B1&&wet(n)){const q=brRun(x,y,u?1:2,ME,1);if(!q)continue;const X=i+u*(q.n+1),Y=j+v*(q.n+1);if(cost(X,Y)<1e8)go(k,Y*MW+X,c+q.n+5+cost(X,Y),q);continue}
    go(k,n,c+cost(x,y)*(d>3?1.414:1))}}
  const L=[],br=[];for(let k=best;k!==undefined;k=F0.get(k)){if(!brd(k))L.push([k%MW,(k/MW)|0]);if(J.has(k))br.push(J.get(k))}L.reverse();L.br=br.reverse();return L}
-/* linea dritta se è tutta libera (così due strade vicine restano accostate e fanno piazza), altrimenti rdPlan; .ok = caselle dove si costruisce */
-let rdLC={k:''};
-function rdLine(a,b){const key=[a,b,rdV,blds.length,rdE,ME].join();if(rdLC.k===key)return rdLC.v;const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])),L=[];for(let s=0;s<=n;s++)L.push(n?[Math.round(a[0]+(b[0]-a[0])*s/n),Math.round(a[1]+(b[1]-a[1])*s/n)]:a);let v=L,br=[];
- if(!rdE&&!L.every(([i,j])=>rdOk(i,j,ME)||rdMine(i,j,ME))&&inb(a[0],a[1])&&inb(b[0],b[1])){v=rdPlan(a,b);br=v.br}
- v=v.slice(0,RDMAX);/* un ponte oltre il limite di caselle non serve */br=br.filter(q=>v.some(([i,j])=>q.a===1?j===q.y&&i===q.x+q.w:i===q.x&&j===q.y+q.h)&&v.some(([i,j])=>q.a===1?j===q.y&&i===q.x-1:i===q.x&&j===q.y-1));
- rdPB=br;v.ok=v.map(([i,j])=>rdOk(i,j,ME));rdPB=[];v.br=br;rdLC={k:key,v};return v}
-function rdGhost(){let pts;if(WD)pts=rdLine(WD.a,WD.b);else if(hover){pts=[tileOf(hover[0],hover[1])]}else return;const p=players[ME],c=costOf('road',p),cb=costOf('bridge',p),BR=pts.br||[],R={...p.res};let n=0,nb=0,poor=false;
- for(const q of BR){const ok=afford({res:R},cb);if(ok)for(const r in cb)R[r]-=cb[r];else poor=true;nb++;ctx.globalAlpha=.85;brPaint(ctx,q,1,p.color);ctx.globalAlpha=1;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=ok?'#a6ff8f':'#e5533d';brPath(ctx,brCorn(q));ctx.stroke();ctx.restore()}
- ctx.globalAlpha=.5;pts.forEach(([i,j],m)=>{let col='';if(rdE)col=rdMine(i,j,ME)?(n++,'#ff8a5c'):'';else if(rdMine(i,j,ME))col='#ffe9b0';else if(pts.ok?pts.ok[m]:rdOk(i,j,ME)){n++;if(R.stone>=c.stone){R.stone-=c.stone;col='#7ee36a'}else{poor=true;col='#e5533d'}}else col=inb(i,j)&&rdBank(i,j)?'':'#e5533d';if(col)poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],col,'#fff')});ctx.globalAlpha=1;
- if(WD){const l=pts[pts.length-1],q=P(l[0]+.5,l[1]+.5),S0=n*c.stone+nb*(cb.stone||0),s=rdE?'togli '+n+(n===1?' casella':' caselle'):n+(n===1?' casella':' caselle')+(nb?nb>1?' + '+nb+' ponti':' + ponte':'')+' · '+(nb?nb*cb.wood+' legno, ':'')+S0+' pietra'+(poor?' (non basta)':'');ctx.font='700 '+Math.round(14/Math.min(1,Z))+'px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4/Math.min(1,Z);ctx.strokeStyle='#3a2410';
-  /* la scritta resta dentro lo schermo */const hw=ctx.measureText(s).width/2+8/Z,tx=Math.max(cam.x+hw,Math.min(cam.x+cv.clientWidth/Z-hw,q[0]));ctx.strokeText(s,tx,q[1]-34/Z);ctx.fillStyle='#ffe9b0';ctx.fillText(s,tx,q[1]-34/Z)}}
-/* un tracciato alla volta (regola di Carlo, 26/12): fatto quello si esce da soli; per un altro si tocca di nuovo «Strada». Se il tracciato non vale si resta, per riprovare */
-function rdFinish(){const L=rdLine(WD.a,WD.b),br=rdE?[]:L.br,pts=L.filter(([i,j],m)=>rdE?rdMine(i,j,ME):L.ok[m]),e=WD.b;WD=null;if(!pts.length&&!br.length){toast(rdE?'Qui non ci sono tue strade':inb(e[0],e[1])&&(T[e[1]*MW+e[0]]===WA||T[e[1]*MW+e[0]]===FD)?'Per fare un ponte traccia la strada fino all\'altra riva':'Qui non si può fare una strada');S('error');return}
- if(issue({c:'road',pts,br:br.map(q=>[q.x,q.y,q.a]),x:rdE?1:0,u:rdE?[]:ids(sel.filter(s=>s.kind==='u'&&s.type==='villager'))}))S('place');placing=null;rdE=false;renderPanel(true)}
-function rdStart(){rdE=false;rdLoadIm();toast('Trascina da un punto all\'altro, oppure tocca l\'inizio e la fine. Sul fiume nasce da solo un ponte, strade affiancate diventano una piazza')}
-const rdBtns=()=>[{a:'rdx',l:rdE?'Costruisci':'Togli',c:rdE?'nuove strade':'strade fatte',st:'background:none;font:700 22px/26px Georgia,serif;color:'+(rdE?'#c8ff9f':'#ff9c8a'),ch:rdE?'+':'✕'},{a:'cancel',l:'Annulla',c:'',hi:1}];
+function rdStart(){rdE=false;rdLoadIm();trHint()}
+const rdBtns=()=>[{a:'rdx',l:rdE?'Nuova strada':'Togli',c:rdE?'':'strade fatte',st:'background:none;font:700 22px/26px Georgia,serif;color:'+(rdE?'#c8ff9f':'#ff9c8a'),ch:rdE?'+':'✕'},{a:'cancel',l:'Annulla',c:'',hi:1}];
 let rdIC={};
 /* icona del tasto: un pezzo di strada con il materiale dell'epoca */
 function rdIc(a){if(rdIC[a])return rdIC[a];const im=rdIm(a);if(!im)return '';const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),m=document.createElement('canvas');m.width=m.height=96;const h=m.getContext('2d');h.lineCap='round';h.lineWidth=RDK[a-1][0]*2*64;h.beginPath();h.moveTo(48,-40);h.lineTo(48,48);h.lineTo(140,48);h.stroke();h.globalCompositeOperation='source-in';h.drawImage(im,64,64,96,96,0,0,96,96);g.setTransform(.42,.21,-.42,.21,32,12);g.drawImage(m,0,0);
@@ -127,5 +127,5 @@ function rdDraw(x0,y0,x1,y1){rdBuild();if(!rdM)return;let made=0;for(let b=0;b<M
 /* caselle ancora da fare: picchetti e corda; la parte fatta si riempie di terra */
 function rdMarks(x0,y0,x1,y1,VX){for(const k of rdU){const o=rdO[k]-1;if(foe(o,ME)||!vis[k])continue;const i=k%MW,j=(k/MW)|0,c=P(i+.5,j+.5);if(c[0]<x0||c[0]>x1||c[1]<y0||c[1]>y1)continue;if(VX)VX.push([c[0]-42,c[1]-24,c[0]+42,c[1]+24]);
   const e=.2,Q=[P(i+e,j+e),P(i+1-e,j+e),P(i+1-e,j+1-e),P(i+e,j+1-e)];if(rdP[k]>0){ctx.globalAlpha=.75*Math.min(1,rdP[k]+.15);poly(Q,'#7d6238');ctx.globalAlpha=1}
-  ctx.lineWidth=1.4;ctx.strokeStyle='#e6d3a2cc';ctx.beginPath();Q.forEach((q,n)=>n?ctx.lineTo(q[0],q[1]-4):ctx.moveTo(q[0],q[1]-4));ctx.closePath();ctx.stroke();for(const q of Q){ctx.fillStyle='#4a301b';ctx.fillRect(q[0]-1.2,q[1]-7,2.6,8);ctx.fillStyle='#a0743f';ctx.fillRect(q[0]-1.2,q[1]-7,1.1,7)}}}
+  const sl=sel.length===1&&sel[0].kind==='rd';ctx.lineWidth=sl?2.4:1.4;ctx.strokeStyle=sl?'#a6ff8f':'#e6d3a2cc';ctx.beginPath();Q.forEach((q,n)=>n?ctx.lineTo(q[0],q[1]-4):ctx.moveTo(q[0],q[1]-4));ctx.closePath();ctx.stroke();for(const q of Q){ctx.fillStyle='#4a301b';ctx.fillRect(q[0]-1.2,q[1]-7,2.6,8);ctx.fillStyle='#a0743f';ctx.fillRect(q[0]-1.2,q[1]-7,1.1,7)}}}
 /* STRADE fine */

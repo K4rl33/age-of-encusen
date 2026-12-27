@@ -1,9 +1,19 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 20 · alpha 1.7.3 build 96.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 21 · alpha 1.7.3 build 97.
 
 ## 2026-12-27
+- **Beta 1.7.3 build 21 (cache 86)** (Claude): **uguale all'alpha 97 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
+- **Alpha 1.7.3 build 97 (cache 85)** (Claude), sopra la 96. Stabile non toccata.
+  - **Mura e strade a mano libera**, su richiesta di Carlo («le mura e le strade sono difficili da costruire»; «fare il tracciato è una cosa difficile e molto vincolata»): la linea segue il dito, curve comprese, e niente si paga finché non si conferma. Prima si potevano fare solo linee dritte o a L, si costruiva appena si alzava il dito e la mappa restava ferma.
+    - Si corregge prima di costruire: dai due capi si allunga o si accorcia, un pezzo in mezzo si ridisegna, «Indietro» torna al segno di prima. Un tocco sulla linea (o «Costruisci») la conferma, uno altrove la allunga fin lì.
+    - La mappa scorre da sola quando il dito arriva al bordo; due dita la spostano sempre, un dito lontano dalla linea anche. Fino a 120 caselle per volta.
+    - Le mura a curva non lasciano varchi, il giro si chiude da solo vicino alla partenza, i capi si attaccano al muro o alla strada che hanno davanti. Sul fiume la strada diventa ponte come prima.
+  - **Cancellare senza spendere**, su richiesta di Carlo («se voglio cancellare qualcosa che non è stato nemmeno ancora toccato non devo spendere niente»): cantieri, mura, strade, ponti e porte non finiti rendono l'intero costo, con un tocco solo; uno spostamento, finché nessuno ci ha lavorato, torna al posto di prima. Non lo facevano le porte (si perdeva il muro), gli spostamenti (si perdeva l'edificio) e le strade coperte da un cantiere. Un edificio finito rende metà e chiede conferma, come prima.
+    - Un tratto di mura non finito si cancella tutto insieme. La strada da fare si tocca, si seleziona e si cancella; con un villico scelto, il tocco ce lo manda.
+  - **Mura appena ordinate: solo i fili**, su richiesta di Carlo («l'inizio delle mura non può essere già un muro realizzato a metà, devono essere semplicemente i fili»): paletti e fili tesi segnano i due lati del muro, angoli e giri chiusi compresi. Il cantiere compare quando un villico ha fatto quasi un terzo del lavoro. Un tratto di soli fili non lascia macerie. Codice: `tools/fili.js`, `tools/patch_fili.py`.
+  - Codice: `tools/linea.js` (blocco `LINEA`), `tools/patch_linea.py`; modificati i blocchi `MURA`, `STRADE`, `PIAZZA`.
 - **Beta 1.7.3 build 20 (cache 84)** (Claude): **uguale all'alpha 96 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
 - **Alpha 1.7.3 build 96 (cache 83)** (Claude), sopra la 95. Stabile non toccata.
   - **Gioco molto più leggero**, su richiesta di Carlo («il gioco è più scattoso, va assolutamente alleggerito»; «fin dall'inizio del gioco è pesantissimo», sul telefono): il terreno nuovo si rifaceva intero a ogni quadro. Ora si disegna una volta e si tiene pronto, si muove solo l'acqua; erba, cespugli e alberi passano alla scheda grafica già in elenco; ombre a mezza misura. Aspetto uguale.
