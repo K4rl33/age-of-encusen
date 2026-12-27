@@ -9,6 +9,7 @@ import sys,re,json,pathlib
 R=pathlib.Path(__file__).resolve().parent;A=R.parent/sys.argv[1];G=R/'grafica'
 leggi=lambda f:(G/f).read_text(encoding='utf-8')
 J=json.loads(leggi('ng.json'))
+for a,b in((10,8),(11,6),(12,5)):x,y,w,h=J['atlas']['ngs%d'%b];J['atlas']['ngs%d'%a]=[x+w,y,-w,h]   # gli stessi massi, girati dall'altra parte
 s=(A/'index.html').read_bytes().decode('utf8');nuovi=0
 def r(a,b,n=1):
     """mette b al posto di a; se b c'è già non fa niente"""
@@ -47,17 +48,17 @@ r("const im=mTint(di?'dritto-b':'dritto-a',b.ow);if(!im)continue;","const na=ngM
 r("if(im)ctx.drawImage(im,x-(big?140:96),y-(big?220:184));ctx.globalAlpha=1}","if(im)ngD(im,x,y,big?NGG:NGM,1);ctx.globalAlpha=1}")
 r("return 'background:url('+MUB[k].u+') 50% 70%/'+z+' auto no-repeat'}","return 'background:url('+MUB[k].u+') 50% 70%/'+(c.ng?parseFloat(z)*c.ng[2]/192+z.replace(/[\\d.]+/,''):z)+' auto no-repeat'}")
 # erba alta, cespuglietti e sassi sparsi: solo bellezza, non bloccano e non si raccolgono
-r(" O.sort((a,b)=>a.t-b.t);O.forEach(",""" if(NGC){if(!M0.keys.includes('ngs1'))for(let i=1;i<10;i++){M0.keys.push('ngs'+i);M0.meta.push([0,0,1,1,176,204,88,150]);M0.rocce.push(1)}
+r(" O.sort((a,b)=>a.t-b.t);O.forEach(",""" if(NGC){if(!M0.keys.includes('ngs1'))for(let i=1;i<13;i++){M0.keys.push('ngs'+i);M0.meta.push([0,0,1,1,176,204,88,150]);M0.rocce.push(1)}
  if(!M0.keys.includes('ngc1'))for(let i=1;i<9;i++){M0.keys.push('nge'+i);M0.meta.push([0,0,1,1,88,50.67,44,47]);M0.rocce.push(0)}
  if(!M0.keys.includes('ngc1'))for(let i=1;i<12;i++){M0.keys.push('ngc'+i);M0.meta.push([0,0,1,1,176,204,88,149]);M0.rocce.push(0)}
- {/* sassi lungo le rive: file di pietre orientate come la riva (distanza dall'acqua dal foglio A), e qualche masso in mezzo alla corrente */
-  const c=document.createElement('canvas'),w=c.width=I.a.width,hh=c.height=I.a.height,g=c.getContext('2d',{willReadFrequently:true});g.drawImage(I.a,0,0);const a=g.getImageData(0,0,w,hh).data,f=(u,v)=>a[4*((Math.min(hh-1,v*hh/H|0))*w+Math.min(w-1,u*w/W|0))+1]/100-1,h=(a,b)=>{const q=Math.sin(a*91.7+b*233.1)*24634.6345;return q-Math.floor(q)},PG=new Map(),pg=(u,v)=>(v|0)*W+(u|0),vic=(u,v,p)=>{for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const l=PG.get(pg(u,v)+b*W+a);if(l)for(const q of l)if(p(q))return true}return false},met2=(u,v,s)=>{const k=pg(u,v),l=PG.get(k);if(l)l.push([u,v,s]);else PG.set(k,[[u,v,s]])},
-  metti=(u,v,n,s)=>{const k=M0.keys.indexOf('ngs'+n),m=M0.meta[k],i=u|0,j=v|0,x=48*(u-v)+6144,y=24*(u+v)+M0.oy-F.z(u,v)*M0.passo;O.push({kind:'o',ng:1,ns:1,i:O.length,k,ro:1,q:2,c:j*W+i,x:u,y:v,t:u+v-.2,px:x-m[6]*s,py:y-m[7]*s,w:m[4]*s,h:m[5]*s,ax:m[6]*s,ay:m[7]*s,f:1,tree:false})};
+ let acq;{/* sassi lungo le rive: file di pietre orientate come la riva (distanza dall'acqua dal foglio A), e qualche masso in mezzo alla corrente */
+  const c=document.createElement('canvas'),w=c.width=I.a.width,hh=c.height=I.a.height,g=c.getContext('2d',{willReadFrequently:true});g.drawImage(I.a,0,0);const a=g.getImageData(0,0,w,hh).data,f=(u,v)=>a[4*((Math.min(hh-1,v*hh/H|0))*w+Math.min(w-1,u*w/W|0))+1]/100-1,h=(a,b)=>{const q=Math.sin(a*91.7+b*233.1)*24634.6345;return q-Math.floor(q)},PG=new Map();acq=f;const pg=(u,v)=>(v|0)*W+(u|0),vic=(u,v,p)=>{for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const l=PG.get(pg(u,v)+b*W+a);if(l)for(const q of l)if(p(q))return true}return false},met2=(u,v,s)=>{const k=pg(u,v),l=PG.get(k);if(l)l.push([u,v,s]);else PG.set(k,[[u,v,s]])},
+  metti=(u,v,n,s,co)=>{const k=M0.keys.indexOf('ngs'+n),m=M0.meta[k],i=u|0,j=v|0,x=48*(u-v)+6144,y=24*(u+v)+M0.oy-F.z(u,v)*M0.passo;O.push({kind:'o',ng:1,ns:1,co,i:O.length,k,ro:1,q:2,c:j*W+i,x:u,y:v,t:u+v-.2,px:x-m[6]*s,py:y-m[7]*s,w:m[4]*s,h:m[5]*s,ax:m[6]*s,ay:m[7]*s,f:1,tree:false})};
   for(let v=1;v<H-1;v+=.2)for(let u=1;u<W-1;u+=.2){const d=f(u,v),r=h(u*10|0,v*10|0);if(d>-.16&&d<.20+.35*Math.max(0,h(u>>1,v>>1)-.55)){const s=.30+.36*h(v*10|0,u*10|0)**1.6,sp=s*.86;if(vic(u,v,q=>Math.hypot(q[0]-u,q[1]-v)<sp+q[2]*.30))continue;const gx=f(u+.7,v)-f(u-.7,v),gy=f(u,v+.7)-f(u,v-.7),tx=-gy,ty=gx,X=48*(tx-ty),Y=48*(tx+ty),z=Math.abs(X)<1e-6&&Math.abs(Y)<1e-6?0:X*Y/(X*X+Y*Y);met2(u,v,sp);const fila=h(v*7|0,u*7|0)<.35;metti(u,v,fila&&z>.22?(r<.5?1:2):fila&&z<-.22?(r<.5?3:4):r<.55?6:5,s*(fila&&Math.abs(z)>.22?.9:.35+.75*h(u*9|0,v*4|0)**1.5))}
-   else if(d<-.35&&r<.03&&!vic(u,v,q=>Math.hypot(q[0]-u,q[1]-v)<1.3)){met2(u,v,1);const gx=f(u+2,v)-f(u-2,v),gy=f(u,v+2)-f(u,v-2),q=(-gy-gx)*(gx-gy);metti(u,v,q>0&&r<.018?7:8,.28+.26*h(v,u))}}}
+   /* massi in mezzo alla corrente: a gruppetti, poi lunghi tratti liberi */else if(d<-.32&&r<.055&&h(u*.21+3|0,v*.21+9|0)>.60&&!vic(u,v,q=>Math.hypot(q[0]-u,q[1]-v)<.42+q[2]*.5)){const a=h(v*13|0,u*17|0);met2(u,v,.5);metti(u,v,[8,10,8,10,6,11,12,5][a*8|0],a<.5?.24+.30*h(v,u):.22+.22*h(v,u),1)}}}
  {/* cespugli come in un pascolo vero: uno grande con due o tre più piccoli accanto, ciuffi d'erba al piede e sulle rive, qualche sasso mezzo sepolto */
   const h=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)},K=n=>M0.keys.indexOf(n),SA=['masso-01','masso-02','masso-04','ngs5','ngs6'].map(K),
-  met=(ki,uu,vv,s,ro,nb,bg)=>{const u=uu|0,v=vv|0,c=v*W+u,z=COD[c];if(u<1||v<1||u>W-2||v>H-2||z===2||z===5||z===3||z===4)return;const m=M0.meta[ki],L0=u+v*(W+1),lv=LV[L0];if(LV[L0+1]!==lv||LV[L0+W+1]!==lv||LV[L0+W+2]!==lv)return;const x=48*(uu-vv)+6144,y=24*(uu+vv)+M0.oy-lv*M0.passo;
+  met=(ki,uu,vv,s,ro,nb,bg)=>{const u=uu|0,v=vv|0,c=v*W+u,z=COD[c];if(u<1||v<1||u>W-2||v>H-2||z===2||z===5||z===3||z===4||acq(uu,vv)<.16+s*.55)return;const m=M0.meta[ki],L0=u+v*(W+1),lv=LV[L0];if(LV[L0+1]!==lv||LV[L0+W+1]!==lv||LV[L0+W+2]!==lv)return;const x=48*(uu-vv)+6144,y=24*(uu+vv)+M0.oy-lv*M0.passo;
    O.push({kind:'o',ng:1,nb,bg,i:O.length,k:ki,ro:ro?1:0,q:2,c,x:uu,y:vv,t:uu+vv,px:x-m[6]*s,py:y-m[7]*s,w:m[4]*s,h:m[5]*s,ax:m[6]*s,ay:m[7]*s,f:1,tree:false})};
   for(let v=1;v<H-1;v++)for(let u=1;u<W-1;u++){const z=COD[v*W+u];let riva=z===7,orlo=false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const y=COD[(v+b)*W+u+a];if(y===2)riva=true;if(y===1&&z!==1)orlo=true}
    const R=i=>h(u*3+i*17,v*7+i*5),zona=h(u>>3,v>>3)*.6+.6;
@@ -68,7 +69,7 @@ r(" O.sort((a,b)=>a.t-b.t);O.forEach(",""" if(NGC){if(!M0.keys.includes('ngs1'))
    for(let i=0;i<6;i++){const a=u+h(u*13+i,v*3+7),b=v+h(v*11+i*3,u*5+1),d=V(a,b,5)*.6+V(a,b,2.3)*.4+(riva?.10:0)+(orlo?.06:0);if(h(u+i*31,v*17+i)<Math.max(.05,Math.min(.95,(d-.50)*6)))met(K('nge'+(1+(h(u*7+i,v*9)*(d>.62?4:8)|0))),a,b,.36+.36*Math.min(1,Math.max(0,(d-.42)*4))*(.6+.6*h(i,u*v+3)),0,0,1)}
    if(R(90)<(riva?.4:.10))met(SA[R(91)*5|0],u+R(92),v+R(93),.17+.22*R(94)**2,1)}}}
  O.sort((a,b)=>a.t-b.t);O.forEach(""")
-r("const viva=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)};","const viva=o=>o.ng?NGON&&vivo(o):viva0(o),viva0=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)},\n/* cespugli e sassi: si ricontrolla se c'è posto due o tre volte al secondo, non a ogni quadro */vivo=o=>{if(!(FR-o.vt<24)){o.vt=FR-(o.i&7);o.vv=vivo0(o)}return o.vv},\nvivo0=o=>{{if(o.ns){for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=o.c+b*W+a;if(bAt[k]||rdO[k])return false}return true}if(o.bg){for(const q of[[.42,-.42],[-.42,.42],[-.34,-.34],[.16,.16]]){const c=(o.y+q[1]|0)*W+(o.x+q[0]|0);if(bAt[c]||rdOn(c))return false}}if(o.nb)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(bAt[o.c+b*W+a]||rdOn(o.c+b*W+a))return false;if(T[o.c]===WA)return false}return viva0(o)};")
+r("const viva=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)};","const viva=o=>o.ng?NGON&&vivo(o):viva0(o),viva0=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg)return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdOn(o.c)},\n/* cespugli e sassi: si ricontrolla se c'è posto due o tre volte al secondo, non a ogni quadro */vivo=o=>{if(!(FR-o.vt<24)){o.vt=FR-(o.i&7);o.vv=vivo0(o)}return o.vv},\nvivo0=o=>{{if(o.ns){for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=o.c+b*W+a;if(bAt[k]||rdO[k])return false}return true}if(o.bg){for(const q of[[.42,-.42],[-.42,.42],[-.34,-.34],[.16,.16]]){const c=(o.y+q[1]|0)*W+(o.x+q[0]|0);if(bAt[c]||rdOn(c))return false}}if(o.nb)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(bAt[o.c+b*W+a]||rdOn(o.c+b*W+a))return false;if(o.ro)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=bAt[o.c+b*W+a];if(q&&q.type==='bridge')return false}/* niente massi sulle testate dei ponti */if(T[o.c]===WA)return false}return viva0(o)};")
 r("GRI=new Map();for(const o of O)for(let b=","GRI=new Map();for(const o of O)if(!o.bg)for(let b=")
 r("if(o.fr!==FR)continue;/* ogni quadretto","if(o.fr!==FR||o.bg)continue;/* ogni quadretto")
 r("if(!o.ro)sh.push(o);","if(!o.ro||o.ng&&!o.ns||NGON&&o.nu)sh.push(o);")
@@ -106,13 +107,7 @@ r("/* dal foglio di Astra: schiena d'asino, sale e scende in una casella */const
 # terreno: le due serie di materiali si scambiano al volo
 r("'m-greto','acqua','atlas'].map(im)","'m-greto','acqua','atlas',...(NGC?['ng-prato','ng-alpeggio','ng-greto','ng-acqua','ng-sottobosco','ng-strada','ng-atlas','ng-letto','ng-roccia']:[])].map(im)")
 r("F.q=()=>RS;","""F.q=()=>RS;F.im=n=>I[n];
-/* verso della corrente: distanza lungo l'acqua dal punto più basso di ogni fiume, poi il suo pendio reso morbido */
-function corrente(){const N=W*H,a=k=>COD[k]===2||COD[k]===5,D=new Float32Array(N).fill(-1),ord=[];for(let k=0;k<N;k++)if(a(k))ord.push(k);const lv=k=>LV[(k/W|0)*(W+1)+k%W],or=k=>Math.min(k%W,W-1-k%W,k/W|0,H-1-(k/W|0));ord.sort((x,y)=>lv(x)-lv(y)||or(x)-or(y));
- for(const s of ord){if(D[s]>=0)continue;D[s]=0;let q=[s];while(q.length){const z=[];for(const k of q)for(const[x,y,c]of[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.41],[1,-1,1.41],[-1,1,1.41],[-1,-1,1.41]]){const i=k%W+x,j=(k/W|0)+y,n=j*W+i;if(i<0||j<0||i>=W||j>=H||!a(n))continue;if(D[n]<0||D[n]>D[k]+c+.001){if(D[n]<0||D[n]>D[k]+c+.4)z.push(n);D[n]=D[k]+c}}q=z}}
- let X=new Float32Array(N),Y=new Float32Array(N);for(const k of ord){const i=k%W,j=k/W|0;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const x=i+c,y=j+b,n=y*W+x;if(x<0||y<0||x>=W||y>=H||D[n]<0||Math.abs(D[n]-D[k])>4)continue;X[k]-=c*(D[n]-D[k]);Y[k]-=b*(D[n]-D[k])}const m=Math.hypot(X[k],Y[k])||1;X[k]/=m;Y[k]/=m}
- for(let t=0;t<5;t++){const A=new Float32Array(N),B=new Float32Array(N);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){A[k]+=X[k+b*W+c];B[k]+=Y[k+b*W+c]}const m=Math.hypot(A[k],B[k]);if(m>.01){A[k]/=m;B[k]/=m}}X=A;Y=B}
- const u=new Uint8Array(N*4);for(let k=0;k<N;k++){u[k*4]=128+X[k]*127;u[k*4+1]=128+Y[k]*127;u[k*4+3]=255}return u}
-/* montagne e rocce: ogni oggetto della mappa riceve un pezzo nuovo (o.nu) accanto a quello di oggi (o.ve); le cimette da pochi passi diventano rocce affioranti */
+"""+leggi("fiume.js").replace("__FIU__",leggi("fiumi.json"))+"""/* montagne e rocce: ogni oggetto della mappa riceve un pezzo nuovo (o.nu) accanto a quello di oggi (o.ve); le cimette da pochi passi diventano rocce affioranti */
 const caso=(a,b)=>{const q=Math.sin(a*12.9898+b*78.233)*43758.5453;return q-Math.floor(q)};
 function vesti(){for(const k in NGJ.box)if(!M0.keys.includes(k)){M0.keys.push(k);M0.meta.push([0,0,1,1,...NGJ.box[k]]);M0.rocce.push(1)}
  for(const o of O){const K=M0.keys[o.k],m=M0.meta[o.k];if(!o.ro||!/^(cima|cresta|masso|affio|ghi)/.test(K))continue;const s=o.w/m[4],x=o.px+o.ax,y=o.py+o.ay,h=caso(x,y),h2=caso(y,x);let n,w,a=.92+h2*.20;
@@ -130,15 +125,14 @@ function piedi(c){const w=W*4,h=H*4,k=document.createElement('canvas');k.width=w
    if(n[2]==='s'||n[2]==='d'){const L=d*.36,su=n[2]==='s';g.lineWidth=d*(.62-.10*i);g.beginPath();g.moveTo(x-(su?0:L),y-(su?L:0));g.lineTo(x+(su?0:L),y+(su?L:0));g.stroke()}
    else{g.beginPath();g.arc(x,y,d*(n[2]==='a'?.62:.60)*(1-.11*i)+.6-.1*i,0,7);g.fill()}}}
  const q=g.getImageData(0,0,w,h).data;
- if(!PIE){PIE=new Uint8Array(w*h*4);const f=(i,j,b)=>c[4*(Math.max(0,Math.min(H-1,j))*W+Math.max(0,Math.min(W-1,i)))+b];
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=(i+.5)/4-.5,y=(j+.5)/4-.5,a=Math.floor(x),b=Math.floor(y),s=x-a,t=y-b,p=4*(j*w+i);for(let e=0;e<2;e++)PIE[p+e]=(f(a,b,e)*(1-s)+f(a+1,b,e)*s)*(1-t)+(f(a,b+1,e)*(1-s)+f(a+1,b+1,e)*s)*t;PIE[p+3]=255}}
+ if(!PIE)PIE=c;
  for(let p=0;p<PIE.length;p+=4)PIE[p+2]=q[p];FIR=firma();return PIE}
 /* si costruisce sopra o accanto a una roccia: la roccia se ne va e la sua ghiaia pure */
 function ripiedi(){if(!PIE||firma()===FIR)return;const gl=G.gl;piedi();gl.activeTexture(gl.TEXTURE0+16);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*4,H*4,gl.RGBA,gl.UNSIGNED_BYTE,PIE)}
 F.orfani=()=>{const q={};for(const o of O)if(!NGJ.atlas[M0.keys[o.k]]){const k=M0.keys[o.k];q[k]=(q[k]||0)+1}return q};
 F.ng=v=>{if(!G||G.lost||!I['ng-atlas'])return;G.ngv=v;const gl=G.gl;if(!G.fl){G.fl=1;const T=(u,f,r)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);f();const w=r?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,r?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(r)gl.generateMipmap(gl.TEXTURE_2D)};
-  if(!F.vs){F.vs=1;vesti()}T(16,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W*4,H*4,0,gl.RGBA,gl.UNSIGNED_BYTE,piedi(corrente())));T(17,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I['ng-letto']),1);gl.useProgram(G.PG);gl.uniform1i(gl.getUniformLocation(G.PG,'FL'),16);gl.uniform1i(gl.getUniformLocation(G.PG,'BD'),17)}for(const[u,a,b]of[[4,'m-prato','ng-prato'],[6,'m-alpeggio','ng-alpeggio'],[5,'m-sottobosco','ng-sottobosco'],[8,'m-greto','ng-greto'],[7,'m-roccia','ng-roccia'],[10,'atlas','ng-atlas'],[9,'acqua','ng-acqua']]){gl.activeTexture(gl.TEXTURE0+u);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,u===10);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I[v?b:a]);gl.generateMipmap(gl.TEXTURE_2D)}G.rdk='';M0.m0=M0.m0||M0.meta;M0.meta=v?M0.keys.map((k,i)=>NGJ.atlas[k]?[...NGJ.atlas[k],...M0.m0[i].slice(4)]:M0.m0[i]):M0.m0;for(const o of O)if(o.nu)Object.assign(o,v?o.nu:o.ve);GRI=null;TA=0;HOT.clear();I.at0=I.at0||I.atlas;TINTE.clear();for(const E of[G.om,G.og]){gl.useProgram(E.P);gl.uniform2f(gl.getUniformLocation(E.P,'as'),...(v?NGJ.as:M0.atlas));gl.uniform1f(gl.getUniformLocation(E.P,'ng'),v?1:0)}gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0);gl.useProgram(G.og.P);gl.uniform1f(gl.getUniformLocation(G.og.P,'ng'),v?1:0)};""")
-r("uniform float ron;","uniform sampler2D FL,BD;uniform float ron,ng;")
+  if(!F.vs){F.vs=1;vesti()}const cr=corrente();T(16,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W*4,H*4,0,gl.RGBA,gl.UNSIGNED_BYTE,piedi(cr.c)));T(17,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I['ng-letto']),1);gl.useProgram(G.PG);gl.uniform1i(gl.getUniformLocation(G.PG,'FL'),16);gl.uniform1i(gl.getUniformLocation(G.PG,'BD'),17)}for(const[u,a,b]of[[4,'m-prato','ng-prato'],[6,'m-alpeggio','ng-alpeggio'],[5,'m-sottobosco','ng-sottobosco'],[8,'m-greto','ng-greto'],[7,'m-roccia','ng-roccia'],[10,'atlas','ng-atlas'],[9,'acqua','ng-acqua']]){gl.activeTexture(gl.TEXTURE0+u);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,u===10);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I[v?b:a]);gl.generateMipmap(gl.TEXTURE_2D)}G.rdk='';M0.m0=M0.m0||M0.meta;M0.meta=v?M0.keys.map((k,i)=>NGJ.atlas[k]?[...NGJ.atlas[k],...M0.m0[i].slice(4)]:M0.m0[i]):M0.m0;for(const o of O)if(o.nu)Object.assign(o,v?o.nu:o.ve);GRI=null;TA=0;HOT.clear();I.at0=I.at0||I.atlas;TINTE.clear();for(const E of[G.om,G.og]){gl.useProgram(E.P);gl.uniform2f(gl.getUniformLocation(E.P,'as'),...(v?NGJ.as:M0.atlas));gl.uniform1f(gl.getUniformLocation(E.P,'ng'),v?1:0)}gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0);gl.useProgram(G.og.P);gl.uniform1f(gl.getUniformLocation(G.og.P,'ng'),v?1:0)};""")
+r("uniform float ron;","uniform sampler2D FL,BD,ST;uniform float ron,ng;")
 r(" g=pow(clamp(g,0.,1.),vec3(.9))*1.03;"," g=pow(clamp(g,0.,1.),vec3(.9))*1.03;if(ng>.5){float L=dot(g,vec3(.3,.59,.11));g=mix(vec3(L),g,.98)*vec3(1.,.98,.975);}")
 r("texture(om,gl_FragCoord.xy/vp).r);","ombra());")
 # con cespugli e sassi gli oggetti sono il triplo: si guardano solo quelli alla quota dello schermo (O è in ordine di t = u+v)
@@ -160,32 +154,15 @@ r("*S(a2.a*5.-.1)*.75);","*S(a2.a*5.-.1)*.75);if(ng>.5){rk=ro*(1.+.55*col*cmp)*(
 r("g=mix(g,vec3(.87,.83,.70)*(1.+fine*.4),ed*up*.62);","g=mix(g,vec3(.87,.83,.70)*(1.+fine*.4),ed*up*(ng>.5?.10:.62));")
 r("fk=S((b.r-.5+fine*.35)*3.2+.5)*.9;","fk=ng>.5?S((b.r-.72+fine*.35)*3.6+.5)*.24:S((b.r-.5+fine*.35)*3.2+.5)*.9;")
 r("vec3 g=mix(pr,al,S((b.g-c.b-b.r*.5+fine*.5)*2.2+.5));g=mix(g,al*vec3(1.04,1.05,.92),S(big.r*2.2-.35)*.55);","vec3 g=mix(pr,al,S((b.g-c.b-b.r*.5+fine*.5)*2.2+.5)*(ng>.5?S(n1*2.4+.1)*.6:1.));g=mix(g,al*vec3(1.04,1.05,.92),S(big.r*2.2-.35)*(ng>.5?.30:.55));")
-r("  if(f<.1){float dp=S(-f/.55);vec3 wa=","  if(f<.1&&ng>.5){g=rio(g,f,n1,a1,a2.b,a3.g);}else if(f<.1){float dp=S(-f/.55);vec3 wa=")
+r("  if(f<.1){float dp=S(-f/.55);vec3 wa=","  if(f<.1&&ng>.5){g=rio(g,gr,f,n1,a1,a2,a3);}else if(f<.1){float dp=S(-f/.55);vec3 wa=")
 r("void main(){\n vec4 a1=N(w,120.,1.)","""float ombra(){vec2 q=gl_FragCoord.xy/vp;if(ng<.5)return texture(om,q).r;vec2 d=2.2*px/vp;return(texture(om,q).r*2.+texture(om,q+d).r+texture(om,q-d).r+texture(om,q+vec2(d.x,-d.y)).r+texture(om,q+vec2(-d.x,d.y)).r)/6.;}
 float nv=0.;float cmpx(){return 1.-S((px-1.1)/1.4);}\nfloat nev(){float ld=max(0.,log2(512./260./px)-.45);return(mix(textureLod(m3,w/260.,ld).a,textureLod(m3,w/241.+vec2(.61,.43),ld).a,mk)-.392)/.608;}
-/* fiume: ogni zona prende un pezzo del foglio di Astra girato secondo la corrente (FL), le zone vicine si fondono senza perdere contrasto; a riva l'acqua è bassa e si vede il fondo (BD) */
-vec3 rio(vec3 g,float f,float n1,vec4 a1,float b2,float g3){
- vec2 p=48.*vec2(uv.x-uv.y,uv.x+uv.y),q0=uv/2.6-.5,c0=floor(q0),t=q0-c0;t=t*t*(3.-2.*t);t=t*t*(3.-2.*t);float l1=max(0.,log2(1024./600./px)-.05),sw=0.,s2=0.,fo=0.;
- vec3 me=textureLod(wt,vec2(.5),9.).rgb,s=vec3(0.);
- /* la corrente: la superficie scorre a valle, più svelta dove il fiume è fondo. Due copie sfalsate nel tempo si danno il cambio: ognuna parte da un pezzo diverso del foglio, scorre 5,5 secondi e svanisce mentre l'altra è piena */
- float ve=(26.+20.*S(-f*1.6+.1))*5.5;vec2 fa=fract(tm/5.5+vec2(0.,.5)),ci=floor(tm/5.5+vec2(0.,.5));
- for(int i=0;i<4;i++){vec2 e=vec2(i&1,i>>1),c=c0+e;float k=(e.x>.5?t.x:1.-t.x)*(e.y>.5?t.y:1.-t.y);if(k<.004)continue;vec2 m=(c+.5)*2.6,pm=48.*vec2(m.x-m.y,m.x+m.y),d=texture(FL,m/vec2(192.,128.)).rg*2.-1.;
-  d=normalize(vec2(d.x-d.y,d.x+d.y)+vec2(1e-3,0.));vec2 r=vec2(dot(p-pm,d),dot(p-pm,vec2(-d.y,d.x))),h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5453);
-  for(int j=0;j<2;j++){float a=j==0?fa.x:fa.y,n=j==0?ci.x:ci.y+.5,q=k*(.5-.5*cos(a*6.28318));if(q<.004)continue;
-   vec4 x=textureLod(wt,(r-vec2((a-.5)*ve,0.))/600.+h+fract(n*vec2(.381,.617)),l1);s+=q*(x.rgb-me);fo+=q*x.a;sw+=q;s2+=q*q;}}
- s=me+s/sqrt(s2)*1.12;fo=clamp((fo/sw-.4)/.6*1.25,0.,1.);
- float gu=texture(C,uv/vec2(192.,128.)).g,D=max(0.,-f+n1*.22+a1.b*.16+.02);D*=mix(1.,.35,S(gu+n1*.6));
- float gl=max(0.,dot(s-me,vec3(.34)));vec3 bd=textureLod(BD,(p+(s.rg-me.rg)*26.)/290.,max(0.,log2(512./290./px)-.4)).rgb;
- vec3 tr=exp(-D*vec3(5.2,4.4,4.6)),pr=s*mix(vec3(1.12),vec3(1.),S(D*1.6))*(1.+a1.g*.35);
- vec3 wa=bd*vec3(.80,.80,.78)*tr+pr*(1.-tr)+gl*vec3(.95,1.,1.)*.55;
- float bo=S(1.-abs(f+.09+g3*.13)/.07),rap=S(a1.r*3.+b2*.8-.05);
- wa=mix(wa,vec3(.84,.88,.86),clamp(bo*S((fo-.42)/.25)*.5+S((fo-.62)/.25)*rap*S(-f*5.)*.6,0.,.85));
- float bz=.30+.70*S(a1.r*2.6+b2*1.4+.35);wa*=1.-.30*bz*S(1.-abs(f)/.10);g*=1.-.42*bz*S(1.-abs(f-.03)/.09);return mix(g,wa,S(.5-f/.025));}
-void main(){
+"""+leggi("fiume.glsl")+"""void main(){
  vec4 a1=N(w,120.,1.)""")
 r("g*=1.+(a.r*255./255.-.498);","g*=1.+(a.r*255./255.-.498)*(ng>.5?1.-.65*S(texture(FL,uv/vec2(192.,128.)).b*2.):1.);")
-r("float br=.30+a1.b*.75+fine*.12;","float br=.30+a1.b*(ng>.5?1.15:.75)+fine*.12+(ng>.5?a2.g*.5+.04:0.);")
-r("g=mix(g,gr*.98,S((br-f)/.07));","g=mix(g,gr*.98,S((br-f)/(ng>.5?.16:.07))*(ng>.5?S(.62+a2.g*2.6+n1*1.6+a3.r*.8):1.));")
+r("float br=.30+a1.b*.75+fine*.12;","float br=.30+a1.b*(ng>.5?1.15:.75)+fine*.12+(ng>.5?a2.g*.5+.06+(texture(FL,uv/MD).g-.502)*1.9:0.);")
+# riva: sempre una striscia di ghiaia, larga dalla parte interna delle anse, scura e bagnata sull'orlo dell'acqua
+r("g=mix(g,gr*.98,S((br-f)/.07));","if(ng>.5){float ba=S((.21+a2.b*.22+fine*.10-f)/.13);g=mix(g,gr*mix(vec3(.63,.62,.59),vec3(.98),S((f-.03+a2.r*.12)/.17)),max(S((br-f)/.16)*S(.62+a2.g*2.6+n1*1.6+a3.r*.8),ba));}else g=mix(g,gr*.98,S((br-f)/.07));")
 r("float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),","""float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07);
   if(ng>.5&&(e==1||e==3)){/* strada di terra: solchi delle ruote paralleli ai bordi, ciuffi d'erba che invadono, polvere ai lati */
    float dt=min((.84-f)*.6,.5-q.a),d0=max(min(.5-q.r,.5-q.g),dt),j=n1*.03+a2.b*.035+a4.b*.02,dn=d0+fine*.14+a3.g*.16+n1*.12+.05,aw=max(.02,length(fwidth(uv))*.7);
@@ -250,7 +227,7 @@ if 'F.mappa=' not in s:
         if a not in v:sys.exit('mappa piccola, punto non trovato: '+a[:110])
         v=v.replace(a,b) if n==0 else v.replace(a,b,n)
     q("W=192,H=128,F12=12;let M0=null,","F12=12;let W=192,H=128,X0=6144,KM='vg',M0=null,")
-    q("vec2(192.,128.)","MD",0);q("6144.","ox",0);q("uniform float passo,oy;","uniform float passo,oy,ox;");q("uniform sampler2D FL,BD;uniform float ron,ng;","uniform sampler2D FL,BD;uniform vec2 MD;uniform float ron,ng;")
+    q("vec2(192.,128.)","MD",0);q("6144.","ox",0);q("uniform float passo,oy;","uniform float passo,oy,ox;");q("uniform sampler2D FL,BD,ST;uniform float ron,ng;","uniform sampler2D FL,BD,ST;uniform vec2 MD;uniform float ron,ng;")
     q("uniform int lv;uniform highp","uniform int lv,mw;uniform highp");q("ivec2(k%192,k/192)","ivec2(k%mw,k/mw)")
     # dati(): semina (sassi, cespugli, erba) e ordine valgono per tutte e due le mappe
     a=v.index(" if(NGC){if(!M0.keys.includes('ngs1'))");b=v.index(" O.sort((a,b)=>a.t-b.t);O.forEach(",a);c=v.index("LV[k]*M0.passo}}",b)+len("LV[k]*M0.passo}}")
@@ -277,9 +254,9 @@ function mapGL(){const{gl,PG,PO,PT,PN,tex}=G,U=(p,n)=>gl.getUniformLocation(p,n)
     v=v[:a]+g+mg+v[b:]
     # corrente e piedi rifatti per mappa; i materiali si scambiano solo se cambia la grafica
     a=v.index("F.ng=v=>{");b=v.index("F.show=v=>",a)
-    v=v[:a]+"""F.ng=v=>{if(!G||G.lost||!I['ng-atlas'])return;G.ngv=v;const gl=G.gl,T=(u,f,r)=>{gl.activeTexture(gl.TEXTURE0+u);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);f();const w=r?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,r?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(r)gl.generateMipmap(gl.TEXTURE_2D);return t};
- if(!G.bd){G.bd=T(17,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I['ng-letto']),1);gl.useProgram(G.PG);gl.uniform1i(gl.getUniformLocation(G.PG,'FL'),16);gl.uniform1i(gl.getUniformLocation(G.PG,'BD'),17)}
- if(!G.fl){G.fl=1;if(!vs){vs=1;vesti()}G.mt.push(T(16,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W*4,H*4,0,gl.RGBA,gl.UNSIGNED_BYTE,piedi(corrente()))))}
+    v=v[:a]+"""F.ng=v=>{if(!G||G.lost||!I['ng-atlas'])return;G.ngv=v;const gl=G.gl,T=(u,f,r,punti)=>{gl.activeTexture(gl.TEXTURE0+u);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);f();const w=r?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,punti?gl.NEAREST:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,r?gl.LINEAR_MIPMAP_LINEAR:punti?gl.NEAREST:gl.LINEAR);if(r)gl.generateMipmap(gl.TEXTURE_2D);return t};
+ if(!G.bd){G.bd=T(17,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I['ng-letto']),1);gl.useProgram(G.PG);gl.uniform1i(gl.getUniformLocation(G.PG,'FL'),16);gl.uniform1i(gl.getUniformLocation(G.PG,'BD'),17);gl.uniform1i(gl.getUniformLocation(G.PG,'ST'),18)}
+ if(!G.fl){G.fl=1;if(!vs){vs=1;vesti()}const cr=corrente();G.mt.push(T(18,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RG32F,W*4,H*4,0,gl.RG,gl.FLOAT,cr.st),0,1));G.mt.push(T(16,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W*4,H*4,0,gl.RGBA,gl.UNSIGNED_BYTE,piedi(cr.c))))}
  if(!!G.tv!==v){G.tv=v;G.rdk='';for(const[u,a,b]of[[4,'m-prato','ng-prato'],[6,'m-alpeggio','ng-alpeggio'],[5,'m-sottobosco','ng-sottobosco'],[8,'m-greto','ng-greto'],[7,'m-roccia','ng-roccia'],[10,'atlas','ng-atlas'],[9,'acqua','ng-acqua']]){gl.activeTexture(gl.TEXTURE0+u);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,u===10);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,I[v?b:a]);gl.generateMipmap(gl.TEXTURE_2D)}}
  M0.m0=M0.m0||M0.meta;M0.meta=v?M0.keys.map((k,i)=>NGJ.atlas[k]?[...NGJ.atlas[k],...M0.m0[i].slice(4)]:M0.m0[i]):M0.m0;for(const o of O)if(o.nu)Object.assign(o,v?o.nu:o.ve);GRI=null;TA=0;HOT.clear();TINTE.clear();for(const E of[G.om,G.og]){gl.useProgram(E.P);gl.uniform2f(gl.getUniformLocation(E.P,'as'),...(v?NGJ.as:M0.atlas));gl.uniform1f(gl.getUniformLocation(E.P,'ng'),v?1:0)}gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0)};
 """+v[b:]

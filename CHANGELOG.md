@@ -1,9 +1,16 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 90.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 18 · alpha 1.7.3 build 91.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 91 (cache 77)** (Claude), su richiesta di Carlo («devo migliorare il fiume»; «le strisce sono troppo lunghe e non seguono bene le anse»; «una punta di azzurro»): **fiume rifatto** su tutte le mappe. Beta e stabile non toccate.
+  - La corrente segue le anse: ogni punto d'acqua sa quanto è sceso lungo il fiume e quanto è lontano dal mezzo (linee di mezzo in `tools/grafica/fiumi.json`, fatte da `tools/fiumi.py`), e schiuma e increspature si disegnano in quelle coordinate. Scorre senza stacchi: non ci sono più due copie che si danno il cambio.
+  - Schiuma corta e varia: nasce nelle rapide, dietro i massi e a tratti lungo la riva; nelle pozze l'acqua è calma. Massi nella corrente a gruppetti, girati in modi diversi.
+  - Rive: striscia di ghiaia bagnata, più larga dalla parte interna delle anse; acqua bassa trasparente col fondo di sassi; l'erba alta non copre più il bordo dell'acqua.
+  - Corretto: fessura scura fra due pezzi di mura e riga punteggiata nelle ombre delle mura (tutte le epoche); massi sopra le testate dei ponti.
+  - Codice: `tools/grafica/fiume.js` (`corrente()`), `tools/grafica/fiume.glsl` (`rio()`), agganci in `tools/patch_grafica.py`.
+  - Prove Playwright: due mappe, anse, confluenze, torrenti, guadi, ponti, Forgia, Resistenza, telefono senza WebGL2, zero errori; tempo di disegno uguale a prima. Fluidità da provare su un telefono vero.
 - **Alpha 1.7.3 build 90 (cache 76)** (Claude), su richiesta di Carlo («Devi rifare T U T T O»): **terreno nuovo anche sulla mappa di Forgia, Resistenza e partite con amici**. Beta e stabile non toccate.
   - La mappa piccola usa lo stesso disegno in WebGL dell'Alta Valcamonica: prati, fiume che scorre, boschi, montagne, neve, ghiaia sui guadi e passerelle di legno. Regole, caselle e risorse sono quelle di prima. Senza WebGL2 resta il terreno di prima.
   - Corretto: in tutte le epoche tranne la Romana una casa su quattro (e l'icona della casa) mostrava ancora il disegno di prima; anche oro, pietra e bacche quasi finiti e la miniera esaurita. L'ombra lunga degli edifici non taglia più gli alberi che stanno davanti.
