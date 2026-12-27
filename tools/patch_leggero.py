@@ -38,8 +38,11 @@ else:
     # scheda grafica: programmi in più, reti per diagonali, oggetti fermi
     r("lost:false};mapGL()}","lost:false};gl1();mapGL()}")
     r("const va=gva();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gb());gl.bufferData(gl.ARRAY_BUFFER,vb,","const va=gva();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,G.vb=gb());gl.bufferData(gl.ARRAY_BUFFER,vb,")
+    # basi vecchie (prima della 98): NV era la nebbia, non il numero dei vertici, e l'ultima fila della mappa restava scoperta
+    s=s.replace("XS=new Float32Array(NV);YS=new Float32Array(NV);","XS=new Float32Array((W+1)*(H+1));YS=new Float32Array((W+1)*(H+1));")
+    s=s.replace("fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]})","const u=n%(W+1),v=n/(W+1)|0,p=(u===W)-(u===0),q=(v===H)-(v===0);fv[k*8+i*2]=XS[n]+8*(p-q);fv[k*8+i*2+1]=YS[n]+4*(p+q)})").replace("fv[k*8+i*2+1]=YS[n]+4*(p+q)});fi.set","fv[k*8+i*2+1]=YS[n]+4*(p+q)});/* sul margine la nebbia esce di qualche pixel dalla mappa: a mappa coperta non si deve vedere nemmeno il filo del terreno */fi.set")
     fra(" /* due elenchi di figure da mandare alla scheda grafica: ombre e oggetti */\n"," const vn=gva()"," const elenco=P=>({P,cam:U(P,'cam')});\n")
-    r("fv[k*8+i*2+1]=YS[n]});fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}","fv[k*8+i*2+1]=YS[n]})}/* in ordine di diagonale, come il terreno */for(let s=0,q=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++,q+=6){const k=((s-i)*W+i)*4;fi.set([k,k+1,k+2,k,k+2,k+3],q)}")
+    r("fv[k*8+i*2+1]=YS[n]+4*(p+q)});/* sul margine la nebbia esce di qualche pixel dalla mappa: a mappa coperta non si deve vedere nemmeno il filo del terreno */fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}","fv[k*8+i*2+1]=YS[n]+4*(p+q)})}/* sul margine la nebbia esce di qualche pixel dalla mappa: a mappa coperta non si deve vedere nemmeno il filo del terreno *//* in ordine di diagonale, come il terreno */for(let s=0,q=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++,q+=6){const k=((s-i)*W+i)*4;fi.set([k,k+1,k+2,k,k+2,k+3],q)}")
     r("om:elenco(PO),og:elenco(PT)})}","om:elenco(PO),og:elenco(PT)});mapGL1(gb,gva)}")
     fra("/* risoluzione del solo terreno: scende da sola se il telefono fatica */\n","F.im=","let fl=0;\n")
     r("gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0)};","for(const P of[G.PG,G.PA]){gl.useProgram(P);gl.uniform1f(gl.getUniformLocation(P,'ng'),v?1:0)}G.lo=null};")

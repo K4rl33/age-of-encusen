@@ -690,7 +690,7 @@ function semina(){const AA=KM==='vc'?I['p-a']:I.a;if(NGC){if(!M0.keys.includes('
    if(R(90)<(riva?.4:.10))met(SA[R(91)*5|0],u+R(92),v+R(93),.17+.22*R(94)**2,1)}}}
 }
 function ordina(){O.sort((a,b)=>a.t-b.t);O.forEach((o,i)=>{o.i=i;o.L=[o.t,o,0,0];CE.has(o.c)?CE.get(o.c).push(o):CE.set(o.c,[o])});
- XS=new Float32Array(NV);YS=new Float32Array(NV);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++,k++){XS[k]=48*(i-j)+X0;YS[k]=24*(i+j)+M0.oy-LV[k]*M0.passo}}
+ XS=new Float32Array((W+1)*(H+1));YS=new Float32Array((W+1)*(H+1));for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++,k++){XS[k]=48*(i-j)+X0;YS[k]=24*(i+j)+M0.oy-LV[k]*M0.passo}}
 /* altezza (in livelli) in un punto; F.up = pixel */
 F.z=(x,y)=>{x=x<0?0:x>W-.001?W-.001:x;y=y<0?0:y>H-.001?H-.001:y;const i=x|0,j=y|0,a=x-i,b=y-j,k=j*(W+1)+i;return(LV[k]*(1-a)+LV[k+1]*a)*(1-b)+(LV[k+W+1]*(1-a)+LV[k+W+2]*a)*b};
 F.up=(x,y)=>FLATI?0:F.z(x,y)*M0.passo;
@@ -853,7 +853,7 @@ function mapGL(){const{gl,PG,PO,PT,PN,tex}=G,U=(p,n)=>gl.getUniformLocation(p,n)
  const ib=new Uint16Array(W*H*6);let q=0;for(let s=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++){const a=(s-i)*(W+1)+i;ib.set([a,a+1,a+W+1,a+1,a+W+2,a+W+1],q);q+=6}
  const va=gva();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,G.vb=gb());gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);const lp=gl.getAttribLocation(PG,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);
  const elenco=P=>({P,cam:U(P,'cam')});
- const vn=gva(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]})}/* in ordine di diagonale, come il terreno */for(let s=0,q=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++,q+=6){const k=((s-i)*W+i)*4;fi.set([k,k+1,k+2,k,k+2,k+3],q)}
+ const vn=gva(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{const u=n%(W+1),v=n/(W+1)|0,p=(u===W)-(u===0),q=(v===H)-(v===0);fv[k*8+i*2]=XS[n]+8*(p-q);fv[k*8+i*2+1]=YS[n]+4*(p+q)})}/* sul margine la nebbia esce di qualche pixel dalla mappa: a mappa coperta non si deve vedere nemmeno il filo del terreno *//* in ordine di diagonale, come il terreno */for(let s=0,q=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++,q+=6){const k=((s-i)*W+i)*4;fi.set([k,k+1,k+2,k,k+2,k+3],q)}
  gl.bindVertexArray(vn);gl.bindBuffer(gl.ARRAY_BUFFER,gb());gl.bufferData(gl.ARRAY_BUFFER,fv,gl.STATIC_DRAW);const ln=gl.getAttribLocation(PN,'p');gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,fi,gl.STATIC_DRAW);
  gl.bindVertexArray(null);Object.assign(G,{vn,nn:fi.length,va,n:ib.length,om:elenco(PO),og:elenco(PT)});mapGL1(gb,gva)}
 let fl=0;

@@ -21,7 +21,7 @@ function dati(b){const N0=W*H,NV=(W+1)*(H+1),n=M0.n;COD=b.slice(0,N0);LV=new Flo
   /* le rocce hanno 5 tinte (calda ↔ fredda) e 5 luci già pronte */const q=ro?Math.max(0,Math.min(4,Math.round((Math.sin(x*.0021+y*.0034)*.55+fz(x*.017)*.5-.25)*2.5+2))):-1;
   O.push({kind:'o',i:O.length,k:ki,ro,q,c,x:u,y:v,t,px:x-m[6]*s,py:y-m[7]*s,w:m[4]*s,h:m[5]*s,ax:m[6]*s,ay:m[7]*s,f:1,tree:!ro&&M0.keys[ki]!=='ar'})}
  O.sort((a,b)=>a.t-b.t);O.forEach((o,i)=>{o.i=i;o.L=[o.t,o,0,0];CE.has(o.c)?CE.get(o.c).push(o):CE.set(o.c,[o])});
- XS=new Float32Array(NV);YS=new Float32Array(NV);for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++,k++){XS[k]=48*(i-j)+6144;YS[k]=24*(i+j)+M0.oy-LV[k]*M0.passo}}
+ XS=new Float32Array((W+1)*(H+1));YS=new Float32Array((W+1)*(H+1));for(let j=0,k=0;j<=H;j++)for(let i=0;i<=W;i++,k++){XS[k]=48*(i-j)+6144;YS[k]=24*(i+j)+M0.oy-LV[k]*M0.passo}}
 /* altezza (in livelli) in un punto; F.up = pixel */
 F.z=(x,y)=>{x=x<0?0:x>W-.001?W-.001:x;y=y<0?0:y>H-.001?H-.001:y;const i=x|0,j=y|0,a=x-i,b=y-j,k=j*(W+1)+i;return(LV[k]*(1-a)+LV[k+1]*a)*(1-b)+(LV[k+W+1]*(1-a)+LV[k+W+2]*a)*b};
 F.up=(x,y)=>FLATI?0:F.z(x,y)*M0.passo;
@@ -133,7 +133,7 @@ function gl0(){cvw=$s('gw');const lost=!G;const gl=cvw.getContext('webgl2',{anti
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d.byteLength,gl.DYNAMIC_DRAW);for(const[nm,sz,of]of[['r',4,0],['t',4,16],['e',2,32]]){const l=gl.getAttribLocation(P,nm);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,F12*4,of);gl.vertexAttribDivisor(l,1)}
   return{P,va,b,d,cam:U(P,'cam')}};
  /* nebbia: 4 vertici per casella, lo stato di ognuna sta in una texture (13) */
- const PN=prog(gl,VN,FN),vn=gl.createVertexArray(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{fv[k*8+i*2]=XS[n];fv[k*8+i*2+1]=YS[n]});fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}
+ const PN=prog(gl,VN,FN),vn=gl.createVertexArray(),fv=new Float32Array(W*H*8),fi=new Uint32Array(W*H*6);for(let k=0;k<W*H;k++){const a=(k/W|0)*(W+1)+k%W,b=a+W+1;[a,a+1,b+1,b].forEach((n,i)=>{const u=n%(W+1),v=n/(W+1)|0,p=(u===W)-(u===0),q=(v===H)-(v===0);fv[k*8+i*2]=XS[n]+8*(p-q);fv[k*8+i*2+1]=YS[n]+4*(p+q)});/* sul margine la nebbia esce di qualche pixel dalla mappa: a mappa coperta non si deve vedere nemmeno il filo del terreno */fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}
  gl.bindVertexArray(vn);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,fv,gl.STATIC_DRAW);const ln=gl.getAttribLocation(PN,'p');gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,fi,gl.STATIC_DRAW);
  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.useProgram(PN);gl.uniform1i(U(PN,'V'),13);
  gl.bindVertexArray(null);G={gl,PN,vn,nn:fi.length,un:{cam:U(PN,'cam'),lv:U(PN,'lv'),col:U(PN,'col')},PG,va,om:elenco(PO),og:elenco(PT),n:ib.length,ft:gl.createTexture(),fb:gl.createFramebuffer(),fw:0,fh:0,tt:gl.createTexture(),tb:gl.createFramebuffer(),tw:0,th:0,u:Object.fromEntries(['cam','lod','tm','vp','px','ron','rs'].map(n=>[n,U(PG,n)])),lost:false}}
