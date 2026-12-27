@@ -143,19 +143,40 @@ function coperti(x0,y0,x1,y1){BU=[];const F1=new Set();for(const u of units){con
   du.cop=(du.cop||0)+((du.cv?1:0)-(du.cop||0))*.16;if(du.cop<.02)continue;const r=BUX(u);for(const o of du.cl)F1.add(o);BU.push(p[0],p[1]-r[2],r[0],r[1],du.cop)}
  for(const o of FLAG)if(!F1.has(o)){FLAG.delete(o);TOC.push(o)}for(const o of F1)FLAG.add(o)}
 /* case, mura e luoghi: stanno su #g davanti a chi è dietro, quindi il buco si fa nel loro disegno (F.stampa). MAS = dove una figura è piena, in 48x48 */
-const MAS=new WeakMap();let CUD=null;
+const MAS=new WeakMap();let CUD=null,IDF=0;
 function piena(q,x,y){const[im,X,Y,w,h,sx,sy,sw,sh]=q,u=(x-X)/w,v=(y-Y)/h;if(u<0||v<0||u>=1||v>=1)return false;let M=MAS.get(im);if(!M)MAS.set(im,M=new Map());const k=sx+','+sy;let m=M.get(k);if(!m){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,sx,sy,sw,sh,0,0,48,48);try{const a=g.getImageData(0,0,48,48).data;m=Uint8Array.from({length:2304},(_,i)=>a[4*i+3]>120?1:0)}catch(e){m=new Uint8Array(2304)}M.set(k,m)}return m[(v*48|0)*48+(u*48|0)]===1}
 F.apri=L=>{const B=[];L.forEach((it,i)=>{const e=it[1];if(e.kind==='b'||e.kind==='f'){const k=e.kind==='f'?e.p:e,dk=di(k);dk.bu=null;if(dk.im&&!e.gate&&e.type!=='farm')B.push([i,dk])}});
  L.forEach((it,i)=>{const u=it[1];if(u.kind!=='u'||u.dead)return;const du=di(u),r=BUX(u),y=it[3]-r[2]*.9;if(!du.bl||(FR+u.id&3)===0){const l=[];for(const[j,dk]of B)if(j>i&&(piena(dk.im,it[2],y)||piena(dk.im,it[2]-7,y)&&piena(dk.im,it[2]+7,y)))l.push(dk);du.bv=l.length;if(l.length||!du.bl)du.bl=l}
-  du.bo=(du.bo||0)+((du.bv?1:0)-(du.bo||0))*.16;if(du.bo>.02)for(const dk of du.bl)(dk.bu||(dk.bu=[])).push(it[2],it[3]-r[2],r[0]*.8,r[1]*.8,du.bo)})};
+  du.bo=(du.bo||0)+((du.bv?1:0)-(du.bo||0))*.16;if(du.bo>.02)for(const dk of du.bl)(dk.bu||(dk.bu=[])).push(it[2],it[3]-r[2],r[0]*.8,r[1]*.8,du.bo)});fori()};
 /* chi si sta disegnando adesso (un edificio o un luogo): le sue figure passano da F.stampa, che ne ricorda la più grande e ci apre i buchi */
-F.cur=e=>{CUD=e?di(e.kind==='f'?e.p:e):null;if(CUD)CUD.im=null};
-F.stampa=(im,sx,sy,sw,sh,x,y,w,h)=>{if(CUD&&(!CUD.im||CUD.im[3]*CUD.im[4]<w*h))CUD.im=[im,x,y,w,h,sx,sy,sw,sh];if(CUD&&CUD.bu)buca(im,sx,sy,sw,sh,x,y,w,h,CUD.bu,.88);else ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h)};
-/* disegna una figura su #g con i buchi (l = x, y, raggi, forza) */
-let CB=null,SFU=null;
-function buca(im,sx,sy,sw,sh,x,y,w,h,l,f){const s=dpr*Z,X=Math.floor(x*s),Y=Math.floor(y*s),lw=Math.ceil((x+w)*s)-X,lh=Math.ceil((y+h)*s)-Y;if(!CB){CB=document.createElement('canvas');SFU=document.createElement('canvas');SFU.width=SFU.height=64;const g=SFU.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=10;i++){const t=Math.max(0,(i/10-.38)/.62);r.addColorStop(i/10,`rgba(0,0,0,${1-t*t*(3-2*t)})`)}g.fillStyle=r;g.fillRect(0,0,64,64)}
- if(CB.width<lw||CB.height<lh){CB.width=Math.max(CB.width,lw);CB.height=Math.max(CB.height,lh)}const g=CB.getContext('2d');g.clearRect(0,0,lw+1,lh+1);g.imageSmoothingQuality=ctx.imageSmoothingQuality;g.drawImage(im,sx,sy,sw,sh,x*s-X,y*s-Y,w*s,h*s);g.globalCompositeOperation='destination-out';
- for(let i=0;i<l.length;i+=5){g.globalAlpha=l[i+4]*f;g.drawImage(SFU,(l[i]-l[i+2])*s-X,(l[i+1]-l[i+3])*s-Y,l[i+2]*2*s,l[i+3]*2*s)}g.globalAlpha=1;g.globalCompositeOperation='source-over';ctx.drawImage(CB,0,0,lw,lh,X/s,Y/s,lw/s,lh/s)}
+F.cur=e=>{CUD=e?di(e.kind==='f'?e.p:e):null;if(CUD){CUD.im=null;CUD.nf=0}};
+F.stampa=(im,sx,sy,sw,sh,x,y,w,h)=>{if(CUD&&(!CUD.im||CUD.im[3]*CUD.im[4]<w*h))CUD.im=[im,x,y,w,h,sx,sy,sw,sh];if(CUD&&CUD.bu)buca((CUD.id||(CUD.id=++IDF))+'.'+CUD.nf++,[im,sx,sy,sw,sh,x,y,w,h],CUD,.88);else ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h)};
+/* ---------- figure bucate e figure piccole ----------
+   Regola (misurata il 27/12/2026 su una scheda grafica vera): mentre si disegna #g non si deve scrivere su un'altra tela e poi copiarla su #g, né usare imageSmoothingQuality 'medium' o 'high'.
+   Ogni volta la scheda grafica lascia #g, lavora altrove e ci torna: decine di giri per quadro erano l'80% del peso del gioco, di più a vista larga e sui telefoni.
+   ridotta(im,r) = copia della figura già rimpicciolita a metà, un quarto, un ottavo (r = punti della figura per ogni punto dello schermo), preparata una volta sola */
+const MIP=new WeakMap();
+function ridotta(im,r){const n=r<1.8?0:r<3.6?1:r<7.2?2:3;if(!n)return im;let l=MIP.get(im);if(!l)MIP.set(im,l=[im]);for(let i=l.length;i<=n;i++){const p=l[i-1],c=document.createElement('canvas');c.width=Math.max(1,p.width+1>>1);c.height=Math.max(1,p.height+1>>1);c.getContext('2d').drawImage(p,0,0,c.width,c.height);l.push(c)}return l[n]}
+/* figure con i buchi attorno a chi sta dietro: stanno tutte in una tela sola (FO.c), che si aggiorna una volta per quadro prima di cominciare #g (fori), e solo dove un buco si è mosso.
+   buca chiede il suo posto a ogni quadro (FO.ora); chi non l'ha ancora, per quel solo quadro, si compone a parte come prima */
+const FO={c:null,g:null,s:0,ora:new Map(),posti:new Map()};let CB=null,SFU=null;
+function sfuma(){SFU=document.createElement('canvas');SFU.width=SFU.height=64;const g=SFU.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=10;i++){const t=Math.max(0,(i/10-.38)/.62);r.addColorStop(i/10,`rgba(0,0,0,${1-t*t*(3-2*t)})`)}g.fillStyle=r;g.fillRect(0,0,64,64)}
+/* i buchi che toccano davvero la figura (l = x, y, raggi, forza) */
+const buchiDi=(l,x,y,w,h)=>{const o=[];if(l)for(let i=0;i<l.length;i+=5)if(l[i+4]>.02&&l[i]+l[i+2]>x&&l[i]-l[i+2]<x+w&&l[i+1]+l[i+3]>y&&l[i+1]-l[i+3]<y+h)o.push(l[i],l[i+1],l[i+2],l[i+3],l[i+4]);return o};
+/* compone la figura q = [im, sx, sy, sw, sh, x, y, w, h] con i buchi l nel riquadro a,b,lw,lh di g; X,Y = dove sta sullo schermo il suo angolo */
+function componi(g,q,l,f,s,X,Y,a,b,lw,lh){g.save();g.beginPath();g.rect(a,b,lw,lh);g.clip();g.clearRect(a,b,lw,lh);g.drawImage(q[0],q[1],q[2],q[3],q[4],q[5]*s-X+a,q[6]*s-Y+b,q[7]*s,q[8]*s);g.globalCompositeOperation='destination-out';
+ for(let i=0;i<l.length;i+=5){g.globalAlpha=l[i+4]*f;g.drawImage(SFU,(l[i]-l[i+2])*s-X+a,(l[i+1]-l[i+3])*s-Y+b,l[i+2]*2*s,l[i+3]*2*s)}g.restore()}
+/* prepara la tela dei buchi per questo quadro: chi = di che cosa è la figura (un edificio, un albero), buchi = quelli di adesso */
+function fori(){const R=FO.ora,s=dpr*Z;FO.ora=new Map();if(!R.size){FO.posti.clear();return}if(!SFU)sfuma();const N=[];let nuovo=FO.s!==s||!FO.c;
+ for(const[k,r]of R){const q=r.q,l=buchiDi(r.d?r.d.bu:BU,q[5],q[6],q[7],q[8]);if(!l.length)continue;const X=Math.floor(q[5]*s),Y=Math.floor(q[6]*s),p={q,l,f:r.f,X,Y,lw:Math.ceil((q[5]+q[7])*s)-X,lh:Math.ceil((q[6]+q[8])*s)-Y},v=FO.posti.get(k);N.push([k,p]);if(!v||v.lw!==p.lw||v.lh!==p.lh)nuovo=true}
+ if(nuovo){/* posti nuovi, a scaffali: dal più alto al più basso, larghezza massima 2048 */FO.s=s;FO.posti.clear();N.sort((a,b)=>b[1].lh-a[1].lh);let x=0,y=0,r=0,w=0;for(const[k,p]of N){if(p.lw>2046||p.lh>2046)continue;if(x+p.lw>2046){y+=r+2;x=r=0}if(y+p.lh>2046)continue;p.a=x;p.b=y;x+=p.lw+2;r=Math.max(r,p.lh);w=Math.max(w,x);FO.posti.set(k,p)}
+  if(!FO.posti.size)return;const h=y+r;if(!FO.c){FO.c=document.createElement('canvas');FO.c.width=FO.c.height=16;FO.g=FO.c.getContext('2d')}if(FO.c.width<w||FO.c.height<h){FO.c.width=Math.min(2048,Math.max(FO.c.width,w+127&~127));FO.c.height=Math.min(2048,Math.max(FO.c.height,h+127&~127))}for(const p of FO.posti.values())componi(FO.g,p.q,p.l,p.f,s,p.X,p.Y,p.a,p.b,p.lw,p.lh);return}
+ const via=new Set(FO.posti.keys());for(const[k,p]of N){via.delete(k);const v=FO.posti.get(k);p.a=v.a;p.b=v.b;const pari=v.f===p.f&&v.q.every((z,i)=>z===p.q[i])&&v.l.length===p.l.length&&v.l.every((z,i)=>Math.abs(z-p.l[i])<(i%5===4?.004:.12));if(pari)continue;FO.posti.set(k,p);componi(FO.g,p.q,p.l,p.f,s,p.X,p.Y,p.a,p.b,p.lw,p.lh)}for(const k of via)FO.posti.delete(k)}
+/* disegna su #g la figura q (tutta, o solo i pezzi R) con i buchi di d (un edificio) o degli alberi (d vuoto); k = chi la chiede, sempre lo stesso */
+function buca(k,q,d,f,R){const l=buchiDi(d?d.bu:BU,q[5],q[6],q[7],q[8]),[im,sx,sy,sw,sh,x,y,w,h]=q;let t=im,a=sx,b=sy,kx=sw/w,ky=sh/h;
+ if(l.length){FO.ora.set(k,{q,d,f});const p=FO.posti.get(k);let s=FO.s,X,Y,c=FO.c,pa,pb;if(p&&p.q.every((z,i)=>z===q[i])){X=p.X;Y=p.Y;pa=p.a;pb=p.b}else{/* primo quadro di un buco */if(!SFU)sfuma();if(!CB)CB=document.createElement('canvas');s=dpr*Z;X=Math.floor(x*s);Y=Math.floor(y*s);const lw=Math.ceil((x+w)*s)-X,lh=Math.ceil((y+h)*s)-Y;if(CB.width<lw||CB.height<lh){CB.width=Math.max(CB.width,lw);CB.height=Math.max(CB.height,lh)}componi(CB.getContext('2d'),q,l,f,s,X,Y,0,0,lw,lh);c=CB;pa=pb=0}
+  t=c;kx=ky=s;a=x*s-X+pa;b=y*s-Y+pb;if(!R){/* sui punti veri dello schermo, uno a uno */const lw=Math.ceil((x+w)*s)-X,lh=Math.ceil((y+h)*s)-Y;ctx.drawImage(c,pa,pb,lw,lh,X/s,Y/s,lw/s,lh/s);return}}
+ if(!R)ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h);else for(const[u,v,m,n]of R)ctx.drawImage(t,a+(u-x)*kx,b+(v-y)*ky,(m-u)*kx,(n-v)*ky,u,v,m-u,n-v)}
 /* ---------- la scena ---------- */
 /* mette in L ciò che della mappa va su #g: solo l'albero scelto o che lampeggia, sopra il suo anello (tutto, se la scheda grafica si è persa) */
 F.scene=(L,vx0,vy0,vx1,vy1)=>{ritmo();FR++;const okg=G&&!G.lost,x0=vx0+60,y0=vy0+20,x1=vx1-60,y1=vy1-60;if(okg&&G.ngv!==NGON){F.ng(NGON);if(!NGON)G.ngv=NGON}else if(okg&&NGON&&G.rp&&FR%20===0){G.rp=0;ripiedi()}
@@ -168,6 +189,8 @@ __ING__
 /* gli alberi stanno sotto #g: dove un albero o una roccia sta davanti a un edificio o a un resto (X = ciò che sta a terra), se ne ridisegna su #g solo il pezzo che lo copre, subito dopo di lui (F.pezzi).
    Edifici e resti stanno fermi: i loro pezzi si ricalcolano solo se cambia chi c'è (SV) o la nebbia (NB). I personaggi non ne hanno bisogno: davanti a loro le cose si aprono */
 const PZ=new WeakMap(),PZP=new WeakMap();let NB=0,NBv=null;
+/* pezzi vicini dello stesso albero: un rettangolo solo (prima in fila, poi in colonna), così i disegni sono la metà e non ci sono giunte */
+const unisci=R=>{for(const[a,b,c,d]of[[0,1,2,3],[1,0,3,2]]){R.sort((p,q)=>p[b]-q[b]||p[d]-q[d]||p[a]-q[a]);const o=[];for(const r of R){const u=o[o.length-1];if(u&&u[b]===r[b]&&u[d]===r[d]&&u[c]===r[a])u[c]=r[c];else o.push(r)}R=o}return R};
 F.copri=(L,X)=>{if(!G||G.lost){NT=[];return}
  if(!GRI||GRI.o!==LO){GRI=new Map();GRI.o=LO;for(const o of LO.A)for(let b=Math.floor(o.py/Q);b<=Math.floor((o.py+o.h)/Q);b++)for(let a=Math.floor(o.px/Q);a<=Math.floor((o.px+o.w)/Q);a++){const k=b*QW+a;if(GRI.has(k))GRI.get(k).push(o);else GRI.set(k,[o])}
   NG=new Map();for(let t=0;t<W*H;t++){const k=t+(t/W|0),k2=k+W+1,y0=Math.min(YS[k],YS[k+1],YS[k2],YS[k2+1])-2,y1=Math.max(YS[k],YS[k+1],YS[k2],YS[k2+1])+2;for(let b=Math.floor(y0/Q);b<=Math.floor(y1/Q);b++)for(let a=Math.floor((XS[k2]-2)/Q);a<=Math.floor((XS[k+1]+2)/Q);a++){const c=b*QW+a;if(NG.has(c))NG.get(c).push(t);else NG.set(c,[t])}}}
@@ -175,11 +198,13 @@ F.copri=(L,X)=>{if(!G||G.lost){NT=[];return}
  NT=[];NV.set(vis);const neb=t=>{if(NS[t]!==FR){NS[t]=FR;NT.push(t);if(vis[t])NV[t]=3}},quadri=(r,f)=>{for(let b=Math.floor(r[1]/Q);b<=Math.floor(r[3]/Q);b++)for(let a=Math.floor(r[0]/Q);a<=Math.floor(r[2]/Q);a++)f(b*QW+a,a,b)},
  un=(M,e,r,it)=>{let q=M.get(e);if(!q||q.v!==SV||q.n!==NB||q.r.some((v,i)=>v!==r[i])){const T1=new Set(),m=new Map();quadri(r,(k,a,b)=>{for(const t of NG.get(k)||[])if(vis[t]<2)T1.add(t);
     for(const o of GRI.get(k)||[]){if(!o.on)continue;/* ogni quadretto fa solo la sua parte, così un pezzo non si disegna due volte */const x0=Math.max(r[0],o.px,a*Q),y0=Math.max(r[1],o.py,b*Q),x1=Math.min(r[2],o.px+o.w,a*Q+Q),y1=Math.min(r[3],o.py+o.h,b*Q+Q);if(x1<=x0||y1<=y0||it&&depthCmp(o.L,it)<=0)continue;if(m.has(o))m.get(o).push([x0,y0,x1,y1]);else m.set(o,[[x0,y0,x1,y1]])}});
-   q={v:SV,n:NB,r,t:[...T1],p:[...m].sort((a,b)=>a[0].t-b[0].t)};M.set(e,q)}for(const t of q.t)neb(t);return q.p};
+   q={v:SV,n:NB,r,t:[...T1],p:[...m].map(([o,R])=>[o,unisci(R)]).sort((a,b)=>a[0].t-b[0].t)};M.set(e,q)}for(const t of q.t)neb(t);return q.p};
  for(const r of X){const p=un(PZ,r.e||r,r,null);if(p.length)F.pezzi(p)}
  for(const it of L){const e=it[1],r=ing(e,it[2],it[3]);if(e.kind==='u'){if(e.ow!==ME)quadri(r,k=>{for(const t of NG.get(k)||[])if(vis[t]<2)neb(t)});continue}const p=e.kind==='p'?un(PZP,e.b,r,it):un(PZ,e.kind==='f'?e.p:e,r,it);if(p.length)it[5]=p}
  terra()};
-F.pezzi=l=>{for(const[o,R]of l){const m=M0.meta[o.k],im=o.ro?roccia(o.k,o.q):ritaglio(o.k),kx=m[2]/o.w,ky=m[3]/o.h,q=NGON&&o.ro,f=BU.length&&FLAG.has(o);if(q)ctx.imageSmoothingQuality='medium';for(const[x0,y0,x1,y1]of R){const a=[im,(x0-o.px)*kx,(y0-o.py)*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0];if(f)buca(...a,BU,.86);else ctx.drawImage(...a)}if(q)ctx.imageSmoothingQuality='low'}};
-F.draw=o=>{const im=o.ro?roccia(o.k,o.q):ritaglio(o.k),m=M0.meta[o.k];if(BU.length&&FLAG.has(o))buca(im,0,0,m[2],m[3],o.px,o.py,o.w,o.h,BU,.86);else ctx.drawImage(im,o.px,o.py,o.w,o.h)};
-F.leg=()=>({LO,BO,BU,FLAG,G,BUD,svuota,sporca});/* per le prove */
+/* la figura intera di un albero o di una roccia, già della misura giusta per lo zoom di adesso */
+const figura=o=>{const m=M0.meta[o.k],im=ridotta(o.ro?roccia(o.k,o.q):ritaglio(o.k),m[2]/o.w/(dpr*Z));return[im,0,0,im.width,im.height,o.px,o.py,o.w,o.h]};
+F.pezzi=l=>{for(const[o,R]of l){const q=figura(o);if(BU.length&&FLAG.has(o))buca(o,q,null,.86,R);else{const kx=q[3]/o.w,ky=q[4]/o.h;for(const[x0,y0,x1,y1]of R)ctx.drawImage(q[0],(x0-o.px)*kx,(y0-o.py)*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0)}}};
+F.draw=o=>{const q=figura(o);if(BU.length&&FLAG.has(o))buca(o,q,null,.86);else ctx.drawImage(...q)};
+F.leg=()=>({LO,BO,BU,FLAG,G,BUD,FO,svuota,sporca});/* per le prove */
 /* LEGGERO fine */

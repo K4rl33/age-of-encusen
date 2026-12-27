@@ -1,9 +1,16 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 25 · alpha 1.7.3 build 101.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 26 · alpha 1.7.3 build 102.
 
 ## 2026-12-27
+- **Beta 1.7.3 build 26 (cache 96)** (Claude): **uguale all'alpha 102 intera**, generata con `python tools/alpha_a_beta.py`. Stabile non toccata.
+- **Alpha 1.7.3 build 102 (cache 95)** (Claude), sopra la 101. Stabile non toccata.
+  - **Gioco molto più leggero**, chiesto da Carlo («dobbiamo assolutamente alleggerire ulteriormente il gioco, pesa troppo in game, vedo gli omini che scattano da cell»; «se zoomo va meglio. Va male anche sul pc del mio amico»). Causa misurata su una scheda grafica vera: a ogni quadro il gioco lasciava decine di volte la tela principale per rifare da capo le rocce rimpicciolite (qualità «medium», di più a vista larga) e i buchi nelle case e negli alberi davanti ai villici. Ora le rocce piccole sono pronte una volta sola e i buchi stanno tutti in una tela, aggiornata al massimo una volta per quadro. L'aspetto non cambia.
+    - Un quadro intero, prima e dopo (RTX 5080, compreso circa 1,4 ms che è il costo della misura): inizio partita a vista larga 4,5 → 2,1 ms; paese di 40 persone su PC a schermo grande 6,2 → 2,7 a vista larga, 5,3 → 3,2 allo zoom normale. Non misurato su un telefono vero.
+  - **Ritmo dei quadri regolare**: sugli schermi a 120 Hz e oltre si disegna un quadro ogni tanti, sempre lo stesso numero (60-80 al secondo), invece di inseguire lo schermo e saltarne a caso.
+  - **Risoluzione che si adatta**: se per 3 secondi il gioco resta sotto i 42 quadri al secondo, la mappa si disegna con meno punti, un gradino alla volta (80%, poi 65%); scritte e pulsanti restano nitidi. Se non serve torna com'era.
+    - Codice: `tools/grafica/leggero.js` (`ridotta`, `fori`, `buca`, `unisci`), `tools/grafica/ritmo.js` (blocco `RITMO`), `tools/patch_leggero.py`.
 - **Beta 1.7.3 build 25 (cache 94)** (Claude): **uguale all'alpha 101 intera**, generata con `python tools/alpha_a_beta.py`.
 - **Alpha 1.7.3 build 101 (cache 93)** (Claude), sopra la 100, con una sola modifica.
   - **Se l'Alta Valcamonica non si carica si gioca lo stesso**, sulla mappa più piccola e con un avviso: scheda grafica che non riesce a disegnarla o dati della mappa non scaricabili. Prima restava il menu con «controlla la connessione» e la partita classica non partiva, mentre con la 1.7.3 stabile quei telefoni giocavano. Per chi carica la mappa grande non cambia niente. Salvataggi e multiplayer sulla mappa grande chiedono ancora la mappa vera.

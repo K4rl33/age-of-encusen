@@ -108,6 +108,12 @@ r("last=t;\n if(running&&!over){const dt=dtR*speed;","last=t;const att=attesa();
 if 'if(!att)render()' not in s: # in mezzo ci possono essere trTick (patch_linea.py) e il try di patch_schermo.py
     s,k=re.subn(r'(?<=[;{])render\(\)(?=;tUi\+=dtR;|\}finally\{tUi)','if(!att)render()',s);nuovi+=k
     if k!=1:sys.exit('punto non trovato: render() nel ciclo')
+# ritmo dei quadri e risoluzione che si adatta
+rit=(R/'grafica'/'ritmo.js').read_text(encoding='utf-8');z='/* RITMO fine */\n'
+if '/* RITMO inizio' in s:i=s.index('/* RITMO inizio');j=s.index(z,i)+len(z);s=s[:i]+rit+s[j:]
+else:r("function loop(t){requestAnimationFrame(loop);sndTick();",rit+"function loop(t){requestAnimationFrame(loop);if(!RIT.vai(t))return;sndTick();")
+r("cam={x:0,y:0},Z=1,dpr=1,","cam={x:0,y:0},Z=1,dpr=1,QR=1,")
+r("function resize(){dpr=Math.min(2,window.devicePixelRatio||1);","function resize(){dpr=Math.min(2,window.devicePixelRatio||1)*QR;")
 # copia per giocare senza rete: solo i disegni che servono (terrain resta: ci si dipinge il ponte dell'età del Bronzo)
 w=(A/'sw.js').read_text(encoding='utf8');w2=re.sub(r'"assets/(?:e\d_[^"]+|h_[^"]+|res|vmont|vres|vterr|vg/m-[a-z]+|vg/atlas|vg/acqua|vg/ng-strada)(?:\.webp)?", ','',w)
 if w2!=w:(A/'sw.js').write_bytes(w2.encode('utf8'))
