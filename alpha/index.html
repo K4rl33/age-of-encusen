@@ -443,9 +443,15 @@ function sfx(nm,vol=1){if(!A||!O.e||A.state!=='running'||live>28)return;const t=
  case 'lose':[[392,0,.5],[349,.5,.5],[311,1,.5],[294,1.5,1.4]].forEach(([f,dt,d])=>{tone('sawtooth',f/2,t+dt,.08,d,.07);tone('triangle',f,t+dt,.05,d,.08)});break;
  }}
 
+/* ---- voci registrate: carica(url) scarica e tiene pronto; voce(url,volume,velocità) suona, zittisce la voce di prima e dice quanto dura (0 = non è partita) ---- */
+const VB={};let VC=null;
+function carica(u){if(!A)return Promise.resolve(null);return VB[u]=VB[u]||fetch(u).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((si,no)=>{const q=A.decodeAudioData(b,si,no);if(q&&q.catch)q.catch(no)})).catch(()=>{delete VB[u];return null})}
+function voce(u,vol=1,rate=1){if(!A||!O.e||A.state!=='running')return Promise.resolve(0);const t=A.currentTime;
+ return carica(u).then(b=>{if(!b||!O.e||A.currentTime-t>.8)return 0;const c=A.createBufferSource(),g=A.createGain();c.buffer=b;c.playbackRate.value=rate;g.gain.value=vol;c.connect(g);g.connect(sBus);if(VC)VC.gain.setTargetAtTime(0,A.currentTime,.03);VC=g;c.start();return b.duration/rate})}
+
 function set(k,on){O[k]=!!on;save();if(!A)return;const b=k==='m'?mBus:sBus,v=k==='m'?.55:.9;b.gain.setTargetAtTime(on?v:0,A.currentTime,.1);
  if(k==='m'){if(on&&want>=0&&!cur)start(want);if(!on)setTimeout(()=>{if(!O.m)stopCur(.2)},600)}}
-return{want:setWant,sfx,set,get:k=>O[k],_ev:ev};
+return{want:setWant,sfx,carica,voce,set,get:k=>O[k],_ev:ev};
 })();
 </script>
 <script>
@@ -1383,7 +1389,7 @@ function moveB(b,x,y){b.mv0=[b.x,b.y];const dx=x-b.x,dy=y-b.y;for(let j=b.y;j<b.
  b.built=Math.min(b.built,.5);b.mvg=1;b.queue=[];fxs.push({x:b.x+b.w/2,y:b.y+b.h/2,t:0,k:'puff',big:true})}
 function setGather(u,r){u.st='gather';u.gk=r?r.rk:u.gk;u.tgt=r;u.path=[];u.lp=-9}
 function setFarm(u,f){u.st='farm';u.tgt=f;f.worker=u;if(u.ck!=='food')u.carry=0;u.path=[];u.lp=-9}
-function setAttack(u,e){if(u.type==='cart'||u.type==='priest')return;u.st='attack';u.tgt=e;u.path=[];u.lp=-9;u.kill=false}
+function setAttack(u,e){if(u.type==='cart'||u.type==='priest')return;voGrida(u);u.st='attack';u.tgt=e;u.path=[];u.lp=-9;u.kill=false}
 /* cattura degli eroi (solo multiplayer): eroe nemico sotto il 10%, 3 soldati dello stesso giocatore fermi accanto per 15 s senza colpi */
 const CAP_T=15,CAP_N=3,CAP_R=1.8;
 const capOn=()=>NET.role==='host'&&NET.started;
@@ -1996,12 +2002,12 @@ function setAccent(){const p=players[ME];document.documentElement.style.setPrope
 /* tasto premuto a lungo: tutti gli inattivi, senza spostare la mappa; il clic che segue la pressione non conta, nemmeno sul tasto che
    finisce sotto il dito quando la barra si alza (da una a due righe) */
 let idleT=0,idleHeld=false;
-function idleAll(){TR=null;const l=units.filter(u=>u.ow===ME&&!u.dead&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}placing=null;moving=null;RLY=PRO=0;sel=l;S('select');renderPanel(true);toast(l.length>1?l.length+' villici inattivi selezionati':'1 villico inattivo selezionato');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+function idleAll(){TR=null;const l=units.filter(u=>u.ow===ME&&!u.dead&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}placing=null;moving=null;RLY=PRO=0;sel=l;S('select');voDi(sel);renderPanel(true);toast(l.length>1?l.length+' villici inattivi selezionati':'1 villico inattivo selezionato');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
 {const b=$('#bIdle'),off=()=>clearTimeout(idleT);b.addEventListener('pointerdown',e=>{off();if(e.button===0&&running)idleT=setTimeout(()=>{idleHeld=true;idleAll()},HOLD_MS)});
  for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,off);b.addEventListener('contextmenu',e=>e.preventDefault());
  addEventListener('pointerdown',e=>{if(e.isPrimary)idleHeld=false},true);addEventListener('click',e=>{if(idleHeld){idleHeld=false;e.stopPropagation();e.preventDefault()}},true)}
-$('#bIdle').onclick=()=>{const l=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}const u=l[idleIx++%l.length];sel=[u];centerOn(u.x,u.y);renderPanel(true)};
-$('#bArmy').onclick=()=>{const l=units.filter(u=>u.ow===ME&&UT[u.type].mil);if(!l.length){toast('Nessuna unità militare');return}sel=l;centerOn(l[0].x,l[0].y);renderPanel(true)};
+$('#bIdle').onclick=()=>{const l=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}const u=l[idleIx++%l.length];sel=[u];voDi(sel);centerOn(u.x,u.y);renderPanel(true)};
+$('#bArmy').onclick=()=>{const l=units.filter(u=>u.ow===ME&&UT[u.type].mil);if(!l.length){toast('Nessuna unità militare');return}sel=l;voDi(sel);centerOn(l[0].x,l[0].y);renderPanel(true)};
 $('#bSpd').onclick=()=>{speed=speed===1?2:1;$('#bSpd').textContent='x'+speed};
 $('#bPause').onclick=()=>{if(!running)return;setPause(true)};
 $('#bResume').onclick=()=>setPause(false);
@@ -2074,7 +2080,7 @@ function formation(fx,fy,n){const out=[],q=[[fx|0,fy|0]],seen=new Set();while(q.
    verificando che unità ed edifici siano suoi; restituisce un messaggio d'errore o niente. */
 const ids=l=>l.map(x=>x.id);
 const byId=id=>units.find(u=>u.id===id)||blds.find(b=>b.id===id)||null;
-function issue(cmd){if(NET.role==='guest'){if(NET.send)NET.send(cmd);return true}const err=applyCmd(cmd,ME);if(err){toast(err);S('error')}return !err}
+function issue(cmd){if(NET.role==='guest'){if(NET.send)NET.send(cmd);voOrd(cmd);return true}const err=applyCmd(cmd,ME);if(err){toast(err);S('error')}else voOrd(cmd);return !err}
 function applyCmd(cmd,o){const p=players[o];if(!p||!p.alive)return;
  const us=(cmd.u?[].concat(cmd.u):[]).map(byId).filter(u=>u&&u.kind==='u'&&u.ow===o&&!u.dead);
  if(cmd.c!=='ability'&&cmd.c!=='at')for(const u of us){u.ab=0;if(cmd.c!=='place'&&cmd.c!=='wall')u.fl=null;u.gv=0;u.fa=0;u.nx=0;u.fo=0;u.post=null;if(cmd.c!=='form')u.gd=0;u.sh=cmd.c==='stop'?1:0;if(cmd.c!=='explore')u.exp=0}
@@ -2867,7 +2873,7 @@ function handleTap0(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
  const myU=sel.some(s=>s.kind==='u'&&s.ow===ME),e=tcPick(sx,sy,touch,myU),mine=!!e&&e.kind==='b'&&e.ow===ME;
  if(!right&&rdToc(fx,fy,e,myU))return null;
  if(right){command(fx,fy,e);S('ack');if(myU&&e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}
- if(e&&e.kind==='u'&&e.ow===ME){const tt=performance.now();if(lastTap.id===e.id&&tt-lastTap.t<400){const W=cv.clientWidth/Z,H=cv.clientHeight/Z;sel=units.filter(u=>{if(u.ow!==ME||u.type!==e.type)return false;const p=iso(u.x,u.y);return p[0]>cam.x&&p[0]<cam.x+W&&p[1]>cam.y&&p[1]<cam.y+H})}else sel=[e];lastTap={id:e.id,t:tt};S('select');renderPanel(true);return e}
+ if(e&&e.kind==='u'&&e.ow===ME){const tt=performance.now();if(lastTap.id===e.id&&tt-lastTap.t<400){const W=cv.clientWidth/Z,H=cv.clientHeight/Z;sel=units.filter(u=>{if(u.ow!==ME||u.type!==e.type)return false;const p=iso(u.x,u.y);return p[0]>cam.x&&p[0]<cam.x+W&&p[1]>cam.y&&p[1]<cam.y+H})}else sel=[e];lastTap={id:e.id,t:tt};S('select');voDi(sel);renderPanel(true);return e}
  if(touch&&mine&&myU&&!(e.type==='bridge'&&e.built>=1&&!needRep(e))&&tcOwn(e)){S('ack');return e}
  if(touch&&myU&&!(mine&&!(e.type==='bridge'&&e.built>=1))){command(fx,fy,e);S('ack');if(e&&e.ow!=null&&e.ow!==ME)toast(whoTxt(e));return e}
  if(e&&e.kind==='f'){sel=[e];S('select');renderPanel(true);return e}
@@ -2875,7 +2881,36 @@ function handleTap0(sx,sy,right,touch){const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);
  if(e&&e.kind==='r'&&!myU){sel=[e];S('select');renderPanel(true);return e}
  sel=[];S('click');renderPanel(true);return e}
 function boxSelect(ax,ay,bx,by){const x0=Math.min(ax,bx),x1=Math.max(ax,bx),y0=Math.min(ay,by),y1=Math.max(ay,by);const l=units.filter(u=>{if(u.ow!==ME)return false;const p=iso(u.x,u.y),sx=(p[0]-cam.x)*Z,sy=(p[1]-18-cam.y)*Z;return sx>=x0&&sx<=x1&&sy>=y0&&sy<=y1});
- if(l.length){const mil=l.filter(u=>UT[u.type].mil);sel=mil.length&&mil.length<l.length&&false?mil:l}renderPanel(true)}
+ if(l.length){const mil=l.filter(u=>UT[u.type].mil);sel=mil.length&&mil.length<l.length&&false?mil:l;voDi(sel)}renderPanel(true)}
+
+/* VOCI inizio — la gente parla in dialetto camuno quando la tocchi o le dai un ordine (Carlo, 27/12/2026), con le frasi registrate da lui.
+   File in assets/voci/: u<n>.mp3 uomo, d<n>.mp3 donna, voci.json = {frasi, quando}; si fanno con tools/prep_voci.py. Senza file nessuno parla.
+   quando = una o più lettere per frase, decise da Carlo: t villico toccato, o villico che riceve un ordine, s soldato toccato, m soldato che riceve
+   un ordine, a soldato che attacca, p prete toccato o villico toccato mentre prega. Una situazione senza frasi resta muta.
+   Il volume e il muto sono quelli di «Effetti». Ognuno ha la sua voce, un po' più acuta o più grave, sempre la stessa. */
+const VO={n:0,st:0,q:[],us:[],k:0,tocco:0,ord:0,grido:0,chi:0,g:0};
+const VOP=4,VOS=12,VOO=6,VOG=10,VOV=.9; /* secondi di silenzio: dopo una frase, per la stessa persona, tra due risposte agli ordini, tra due gridi in battaglia; volume */
+function voUrl(d,i){return 'assets/voci/'+(d?'d':'u')+(i+1)+'.mp3'}
+/* all'inizio della partita: elenco, poi le frasi una alla volta, prima quelle del tocco, così la prima selezione risponde subito */
+function voPrep(){if(VO.st||!window.SND||!SND.carica||!SND.get('e'))return;VO.st=1;
+ fetch('assets/voci/voci.json').then(r=>r.ok?r.json():null).then(async j=>{if(!j||!j.frasi||!j.quando)return;VO.q=j.quando;VO.us=j.frasi.map(()=>0);VO.n=j.frasi.length;for(const q of'toap')for(let i=0;i<VO.n;i++)if((VO.q[i]||'').includes(q))await Promise.all([0,1].map(d=>SND.carica(voUrl(d,i))));VO.st=2}).catch(()=>{})}
+/* tra le frasi adatte esce a caso una di quelle che non si sentono da più tempo: mai due volte di fila, se ce n'è più d'una */
+function voPesca(q){const l=[];for(let i=0;i<VO.n;i++)if((VO.q[i]||'').includes(q))l.push(i);if(!l.length)return -1;l.sort((a,b)=>VO.us[a]-VO.us[b]||Math.random()-.5);
+ const m=VO.us[l[0]]?Math.ceil(l.length/2):l.filter(i=>!VO.us[i]).length;return l[Math.random()*m|0]}
+function voParla(u,q){const i=voPesca(q);if(i<0)return false;const t=performance.now()/1000,g=++VO.g;VO.us[i]=++VO.k;VO.tocco=t+1.5+VOP;if('oma'.includes(q))VO.ord=t+1.5+VOO;VO.chi=u.id;
+ SND.voce(voUrl(uSet(u)==='donna',i),VOV,1+(u.id*7%9-4)*.012).then(d=>{if(g!==VO.g)return;VO.tocco=d?t+d+VOP:0;if(!d)VO.ord=0;else if('oma'.includes(q))VO.ord=t+d+VOO});return true}
+const voPuo=l=>VO.n&&SND.get('e')&&l.length&&l.every(u=>u.kind==='u'&&u.ow===ME&&!u.dead);
+/* l = selezione appena fatta: parla uno solo (eroi e mercanti tacciono) */
+function voDi(l){if(!voPuo(l))return false;const u=l.find(u=>/^(villager|warrior|archer|priest)$/.test(u.type)),t=performance.now()/1000;if(!u||t<VO.tocco+(VO.chi===u.id?VOS-VOP:0))return false;
+ return voParla(u,u.type==='priest'||u.st==='pray'?'p':u.type==='villager'?'t':'s')}
+/* ordine appena dato dal giocatore: risponde uno, preferibilmente chi hai toccato. Copre la frase del tocco («Alura?» … «Andóm!»), non un'altra risposta */
+const VOC=/^(move|gather|use|place|wall|road|repair|seek|explore|guard|attack)$/;
+function voOrd(c){if(!c.u||!VOC.test(c.c))return false;const l=[].concat(c.u).map(byId).filter(Boolean);if(!voPuo(l)||performance.now()/1000<VO.ord)return false;
+ const a=c.c==='attack',mil=l.filter(u=>/^(warrior|archer)$/.test(u.type)),v=l.filter(u=>u.type==='villager'),L=mil.length?mil:v;if(!L.length)return false;
+ return voParla(L.find(u=>u.id===VO.chi)||L[0],mil.length?(a?'a':'m'):a?'a':'o')}
+/* un mio soldato attacca da solo: grida, se è sullo schermo e nessuno ha appena parlato (chiamata da setAttack, anche a ogni ordine d'attacco) */
+function voGrida(u){if(u.ow!==ME||u.st==='attack'||!UT[u.type].mil||u.type==='hero'||!voPuo([u]))return;const t=performance.now()/1000;if(t<VO.grido||t<VO.tocco||t<VO.ord||!onScr(u.x,u.y))return;if(voParla(u,'a'))VO.grido=t+VOG}
+/* VOCI fine */
 
 /* SCHERMO inizio — la pagina non si ingrandisce mai (Carlo, 27/12/2026: «spariscono i numeri in alto e non si possono fare più villici»).
    Blocco gestito da tools/patch_schermo.py: modifica tools/schermo.js e rilancia lo script.
@@ -2952,7 +2987,7 @@ let last=0,tVis=0,tAi=0,tUi=0,tMini=0;
 /* musica: brano secondo l'epoca (1-2 alpeggio, 3-5 borgo, 6-7 fronte), alpeggio nel menu, silenzio a fine partita; fanfara al cambio d'epoca */
 let sAge=0,sT=0;function sndTick(){if(!window.SND)return;const t=performance.now();if(t-sT<400)return;sT=t;const p=players[ME];
  if(document.getElementById('fgFilm')){SND.want(-1);return} /* Forgia: niente musica di sottofondo mentre c'è un filmato */
- if(running&&p&&!meDone){const a=p.age;if(sAge&&a>sAge)S('ageup');sAge=a;SND.want(a<=2?0:a<=5?1:2)}
+ if(running&&p&&!meDone){voPrep();const a=p.age;if(sAge&&a>sAge)S('ageup');sAge=a;SND.want(a<=2?0:a<=5?1:2)}
  else if(!$('#menu').hidden){sAge=0;SND.want(0)}else if(!$('#end').hidden||meDone){sAge=0;SND.want(-1)}}
 function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t-last)/1000||0);last=t;const att=attesa();
  if(running&&!over&&!(att&&NET.role==='local')){const dt=dtR*speed;now+=dt;
