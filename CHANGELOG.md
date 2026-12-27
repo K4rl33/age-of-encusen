@@ -1,9 +1,15 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 16 · alpha 1.7.3 build 86.
+Stato al 27/12/2026: stabile 1.7.3 · beta 1.7.3 build 17 · alpha 1.7.3 build 87.
 
 ## 2026-12-27
+- **Alpha 1.7.3 build 87 (cache 73) e Beta 1.7.3 build 17 (cache 75)** (Claude), su segnalazione di Carlo (partita con un amico tra Wi-Fi e rete mobile: omini a scatti, uscita dalla partita, poi secondi di ritardo): **multiplayer leggero e rientro rapido**.
+  - Causa: chi ospitava spediva tutta la partita 10 volte al secondo su un canale ordinato e lasciava accumulare fino a 48 KB in coda. Con la rete debole l'ospite restava indietro di secondi. Il cambio di rete si notava solo dopo 10 s di silenzio.
+  - Ora parte solo ciò che è cambiato, l'ospite conferma ogni aggiornamento e, se le conferme tardano, l'host aspetta invece di accumulare. L'ospite muove le unità con un piccolo anticipo di dati, regolato sulla rete. Colpi, effetti e resti partono una volta per ogni ospite (prima il secondo ospite ne perdeva una parte).
+  - Se la rete cambia o tace per 2,5 s l'ospite apre un secondo collegamento senza fermare la partita né ricaricarla; chi ospita rinnova la registrazione appena il telefono segnala il cambio, o dopo 3,5 s di silenzio.
+  - Codice: `tools/rete.js` + `python tools/patch_rete.py <cartella>` (blocco `RETE`), rientro rapido in `tools/recupero.js`. `NV` = 4.
+  - Prove con rete simulata (2 browser, relè UDP con banda, ritardo e perdite; 24 unità a testa): dati da 47 a 7 KB/s in 4G; ritardo tipico su 3G da 0,8 a 0,2 s, massimo da 2,3 a circa 1 s; cambio di rete, ospite fermo da 12-24 s a 2-5 s (9 nel caso peggiore). Stato dell'ospite uguale a quello dell'host dopo battaglie, cantieri, mura, strade, spostamenti e demolizioni (2 e 3 giocatori). Ripassate le prove di uscita, rientro, cambio di chi ospita e ingresso a partita iniziata. Non provato su telefoni veri né attraverso i relè TURN di PeerJS.
 - **Alpha 1.7.3 build 86 (cache 72)** (Claude), su richiesta di Carlo («Devi rifare T U T T O», «montali e poi ok push te lo do già»): **edifici nuovi in tutte e sette le epoche**. Beta e stabile non toccate.
   - Rifatti dal Bronzo alla Grande Guerra: centro del villaggio, 4 case diverse, deposito, caserma, mercato e torre, ognuno anche in cantiere e in rovina (dal Moderno in poi le rovine mancanti usano quelle dell'epoca prima); 6 campi coltivati diversi; mura, porte e torri romane con cantieri e macerie.
   - Ombra e bandiera della squadra le mette il gioco; ogni foglio di Astra viene raddrizzato sulla griglia 2:1 pezzo per pezzo (errore medio dei lati sotto 1 px).

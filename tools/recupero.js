@@ -9,7 +9,7 @@
 const roomG=(code,g)=>roomId(code)+(g?'-g'+g:''),pausa=ms=>new Promise(r=>setTimeout(r,ms));
 let tBk=0,tKR=0,tKF=0;
 /* versione dei messaggi: a partita iniziata si rientra anche con una build diversa se questo numero è uguale. Va aumentato quando cambiano istantanea, comandi o regole del multiplayer */
-const NV=3;
+const NV=4;
 function sayAll(m){for(const p of players)if(isHum(p.id))say(p.id,m)}
 function toAI(o){const p=players[o];if(!p||p.ai)return;p.remote=false;p.ai=true;p.dv=DIFF[curDiff]||DIFF.normale;p.gm=p.dv.gm;p.next=now+60;p.wave=0}
 /* attesa di chi è uscito. L: numeri dei giocatori che mancano. running dipende anche da qui */
@@ -26,27 +26,46 @@ const oRef=t=>!t||t.dead?0:t.kind==='r'?['r',t.y*MW+t.x]:[t.kind,t.id];
 function netBack(){return{t:'bk',g:NET.gen||0,me:ME,pz:NET.pb==null?-1:NET.pb,
  O:units.map(u=>{const e=u.st==='move'&&u.path.length?u.path[u.path.length-1]:null;return[u.id,u.st,oRef(u.tgt),u.gk||0,u.prev||0,e?[r2(e[0]),r2(e[1])]:0,u.exp?1:0]}),
  Q:players.map(p=>({tok:p.id===ME?myTok():p.tok||'',hm:p.id===ME?profHero(p.ci):p.hmsg||null,c:p.remote&&NET.conns[p.id]?1:0,nx:r2(p.next),wv:p.wave|0,cq:p.cqBy==null?-1:p.cqBy}))}}
-function netBackAll(){tBk=0;const m=netBack();for(const o in NET.conns)csend(NET.conns[o],m)}
+/* anche il promemoria parte a differenze, e aspetta se la rete è in affanno (al massimo 6 s) */
+function bkSend(c,m,t){if(!c||!c.open||!c.sU||!pronto(c,t)&&t-c.bt<6000)return;c.bt=t;const b={t:'bk',g:m.g,me:m.me,pz:m.pz};if(!c.sO){c.sO=new Map();b.z=1}
+ const d=righe(c.sO,m.O),q=JSON.stringify(m.Q);if(d.L.length)b.O=d.L;if(d.X.length)b.X=d.X;if(q!==c.sQ){c.sQ=q;b.Q=m.Q}csend(c,b)}
+function netBackAll(){tBk=0;const m=netBack(),t=performance.now();for(const o in NET.conns)bkSend(NET.conns[o],m,t)}
+function bkGet(m){if(m.z)NET.bkO=new Map();else if(!NET.bkO||!NET.bk)return;const Q=Array.isArray(m.Q)?m.Q:NET.bk&&NET.bk.Q;if(!Q)return;unisci(NET.bkO,m.O,m.X);NET.bk={g:m.g,me:m.me,pz:m.pz,O:[...NET.bkO.values()],Q}}
 const roomsG=(a,b)=>{const L=[];for(let g=a;g<=b;g++)L.push(roomG(NET.code,g));return L};
 /* prova a entrare nella prima stanza che risponde tra ids: 'ok' | 'no' (rifiutato, motivo in NET.why) | 'un' (non esiste o è abbandonata) | 'to' (non risponde) | 'net' (io non ho rete).
-   side: non tocca il collegamento attuale finché non riesce; pr0: numero della mia stanza, se la sto cercando mentre ospito */
-function tryRoom(ids,ms,rc,side,pr0){return new Promise(res=>{let fin=false;if(!side&&NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
- const pr=new Peer(peerOpts());if(!side)NET.peer=pr;let up=false,cn=null,miss=0;
+   side: non tocca il collegamento attuale finché non riesce; pr0: numero della mia stanza, se la sto cercando mentre ospito; kv: rientro veloce */
+function tryRoom(ids,ms,rc,side,pr0,kv){return new Promise(res=>{let fin=false;if(!side&&NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+ /* nome scelto qui: chiederlo al servizio costa un giro in più e può restare appeso a una connessione morta col cambio di rete */
+ const pr=new Peer('enc-'+Math.random().toString(36).slice(2,12)+Date.now().toString(36),peerOpts());if(!side)NET.peer=pr;let up=false,cn=null,miss=0;
  const end=r=>{if(fin)return;fin=true;clearTimeout(to);if(r!=='ok'){if(cn)cn.gone=true;if(NET.peer===pr)NET.peer=null;try{pr.destroy()}catch(e){}}res(r)},to=setTimeout(()=>end(up?'to':'net'),ms);
  pr.on('error',e=>{if(e.type!=='peer-unavailable')end(cn?'to':'net');else if(++miss>=ids.length&&!cn)end('un')});
- pr.on('open',()=>{if(up)return;up=true;for(const id of ids){const c=pr.connect(id,{reliable:true,serialization:'json'});
+ pr.on('open',()=>{if(up)return;up=true;const bussa=()=>{for(const id of ids){const c=pr.connect(id,{reliable:true,serialization:'json'});
   c.on('open',()=>{if(fin||cn){c.close();return}cn=c;wire(c,m=>{
     if(!fin){if(NET.rc!==rc){end('no');return}if(m.t==='no'){NET.why=m.m;end(m.wk?'un':'no');return}if(m.t==='seats'){NET.why='Il tuo paese ora lo guida un altro giocatore. Torna al menu ed entra con il codice per sceglierne uno.';end('no');return}if(m.t!=='start')return;
-     if(side){for(const o in NET.conns){NET.conns[o].gone=true;try{NET.conns[o].close()}catch(e){}}if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.conns={};NET.role='guest';NET.sk=0}
+     if(side){const v=NET.conn;if(v&&v!==c){v.gone=true;try{v.close()}catch(e){}}for(const o in NET.conns){NET.conns[o].gone=true;try{NET.conns[o].close()}catch(e){}}if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.conns={};NET.role='guest';NET.sk=0}
      NET.peer=pr;NET.conn=c;end('ok')}
     if(NET.conn===c)guestMsg(m)},()=>{end('to');guestLost(c)});
-   csend(c,{...helloMsg(),pr:pr0})})}})})}
+   csend(c,{...helloMsg(),pr:pr0,kv:kv?1:0})})}};bussa();
+  /* rientro veloce: chi ospita può non aver sentito, se ha appena cambiato rete anche lui */
+  if(kv)for(const q of[2000,4000])setTimeout(()=>{if(!fin&&!cn&&pr.open)bussa()},q)})})}
 const helloMsg=()=>({t:'hello',ver:MPV,nv:NV,civ:pick,hero:profHero(pick),bonus:profBonus(false),tok:myTok(),vg:VG.sup()?1:0});
 function hostPeer(pr){pr.on('disconnected',()=>{if(NET.peer===pr&&!pr.destroyed)setTimeout(()=>{try{if(NET.peer===pr&&pr.disconnected)pr.reconnect()}catch(e){}},1000)});
  pr.on('connection',c=>{c.on('open',()=>wire(c,m=>hostMsg(c,m),()=>hostLost(c)))})}
 /* l'host resta rintracciabile: rinnova la registrazione, o la rifà da capo se la libreria l'ha chiusa. fresh: la registrazione sembra viva ma la rete è appena cambiata */
 function keepRoom(fresh){tKR=0;if(fresh||tKF>30)tKF=0;if(!(NET.role==='host'&&NET.started||NET.role==='local'&&NET.solo)||over||!NET.code||!window.Peer)return;const pr=NET.peer;
  try{if(!pr||pr.destroyed){const q=NET.peer=new Peer(roomG(NET.code,NET.gen||0),peerOpts());q.on('error',()=>{});hostPeer(q)}else if(pr.disconnected)pr.reconnect();else if(fresh&&pr.open)pr.disconnect()}catch(e){}}
+/* ---- rientro veloce ----
+   Quando il telefono passa da Wi-Fi a rete mobile il collegamento muore senza avvisare. Invece di aspettare NET_TO secondi, dopo un breve silenzio l'ospite ne apre un secondo
+   mentre il primo è ancora in piedi: se riesce la partita continua da dove era, senza ricaricarla (stessa) e senza fermare gli altri. Chi ospita intanto rinnova la registrazione. */
+let tRete=-1e9,tipoRete='';
+{const nc=navigator.connection;if(nc&&nc.addEventListener){tipoRete=nc.type||'';nc.addEventListener('change',()=>{const k=nc.type||'';if(k===tipoRete)return;tipoRete=k;tRete=performance.now();if(k!=='none')keepRoom(true)})}}
+/* è la stessa partita che ho già in memoria? */
+const stessa=m=>!!(NET.started&&players.length&&!over&&!NET.wantFull&&OSP.M&&NET.cfg&&m.me===ME&&(m.g||0)===(NET.gen||0)&&JSON.stringify(m.cfg)===JSON.stringify(NET.cfg));
+function silenzio(t,gap){if(!NET.started||over||!players.length)return;if(gap>1000)NET.sv=t;/* il gioco era fermo: prima si aspetta che arrivi qualcosa */
+ const z=c=>(t-Math.max(c.last,NET.sv||0))/1000;
+ if(NET.role==='guest'){const c=NET.conn;if(c&&!c.gone&&!NET.qk&&!(t<NET.qkN)&&!NET.hold&&!document.hidden&&z(c)>(t-tRete<1e4?1:running?2.5:4.5))netVeloce()}
+ else if(NET.role==='host'&&!(t-NET.kr<6000)&&Object.values(NET.conns).some(c=>c&&!c.gone&&z(c)>(running?3.5:4.5))){NET.kr=t;keepRoom(true)}}
+async function netVeloce(){NET.qk=true;const g=NET.gen||0,r=await tryRoom(roomsG(g,g),6500,NET.rc,true,undefined,true);NET.qk=false;NET.qkN=performance.now()+(r==='net'?500:r==='ok'?1500:3000)}
 addEventListener('online',()=>{keepRoom(true);if(NET.role==='guest'&&NET.started&&!NET.conn&&!$('#mpLost').hidden)netRecover(false)});
 /* chi ospita ed è rimasto solo senza che nessuno abbia salutato cerca gli altri senza fermare la partita */
 const alone=()=>!Object.keys(NET.conns||{}).length;
@@ -76,9 +95,9 @@ const seatMsg=()=>({t:'seats',h:players[ME].ci,L:freeSeats().map(o=>{const p=pla
 /* mette il collegamento c al posto o e gli manda la partita */
 function seatIn(c,o,m){if(NET.role==='local')goHost();if(NET.sp)NET.rc++;NET.sk=0;const p=players[o],nuovo=p.tok!==m.tok;if(nuovo){p.tok=String(m.tok||'').slice(0,40);p.hdef=heroFromMsg(m.hero,p.ci);p.hmsg=m.hero||null}
  const old=NET.conns[o];if(old&&old!==c){old.gone=true;try{old.close()}catch(e){}}c.o=o;NET.conns[o]=c;p.remote=true;p.ai=false;p.gm=1;
- csend(c,{t:'start',cfg:NET.cfg,me:o,g:NET.gen||0,re:1});seatFull(c);waitUpd();sayAll(p.civ.name+(nuovo?': è entrato un amico':' è rientrato in partita'));if(NET.role==='host'&&!$('#pause').hidden)pzCode()}
+ csend(c,{t:'start',cfg:NET.cfg,me:o,g:NET.gen||0,re:1});seatFull(c);waitUpd();if(nuovo||!old)sayAll(p.civ.name+(nuovo?': è entrato un amico':' è rientrato in partita'));if(NET.role==='host'&&!$('#pause').hidden)pzCode()}
 /* tutta la partita a chi è appena entrato, o ha appena finito di caricare la mappa */
-function seatFull(c){c.rgi=0;c.notes=[];csend(c,netSnap(c,true));if(!$('#pause').hidden)csend(c,{t:'pause',on:true});if(waiting())csend(c,{t:'wa',L:NET.wl})}
+function seatFull(c){c.rgi=0;c.notes=[];snapSend(c,true);if(!$('#pause').hidden)csend(c,{t:'pause',on:true});if(waiting())csend(c,{t:'wa',L:NET.wl})}
 /* ospite: elenco dei paesi da prendere, nella scheda Multiplayer */
 function seatPick(m){const L=(Array.isArray(m.L)?m.L:[]).filter(q=>q&&isI(q.o,0,6)&&isI(q.civ,0,CIVS.length-1)),h=isI(m.h,0,CIVS.length-1)?CIVS[m.h].name:'chi ospita';
  mpStatus('Lo prendi com\'è adesso, nella sua squadra.');$('#mpGo').hidden=true;

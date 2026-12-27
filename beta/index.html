@@ -534,7 +534,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=16;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=17;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 const storeProf=()=>{try{localStorage.setItem(KP+'prof',JSON.stringify(PROF))}catch(e){}};const saveProf=()=>{storeProf();if(window.ONL)ONL.dirty()};
@@ -2213,7 +2213,7 @@ let sAge=0,sT=0;function sndTick(){if(!window.SND)return;const t=performance.now
  else if(!$('#menu').hidden){sAge=0;SND.want(0)}else if(!$('#end').hidden||meDone){sAge=0;SND.want(-1)}}
 function loop(t){requestAnimationFrame(loop);sndTick();const dtR=Math.min(.05,(t-last)/1000||0);last=t;
  if(running&&!over){const dt=dtR*speed;now+=dt;
-  if(NET.role==='guest')guestTick(dtR);else{HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);
+  if(NET.role==='guest')guestTick();else{HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);
   for(const b of blds.slice())if(!b.dead)updB(b,dt)}if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);
   for(const p of proj)p.t+=dt;proj=proj.filter(p=>p.t<.35);for(const f of fxs)f.t+=dt;if(sched.length){const due=sched.filter(q=>q.at<=now);sched=sched.filter(q=>q.at>now);for(const q of due)q.run()}for(const g of decals)g.t+=dt;decals=decals.filter(g=>g.k==='stump'||g.t<(g.k==='corpse'?12:40));fxs=fxs.filter(f=>f.t<(f.dur||(f.k==='mark'?.6:.7)));
   tVis+=dtR;if(tVis>.2){tVis=0;updVis()}
@@ -2232,26 +2232,87 @@ function say(o,m){if(o===ME)toast(m);else if(NET.role==='host'&&players[o]&&play
 const r2=v=>Math.round((+v||0)*100)/100;
 const TMR=['prot','hid','slow','weak','stun','root','haste'];
 function snapU(u){const f=(u.mv?1:0)|(u.work?2:0)|(u.north?4:0)|(u.flip?8:0);
- const a=[u.id,u.type,u.ow,r2(u.x),r2(u.y),Math.ceil(u.hp),u.maxhp,u.st,f,r2(u.carry),u.ck||0,r2(u.atkT),u.tgt&&u.tgt.rt||0];
+ const a=[u.id,u.type,u.ow,r2(u.x),r2(u.y),Math.ceil(u.hp),u.maxhp,u.st,f,intero(u.carry),u.ck||0,r2(u.atkT),u.tgt&&u.tgt.rt||0];
  let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(u.fm||u.at||u.gd){ex=ex||{};ex.fm=u.fm||0;ex.at=u.at||0;ex.gd=u.gd||0}if(ex)a.push(ex);return a}
-const snapB=b=>[b.id,b.type,b.ow,b.x,b.y,Math.ceil(b.hp),b.maxhp,r2(b.built),b.queue.map(q=>[q.type,r2(q.t),q.tm||0]),b.rally?[r2(b.rally[0]),r2(b.rally[1])]:0,b.gate||b.w!==b.h?[b.gate|0,b.w,b.h]:0];
-const plain=o=>{const r={};for(const k in o)if(k!=='sn')r[k]=o[k]&&typeof o[k]==='object'&&k==='u'?o[k].id:o[k];return r};
+const snapB=b=>[b.id,b.type,b.ow,b.x,b.y,Math.ceil(b.hp),b.maxhp,r2(b.built),b.queue.map(q=>[q.type,Math.round(q.t*4)/4,q.tm||0]),b.rally?[r2(b.rally[0]),r2(b.rally[1])]:0,b.gate||b.w!==b.h?[b.gate|0,b.w,b.h]:0];
+const plain=o=>{const r={};for(const k in o)if(k!=='sn')r[k]=o[k]&&typeof o[k]==='object'&&k==='u'?o[k].id:typeof o[k]==='number'?r2(o[k]):o[k];return r};
+/* RETE inizio — aggiornamenti leggeri dall'host agli ospiti. Blocco gestito da tools/patch_rete.py: modifica tools/rete.js e rilancia lo script.
+   L'istantanea completa parte solo quando uno entra (full); poi ogni SNAP_DT secondi va solo ciò che è cambiato rispetto a quello già spedito a quel collegamento:
+   righe [id, maschera dei campi, valori…] in P, U e B, id spariti in XU e XB. Il canale è ordinato e affidabile, quindi l'ospite ricostruisce le righe intere (srotola).
+   L'ospite conferma ogni istantanea ('k'): se le conferme tardano l'host aspetta invece di accumulare aggiornamenti in coda (pronto), così il ritardo non cresce mai.
+   L'ospite muove le unità su un orologio appena indietro rispetto agli arrivi (OSP.r), quanto basta a coprire le irregolarità della rete: niente scatti. */
+const uguali=(a,b)=>a===b||(!!a&&!!b&&typeof a==='object'&&typeof b==='object'&&JSON.stringify(a)===JSON.stringify(b));
+/* quantità portata: all'ospite serve sapere se c'è qualcosa e il numero intero */
+const intero=v=>v>0&&v<1?.5:Math.floor(+v||0);
+/* host: righe di adesso (r[0] = id) contro quelle già spedite (gia: id → riga) */
+function righe(gia,R){const L=[],vivi=new Set();
+ for(const r of R){const p=gia.get(r[0]),n=Math.max(r.length,p?p.length:0),v=[];let m=0;vivi.add(r[0]);
+  for(let i=1;i<n;i++){const a=r[i]===undefined?0:r[i];if(!p||!uguali(a,p[i]===undefined?0:p[i])){m|=1<<i;v.push(a)}}
+  if(m){L.push([r[0],m,...v]);gia.set(r[0],r)}}
+ const X=[];for(const id of gia.keys())if(!vivi.has(id)){X.push(id);gia.delete(id)}return{L,X}}
+/* ospite: aggiorna le righe intere M con quelle arrivate */
+function unisci(M,L,X){for(const a of L||[]){let r=M.get(a[0]);if(!r)M.set(a[0],r=[a[0]]);for(let i=1,j=2;i<31;i++)if(a[1]>>i&1)r[i]=a[j++]}for(const id of X||[])M.delete(id)}
+/* lo stato di adesso, uguale per tutti gli ospiti */
+const snapT=()=>({U:units.map(snapU),B:blds.map(snapB),D:typeof rdPack==='function'?rdPack:null,
+ P:players.map((p,o)=>[o,Math.floor(p.res.food),Math.floor(p.res.wood),Math.floor(p.res.gold),Math.floor(p.res.stone),p.age,p.alive?1:0,r2(p.heroCd),p.ai?1:0]),
+ R:res.filter(r=>r.amt<r.max).map(r=>[r.y*MW+r.x,Math.ceil(r.amt)])});
 /* istantanea per il collegamento c (full: tutto, anche risorse esaurite e resti dall'inizio) */
-function netSnap(c,full){const s={t:'s',n:r2(now),P:players.map(p=>[r2(p.res.food),r2(p.res.wood),r2(p.res.gold),r2(p.res.stone),p.age,p.alive?1:0,r2(p.heroCd),p.ai?1:0]),
- U:units.map(snapU),B:blds.map(snapB),PJ:proj.map(p=>[r2(p.x0),r2(p.y0),r2(p.x1),r2(p.y1),r2(p.t),p.z0||0]),RA:res.filter(r=>r.amt<r.max).map(r=>[r.y*MW+r.x,Math.ceil(r.amt)])};
- if(full||!c||c.rdv!==rdV){s.RD=rdPack();if(c)c.rdv=rdV}
- const rgi=full||!c?0:(c.rgi||0);s.RG=resGone.slice(rgi);if(c)c.rgi=resGone.length;
- s.DC=decals.filter(g=>full?!(g.k==='stump'&&/^v-/.test(g.name)):!g.sn).map(plain);s.FX=fxs.filter(f=>f.k!=='mark'&&(full||!f.sn)).map(plain);
- if(c){for(const g of decals)g.sn=1;for(const f of fxs)f.sn=1;if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}}if(full){s.full=1;s.RK=res.filter(r=>!r.dead).map(r=>r.y*MW+r.x)}return s}
-function netSnapAll(full){for(const o in NET.conns){const c=NET.conns[o];if(c&&c.open&&(full||!csLento(c)))csend(c,netSnap(c,full))}}
+function netSnap(c,full,T){T=T||snapT();c=c||{};if(!c.sU)full=true;
+ if(full)Object.assign(c,{sU:new Map(),sB:new Map(),sP:new Map(),sR:new Map(),sD:new Map(),sO:null,sQ:null,vs:new WeakSet(),fl:[],att:false});
+ const s={t:'s',n:r2(now),q:c.sq=(c.sq||0)+1};if(full){s.full=1;s.RK=res.filter(r=>!r.dead).map(r=>r.y*MW+r.x)}
+ for(const k of['P','U','B']){const d=righe(c['s'+k],T[k]);if(d.L.length)s[k]=d.L;if(d.X.length)s['X'+k]=d.X}
+ const R=T.R.filter(a=>c.sR.get(a[0])!==a[1]);if(R.length){for(const a of R)c.sR.set(a[0],a[1]);s.RA=R}
+ if(T.D&&(full||c.rdv!==rdV)){const d=righe(c.sD,T.D().map(v=>[v>>4,v]));c.rdv=rdV;if(d.L.length)s.D=d.L;if(d.X.length)s.XD=d.X}
+ const rgi=full?0:c.rgi||0;if(resGone.length>rgi)s.RG=resGone.slice(rgi);c.rgi=resGone.length;
+ /* colpi, effetti e resti: una volta sola per ogni ospite */
+ const una=L=>L.filter(g=>!c.vs.has(g)),D=una(decals).filter(g=>!full||!(g.k==='stump'&&/^v-/.test(g.name))),F=una(fxs).filter(f=>f.k!=='mark'),J=una(proj);
+ if(D.length)s.DC=D.map(plain);if(F.length)s.FX=F.map(plain);if(J.length)s.PJ=J.map(p=>[r2(p.x0),r2(p.y0),r2(p.x1),r2(p.y1),r2(p.t),p.z0||0]);
+ for(const L of[decals,fxs,proj])for(const g of L)c.vs.add(g);
+ if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}return s}
+/* spedisce un'istantanea e la segna come in viaggio, finché l'ospite non conferma */
+function snapSend(c,full,T){const s=netSnap(c,full,T);csend(c,s);c.fl.push([s.q,performance.now()])}
+/* si può spedire? No se la più vecchia in viaggio tarda più del solito (rete o telefono in affanno): allora si aspetta che arrivino tutte */
+function pronto(c,t){if(csLento(c))return false;const F=c.fl;if(!F||!F.length){c.att=false;return true}
+ if(c.att)return false;if(t-F[0][1]<Math.min(900,Math.max(250,Math.min(c.ra||200,c.rb||200)*1.5+100)))return true;c.att=true;return false}
+/* conferma dell'ospite: tempo di andata e ritorno, minimo degli ultimi 4-8 secondi */
+function conferma(c,q){const F=c.fl,t=performance.now();if(!F)return;if(!(t-c.rt<4000)){c.rb=c.ra||0;c.ra=0;c.rt=t}
+ while(F.length&&F[0][0]<=q){const d=t-F.shift()[1];c.sp=0;if(!c.ra||d<c.ra)c.ra=d}}
+/* un pacchetto perso viene rispedito subito solo se dopo ne arrivano altri tre; senza, il canale aspetta mezzo secondo o più. Se qualcosa tarda (z = ms da quando si aspetta) partono messaggi minuscoli: quattro subito, poi più radi */
+function spinta(c,z,t){if(!c||!c.open||c.gone||z<0||c.sp>12||t-c.spt<(c.sp>3?70:14))return;c.sp=(c.sp||0)+1;c.spt=t;csend(c,{t:'ping'})}
+function spinte(t){if(!NET.started||over)return;if(NET.role==='host')for(const o in NET.conns){const c=NET.conns[o];if(c.fl&&c.fl.length)spinta(c,t-c.fl[0][1]-Math.min(c.ra||200,c.rb||200)-50,t)}
+ else if(NET.conn&&running)spinta(NET.conn,t-OSP.t1-140,t)}
+/* full assente (fine partita): parte comunque l'ultimo stato, anche se la rete è lenta */
+function netSnapAll(full){const t=performance.now();let T=null;for(const o in NET.conns){const c=NET.conns[o];if(c&&c.open&&(full!==false||pronto(c,t)))snapSend(c,!!full,T||(T=snapT()))}}
+/* ---- ospite ---- */
+const OSP={M:null,n:0,r:0,o:0,d:.15,t:0,t1:0,L:[]};
+/* istantanea a differenze → righe intere, come le vuole applySnap; false se manca la partenza */
+function srotola(s){if(s.full)OSP.M={P:new Map(),U:new Map(),B:new Map(),D:new Map()};const M=OSP.M;if(!M)return false;
+ if(s.full||s.D||s.XD){unisci(M.D,s.D,s.XD);s.RD=[...M.D.values()].map(r=>r[1])}
+ for(const k of['P','U','B']){unisci(M[k],s[k],s['X'+k]);s[k]=[...M[k].values()]}
+ s.P=s.P.map(r=>r.slice(1));arrivo(s.n,s.full);return true}
+/* orologio degli arrivi: o = tempo di gioco meno tempo del telefono (il migliore degli ultimi 30), d = quanto stare indietro per avere quasi sempre già il passo dopo */
+function arrivo(n,full){const t=performance.now()/1000,O=OSP;O.p=O.n;if(full&&Math.abs(n-O.n)>5||n<O.n){Object.assign(O,{p:n,r:n-.15,d:.15,t,L:[]})}
+ const o=n-t;if(O.L.length&&O.o-o>1)O.L=[];O.L.push([o,n-O.p]);if(O.L.length>30)O.L.shift();O.o=Math.max(...O.L.map(a=>a[0]));
+ const R=O.L.map(a=>O.o-a[0]+a[1]).sort((a,b)=>a-b);O.d+=(Math.max(.12,Math.min(.8,R[Math.floor((R.length-1)*.9)]+.02))-O.d)*.2;O.n=n}
+const segni=(u,f)=>{u.mv=!!(f&1);u.work=!!(f&2);u.north=!!(f&4);u.flip=!!(f&8)};
+/* nuova posizione arrivata: si aggiunge al percorso da mostrare u.q = [tempo, x, y, segni]; tx, ty, tf = l'ultima ricevuta */
+function passo(u,x,y,f){if(u.tx===x&&u.ty===y&&u.tf===f)return;const p=OSP.p,n=OSP.n;
+ if(u.tx==null||Math.abs(x-u.tx)+Math.abs(y-u.ty)>3+4*(n-p)){u.q=null;u.x=x;u.y=y;segni(u,f)}
+ else{const q=u.q||(u.q=[]),l=q[q.length-1];if(!l||l[0]<p)q.push([p,u.tx,u.ty,u.tf]);q.push([n,x,y,f])}u.tx=x;u.ty=y;u.tf=f}
+function guestTick(){const O=OSP,t=performance.now()/1000;let dt=t-O.t;O.t=t;if(dt>.6){O.o-=dt;O.L=[];dt=.05}
+ const e=t+O.o-O.d-O.r;O.r=Math.min(O.n,Math.abs(e)>1.5?O.r+e:O.r+dt*(1+Math.max(-.3,Math.min(.6,e*2))));
+ for(const u of units){const q=u.q;if(!q)continue;while(q.length>1&&q[1][0]<=O.r)q.shift();const a=q[0],b=q[1];
+  if(!b){u.x=a[1];u.y=a[2];segni(u,a[3]);u.q=null;continue}
+  const k=Math.max(0,(O.r-a[0])/(b[0]-a[0]));u.x=a[1]+(b[1]-a[1])*k;u.y=a[2]+(b[2]-a[2])*k;segni(u,b[3]&1?b[3]:a[3])}}
+/* RETE fine */
 /* ospite: applica un'istantanea mantenendo gli stessi oggetti (la selezione resta valida) */
-function applySnap(s){now=s.n;
+function applySnap(s){if(!srotola(s))return;now=s.full||Math.abs(s.n-now)>.6?s.n:now+(s.n-now)*.2;
  s.P.forEach((a,o)=>{const p=players[o];if(!p)return;p.res.food=a[0];p.res.wood=a[1];p.res.gold=a[2];p.res.stone=a[3];if(a[4]!==p.age){p.age=a[4];loadEp(p.age);if(o===ME)setAccent()}p.alive=!!a[5];p.heroCd=a[6];p.ai=!!a[7]});
  const um=new Map(units.map(u=>[u.id,u])),ku=new Set();
  for(const a of s.U){let u=um.get(a[0]);const nx=a[3],ny=a[4];
-  if(!u){u={id:a[0],kind:'u',type:a[1],ow:a[2],x:nx,y:ny,path:[],tgt:null,cd:0,lp:-9,sc:0,face:1,dead:false,sx:nx,sy:ny,tx:nx,ty:ny,it:1};units.push(u)}
-  else{const far=Math.abs(nx-u.x)+Math.abs(ny-u.y)>3;if(far){u.x=nx;u.y=ny}u.sx=u.x;u.sy=u.y;u.tx=nx;u.ty=ny;u.it=far?1:0}
-  u.type=a[1];u.ow=a[2];u.hp=a[5];u.maxhp=a[6];u.st=a[7];const f=a[8];u.mv=!!(f&1);u.work=!!(f&2);u.north=!!(f&4);u.flip=!!(f&8);u.carry=a[9];u.ck=a[10]||null;u.atkT=a[11];u.tgt=a[12]?{rt:a[12]}:null;
+  if(!u){u={id:a[0],kind:'u',type:a[1],ow:a[2],x:nx,y:ny,path:[],tgt:null,cd:0,lp:-9,sc:0,face:1,dead:false};units.push(u)}
+  passo(u,nx,ny,a[8]);
+  u.type=a[1];u.ow=a[2];u.hp=a[5];u.maxhp=a[6];u.st=a[7];u.carry=a[9];u.ck=a[10]||null;u.atkT=a[11];u.tgt=a[12]?{rt:a[12]}:null;
   for(const k of TMR)u[k]=0;u.cp=0;u.dl=null;u.hold=0;u.fm=u.at=u.gd=0;const ex=a[13];if(ex){for(const k in ex)u[k]=ex[k];if(ex.hd)u.rng=ex.hd.rng}ku.add(u.id)}
  for(const u of units)if(!ku.has(u.id))u.dead=true;units=units.filter(u=>!u.dead);HL=units.filter(u=>u.type==='hero');
  const bm=new Map(blds.map(b=>[b.id,b])),kb=new Set();
@@ -2263,11 +2324,10 @@ function applySnap(s){now=s.n;
  if(s.RK){const K=new Set(s.RK);s.RG=res.filter(r=>!K.has(r.y*MW+r.x)).map(r=>r.y*MW+r.x)}
  for(const k of s.RG||[]){const r=resAt[k];if(r){r.dead=true;if(r.vg)VG.gone(r);resAt[k]=null;resGone.push(k);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
  for(const[k,amt]of s.RA||[]){const r=resAt[k];if(r)r.amt=amt}
- proj=s.PJ.map(a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:a[4],z0:a[5]||undefined}));
+ proj=(s.full?[]:proj).concat((s.PJ||[]).map(a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:a[4],z0:a[5]||undefined})));
  if(s.full)decals=decals.filter(g=>g.k==='stump'&&/^v-/.test(g.name));for(const g of s.DC||[])decals.push(g);
  const um2=new Map(units.map(u=>[u.id,u]));for(const f of s.FX||[]){if(f.u!=null){f.u=um2.get(f.u);if(!f.u)continue}fxs.push(f)}
  for(const m of s.M||[])toast(m)}
-function guestTick(dt){for(const u of units)if(u.it<1){u.it=Math.min(1,u.it+dt/SNAP_DT);u.x=u.sx+(u.tx-u.sx)*u.it;u.y=u.sy+(u.ty-u.sy)*u.it}}
 /* trasporto */
 const NETQ=new URLSearchParams(location.search);
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>window.Peer?ok():ko(new Error('peer'));sc.onerror=()=>ko(new Error('peer'));document.head.appendChild(sc)})}
@@ -2289,8 +2349,8 @@ function netTick(dt){tPing+=dt;const t=performance.now(),gap=NET.lt?t-NET.lt:0;N
  if(NET.role==='host'&&NET.started&&!over){tKR+=dt;tKF+=dt;if(tKF>30)keepRoom(players.some(p=>p.id!==ME&&p.tok&&!NET.conns[p.id]));else if(tKR>5)keepRoom();if(NET.sk&&(t<NET.sk||waiting())&&t>NET.skN&&!NET.sp&&!NET.wk&&alone())probe();tBk+=dt;if(tBk>2)netBackAll();}
  const cs=NET.role==='host'?[...(NET.lob||[]),...Object.values(NET.conns)]:[NET.conn];
  if(tPing>2){tPing=0;for(const c of new Set(cs))if(c)csend(c,{t:'ping'})}
- for(const c of new Set(cs))if(c&&!c.gone&&c.open&&t-c.last>NET_TO*1000)c.cl();
- if(NET.role==='host'&&NET.started&&running&&!over){tNet+=dt;if(tNet>=SNAP_DT){tNet=0;netSnapAll(false)}}}
+ silenzio(t,gap);for(const c of new Set(cs))if(c&&!c.gone&&c.open&&t-c.last>NET_TO*1000)c.cl();
+ spinte(t);if(NET.role==='host'&&NET.started&&running&&!over){tNet+=dt;if(tNet>=SNAP_DT){tNet=0;netSnapAll(false)}}}
 /* host */
 function mpHost(){netLeave();NET.role='host';NET.code=newCode();NET.conns={};NET.lob=[];NET.pcs=[];NET.htm=1;$('#mpAgg').value=$('#agg').value;$('#mpHostV').hidden=false;$('#mpJoinV').hidden=true;$('#mpOpt').hidden=true;$('#mpGo').hidden=false;$('#mpGo').disabled=true;$('#mpCode').textContent=NET.code;mpStatus('Collegamento al servizio…');$('#mpBox').hidden=false;renderRoom(roomList(),0,1);setTimeout(()=>$('#mpBox').scrollIntoView({behavior:'smooth',block:'nearest'}),60);
  loadPeer().then(()=>{if(NET.role!=='host')return;const pr=NET.peer=new Peer(roomId(NET.code),peerOpts());
@@ -2299,8 +2359,8 @@ function mpHost(){netLeave();NET.role='host';NET.code=newCode();NET.conns={};NET
   pr.on('disconnected',()=>{if(NET.peer===pr&&!pr.destroyed)setTimeout(()=>{try{pr.reconnect()}catch(e){}},1000)});
   pr.on('connection',c=>{c.on('open',()=>wire(c,m=>hostMsg(c,m),()=>hostLost(c)))})}).catch(()=>mpStatus('Non riesco a caricare il modulo di rete. Controlla la connessione.'))}
 function heroFromMsg(m,ci){if(!m)return null;if(m.hk==='b')return baseDef(ci);if(m.hk==='c'){const h=cleanHero(m.h);if(h)return customDef(h)}return null}
-function hostMsg(c,m){
- if(m.t==='hello'){if(NET.started&&(NET.wk||performance.now()-(NET.lt||performance.now())>NET_TO*1000)||NET.solo&&document.hidden){csend(c,{t:'no',wk:1,m:'Chi ospita ha il gioco in secondo piano: riprova tra poco.'});return}
+function hostMsg(c,m){if(m.t==='k'){conferma(c,m.q);return}
+ if(m.t==='hello'){if(NET.started&&(NET.wk||performance.now()-(NET.lt||performance.now())>NET_TO*1000)||(NET.solo||m.kv)&&document.hidden){csend(c,{t:'no',wk:1,m:'Chi ospita ha il gioco in secondo piano: riprova tra poco.'});return}
   if(NET.started&&m.pr!=null&&(NET.gen||0)>m.pr&&alone()){csend(c,{t:'no',wk:1,m:''});return}
   if(m.ver!==MPV&&!(live()&&m.nv===NV)){csend(c,{t:'no',m:'Versioni diverse ('+m.ver+' e '+MPV+'): aggiornate tutti e due il gioco.'});return}
   if(live()){if(over||NET.solo&&!soloOk()){csend(c,{t:'no',m:'La partita è finita.'});return}
@@ -2349,7 +2409,7 @@ function hostStart(){NET.lob=(NET.lob||[]).filter(x=>!x.gone&&x.open&&x.info);co
  NET.cfg=cfg;NET.started=true;setupMatch({...cfg,me:0});STAT('inizio','amici');
  G.forEach((c,n)=>{const gp=players[n+1],g=c.info;gp.remote=true;gp.tok=g.tok;gp.hdef=heroFromMsg(g.hero,g.civ);gp.hmsg=g.hero||null});spawnStart();applyBonus(players[0],profBonus(true));G.forEach((c,n)=>applyBonus(players[n+1],c.info.bonus));
  NET.conns={};G.forEach((c,n)=>{c.o=n+1;NET.conns[n+1]=c;c.rgi=0;c.notes=[]});NET.lob=[];mpLast(NET.code);$('#mpBox').hidden=true;$('#menu').hidden=true;finishStart();
- G.forEach(c=>{csend(c,{t:'start',cfg,me:c.o,g:0});csend(c,netSnap(c,true))});tBk=99}
+ G.forEach(c=>{csend(c,{t:'start',cfg,me:c.o,g:0});snapSend(c,true)});tBk=99}
 function hostLost(c){if(NET.role!=='host')return;if(!NET.started&&(NET.lob||[]).includes(c)){NET.lob=NET.lob.filter(x=>x!==c);roomUpd();toast('Un amico è uscito dalla stanza');return}
  const o=c.o;if(o==null||NET.conns[o]!==c)return;delete NET.conns[o];if(over||!players.length||!players[o]||!players[o].remote)return;
  if(!players[o].alive)toAI(o);tBk=99;unpause(o);keepRoom(true);if(!c.bye){NET.sk=performance.now()+300000;NET.skN=performance.now()+20000}waitUpd()}
@@ -2364,7 +2424,7 @@ function hostLost(c){if(NET.role!=='host')return;if(!NET.started&&(NET.lob||[]).
 const roomG=(code,g)=>roomId(code)+(g?'-g'+g:''),pausa=ms=>new Promise(r=>setTimeout(r,ms));
 let tBk=0,tKR=0,tKF=0;
 /* versione dei messaggi: a partita iniziata si rientra anche con una build diversa se questo numero è uguale. Va aumentato quando cambiano istantanea, comandi o regole del multiplayer */
-const NV=3;
+const NV=4;
 function sayAll(m){for(const p of players)if(isHum(p.id))say(p.id,m)}
 function toAI(o){const p=players[o];if(!p||p.ai)return;p.remote=false;p.ai=true;p.dv=DIFF[curDiff]||DIFF.normale;p.gm=p.dv.gm;p.next=now+60;p.wave=0}
 /* attesa di chi è uscito. L: numeri dei giocatori che mancano. running dipende anche da qui */
@@ -2381,27 +2441,46 @@ const oRef=t=>!t||t.dead?0:t.kind==='r'?['r',t.y*MW+t.x]:[t.kind,t.id];
 function netBack(){return{t:'bk',g:NET.gen||0,me:ME,pz:NET.pb==null?-1:NET.pb,
  O:units.map(u=>{const e=u.st==='move'&&u.path.length?u.path[u.path.length-1]:null;return[u.id,u.st,oRef(u.tgt),u.gk||0,u.prev||0,e?[r2(e[0]),r2(e[1])]:0,u.exp?1:0]}),
  Q:players.map(p=>({tok:p.id===ME?myTok():p.tok||'',hm:p.id===ME?profHero(p.ci):p.hmsg||null,c:p.remote&&NET.conns[p.id]?1:0,nx:r2(p.next),wv:p.wave|0,cq:p.cqBy==null?-1:p.cqBy}))}}
-function netBackAll(){tBk=0;const m=netBack();for(const o in NET.conns)csend(NET.conns[o],m)}
+/* anche il promemoria parte a differenze, e aspetta se la rete è in affanno (al massimo 6 s) */
+function bkSend(c,m,t){if(!c||!c.open||!c.sU||!pronto(c,t)&&t-c.bt<6000)return;c.bt=t;const b={t:'bk',g:m.g,me:m.me,pz:m.pz};if(!c.sO){c.sO=new Map();b.z=1}
+ const d=righe(c.sO,m.O),q=JSON.stringify(m.Q);if(d.L.length)b.O=d.L;if(d.X.length)b.X=d.X;if(q!==c.sQ){c.sQ=q;b.Q=m.Q}csend(c,b)}
+function netBackAll(){tBk=0;const m=netBack(),t=performance.now();for(const o in NET.conns)bkSend(NET.conns[o],m,t)}
+function bkGet(m){if(m.z)NET.bkO=new Map();else if(!NET.bkO||!NET.bk)return;const Q=Array.isArray(m.Q)?m.Q:NET.bk&&NET.bk.Q;if(!Q)return;unisci(NET.bkO,m.O,m.X);NET.bk={g:m.g,me:m.me,pz:m.pz,O:[...NET.bkO.values()],Q}}
 const roomsG=(a,b)=>{const L=[];for(let g=a;g<=b;g++)L.push(roomG(NET.code,g));return L};
 /* prova a entrare nella prima stanza che risponde tra ids: 'ok' | 'no' (rifiutato, motivo in NET.why) | 'un' (non esiste o è abbandonata) | 'to' (non risponde) | 'net' (io non ho rete).
-   side: non tocca il collegamento attuale finché non riesce; pr0: numero della mia stanza, se la sto cercando mentre ospito */
-function tryRoom(ids,ms,rc,side,pr0){return new Promise(res=>{let fin=false;if(!side&&NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
- const pr=new Peer(peerOpts());if(!side)NET.peer=pr;let up=false,cn=null,miss=0;
+   side: non tocca il collegamento attuale finché non riesce; pr0: numero della mia stanza, se la sto cercando mentre ospito; kv: rientro veloce */
+function tryRoom(ids,ms,rc,side,pr0,kv){return new Promise(res=>{let fin=false;if(!side&&NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+ /* nome scelto qui: chiederlo al servizio costa un giro in più e può restare appeso a una connessione morta col cambio di rete */
+ const pr=new Peer('enc-'+Math.random().toString(36).slice(2,12)+Date.now().toString(36),peerOpts());if(!side)NET.peer=pr;let up=false,cn=null,miss=0;
  const end=r=>{if(fin)return;fin=true;clearTimeout(to);if(r!=='ok'){if(cn)cn.gone=true;if(NET.peer===pr)NET.peer=null;try{pr.destroy()}catch(e){}}res(r)},to=setTimeout(()=>end(up?'to':'net'),ms);
  pr.on('error',e=>{if(e.type!=='peer-unavailable')end(cn?'to':'net');else if(++miss>=ids.length&&!cn)end('un')});
- pr.on('open',()=>{if(up)return;up=true;for(const id of ids){const c=pr.connect(id,{reliable:true,serialization:'json'});
+ pr.on('open',()=>{if(up)return;up=true;const bussa=()=>{for(const id of ids){const c=pr.connect(id,{reliable:true,serialization:'json'});
   c.on('open',()=>{if(fin||cn){c.close();return}cn=c;wire(c,m=>{
     if(!fin){if(NET.rc!==rc){end('no');return}if(m.t==='no'){NET.why=m.m;end(m.wk?'un':'no');return}if(m.t==='seats'){NET.why='Il tuo paese ora lo guida un altro giocatore. Torna al menu ed entra con il codice per sceglierne uno.';end('no');return}if(m.t!=='start')return;
-     if(side){for(const o in NET.conns){NET.conns[o].gone=true;try{NET.conns[o].close()}catch(e){}}if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.conns={};NET.role='guest';NET.sk=0}
+     if(side){const v=NET.conn;if(v&&v!==c){v.gone=true;try{v.close()}catch(e){}}for(const o in NET.conns){NET.conns[o].gone=true;try{NET.conns[o].close()}catch(e){}}if(NET.peer)try{NET.peer.destroy()}catch(e){}NET.conns={};NET.role='guest';NET.sk=0}
      NET.peer=pr;NET.conn=c;end('ok')}
     if(NET.conn===c)guestMsg(m)},()=>{end('to');guestLost(c)});
-   csend(c,{...helloMsg(),pr:pr0})})}})})}
+   csend(c,{...helloMsg(),pr:pr0,kv:kv?1:0})})}};bussa();
+  /* rientro veloce: chi ospita può non aver sentito, se ha appena cambiato rete anche lui */
+  if(kv)for(const q of[2000,4000])setTimeout(()=>{if(!fin&&!cn&&pr.open)bussa()},q)})})}
 const helloMsg=()=>({t:'hello',ver:MPV,nv:NV,civ:pick,hero:profHero(pick),bonus:profBonus(false),tok:myTok(),vg:VG.sup()?1:0});
 function hostPeer(pr){pr.on('disconnected',()=>{if(NET.peer===pr&&!pr.destroyed)setTimeout(()=>{try{if(NET.peer===pr&&pr.disconnected)pr.reconnect()}catch(e){}},1000)});
  pr.on('connection',c=>{c.on('open',()=>wire(c,m=>hostMsg(c,m),()=>hostLost(c)))})}
 /* l'host resta rintracciabile: rinnova la registrazione, o la rifà da capo se la libreria l'ha chiusa. fresh: la registrazione sembra viva ma la rete è appena cambiata */
 function keepRoom(fresh){tKR=0;if(fresh||tKF>30)tKF=0;if(!(NET.role==='host'&&NET.started||NET.role==='local'&&NET.solo)||over||!NET.code||!window.Peer)return;const pr=NET.peer;
  try{if(!pr||pr.destroyed){const q=NET.peer=new Peer(roomG(NET.code,NET.gen||0),peerOpts());q.on('error',()=>{});hostPeer(q)}else if(pr.disconnected)pr.reconnect();else if(fresh&&pr.open)pr.disconnect()}catch(e){}}
+/* ---- rientro veloce ----
+   Quando il telefono passa da Wi-Fi a rete mobile il collegamento muore senza avvisare. Invece di aspettare NET_TO secondi, dopo un breve silenzio l'ospite ne apre un secondo
+   mentre il primo è ancora in piedi: se riesce la partita continua da dove era, senza ricaricarla (stessa) e senza fermare gli altri. Chi ospita intanto rinnova la registrazione. */
+let tRete=-1e9,tipoRete='';
+{const nc=navigator.connection;if(nc&&nc.addEventListener){tipoRete=nc.type||'';nc.addEventListener('change',()=>{const k=nc.type||'';if(k===tipoRete)return;tipoRete=k;tRete=performance.now();if(k!=='none')keepRoom(true)})}}
+/* è la stessa partita che ho già in memoria? */
+const stessa=m=>!!(NET.started&&players.length&&!over&&!NET.wantFull&&OSP.M&&NET.cfg&&m.me===ME&&(m.g||0)===(NET.gen||0)&&JSON.stringify(m.cfg)===JSON.stringify(NET.cfg));
+function silenzio(t,gap){if(!NET.started||over||!players.length)return;if(gap>1000)NET.sv=t;/* il gioco era fermo: prima si aspetta che arrivi qualcosa */
+ const z=c=>(t-Math.max(c.last,NET.sv||0))/1000;
+ if(NET.role==='guest'){const c=NET.conn;if(c&&!c.gone&&!NET.qk&&!(t<NET.qkN)&&!NET.hold&&!document.hidden&&z(c)>(t-tRete<1e4?1:running?2.5:4.5))netVeloce()}
+ else if(NET.role==='host'&&!(t-NET.kr<6000)&&Object.values(NET.conns).some(c=>c&&!c.gone&&z(c)>(running?3.5:4.5))){NET.kr=t;keepRoom(true)}}
+async function netVeloce(){NET.qk=true;const g=NET.gen||0,r=await tryRoom(roomsG(g,g),6500,NET.rc,true,undefined,true);NET.qk=false;NET.qkN=performance.now()+(r==='net'?500:r==='ok'?1500:3000)}
 addEventListener('online',()=>{keepRoom(true);if(NET.role==='guest'&&NET.started&&!NET.conn&&!$('#mpLost').hidden)netRecover(false)});
 /* chi ospita ed è rimasto solo senza che nessuno abbia salutato cerca gli altri senza fermare la partita */
 const alone=()=>!Object.keys(NET.conns||{}).length;
@@ -2431,9 +2510,9 @@ const seatMsg=()=>({t:'seats',h:players[ME].ci,L:freeSeats().map(o=>{const p=pla
 /* mette il collegamento c al posto o e gli manda la partita */
 function seatIn(c,o,m){if(NET.role==='local')goHost();if(NET.sp)NET.rc++;NET.sk=0;const p=players[o],nuovo=p.tok!==m.tok;if(nuovo){p.tok=String(m.tok||'').slice(0,40);p.hdef=heroFromMsg(m.hero,p.ci);p.hmsg=m.hero||null}
  const old=NET.conns[o];if(old&&old!==c){old.gone=true;try{old.close()}catch(e){}}c.o=o;NET.conns[o]=c;p.remote=true;p.ai=false;p.gm=1;
- csend(c,{t:'start',cfg:NET.cfg,me:o,g:NET.gen||0,re:1});seatFull(c);waitUpd();sayAll(p.civ.name+(nuovo?': è entrato un amico':' è rientrato in partita'));if(NET.role==='host'&&!$('#pause').hidden)pzCode()}
+ csend(c,{t:'start',cfg:NET.cfg,me:o,g:NET.gen||0,re:1});seatFull(c);waitUpd();if(nuovo||!old)sayAll(p.civ.name+(nuovo?': è entrato un amico':' è rientrato in partita'));if(NET.role==='host'&&!$('#pause').hidden)pzCode()}
 /* tutta la partita a chi è appena entrato, o ha appena finito di caricare la mappa */
-function seatFull(c){c.rgi=0;c.notes=[];csend(c,netSnap(c,true));if(!$('#pause').hidden)csend(c,{t:'pause',on:true});if(waiting())csend(c,{t:'wa',L:NET.wl})}
+function seatFull(c){c.rgi=0;c.notes=[];snapSend(c,true);if(!$('#pause').hidden)csend(c,{t:'pause',on:true});if(waiting())csend(c,{t:'wa',L:NET.wl})}
 /* ospite: elenco dei paesi da prendere, nella scheda Multiplayer */
 function seatPick(m){const L=(Array.isArray(m.L)?m.L:[]).filter(q=>q&&isI(q.o,0,6)&&isI(q.civ,0,CIVS.length-1)),h=isI(m.h,0,CIVS.length-1)?CIVS[m.h].name:'chi ospita';
  mpStatus('Lo prendi com\'è adesso, nella sua squadra.');$('#mpGo').hidden=true;
@@ -2503,20 +2582,21 @@ function mpJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
   pr.on('error',e=>{if(NET.peer!==pr||opened)return;if(e.type==='peer-unavailable'&&++miss<4)return;clearTimeout(to);fail(e.type==='peer-unavailable'?'Codice non trovato: controlla che sia giusto e che l\'amico abbia la partita aperta.':'Problema di collegamento ('+e.type+'). Riprova.')});
   pr.on('open',()=>{for(let g=0;g<4;g++){const c=pr.connect(roomG(code,g),{reliable:true,serialization:'json'});
    c.on('open',()=>{if(opened){c.close();return}opened=true;clearTimeout(to);NET.conn=c;wire(c,guestMsg,()=>guestLost(c));csend(c,helloMsg())})}})}).catch(()=>fail('Non riesco a caricare il modulo di rete. Controlla la connessione.'))}
-function guestMsg(m){
+function guestMsg(m){if(m.t==='s'&&NET.conn){NET.conn.sp=0;OSP.t1=performance.now();csend(NET.conn,{t:'k',q:m.q})}
  if(m.t==='no'){mpStatus(m.m);$('#mpGo').disabled=false;$('#mpGo').hidden=false;$('#mpRoom').innerHTML='';if(m.wk&&!NET.started){const rc=NET.rc;mpStatus('Chi ospita ha il gioco in secondo piano: ti faccio entrare appena torna.');setTimeout(()=>{if(NET.rc===rc&&NET.role==='guest'&&!NET.started&&!NET.conn)mpJoin(NET.code)},3000)}const c=NET.conn;NET.conn=null;if(c){c.gone=true;try{c.close()}catch(e){}}if(players.length&&!over&&!$('#mpLost').hidden){$('#mpLT').textContent=m.m;$('#mpL1').hidden=true}return}
  if(m.t==='wait'){mpStatus('Collegato! Aspetto che chi ha creato la partita tocchi Inizia.');return}
  if(m.t==='room'){if(!Array.isArray(m.L))return;const L=m.L.filter(r=>r&&isI(r.civ,0,CIVS.length-1)).slice(0,CIVS.length).map(r=>({civ:r.civ,n:String(r.n||'').slice(0,30),tm:isI(r.tm,1,7)?r.tm:1,pc:r.pc?1:0,d:DIFF[r.d]?r.d:''}));renderRoom(L,m.me,0);mpStatus('Sei nella stanza: siete in '+L.length+'. Aspetto che chi l\'ha creata tocchi Inizia.');return}
  if(m.t==='seats'){seatPick(m);return}
  if(m.t==='start'&&m.cfg&&m.cfg.mapk==='vg'&&!VG.ok){const c=NET.conn;NET.hold=c;mpStatus('Carico la mappa…');VG.go('vg',()=>{if(NET.hold!==c)return;NET.hold=null;if(NET.conn!==c)return;guestMsg(m);csend(c,{t:'full'})},()=>{if(NET.hold!==c)return;netLeave();mpStatus('Non riesco a caricare la mappa: controlla la rete e riprova.');$('#mpGo').disabled=false});return}
  if(NET.hold&&NET.hold===NET.conn&&m.t!=='bye')return;
- if(m.t==='start'){NET.wl=[];$('#mpWait').hidden=true;const re=NET.started&&players.length>0,K=re?{M,vis,meDone,x:cam.x,y:cam.y,Z}:null;NET.cfg=m.cfg;NET.gen=m.g||0;mpLast(NET.code);if(!re&&!m.re){profBonus(true);STAT('inizio','amici')}setupMatch({...m.cfg,me:m.me});NET.keep=K;if(K){M=K.M;vis=K.vis;meDone=K.meDone;$('#pause').hidden=true}NET.started=true;NET.wantFull=true;$('#mpBox').hidden=true;$('#mpLost').hidden=true;$('#menu').hidden=true;$('#end').hidden=!(K&&K.meDone);running=false;return}
- if(m.t==='s'){if(!players.length||!NET.started)return;applySnap(m);if(m.full&&NET.wantFull){NET.wantFull=false;const K=NET.keep;NET.keep=null;if(K){cam.x=K.x;cam.y=K.y;Z=K.Z;clampCam();setAccent();updVis();running=true;renderPanel(true);toast('Sei di nuovo in partita')}else finishStart()}return}
+ if(m.t==='start'&&stessa(m)){NET.wl=[];NET.wantFull=NET.mb=true;for(const q of['#mpWait','#mpLost','#pause'])$(q).hidden=true;return}
+ if(m.t==='start'){NET.mb=false;NET.wl=[];$('#mpWait').hidden=true;const re=NET.started&&players.length>0,K=re?{M,vis,meDone,x:cam.x,y:cam.y,Z}:null;NET.cfg=m.cfg;NET.gen=m.g||0;mpLast(NET.code);if(!re&&!m.re){profBonus(true);STAT('inizio','amici')}setupMatch({...m.cfg,me:m.me});NET.keep=K;if(K){M=K.M;vis=K.vis;meDone=K.meDone;$('#pause').hidden=true}NET.started=true;NET.wantFull=true;$('#mpBox').hidden=true;$('#mpLost').hidden=true;$('#menu').hidden=true;$('#end').hidden=!(K&&K.meDone);running=false;return}
+ if(m.t==='s'){if(!players.length||!NET.started)return;applySnap(m);if(m.full&&NET.wantFull){NET.wantFull=false;if(NET.mb){NET.mb=false;running=!over;updVis();renderPanel(true);toast('Di nuovo in partita');return}const K=NET.keep;NET.keep=null;if(K){cam.x=K.x;cam.y=K.y;Z=K.Z;clampCam();setAccent();updVis();running=true;renderPanel(true);toast('Sei di nuovo in partita')}else finishStart()}return}
  if(m.t==='msg'){toast(m.m);return}
  if(m.t==='capt'){if(players.length&&isI(m.from,0,players.length-1)&&isI(m.by,0,players.length-1)){if(m.from===ME||m.by===ME){}applyCap(m)}return}
  if(m.t==='pause'){setPause(!!m.on,true);return}
  if(m.t==='wa'){if(Array.isArray(m.L)&&players.length)setWait(m.L.filter(o=>isI(o,0,players.length-1)));return}
- if(m.t==='bk'){if(Array.isArray(m.O)&&Array.isArray(m.Q))NET.bk=m;return}
+ if(m.t==='bk'){bkGet(m);return}
  if(m.t==='bye'&&NET.conn){NET.conn.bye=true;NET.conn.cl()}}
 function guestLost(c){if(NET.role!=='guest'||NET.conn!==c)return;NET.conn=null;
  if(!NET.started){mpStatus('Collegamento perso. Riprova.');$('#mpGo').disabled=false;return}if(over)return;
