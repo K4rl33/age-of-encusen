@@ -34,7 +34,7 @@ const RPI={atk:rpSvg('<path d="M4 3.5l10.5 11M20 3.5L9.5 14.5M12.5 17l4.5-4.5M11
  pro:rpSvg('<path d="M3 11L12 3.5 21 11M5.5 9.500V20h5"/><path d="M17 11.500l4.500 1.500v3c0 2.800-1.800 4.600-4.500 5.500-2.700-.900-4.500-2.700-4.500-5.500v-3z" fill="#f4e6c8"/>'),
  rad:rpSvg('<path d="M6 21V3.5M6 4.5c4-2 7 2 12.5 0v8c-5.5 2-8.5-2-12.5 0"/>'),
  expl:rpSvg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
- stop:rpSvg('<path d="M8 3.5h8L20.5 8v8L16 20.5H8L3.5 16V8z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>')};
+ stop:rpSvg('<path transform="translate(.8 .1) scale(.93)" d="M4.300 15.200V9.300a1.550 1.550 0 0 1 3.100 0v3.200M7.400 12V6a1.600 1.600 0 0 1 3.200 0v5.500M10.600 11.500V4.400a1.600 1.600 0 0 1 3.200 0v7.100M13.800 12V6.200a1.600 1.600 0 0 1 3.200 0v8.300M17 14.500l1.700-2.400a1.550 1.550 0 0 1 2.600 1.700l-3.900 5.800c-1.400 2-3.200 2.900-6 2.900-4.300 0-7.100-2.900-7.100-7.300"/>')/* mano aperta: alt (Carlo, 27/12) */};
 /* costo con le icone delle risorse al posto delle parole */
 const cIc=c=>Object.keys(c).filter(k=>c[k]>0).map(k=>`<span class="ci"><i style="${icSt(RN[k],11)}"></i>${c[k]}</span>`).join('');
 const rpAll=()=>units.filter(u=>u.ow===ME&&!u.dead&&UT[u.type].mil);
