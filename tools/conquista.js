@@ -10,7 +10,7 @@ function conquer(b,by){const from=b.ow,q=players[from],P=players[by],n=(tcCiv(b)
 function takeRest(p){const by=p.cqBy;if(by==null||!players[by]||!players[by].alive||NET.role==='guest')return;rdTake(p.id,by);for(const b of blds)if(b.ow===p.id)takeB(b,by)}
 /* di chi è un'unità o un edificio: paese, alleato o nemico */
 const relOf=e=>e.ow===ME?'tuo':foe(e.ow,ME)?'nemico':'alleato',selC=e=>e.ow===ME?'#a6ff8f':foe(e.ow,ME)?'#ff6b5a':'#7fc8ff';
-const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:(e.type==='villager'?nomeV(e)+', ':'')+uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
+const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:(haNome(e)?nomeV(e)+', ':'')+uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
 function whoTag(e){if(e.ow===ME){const c=e.kind==='b'&&tcCiv(e);return c&&c!==players[ME].civ?'<small class="who">'+esc(c.name)+' · <b style="color:#a6ff8f">conquistato</b></small>':''}
  const p=players[e.ow],r=relOf(e),c=e.kind==='b'&&tcCiv(e);return '<small class="who"><i style="background:'+p.color+'"></i>'+esc(p.civ.name)+' · <b style="color:'+selC(e)+'">'+r+'</b>'+(c&&c!==p.civ?' · ex '+esc(c.name):'')+'</small>'}
 const whoTxt=e=>nameOf(e)+' · '+players[e.ow].civ.name+' ('+relOf(e)+')';

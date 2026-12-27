@@ -1449,25 +1449,38 @@ function applyCap(m){const P=players[m.by],F=players[m.from];if(!P||!F)return;
   else{const i=PROF.heroes.findIndex(x=>x.id===h.id);if(i>=0){PROF.heroes.splice(i,1);PROF.gone=(PROF.gone||[]).concat(h.id).slice(-200);for(const k in PROF.active)if(PROF.active[k]===h.id)delete PROF.active[k]}}}
  saveProf();try{renderCards()}catch(e){}}
 
-/* NOMI inizio — ogni villico nasce con un nome suo, che si legge quando lo si seleziona (Carlo, 27/12/2026). Blocco gestito da tools/patch_nomi.py: modifica tools/nomi.js e rilancia lo script.
-   Regola di Carlo (27/12): nomi italiani di una volta e diminutivi di valle, tipo Bortolo, Maffeo, Costante, Gino, Tone, Pasquina, Rina, Magartì, gli stessi in tutte le epoche. Niente nomi che suonano del sud,
-   inventati, latini o di popoli antichi, e mai quelli degli eroi: un eroe bloccato non si deve vedere. Vengono da lui, da leggende, racconti e carte della valle e delle valli vicine e dai diminutivi bresciani.
+/* NOMI inizio — ogni villico e ogni prete nasce con un nome suo, che si legge quando lo si seleziona (Carlo, 27/12/2026). Blocco gestito da tools/patch_nomi.py: modifica tools/nomi.js e rilancia lo script.
+   Regole di Carlo (27/12): tutti nomi in dialetto, nessuno in italiano, gli stessi in tutte le epoche; niente nomi del sud, inventati o di popoli antichi, e mai quelli degli eroi: un eroe bloccato non si deve vedere.
+   I nomi che ha scritto lui restano come li ha scritti (Bortol, Mafeo, Costante, Gino, Tone, Gioanì, Fausto, Tino, Ciano, Stefen, Lino; Pasquina, Rina, Magartì, Dorotea, Ancila, Maria, Bortolina, Lina, Pierina).
+   Gli altri sono forme del bresciano e dei dialetti vicini (cremasco, bergamasco) scritte come le scrive lui; dal fondo, Checo in poi e Marietina in poi, le meno sicure. Una forma che non si conosce non si inventa. La lista la decide Carlo.
+   Il prete ha un nome della lista degli uomini, con «Don» davanti dal Medioevo in poi (Carlo: «i preti mettici davanti Don al nome in dialetto che è bellissimo»); prima è sciamano, sacerdote o flamine e ha solo il nome.
+   Chi nasce in partita porta anche il nome del padre, «Maria del Gioanì», «Magartì del Stefen» (Carlo): sempre «del», «dell'» davanti a vocale. Mai più di due nomi: il figlio di Tone del Gioanì è Tino del Tone.
    u.nm = 1001 + posto nella lista: resta lo stesso per tutta la vita, finisce nei salvataggi e arriva agli ospiti in multiplayer. Sotto 1000 sono i numeri dell'alpha 98 (nomi per epoca): valgono come «senza nome» e se ne dà uno nuovo.
-   Uomo o donna lo decide uSet, come la figura disegnata. Le liste si allungano solo in fondo e un nome da togliere si sostituisce al suo posto, altrimenti nelle partite salvate i nomi cambiano. */
-const NOMI=['Bortolo Maffeo Costante Gino Tone Fermo Glisente Silvestro Martino Piero Battista Pasino Checo Faustino Giacomo Domenico Gregorio Matteo Martì Gioanì Giuàn Angilì Batta Gepe Lisander Mafì Menech Pierì Tita Rico Carlì Bigì Togno Giovita Vigilio Defendente Ambrogio Stefano Felice Vittorio',
- 'Pasquina Rina Magartì Cristina Martina Piera Rita Maria Marietina Agnese Onesta Antonia Catarina Catina Angilina Barbarina Cichina Ghina Ginia Nene Marieta Giulietta Palmira Paolina Serafina Teresina Bortola Maffea Domenica Margherita Lucia Orsola Marta Giacomina Pierina Faustina Maddalena Angela Rosina Vittoria'].map(l=>l.split(' '));
-const nmLista=u=>NOMI[uSet(u)==='donna'?1:0];
+   u.pd è il nome del padre, nella stessa numerazione (lista degli uomini); manca a chi c'era dall'inizio. Uomo o donna lo decide uSet, come la figura disegnata. Le liste si allungano solo in fondo e un nome da togliere si sostituisce al suo posto, altrimenti nelle partite salvate i nomi cambiano. */
+const NOMI=['Bortol Mafeo Costante Gino Tone Gioanì Fausto Tino Ciano Stefen Lino Martì Faustì Menech Giacom Giacomì Gioàn Pierì Carlì Rico Lisander Togn Tonì Maté Ambròs Agostì Bastià Simù Bortolì Cechì Berto Lüis Checo Gepe Bigì Angilì Mafì Pasì Tita Batta',
+ 'Pasquina Rina Magartì Dorotea Ancila Maria Bortolina Lina Pierina Catarina Catina Catarinì Cechina Ceca Gnesa Marieta Madalena Gioana Gioanina Menega Meneghina Togna Tognina Roseta Pepina Ciara Ciarina Giölia Anì Marietina Angilina Barbarina Ghina Ginia Nene Lüsia Gigia Nina'].map(l=>l.split(' '));
+/* nomi di Carlo uguali all'italiano: vanno ai villici, mai dopo «del» né dopo «Don» */
+const NMI=new Set(['Costante','Fausto','Gino','Lino']);NOMI[2]=NOMI[0].filter(n=>!NMI.has(n));
+const haNome=u=>u.type==='villager'||u.type==='priest',nmChi=u=>u.type==='priest'?2:uSet(u)==='donna'?1:0,nmLista=u=>NOMI[nmChi(u)];
 /* dà il nome a chi non ce l'ha: a caso tra quelli che nessun compaesano vivo porta già; se sono finiti si ripetono. Chi arriva da un salvataggio di prima lo riceve la prima volta che serve */
-function nmDai(u){if(u.type!=='villager')return 0;if(u.nm>1000)return u.nm;
- const l=nmLista(u),d=uSet(u),usati=new Set();for(const v of units)if(v!==u&&v.nm>1000&&v.ow===u.ow&&!v.dead&&uSet(v)===d)usati.add(v.nm-1001);
+const nmSolo=u=>{const l=nmLista(u);return l[(nmDai(u)-1001)%l.length]},
+ nmPadri=u=>units.filter(v=>v!==u&&v.type==='villager'&&v.nm>1000&&v.ow===u.ow&&!v.dead&&nmChi(v)===0&&!NMI.has(nmSolo(v)));
+function nmDai(u){if(!haNome(u))return 0;if(u.nm>1000)return u.nm;
+ const l=nmLista(u),d=nmChi(u),usati=new Set();for(const v of units)if(v!==u&&v.nm>1000&&v.ow===u.ow&&!v.dead&&nmChi(v)===d)usati.add(v.nm-1001);
  let c=l.map((_,i)=>i).filter(i=>!usati.has(i));if(!c.length)c=l.map((_,i)=>i);
+ /* nel paese ci vuole almeno un uomo che possa fare da padre */
+ if(d===0&&!nmPadri(u).length)c=c.filter(i=>!NMI.has(l[i]));
  return u.nm=1001+c[Math.floor(hash(u.id*7+3,u.ow*13+5)*c.length)]}
-const nomeV=u=>{const l=nmLista(u);return l[(nmDai(u)-1001)%l.length]};
+/* padre di chi nasce (da spawnFrom): un villico uomo vivo del paese, mai uno col suo stesso nome. Il nome del padre rimane anche quando lui muore */
+function nmPadre(u){if(u.type!=='villager')return;const c=nmPadri(u).filter(v=>nmSolo(v)!==nmSolo(u));if(c.length)u.pd=c[Math.floor(hash(u.id*11+5,u.ow*17+9)*c.length)].nm}
+const nmDel=u=>{if(!(u.pd>1000))return'';const n=NOMI[0][(u.pd-1001)%NOMI[0].length];return(/^[AEIOU]/.test(n)?" dell'":' del ')+n};
+const nomeV=u=>(u.type==='priest'&&players[u.ow].age>=4?'Don ':'')+nmSolo(u)+nmDel(u);
 /* mestiere nella scritta della selezione. In verticale la scritta sta su una riga e non deve finire sotto la X: se non c'è posto si accorcia il mestiere,
-   se ne resta troppo poco si toglie, e per ultimo si toglie l'attacco. Nome e vita restano sempre */
-const nmMest=u=>u.type==='villager'?'<small class="rl">'+(u.fgP?'Prescelto':uName(u.type,players[u.ow],uSet(u)))+'</small>':'';
+   se ne resta troppo poco si toglie, poi si toglie l'attacco e per ultimo il nome del padre. Nome e vita restano sempre */
+const nmMest=u=>haNome(u)?'<small class="rl">'+(u.fgP?'Prescelto':uName(u.type,players[u.ow],uSet(u)))+'</small>':'';
 function nmFit(){const r=$('#info .rl');if(!r||innerWidth>innerHeight)return;if(r.scrollWidth>r.clientWidth+1&&r.clientWidth<48)r.style.display='none';
- const v=$('#info').querySelector('small:last-of-type');if(v.getBoundingClientRect().right>$('#info .dx').getBoundingClientRect().left)v.innerHTML=v.innerHTML.split('<br>')[0]}
+ const v=$('#info').querySelector('small:last-of-type'),b=$('#info b'),fuori=()=>v.getBoundingClientRect().right>$('#info .dx').getBoundingClientRect().left;
+ if(fuori())v.innerHTML=v.innerHTML.split('<br>')[0];if(fuori())b.textContent=b.textContent.split(' del')[0]}
 /* NOMI fine */
 /* CONQUISTA inizio — il Centro di un paese non si distrugge: passa a chi lo sconfigge (non nelle missioni). Blocco gestito da tools/patch_conquista.py: modifica tools/conquista.js e rilancia lo script. */
 const tcCiv=b=>b.type==='tc'?CIVS.find(c=>c.cx-1===b.x&&c.cy-1===b.y)||null:null;
@@ -1481,7 +1494,7 @@ function conquer(b,by){const from=b.ow,q=players[from],P=players[by],n=(tcCiv(b)
 function takeRest(p){const by=p.cqBy;if(by==null||!players[by]||!players[by].alive||NET.role==='guest')return;rdTake(p.id,by);for(const b of blds)if(b.ow===p.id)takeB(b,by)}
 /* di chi è un'unità o un edificio: paese, alleato o nemico */
 const relOf=e=>e.ow===ME?'tuo':foe(e.ow,ME)?'nemico':'alleato',selC=e=>NGON?(e.ow===ME?'#a6ff8f':foe(e.ow,ME)?'#c9695a':'#9db8c6'):e.ow===ME?'#a6ff8f':foe(e.ow,ME)?'#ff6b5a':'#7fc8ff';
-const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:(e.type==='villager'?nomeV(e)+', ':'')+uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
+const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:(haNome(e)?nomeV(e)+', ':'')+uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
 function whoTag(e){if(e.ow===ME){const c=e.kind==='b'&&tcCiv(e);return c&&c!==players[ME].civ?'<small class="who">'+esc(c.name)+' · <b style="color:#a6ff8f">conquistato</b></small>':''}
  const p=players[e.ow],r=relOf(e),c=e.kind==='b'&&tcCiv(e);return '<small class="who"><i style="background:'+p.color+'"></i>'+esc(p.civ.name)+' · <b style="color:'+selC(e)+'">'+r+'</b>'+(c&&c!==p.civ?' · ex '+esc(c.name):'')+'</small>'}
 const whoTxt=e=>nameOf(e)+' · '+players[e.ow].civ.name+' ('+relOf(e)+')';
@@ -1698,7 +1711,7 @@ function expPick(u,g){const si=Math.max(0,Math.min(MW-1,u.x|0)),sj=Math.max(0,Ma
  while(h<n&&C.length<240){const k=Q[h++],i=k%MW,j=(k/MW)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(!pas(a,b))continue;if(di&&dj&&(!pas(i+di,j)||!pas(i,j+dj)))continue;const kk=b*MW+a;if(dist[kk]>=0)continue;dist[kk]=dist[k]+1;Q[n++]=kk;if(!g[kk]&&!(u.exS&&u.exS[kk]))C.push(kk)}}
  if(!C.length)return null;const oth=units.filter(x=>x!==u&&!x.dead&&x.ow===u.ow&&x.exp&&x.exT),hx=u.exT?u.exT[0]+.5-u.x:0,hy=u.exT?u.exT[1]+.5-u.y:0,hl=Math.hypot(hx,hy)||1;let best=null,bs=1e9;
  for(const k of C){const i=k%MW,j=(k/MW)|0;let sc=dist[k];for(const x of oth){const d=Math.hypot(x.exT[0]-i,x.exT[1]-j);if(d<12)sc+=(12-d)*2}if(u.exT){const dx=i+.5-u.x,dy=j+.5-u.y,dl=Math.hypot(dx,dy)||1;sc-=(dx*hx+dy*hy)/(dl*hl)*3}if(sc<bs){bs=sc;best=[i,j]}}return best}
-function spawnFrom(b,type){if(b.ow===ME)S('trained');const t=freeNear(b.x+b.w,b.y+b.h);const u=addU(type,b.ow,t[0]+.5,t[1]+.5);if(type==='hero'){u.hi=players[b.ow].ci;u.hd=heroDefFor(b.ow)||baseDef(u.hi);u.rng=u.hd.rng;u.maxhp=u.hp=u.hd.hp;u.acd=now+5;fxs.push({k:'ring',x:u.x,y:u.y,t:0,dur:1,r:2.5,c:'#ffd76a'});say(b.ow,u.hd.n+' scende in campo!')}if(b.ow===ME&&type==='villager')M.vill=(M.vill||0)+1;if(b.rally){const r=resAt[(b.rally[1]|0)*MW+(b.rally[0]|0)];if(r&&type==='villager')setGather(u,r);else{const q=rlSpot(u,b.rally);moveU(u,q[0],q[1])}}}
+function spawnFrom(b,type){if(b.ow===ME)S('trained');const t=freeNear(b.x+b.w,b.y+b.h);const u=addU(type,b.ow,t[0]+.5,t[1]+.5);nmPadre(u);if(type==='hero'){u.hi=players[b.ow].ci;u.hd=heroDefFor(b.ow)||baseDef(u.hi);u.rng=u.hd.rng;u.maxhp=u.hp=u.hd.hp;u.acd=now+5;fxs.push({k:'ring',x:u.x,y:u.y,t:0,dur:1,r:2.5,c:'#ffd76a'});say(b.ow,u.hd.n+' scende in campo!')}if(b.ow===ME&&type==='villager')M.vill=(M.vill||0)+1;if(b.rally){const r=resAt[(b.rally[1]|0)*MW+(b.rally[0]|0)];if(r&&type==='villager')setGather(u,r);else{const q=rlSpot(u,b.rally);moveU(u,q[0],q[1])}}}
 function updB(b,dt){if(b.built<1)return;const p=players[b.ow];
  if(b.queue.length){const q=b.queue[0],tm=q.type==='age'?q.tm:UT[q.type].time;
   if(q.type!=='age'&&popOf(b.ow)>=capOf(b.ow)){if(isHum(b.ow)&&!b.popw){say(b.ow,'Popolazione al massimo: costruisci case');b.popw=true}}
@@ -1970,7 +1983,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  else if(e.kind==='rd')info=rdInfo(e);
  else if(PRO)info='<b>Tocca l\'edificio da proteggere</b>';
  else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info=rpInfo(s,c)}
-  else info='<b>'+esc(e.type==='hero'?e.hd.n:e.type==='villager'?nomeV(e):uName(e.type,players[e.ow],uSet(e)))+'</b>'+nmMest(e)+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+(e.type==='cart'?cartInfo(e):e.type==='priest'?prInfo(e):'<br>attacco '+Math.round(atkOf(e)*10)/10+(e.bless>now?' · benedetto':''))+'</small>'}
+  else info='<b>'+esc(e.type==='hero'?e.hd.n:haNome(e)?nomeV(e):uName(e.type,players[e.ow],uSet(e)))+'</b>'+nmMest(e)+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+(e.type==='cart'?cartInfo(e):e.type==='priest'?prInfo(e):'<br>attacco '+Math.round(atkOf(e)*10)/10+(e.bless>now?' · benedetto':''))+'</small>'}
 
  else if(RLY||rlB().length>1)info=rlInfo(rlB());
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
@@ -3038,7 +3051,7 @@ const r2=v=>Math.round((+v||0)*100)/100;
 const TMR=['prot','hid','slow','weak','stun','root','haste','bless'];
 function snapU(u){const f=(u.mv?1:0)|(u.work?2:0)|(u.north?4:0)|(u.flip?8:0);
  const a=[u.id,u.type,u.ow,r2(u.x),r2(u.y),Math.ceil(u.hp),u.maxhp,u.st,f,intero(u.carry),u.ck||0,r2(u.atkT),u.tgt&&u.tgt.rt||0];
- let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(u.fm||u.at||u.gd){ex=ex||{};ex.fm=u.fm||0;ex.at=u.at||0;ex.gd=u.gd||0}a.push(ex||0,nmDai(u));return a}
+ let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(u.fm||u.at||u.gd){ex=ex||{};ex.fm=u.fm||0;ex.at=u.at||0;ex.gd=u.gd||0}a.push(ex||0,nmDai(u),u.pd||0);return a}
 const snapB=b=>[b.id,b.type,b.ow,b.x,b.y,Math.ceil(b.hp),b.maxhp,r2(b.built),b.queue.map(q=>[q.type,Math.round(q.t*4)/4,q.tm||0]),b.rally?[r2(b.rally[0]),r2(b.rally[1])]:0,b.gate||b.w!==b.h?[b.gate|0,b.w,b.h]:0,b.built<1?(b.mvg?1:0)|(b.mv0?2:0)|(b.rd?4:0):0];
 const plain=o=>{const r={};for(const k in o)if(k!=='sn')r[k]=o[k]&&typeof o[k]==='object'&&k==='u'?o[k].id:typeof o[k]==='number'?r2(o[k]):o[k];return r};
 /* RETE inizio — aggiornamenti leggeri dall'host agli ospiti. Blocco gestito da tools/patch_rete.py: modifica tools/rete.js e rilancia lo script.
@@ -3118,7 +3131,7 @@ function applySnap(s){if(!srotola(s))return;now=s.full||Math.abs(s.n-now)>.6?s.n
   if(!u){u={id:a[0],kind:'u',type:a[1],ow:a[2],x:nx,y:ny,path:[],tgt:null,cd:0,lp:-9,sc:0,face:1,dead:false};units.push(u)}
   passo(u,nx,ny,a[8]);
   u.type=a[1];u.ow=a[2];u.hp=a[5];u.maxhp=a[6];u.st=a[7];u.carry=a[9];u.ck=a[10]||null;u.atkT=a[11];u.tgt=a[12]?{rt:a[12]}:null;
-  if(a[14]>1000)u.nm=a[14]|0;for(const k of TMR)u[k]=0;u.cp=0;u.dl=null;u.hold=0;u.fm=u.at=u.gd=0;const ex=a[13];if(ex){for(const k in ex)u[k]=ex[k];if(ex.hd)u.rng=ex.hd.rng}ku.add(u.id)}
+  if(a[14]>1000)u.nm=a[14]|0;if(a[15])u.pd=a[15]|0;for(const k of TMR)u[k]=0;u.cp=0;u.dl=null;u.hold=0;u.fm=u.at=u.gd=0;const ex=a[13];if(ex){for(const k in ex)u[k]=ex[k];if(ex.hd)u.rng=ex.hd.rng}ku.add(u.id)}
  for(const u of units)if(!ku.has(u.id))u.dead=true;units=units.filter(u=>!u.dead);HL=units.filter(u=>u.type==='hero');
  const bm=new Map(blds.map(b=>[b.id,b])),kb=new Set();
  for(const a of s.B){let b=bm.get(a[0]);if(!b){const d=BT[a[1]];b={id:a[0],kind:'b',type:a[1],ow:a[2],x:a[3],y:a[4],w:d.size,h:d.size,queue:[],cd:0,rally:null,worker:null,dead:false};blds.push(b);for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b}
