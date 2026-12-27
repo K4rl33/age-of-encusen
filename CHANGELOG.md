@@ -3,6 +3,11 @@
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
 Stato al 27/12/2026: stabile 1.8 · beta 1.7.3 build 26 · alpha 1.7.3 build 102.
 
+## 2026-12-28
+- **Alpha, prossima build** (Claude), sopra la 102.
+  - **Tasti di costruzione e di ricerca con sfondi diversi**, chiesto da Carlo («cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito»): mattone per costruire, verde bosco per cercare cibo, legno, oro e pietra; abitanti, truppe, epoca e comandi restano di legno. I tasti spenti hanno il disegno sbiadito e la scritta più leggibile. In verticale «Deposito» e «Caserma» si leggono interi; sull'arciere bloccato c'è «2ª epoca» al posto di «serve Età del Ferro», che finiva sopra i tasti vicini.
+    - Codice: `tools/colori.css`, `tools/patch_colori.py`; disegni `assets/nu/ui2_costr*.webp` e `ui2_cerca*.webp`.
+
 ## 2026-12-27
 - **Stabile 1.8 (cache 62)** (Claude), su richiesta di Carlo («Possiamo forse mettere tutto nella release guscio?»; «La release è la beta che passa in release»; «fai push anche su release»): **è la beta 26 intera**, generata con `python tools/a_stabile.py 1.8 62`. Entrano mappa grande, grafica nuova con il disegno leggero, Resistenza e Bettinzone, fumetti, chiesa e prete, voci e nomi in dialetto, strade, ponti e mura, mercati, volume di musica ed effetti. Esce «Genera un eroe tuo».
   - Account spenti (scelta di Carlo). Le statistiche mandano solo avvio, inizio e fine, come la 1.7.3.

@@ -1,0 +1,12 @@
+/* COLORI (Carlo, 28/12/2026): «cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito».
+   Costruzione = mattone, ricerca delle risorse = verde bosco, tutto il resto = legno. Disegni e tinte in tools/patch_colori.py */
+#panel .ab[data-a^="b:"]{border-image-source:url(assets/nu/ui2_costr.webp)}
+#panel .ab[data-a^="b:"]:active{border-image-source:url(assets/nu/ui2_costr-on.webp)}
+#panel .ab[data-a^="b:"].no{border-image-source:url(assets/nu/ui2_costr-no.webp)}
+#panel .ab[data-a^="g:"]{border-image-source:url(assets/nu/ui2_cerca.webp)}
+#panel .ab[data-a^="g:"]:active,#panel .ab[data-a^="g:"].hi{border-image-source:url(assets/nu/ui2_cerca-on.webp)}
+/* spento: si riconosce anche senza i colori (disegno sbiadito), ma nome e costo si leggono ancora */
+#panel .ab.no .ic,#panel .ab.no .ci i{opacity:.5;filter:grayscale(.6)}
+#panel .ab.no{color:#d3c8b6}
+/* nove edifici in fila: nomi interi, senza puntini */
+@media (orientation:portrait) and (min-width:400px){#panel .r2:has(.ab:nth-child(9)) .ab>span{font-size:9.5px;letter-spacing:-.4px;overflow:visible;max-width:none}}

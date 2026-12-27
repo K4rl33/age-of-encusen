@@ -2081,7 +2081,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  else if(e&&e.kind==='b'&&e.ow===ME){if(e.built>=1){if(e.type==='tc'){btns.push({a:'t:villager',l:uName('villager',p),c:cIc(UT.villager.cost),no:!afford(p,UT.villager.cost)});{const hdf=heroDefFor(ME);if(hdf&&!units.some(u=>u.ow===ME&&u.type==='hero')&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='hero'))){const cd=Math.max(0,Math.ceil(p.heroCd-now));btns.push({a:'t:hero',l:'Evoca '+hdf.n,c:cd?'tra '+cd+' s':cIc(UT.hero.cost),no:cd>0||!afford(p,UT.hero.cost),hi:!cd&&afford(p,UT.hero.cost)})}}{const ac=AGEC[p.age];if(ac&&!blds.some(x=>x.ow===ME&&x.queue.some(q=>q.type==='age')))btns.push({a:'age',l:EP[p.age].n,c:cIc(ac.cost),no:!afford(p,ac.cost),ep:p.age+1})}}
   if(e.type==='market')mkBtns(btns,p);
   if(e.type==='church')chBtns(btns,p,e);
-  if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'serve '+EP[1].n:cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
+  if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'2ª epoca':cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
   if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:g.big?mBg('portacitta-chiusa-a','170%'):mBg('porticina-chiusa-a','230%')})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'&&e.type!=='bridge'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
  if(!placing&&!moving&&e&&e.kind==='b'&&e.ow===ME){const q=tcBtn(e);if(q){btns.unshift(q);sig+='|'+q.c}}
@@ -4634,4 +4634,16 @@ resize();requestAnimationFrame(loop);
 @media (orientation:landscape) and (min-height:600px){#dock{width:212px}#dock #tbtn .ib{height:42px}#panel{max-width:calc(100vw - 224px)}}
 @media (orientation:landscape) and (max-width:1000px){#panel{gap:3px}#info,#info.on{flex-basis:74px}#panel .rw{gap:2px}#panel .rw .ab:not([data-a="abil"]){min-width:40px;padding:0 1px;flex:0 1 auto}#panel .rw .ab[data-a^="b:"]{min-width:44px}#panel .rw:has(small) .ab{font-size:10px}}
 @media (orientation:landscape) and (max-width:880px){#panel .rw .ab:not([data-a="abil"]){flex:0 0 auto}}</style>
+<style id="coloriCss">/* COLORI (Carlo, 28/12/2026): «cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito».
+   Costruzione = mattone, ricerca delle risorse = verde bosco, tutto il resto = legno. Disegni e tinte in tools/patch_colori.py */
+#panel .ab[data-a^="b:"]{border-image-source:url(assets/nu/ui2_costr.webp)}
+#panel .ab[data-a^="b:"]:active{border-image-source:url(assets/nu/ui2_costr-on.webp)}
+#panel .ab[data-a^="b:"].no{border-image-source:url(assets/nu/ui2_costr-no.webp)}
+#panel .ab[data-a^="g:"]{border-image-source:url(assets/nu/ui2_cerca.webp)}
+#panel .ab[data-a^="g:"]:active,#panel .ab[data-a^="g:"].hi{border-image-source:url(assets/nu/ui2_cerca-on.webp)}
+/* spento: si riconosce anche senza i colori (disegno sbiadito), ma nome e costo si leggono ancora */
+#panel .ab.no .ic,#panel .ab.no .ci i{opacity:.5;filter:grayscale(.6)}
+#panel .ab.no{color:#d3c8b6}
+/* nove edifici in fila: nomi interi, senza puntini */
+@media (orientation:portrait) and (min-width:400px){#panel .r2:has(.ab:nth-child(9)) .ab>span{font-size:9.5px;letter-spacing:-.4px;overflow:visible;max-width:none}}</style>
 </body></html>
