@@ -36,6 +36,7 @@ button:focus-visible{outline:2px solid var(--mus);outline-offset:2px}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#6e675d #170e08}}
 }
 </style>
+<style id="nomiCss">#panel #info .rl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (orientation:portrait){#panel #info .rl{flex:0 1 auto;min-width:0}#info .rl+small:not(.who)::before{content:"·";margin:0 4px 0 -3px}}</style>
 <style id="whoCss">#info .who{display:block}#info .who b{display:inline;font-size:inherit}#info .who i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;border:1px solid #0008}</style>
 <style id="piazzaCss">.ab[data-a^="dem2"]{color:#ff8a75;border-image-source:url(assets/ui2_puls-on.webp)}</style>
 <style id="mkCss">/* MERCATO: finestra degli scambi e proposta dell'alleato */
@@ -1324,7 +1325,7 @@ function addB(type,ow,x,y,built){const d=BT[type],s=d.size,p=players[ow];const m
  if(!d.walk)for(const u of units){if(bAt[(u.y|0)*MW+(u.x|0)]===b){const t=freeNear(u.x|0,u.y|0);u.x=t[0]+.5;u.y=t[1]+.5;u.path=[]}}
  return b}
 function addU(type,ow,x,y){const d=UT[type],p=players[ow];const hp=Math.round(d.hp*(d.mil&&p.fx.hp?p.fx.hp:1)*(d.mil&&type!=='hero'?1+.05*(p.age-1):1));
- const u={id:nextId++,kind:'u',type,ow,x,y,hp,maxhp:hp,st:'idle',path:[],tgt:null,carry:0,ck:null,gk:null,cd:0,lp:-9,sc:0,face:1,mv:false,work:false,prev:null,atkT:-9,dead:false};units.push(u);return u}
+ const u={id:nextId++,kind:'u',type,ow,x,y,hp,maxhp:hp,st:'idle',path:[],tgt:null,carry:0,ck:null,gk:null,cd:0,lp:-9,sc:0,face:1,mv:false,work:false,prev:null,atkT:-9,dead:false};units.push(u);nmDai(u);return u}
 const atkOf=u=>{const d=UT[u.type],p=players[u.ow];const insp=HL.some(h=>h!==u&&!foe(h.ow,u.ow)&&hasTr(h,'insp')&&Math.hypot(h.x-u.x,h.y-u.y)<4)?1.15:1;return insp*(u.bless>now?BLATK:1)*(u.weak>now?.5:1)*(u.hd?u.hd.atk:d.atk)+(d.mil?(p.fx.atk||0)+(p.age-1):0)};
 const sightOf=e=>(e.kind==='u'?UT[e.type].sight+(hasTr(e,'eagle')?3:0):BT[e.type].sight+e.w/2+(Math.max(1,players[e.ow].age|0)-1))+(players[e.ow].fx.sight||0);
 const costOf=(t,p)=>{const c={...(UT[t]?UT[t].cost:BT[t].cost)};if(t==='farm'&&p.fx.farm)c.wood-=p.fx.farm;return c};
@@ -1405,6 +1406,43 @@ function applyCap(m){const P=players[m.by],F=players[m.from];if(!P||!F)return;
   else{const i=PROF.heroes.findIndex(x=>x.id===h.id);if(i>=0){PROF.heroes.splice(i,1);PROF.gone=(PROF.gone||[]).concat(h.id).slice(-200);for(const k in PROF.active)if(PROF.active[k]===h.id)delete PROF.active[k]}}}
  saveProf();try{renderCards()}catch(e){}}
 
+/* NOMI inizio — ogni villico nasce con un nome suo, che si legge quando lo si seleziona (Carlo, 27/12/2026). Blocco gestito da tools/patch_nomi.py: modifica tools/nomi.js e rilancia lo script.
+   u.nm = numero del nome (epoca di nascita × 100 + posto nella lista + 1): resta lo stesso per tutta la vita, anche cambiando epoca, finisce nei salvataggi e arriva agli ospiti in multiplayer.
+   Uomo o donna lo decide uSet, come la figura disegnata. Le liste si allungano solo in fondo (mai oltre 99 nomi), altrimenti nelle partite salvate i nomi cambiano.
+   Da dove vengono: Bronzo = nomi inventati sul suono di luoghi e incisioni della valle (di allora non se ne conoscono); Ferro = iscrizioni camune, retiche e leponzie, adattate;
+   Romana = lapidi di Cividate, Borno, Bienno e del Bresciano, più nomi latini comuni; dal Medioevo in poi nomi in uso in valle e nel Bresciano. Mai i nomi degli eroi: un eroe bloccato non si deve vedere. */
+const NOMI=[
+ ['Nadro Cemmo Akar Ambo Arusk Bago Belko Dorko Durno Ennu Esko Garu Ilko Kamu Karno Kemo Krasu Lago Lemno Marku Muno Okro Orsu Palu Rasko Saku Tarno Tello Toruk Tuvo Ulko Urs Vado Vesko Zurlo Brak Taluk Oren',
+  'Oglia Luina Zurla Seradina Bedolina Aila Akna Alma Arla Brina Dalla Duria Elva Enna Erna Ila Irda Kaila Kara Leuka Lusna Mela Minka Neva Nira Nola Olla Rasna Runa Sela Silva Suna Tella Tilla Ulma Usna Vela Zaila'],
+ ['Sasio Vesuene Vatia Enotima Leimio Penas Selsas Chemalas Alaialas Nemase Velas Velalau Chresio Munta Castrie Esimne Lavise Pitamne Remi Laseke Veltie Felturie Perkusi Reite Klevie Aruse Catiave Enike Catto Caturo Metelo Bitio Esopno Tulano Ketano Siraku Susino Laturo',
+  'Kunina Remina Arusna Tarna Felna Caratasna Frima Lasta Cara Lumene Cari Rusia Lasa Esumna Velca Vesuena Essomna Sasia Leima Vatiaua Velauia Tine Velia Keli Pitamna Taurilina Vinutalina Metlaina Enotina Nemasia Castria Lavisa Arusa Munia Klevia Selsina Vinia Sura'],
+ ['Ambico Vesbaedo Vesgasso Reburro Samicio Iamuno Sugaso Staio Medilavino Duntro Allecno Secondo Terzio Quarto Quinto Sesto Settimio Primo Celso Rufo Nigellio Zosimo Amaranto Severo Firmo Prisco Valeriano Rufino Marziale Marco Lucio Gaio Tito Montano Massimo Sabino Crescente Silvano',
+  'Cobluto Mesavo Ierdia Tertulla Quinziana Quinzia Primula Seconda Terzia Severa Sabina Rufella Restituta Cornelia Valeria Giulia Claudia Marzia Attilia Samicia Ide Igia Flavia Livia Lucilla Priscilla Rustica Saturnina Vitalia Prisca Massima Faustina Aurelia Domizia Procula Urbana Silvana Pompea'],
+ ['Bortolo Maffeo Giroldo Lanfranco Oberto Pasino Comincino Zanino Togno Betto Martino Viviano Bonfado Girardo Pagano Ottobono Graziolo Delaido Obizzo Ugone Arrigo Alberico Gherardo Guizzardo Iacopo Tomaso Faustino Giovita Stefano Pecino Tonolo Bonomo Detesalvo Baldovino Rinaldo Ambrogio Simone Guglielmo',
+  'Benvegnuda Benvenuta Bona Betta Maffea Pasqua Richelda Imelda Fiordalisa Contessa Flora Agnese Giacoma Caterina Margherita Onesta Bellina Bortola Delaida Ermengarda Gisla Giulitta Guglielma Lucia Marta Oria Palma Pace Allegra Beatrice Berta Donella Orsina Tomasina Viviana Zana Armellina Romana'],
+ ['Bortolo Maffeo Ognibene Battista Zuan Marchiò Domenico Menico Martino Giacomo Faustino Giovita Matteo Stefano Gregorio Tomaso Andrea Antonio Togno Cristoforo Baldassarre Gaspare Melchiorre Lorenzo Francesco Pietro Simone Vincenzo Santo Bernardino Girolamo Paolo Filippo Rocco Sebastiano Agostino Carlo Fermo',
+  'Menga Domenica Caterina Margherita Orsola Lucia Maddalena Marta Giacomina Bortolomea Maffea Antonia Agnese Apollonia Barbara Cecilia Dorotea Elisabetta Faustina Flaminia Francesca Lucrezia Marietta Marina Monica Paola Pasqua Pierina Polonia Santa Stella Susanna Tomasina Veronica Virginia Zuana Angelica Bona'],
+ ['Bortolo Giovanni Battista Martino Giacomo Domenico Antonio Pietro Luigi Giuseppe Angelo Faustino Lorenzo Stefano Andrea Francesco Carlo Cesare Felice Costante Bernardo Vigilio Innocente Gregorio Matteo Tobia Isidoro Clemente Eugenio Paolo Serafino Fedele Modesto Ambrogio Santo Vittorio Geremia Defendente',
+  'Maria Caterina Domenica Margherita Lucia Teresa Rosa Angela Giovanna Giuseppa Marta Orsola Antonia Maddalena Annunciata Celeste Carolina Luigia Barbara Bortola Serafina Santina Costanza Apollonia Felicita Filomena Emilia Cecilia Candida Elisabetta Rachele Virginia Paolina Petronilla Marianna Agostina Metilde Brigida'],
+ ['Giuseppe Giovanni Luigi Antonio Pietro Angelo Battista Bortolo Martino Giacomo Domenico Francesco Carlo Ernesto Attilio Guido Umberto Vittorio Arturo Achille Cesare Egidio Emilio Enrico Eugenio Felice Fiorino Gino Guglielmo Italo Lino Mario Oreste Primo Silvio Ugo Amedeo Faustino',
+  'Maria Rosa Teresa Caterina Angela Giuseppina Lucia Margherita Domenica Ida Emma Elvira Adele Amalia Assunta Bice Clementina Elisa Ersilia Erminia Ester Gemma Giacomina Ines Irene Linda Luigina Marietta Norina Olga Orsolina Pierina Rina Santina Vittoria Zita Adelina Elena']
+].map(e=>e.map(l=>l.split(' ')));
+const nmLista=(u,e)=>NOMI[Math.max(0,Math.min(NOMI.length-1,e))][uSet(u)==='donna'?1:0];
+const nmTesto=u=>{const l=nmLista(u,(u.nm-1)/100|0);return l[(u.nm-1)%100%l.length]||l[0]};
+/* dà il nome a chi non ce l'ha: a caso tra quelli dell'epoca di adesso che nessun compaesano vivo porta già. Se sono finiti si usano quelli dei nonni (le epoche prima),
+   poi quelli dopo. Chi arriva da un salvataggio di prima lo riceve la prima volta che serve */
+function nmDai(u){if(u.type!=='villager')return 0;if(u.nm)return u.nm;
+ const p=players[u.ow],q=Math.max(1,Math.min(NOMI.length,p&&p.age||1))-1,usati=new Set();let c=[];
+ for(const v of units)if(v!==u&&v.nm&&v.ow===u.ow&&!v.dead)usati.add(nmTesto(v));
+ for(const e of NOMI.map((_,n)=>n).sort((a,b)=>(a>q)-(b>q)||Math.abs(a-q)-Math.abs(b-q))){nmLista(u,e).forEach((n,i)=>usati.has(n)||c.push(e*100+i+1));if(c.length)break}
+ return u.nm=c[Math.floor(hash(u.id*7+3,u.ow*13+5)*c.length)]||q*100+1}
+const nomeV=u=>{nmDai(u);return nmTesto(u)};
+/* mestiere nella scritta della selezione. In verticale la scritta sta su una riga e non deve finire sotto la X: se non c'è posto si accorcia il mestiere,
+   se ne resta troppo poco si toglie, e per ultimo si toglie l'attacco. Nome e vita restano sempre */
+const nmMest=u=>u.type==='villager'?'<small class="rl">'+(u.fgP?'Prescelto':uName(u.type,players[u.ow],uSet(u)))+'</small>':'';
+function nmFit(){const r=$('#info .rl');if(!r||innerWidth>innerHeight)return;if(r.scrollWidth>r.clientWidth+1&&r.clientWidth<48)r.style.display='none';
+ const v=$('#info').querySelector('small:last-of-type');if(v.getBoundingClientRect().right>$('#info .dx').getBoundingClientRect().left)v.innerHTML=v.innerHTML.split('<br>')[0]}
+/* NOMI fine */
 /* CONQUISTA inizio — il Centro di un paese non si distrugge: passa a chi lo sconfigge (non nelle missioni). Blocco gestito da tools/patch_conquista.py: modifica tools/conquista.js e rilancia lo script. */
 const tcCiv=b=>b.type==='tc'?CIVS.find(c=>c.cx-1===b.x&&c.cy-1===b.y)||null:null;
 const canConq=(e,src)=>e.kind==='b'&&e.type==='tc'&&!!src&&foe(src.ow,e.ow)&&!FG.on&&!RZ.on;
@@ -1417,7 +1455,7 @@ function conquer(b,by){const from=b.ow,q=players[from],P=players[by],n=(tcCiv(b)
 function takeRest(p){const by=p.cqBy;if(by==null||!players[by]||!players[by].alive||NET.role==='guest')return;rdTake(p.id,by);for(const b of blds)if(b.ow===p.id)takeB(b,by)}
 /* di chi è un'unità o un edificio: paese, alleato o nemico */
 const relOf=e=>e.ow===ME?'tuo':foe(e.ow,ME)?'nemico':'alleato',selC=e=>NGON?(e.ow===ME?'#dfe3bd':foe(e.ow,ME)?'#c9695a':'#9db8c6'):e.ow===ME?'#a6ff8f':foe(e.ow,ME)?'#ff6b5a':'#7fc8ff';
-const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
+const nameOf=e=>e.kind==='u'?(e.type==='hero'?e.hd.n:(e.type==='villager'?nomeV(e)+', ':'')+uName(e.type,players[e.ow],uSet(e))):e.type==='wall'?wallName(e):bName(e.type,players[e.ow]);
 function whoTag(e){if(e.ow===ME){const c=e.kind==='b'&&tcCiv(e);return c&&c!==players[ME].civ?'<small class="who">'+esc(c.name)+' · <b style="color:#a6ff8f">conquistato</b></small>':''}
  const p=players[e.ow],r=relOf(e),c=e.kind==='b'&&tcCiv(e);return '<small class="who"><i style="background:'+p.color+'"></i>'+esc(p.civ.name)+' · <b style="color:'+selC(e)+'">'+r+'</b>'+(c&&c!==p.civ?' · ex '+esc(c.name):'')+'</small>'}
 const whoTxt=e=>nameOf(e)+' · '+players[e.ow].civ.name+' ('+relOf(e)+')';
@@ -1906,13 +1944,13 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  else if(e.kind==='rd')info=rdInfo(e);
  else if(PRO)info='<b>Tocca l\'edificio da proteggere</b>';
  else if(e.kind==='u'){if(s.length>1){const c={};for(const u of s){const nm=u.type==='hero'?'eroe':uName(u.type,p,uSet(u));c[nm]=(c[nm]||0)+1}info=rpInfo(s,c)}
-  else info='<b>'+esc(e.type==='hero'?e.hd.n:(e.fgP?'Prescelto · ':'')+uName(e.type,players[e.ow],uSet(e)))+'</b>'+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+(e.type==='cart'?cartInfo(e):e.type==='priest'?prInfo(e):'<br>attacco '+Math.round(atkOf(e)*10)/10+(e.bless>now?' · benedetto':''))+'</small>'}
+  else info='<b>'+esc(e.type==='hero'?e.hd.n:e.type==='villager'?nomeV(e):uName(e.type,players[e.ow],uSet(e)))+'</b>'+nmMest(e)+whoTag(e)+'<small>Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp+(e.type==='cart'?cartInfo(e):e.type==='priest'?prInfo(e):'<br>attacco '+Math.round(atkOf(e)*10)/10+(e.bless>now?' · benedetto':''))+'</small>'}
 
  else if(RLY||rlB().length>1)info=rlInfo(rlB());
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
  else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+whoTag(e)+(e.ow===ME&&demKind(e)?demNota:e.type==='wall'&&e.ow===ME?'<small>'+wallUse(e)+'</small>':e.type==='bridge'?'<small>'+brUse+'</small>':e.type==='church'?chInfo(e):e.type==='rocca'?'<small>Se cade, la missione è persa. I villici possono ripararla.</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':e.gate?'Porta in costruzione':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length&&e.ow===ME?'<div class="pb"><i id="qpb"></i></div>':'');
  if(sig===panelSig&&!force){const ih=$('#ihp');if(ih&&e)ih.textContent=e.kind==='r'?Math.ceil(e.amt):e.kind==='b'&&e.built<1?Math.round(e.built*100):Math.ceil(e.hp);return}
- panelSig=sig;$('#info').innerHTML=info.replace(/<br>/g,'<br><i class="sp"></i>')+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=barHTML(btns);rpFit()}
+ panelSig=sig;$('#info').innerHTML=info.replace(/<br>/g,'<br><i class="sp"></i>')+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=barHTML(btns);rpFit();nmFit()}
 function updQueueBar(){const e=sel[0],q=$('#qpb');if(q&&e&&e.queue&&e.queue.length){const it=e.queue[0],tm=it.type==='age'?it.tm:UT[it.type].time;q.style.width=Math.min(100,it.t/tm*100)+'%'}}
 $('#info').addEventListener('click',()=>{if(sel.length){sel=[];renderPanel(true);S('select')}});
 /* BARRA: col mouse si trascina con il tasto sinistro (come col dito) e si scorre con la rotella; un clic senza trascinare preme il pulsante */
@@ -2935,7 +2973,7 @@ const r2=v=>Math.round((+v||0)*100)/100;
 const TMR=['prot','hid','slow','weak','stun','root','haste','bless'];
 function snapU(u){const f=(u.mv?1:0)|(u.work?2:0)|(u.north?4:0)|(u.flip?8:0);
  const a=[u.id,u.type,u.ow,r2(u.x),r2(u.y),Math.ceil(u.hp),u.maxhp,u.st,f,intero(u.carry),u.ck||0,r2(u.atkT),u.tgt&&u.tgt.rt||0];
- let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(u.fm||u.at||u.gd){ex=ex||{};ex.fm=u.fm||0;ex.at=u.at||0;ex.gd=u.gd||0}if(ex)a.push(ex);return a}
+ let ex=null;for(const k of TMR)if(u[k]>now)(ex||(ex={}))[k]=r2(u[k]);if(u.type==='hero'){ex=ex||{};ex.hd=u.hd;ex.acd=r2(u.acd||0);if(u.cp)ex.cp=r2(u.cp)}if(u.type==='cart'&&(u.dl||u.hold)){ex=ex||{};ex.dl=u.dl?{...u.dl}:null;ex.hold=u.hold||0}if(u.fm||u.at||u.gd){ex=ex||{};ex.fm=u.fm||0;ex.at=u.at||0;ex.gd=u.gd||0}a.push(ex||0,nmDai(u));return a}
 const snapB=b=>[b.id,b.type,b.ow,b.x,b.y,Math.ceil(b.hp),b.maxhp,r2(b.built),b.queue.map(q=>[q.type,Math.round(q.t*4)/4,q.tm||0]),b.rally?[r2(b.rally[0]),r2(b.rally[1])]:0,b.gate||b.w!==b.h?[b.gate|0,b.w,b.h]:0,b.built<1?(b.mvg?1:0)|(b.mv0?2:0)|(b.rd?4:0):0];
 const plain=o=>{const r={};for(const k in o)if(k!=='sn')r[k]=o[k]&&typeof o[k]==='object'&&k==='u'?o[k].id:typeof o[k]==='number'?r2(o[k]):o[k];return r};
 /* RETE inizio — aggiornamenti leggeri dall'host agli ospiti. Blocco gestito da tools/patch_rete.py: modifica tools/rete.js e rilancia lo script.
@@ -3015,7 +3053,7 @@ function applySnap(s){if(!srotola(s))return;now=s.full||Math.abs(s.n-now)>.6?s.n
   if(!u){u={id:a[0],kind:'u',type:a[1],ow:a[2],x:nx,y:ny,path:[],tgt:null,cd:0,lp:-9,sc:0,face:1,dead:false};units.push(u)}
   passo(u,nx,ny,a[8]);
   u.type=a[1];u.ow=a[2];u.hp=a[5];u.maxhp=a[6];u.st=a[7];u.carry=a[9];u.ck=a[10]||null;u.atkT=a[11];u.tgt=a[12]?{rt:a[12]}:null;
-  for(const k of TMR)u[k]=0;u.cp=0;u.dl=null;u.hold=0;u.fm=u.at=u.gd=0;const ex=a[13];if(ex){for(const k in ex)u[k]=ex[k];if(ex.hd)u.rng=ex.hd.rng}ku.add(u.id)}
+  if(a[14])u.nm=a[14]|0;for(const k of TMR)u[k]=0;u.cp=0;u.dl=null;u.hold=0;u.fm=u.at=u.gd=0;const ex=a[13];if(ex){for(const k in ex)u[k]=ex[k];if(ex.hd)u.rng=ex.hd.rng}ku.add(u.id)}
  for(const u of units)if(!ku.has(u.id))u.dead=true;units=units.filter(u=>!u.dead);HL=units.filter(u=>u.type==='hero');
  const bm=new Map(blds.map(b=>[b.id,b])),kb=new Set();
  for(const a of s.B){let b=bm.get(a[0]);if(!b){const d=BT[a[1]];b={id:a[0],kind:'b',type:a[1],ow:a[2],x:a[3],y:a[4],w:d.size,h:d.size,queue:[],cd:0,rally:null,worker:null,dead:false};blds.push(b);for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=b}
