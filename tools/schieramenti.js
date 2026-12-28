@@ -36,8 +36,8 @@ function scGo(us,x,y,k,dir,P0,near=4){PO=us[0].ow;let cx=0,cy=0;for(const u of u
  let S=null;if(P0)S=abs(P0,x,y);else{let bv=-9;const C=[],seen=new Set([(y|0)*MW+(x|0)]),Q=[[x|0,y|0,0]];for(let h=0;h<Q.length;h++){const[i,j,d]=Q[h];C.push(h?[i+.5,j+.5,d]:[x,y,0]);if(d<near)for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const c=b*MW+a;if(inb(a,b)&&!seen.has(c)&&pas(a,b)){seen.add(c);Q.push([a,b,d+1])}}}
   for(const g of[1,.75,.5]){const P=scSlots(k,A.length,B.length,g);for(const[a,b,d]of C){const q=abs(P,a,b),v=q.reduce((t,z)=>t+(ok(z[0],z[1])?1:0),0)/n-d*.01-(1-g)*.1;if(v>bv){bv=v;S=q}}}}
  /* solo terreno collegato alla meta, mai due nello stesso punto */
- const s0=formation(x,y,1)[0],con=new Set([(s0[1]|0)*MW+(s0[0]|0)]),Q=[[s0[0]|0,s0[1]|0,0]],free=[];for(let h=0;h<Q.length;h++){const[i,j,d]=Q[h];free.push([i+.5,j+.5]);if(d<18)for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const c=b*MW+a;if(inb(a,b)&&!con.has(c)&&pas(a,b)){con.add(c);Q.push([a,b,d+1])}}}
- const took=[],busy=(a,b)=>took.some(q=>Math.hypot(q[0]-a,q[1]-b)<.55),bad=[];S.forEach((q,i)=>{if(inb(q[0]|0,q[1]|0)&&con.has((q[1]|0)*MW+(q[0]|0)))took.push(q);else bad.push(i)});
+ const s0=formation(x,y,1)[0],con=new Set([(s0[1]|0)*MW+(s0[0]|0)]),Q=[[s0[0]|0,s0[1]|0,0]],free=[];for(let h=0;h<Q.length;h++){const[i,j,d]=Q[h];if(pas(i,j))free.push([i+.5,j+.5]);if(d<18)for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const c=b*MW+a;if(inb(a,b)&&!con.has(c)&&psVa(i,j,a,b)){con.add(c);Q.push([a,b,d+1])}}}
+ const took=[],busy=(a,b)=>took.some(q=>Math.hypot(q[0]-a,q[1]-b)<.55),bad=[];S.forEach((q,i)=>{if(inb(q[0]|0,q[1]|0)&&con.has((q[1]|0)*MW+(q[0]|0))&&pas(q[0]|0,q[1]|0))took.push(q);else bad.push(i)});
  for(const i of bad){let m=1e9,r=null;for(const t of free){const d=Math.hypot(t[0]-S[i][0],t[1]-S[i][1]);if(d<m&&!busy(t[0],t[1])){m=d;r=t}}S[i]=r||[x,y];took.push(S[i])}
  /* chi va dove: scambi finché i percorsi non si incrociano più */
  const all=A.concat(B),D=(u,q)=>(u.x-q[0])**2+(u.y-q[1])**2,cl=i=>i<A.length;for(let t=0,mo=1;mo&&t<8;t++){mo=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(cl(i)===cl(j)&&D(all[i],S[j])+D(all[j],S[i])<D(all[i],S[i])+D(all[j],S[j])-.01){[S[i],S[j]]=[S[j],S[i]];mo=1}}
@@ -79,7 +79,7 @@ let RLY=0,PRO=0;const rlT=b=>b.kind==='b'&&b.ow===ME&&!b.dead&&b.built>=1&&(b.ty
 const rlB=()=>sel.filter(rlT),rlAll=()=>blds.filter(b=>rlT(b)&&b.type==='barracks');
 /* chi esce si ferma sul primo posto libero intorno alla bandierina, senza ammucchiarsi */
 function rlSpot(u,r){PO=u.ow;const L=units.filter(o=>o!==u&&o.ow===u.ow&&!o.dead).map(o=>o.path.length?o.path[o.path.length-1]:[o.x,o.y]);const p0=inb(r[0]|0,r[1]|0)&&pas(r[0]|0,r[1]|0)?r:formation(r[0],r[1],1)[0],Q=[[p0[0]|0,p0[1]|0]],S=new Set([Q[0].join()]);
- for(let h=0;h<Q.length&&h<400;h++){const[i,j]=Q[h],x=i+.5,y=j+.5;if(!L.some(o=>Math.hypot(o[0]-x,o[1]-y)<.7))return[x,y];for(const q of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const k=q.join();if(!S.has(k)&&inb(q[0],q[1])&&pas(q[0],q[1])){S.add(k);Q.push(q)}}}return p0}
+ for(let h=0;h<Q.length&&h<400;h++){const[i,j]=Q[h],x=i+.5,y=j+.5;if(pas(i,j)&&!L.some(o=>Math.hypot(o[0]-x,o[1]-y)<.7))return[x,y];for(const q of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const k=q.join();if(!S.has(k)&&inb(q[0],q[1])&&psVa(i,j,q[0],q[1])){S.add(k);Q.push(q)}}}return p0}
 function rlSet(x,y){const L=rlB();RLY=0;if(!L.length)return;const own=L.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);if(own){rlOff();return}
  PO=ME;if(!inb(x|0,y|0))return;if(!pas(x|0,y|0)&&!resAt[(y|0)*MW+(x|0)])[x,y]=formation(x,y,1)[0];
  for(const b of L)issue({c:'rally',b:b.id,x,y});marker(x,y,'#7fc8ff');S('ack');toast(L.length>1?'Raduno impostato per '+L.length+' caserme':'Punto di raduno impostato')}

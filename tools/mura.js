@@ -58,7 +58,7 @@ function makeGate(b,g,ready){const f=b.hp/b.maxhp;
 /* dopo un tratto il villico passa al tratto non finito più vicino */
 function nextWall(u){let best=null,bd=10;for(const b of blds)if(b.type==='wall'&&b.ow===u.ow&&b.built<1&&!b.dead){const d=distRect(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 /* un soldato che deve attaccare oltre delle mura nemiche e non trova la strada abbatte il tratto più vicino */
-function wallBlock(u,goal,hx,hy){const p=u.path,e=p.length?p[p.length-1]:[u.x,u.y];if(goal(e[0]|0,e[1]|0)||Math.hypot(e[0]-hx,e[1]-hy)<1.6)return;
+function wallBlock(u,goal,hx,hy){const p=u.path,e=p.length?p[p.length-1]:[u.x,u.y];if(goal(e[0]-.5,e[1]-.5)||Math.hypot(e[0]-hx,e[1]-hy)<1.6)return;
  let best=null,bd=2.6;for(const b of blds){if(b.type!=='wall'||b.dead||!foe(b.ow,u.ow))continue;const d=distRect(e[0],e[1],b.x,b.y,b.w,b.h)+distRect(hx,hy,b.x,b.y,b.w,b.h)*.05;if(d<bd){bd=d;best=b}}
  if(best&&u.tgt!==best){u.wb=u.tgt;setAttack(u,best)}}
 const tileOf=(sx,sy)=>{const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);return[Math.floor(fx),Math.floor(fy)]};

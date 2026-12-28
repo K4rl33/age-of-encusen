@@ -1447,36 +1447,60 @@ function findEnemy(x,y,ow,range,bldToo){let best=null,bd=range;for(const u of un
  if(!best&&bldToo){bd=range*.7;for(const b of blds){if(b.type==='bridge'||!foe(b.ow,ow))continue;const d=distRect(x,y,b.x,b.y,b.w,b.h);if(d<bd&&visTo(b,ow)){bd=d;best=b}}}return best}
 
 /* ---------- percorsi A* ---------- */
+/* PASSA inizio — si passa tra le case (Carlo, 28/12/2026: «vorrei che si potesse passare tra le case perché se costruisco 4 case attorno resto chiuso dentro»). Blocco gestito da tools/patch_passa.py: modifica tools/passa.js e rilancia lo script.
+   Gli edifici sono disegnati più piccoli del loro spazio: si cammina lungo il BORDO di quello spazio, quindi anche tra due edifici attaccati, e mai attraverso i muri disegnati.
+   Regola: solo mura, porte e torri chiudono. Le caselle di bordo di ogni altro edificio lasciano passare tutti (amici, nemici, computer, carretti), un passo dritto alla volta;
+   non quelle che toccano una difesa, anche solo d'angolo: una casa dentro a un giro di mura continua a chiuderlo, due case attaccate no.
+   pas() non cambia: dice dove ci si può FERMARE (schieramenti, nascite, piazzamenti). Le caselle di bordo servono solo di passaggio, nelle strade di astar e nelle ricerche a piedi (psVa). */
+const PSB=.05,PSC=2;/* distanza dal bordo dello spazio, in caselle; quanto costa una casella di bordo (2 = come due passi: se c'è una strada libera quasi uguale si preferisce quella) */
+const psDif=b=>b.type==='wall'||b.type==='tower',psCasa=k=>{const b=bAt[k];return !!b&&!BT[b.type].walk&&!psDif(b)};
+/* la casella k è un bordo su cui si passa? Contano solo le caselle di fuori che toccano il suo pezzo di bordo (allo spigolo anche quella in diagonale) */
+function psBordo(k){if(!psCasa(k))return false;const b=bAt[k],i=k%MW,j=(k/MW)|0,x0=i===b.x?i-1:i,x1=i===b.x+b.w-1?i+1:i,y0=j===b.y?j-1:j,y1=j===b.y+b.h-1?j+1:j;if(x0===x1&&y0===y1)return false;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const q=inb(x,y)&&bAt[y*MW+x];if(q&&q!==b&&psDif(q))return false}return true}
+/* da (i,j) si va alla casella accanto (a,b)? */
+const psVa=(i,j,a,b)=>pas(a,b)?a===i||b===j||(pas(a,j)&&pas(i,b)):(a===i||b===j)&&inb(a,b)&&psBordo(b*MW+a)&&(pas(i,j)||psBordo(j*MW+i));
+/* dove si mettono i piedi in una casella di bordo: spostati verso l'esterno dell'edificio. Il terzo valore segna il punto di passaggio */
+function psPt(i,j){const b=bAt[j*MW+i];return[i===b.x?i+PSB:i===b.x+b.w-1?i+1-PSB:i+.5,j===b.y?j+PSB:j===b.y+b.h-1?j+1-PSB:j+.5,1]}
+/* la meta è raggiunta da questa casella? Sul bordo di un edificio conta anche il punto vero in cui si sta */
+const psMeta=(goal,i,j,p)=>goal(i,j)&&(!psCasa(j*MW+i)||(p=p||psPt(i,j),goal(p[0]-.5,p[1]-.5)));
+/* chi parte già dentro allo spazio di un edificio va prima sul lato che percorrerà, o sullo spigolo, senza tagliare dentro i muri. P = strada trovata, n = prima casella */
+function psVia(P,s,n,x,y){if(n<0||!psCasa(s))return P;const b=bAt[s],i=s%MW,j=(s/MW)|0;let q;
+ if(bAt[n]===b)q=((n/MW)|0)===j?[x,j===b.y?j+PSB:j+1-PSB,1]:[i===b.x?i+PSB:i+1-PSB,y,1];
+ else{const f=(a,c)=>Math.min(a-b.x,b.x+b.w-a,c-b.y,b.y+b.h-c),[u,v]=P[0];let m=0;for(let t=.1;t<1;t+=.1)m=Math.max(m,f(x+(u-x)*t,y+(v-y)*t));if(m<=Math.max(f(x,y)+.02,PSB*2))return P;q=psPt(i,j)}
+ if(Math.hypot(q[0]-x,q[1]-y)>.02)P.unshift(q);return P}
+/* il prossimo punto della strada è ancora libero? */
+const psOk=q=>pas(q[0]|0,q[1]|0)||!!q[2]&&psBordo((q[1]|0)*MW+(q[0]|0));
+/* PASSA fine */
 /* PERCORSI inizio — le strade dei gruppi si calcolano un po' per quadro (Carlo, 28/12/2026: «Secondo me anche le truppe facevano scattare»). Blocco gestito da tools/patch_truppe.py: modifica tools/percorsi.js e rilancia lo script.
    Prima, con un ordine a 100 soldati, si calcolavano 100 strade nello stesso quadro, e nell'attacco si rifacevano tutte insieme ogni 1,2 secondi: il gioco si fermava ogni volta.
    Ora: 1) la ricerca è la stessa, casella per casella, ma con meno lavoro; 2) ogni quadro ha un tetto di caselle da esaminare (PCMAX) e chi resta fuori parte nei quadri dopo, intanto segue la strada che aveva;
    3) chi attacca rifà la strada solo se il nemico si è spostato davvero; 4) se una meta non si raggiunge, i compagni usano la risposta già trovata invece di cercare di nuovo in tutta la mappa. */
 let G=new Float32Array(N),GS=new Int32Array(N),CL=new Int32Array(N),CF=new Int32Array(N),stamp=0;
 const PCMAX=3500,PV={q:PCMAX,Q:new Map(),R:new WeakMap(),A:null,hf:new Float64Array(8192),hk:new Int32Array(8192),fuori:null};
-function astar(fx,fy,goal,hx,hy,maxIt=MAPK==='vg'?25000:7000){const vg=MAPK==='vg',HF=rdHf();const sx=Math.max(0,Math.min(MW-1,fx|0)),sy=Math.max(0,Math.min(MH-1,fy|0));if(goal(sx,sy))return[];
+function astar(fx,fy,goal,hx,hy,maxIt=MAPK==='vg'?25000:7000){const vg=MAPK==='vg',HF=rdHf();const sx=Math.max(0,Math.min(MW-1,fx|0)),sy=Math.max(0,Math.min(MH-1,fy|0));if(psMeta(goal,sx,sy,[fx,fy]))return[];
  const s=sy*MW+sx,X=pcFuori(s,goal,hx,hy);if(X){if(X===s)return[];const a=X%MW,b=(X/MW)|0;goal=(i,j)=>i===a&&j===b;hx=a+.5;hy=b+.5}
  stamp++;if(!PV.A||PV.A.length!==N)PV.A=new Int32Array(N);
- /* pas() una volta sola per casella: A = 2*giro se si passa, 2*giro+1 se no */
- const A=PV.A,s2=stamp*2,va=(i,j)=>{if(i<0||j<0||i>=MW||j>=MH)return false;const k=j*MW+i,a=A[k];if(a===s2)return true;if(a===s2+1)return false;const v=pas(i,j);A[k]=v?s2:s2+1;return v};
+ /* pas() una volta sola per casella: A = 3*giro se non si passa, +1 se è libera, +2 se è il bordo di un edificio (tools/passa.js), dove si va solo dritti */
+ const A=PV.A,s3=stamp*3,va=(i,j)=>{if(i<0||j<0||i>=MW||j>=MH)return 0;const k=j*MW+i,a=A[k]-s3;if(a>=0)return a;const v=pas(i,j)?1:psBordo(k)?2:0;A[k]=s3+v;return v};
  const H=(i,j)=>{const dx=Math.abs(i+.5-hx),dy=Math.abs(j+.5-hy);return HF*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
  let hf=PV.hf,hk=PV.hk,L=0;
  const push=(f,k)=>{if(L===hf.length){const a=new Float64Array(L*2),b=new Int32Array(L*2);a.set(hf);b.set(hk);hf=PV.hf=a;hk=PV.hk=b}let n=L++;while(n>0){const p=(n-1)>>1;if(hf[p]<=f)break;hf[n]=hf[p];hk[n]=hk[p];n=p}hf[n]=f;hk[n]=k};
  const pop=()=>{const k=hk[0];L--;if(L){const f=hf[L],q=hk[L];let n=0;for(;;){const l=2*n+1,r=l+1;let m=n,v=f;if(l<L&&hf[l]<v){m=l;v=hf[l]}if(r<L&&hf[r]<v)m=r;if(m===n)break;hf[n]=hf[m];hk[n]=hk[m];n=m}hf[n]=f;hk[n]=q}return k};
  G[s]=0;GS[s]=stamp;CF[s]=-1;let best=s,bh=H(sx,sy),it=0,ok=false;push(bh,s);
  while(L&&it++<maxIt){const k=pop();if(CL[k]===stamp)continue;CL[k]=stamp;const i=k%MW,j=(k/MW)|0;
-  if(k!==s&&goal(i,j)){best=k;ok=true;break}
-  const h=H(i,j);if(h<bh){bh=h;best=k}
+  if(k!==s&&psMeta(goal,i,j)){best=k;ok=true;break}
+  const h=H(i,j);if(h<bh&&!psCasa(k)){bh=h;best=k}
   const g=G[k],V=[va(i,j-1),va(i-1,j),va(i+1,j),va(i,j+1)];
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;let c=1;
-   if(di&&dj){if(!V[di<0?1:2]||!V[dj<0?0:3]||!va(i+di,j+dj))continue;c=1.414}else if(!V[di?(di<0?1:2):dj<0?0:3])continue;
+   if(di&&dj){if(V[di<0?1:2]!==1||V[dj<0?0:3]!==1||va(i+di,j+dj)!==1)continue;c=1.414}else{const v=V[di?(di<0?1:2):dj<0?0:3];if(!v||v===2&&!va(i,j))continue;if(v===2)c=PSC}
    const ni=i+di,nj=j+dj,nk=nj*MW+ni;if(CL[nk]===stamp)continue;const ng=g+c*rdCost(nk,ni,nj,vg);if(GS[nk]!==stamp||ng<G[nk]){G[nk]=ng;GS[nk]=stamp;CF[nk]=k;push(ng+H(ni,nj),nk)}}}
  PV.q-=it;PV.it=it;if(!ok&&!L)pcNota(best,hx,hy);
- const path=[];let k=best;while(k!==s&&k>=0){path.push([k%MW+.5,((k/MW)|0)+.5]);k=CF[k]}return path.reverse()}
+ const path=[];let k=best,n=-1;while(k!==s&&k>=0){const i=k%MW,j=(k/MW)|0;path.push(psCasa(k)?psPt(i,j):[i+.5,j+.5]);n=k;k=CF[k]}return psVia(path.reverse(),s,n,fx,fy)}
 /* meta che non si raggiunge: si tiene a mente tutta la zona esplorata (vale due secondi). Chi parte dalla stessa zona verso lo stesso posto va dritto alla casella migliore più vicina a lui */
 function pcNota(best,hx,hy){const F=PV.fuori&&PV.fuori.R.length===N?PV.fuori:PV.fuori={R:new Int32Array(N)};F.n=stamp;for(let k=0;k<N;k++)if(CL[k]===stamp)F.R[k]=stamp;F.b=best;F.x=hx;F.y=hy;F.t=now;F.o=PO}
 function pcFuori(s,goal,hx,hy){const F=PV.fuori;if(!F||F.R.length!==N||F.R[s]!==F.n||F.o!==PO||now<F.t||now-F.t>2||Math.abs(hx-F.x)+Math.abs(hy-F.y)>9)return 0;
- const bi=F.b%MW,bj=(F.b/MW)|0;let b=0,m=1e9;for(let j=Math.max(0,bj-5);j<=Math.min(MH-1,bj+5);j++)for(let i=Math.max(0,bi-5);i<=Math.min(MW-1,bi+5);i++){const k=j*MW+i;if(F.R[k]!==F.n)continue;if(goal(i,j))return 0;const d=Math.hypot(i+.5-hx,j+.5-hy);if(d<m){m=d;b=k}}return b}
-function goTo(u,goal,hx,hy){if(now-u.lp<.5)return;u.lp=now;PO=u.ow;u.path=astar(u.x,u.y,goal,hx,hy);if(u.st==='attack'&&UT[u.type].mil)wallBlock(u,goal,hx,hy);if(!u.path.length){const i=u.x|0,j=u.y|0;if(inb(i,j)&&goal(i,j)&&(Math.abs(u.x-i-.5)>.02||Math.abs(u.y-j-.5)>.02))u.path=[[i+.5,j+.5]]}}
+ const bi=F.b%MW,bj=(F.b/MW)|0;let b=0,m=1e9;for(let j=Math.max(0,bj-5);j<=Math.min(MH-1,bj+5);j++)for(let i=Math.max(0,bi-5);i<=Math.min(MW-1,bi+5);i++){const k=j*MW+i;if(F.R[k]!==F.n)continue;if(psMeta(goal,i,j))return 0;if(psCasa(k))continue;const d=Math.hypot(i+.5-hx,j+.5-hy);if(d<m){m=d;b=k}}return b}
+function goTo(u,goal,hx,hy){if(now-u.lp<.5)return;u.lp=now;PO=u.ow;u.path=astar(u.x,u.y,goal,hx,hy);if(u.st==='attack'&&UT[u.type].mil)wallBlock(u,goal,hx,hy);if(!u.path.length){const i=u.x|0,j=u.y|0;if(inb(i,j)&&!psCasa(j*MW+i)&&goal(i,j)&&(Math.abs(u.x-i-.5)>.02||Math.abs(u.y-j-.5)>.02))u.path=[[i+.5,j+.5]]}}
 function moveU(u,x,y){PO=u.ow;u.st='move';u.tgt=null;PV.Q.delete(u);const ti=x|0,tj=y|0;u.path=astar(u.x,u.y,(i,j)=>i===ti&&j===tj,x,y);u.lp=now}
 /* ordine a un gruppo: finché c'è posto in questo quadro la strada si calcola subito, se no si mette in fila. r = punto preciso da raggiungere dentro l'ultima casella (schieramenti) */
 function moveG(u,x,y,r){if(PV.q>0){pcVia(u,x,y,r);return}u.st='move';u.tgt=null;PV.Q.set(u,[x,y,r])}
@@ -1621,7 +1645,7 @@ function updU(u,dt){PO=u.ow;const d=UT[u.type],p=players[u.ow];u.cd-=dt;u.mv=fal
  if(u.path.length&&!(u.root>now)){const[px,py]=u.path[0];const dx=px-u.x,dy=py-u.y,dist=Math.hypot(dx,dy),step=(u.hd?u.hd.spd*(hasTr(u,'mount')?1.2:1):d.speed)*dt*rdSpd(u)*(u.gv&&u.st==='move'?u.gv:1)*(u.slow>now?.5:1)*(u.haste>now?1.5:1)*(vcR()?vSlope(u.x,u.y,px,py)*(T[(u.y|0)*MW+(u.x|0)]===FD&&!brOn((u.y|0)*MW+(u.x|0))?.5:1)*(MAPK==='vg'&&VG.wood(u.x,u.y)?.5:1):1);if(MAPK==='vg')u.phw=(u.phw||0)+dt*(VG.wood(u.x,u.y)?.55:1);
   setDir(u,dx,dy);
   if(dist<=step){u.x=px;u.y=py;u.path.shift()}else{u.x+=dx/dist*step;u.y+=dy/dist*step}u.mv=true;
-  if(u.path.length&&!pas(u.path[0][0]|0,u.path[0][1]|0)&&!(u.wq&&u.path.length===1&&u.path[0][0]===u.wq[1]&&u.path[0][1]===u.wq[2])){u.path=[];u.lp=-9}}
+  if(u.path.length&&!psOk(u.path[0])&&!(u.wq&&u.path.length===1&&u.path[0][0]===u.wq[1]&&u.path[0][1]===u.wq[2])){u.path=[];u.lp=-9}}
  if(u.type==='cart')updCart(u,dt);
  switch(u.st){
  case 'trade':updTrade(u,dt);break;
@@ -1691,7 +1715,7 @@ function vAl(u,e){if(u.path.length)return false;const q=u.wq,k=vKey(e);if(q&&q[0
  const P=vPosto(u,e);if(!P){u.wq=[k,u.x,u.y];return true}const f=P[P.length-1];u.wq=[k,f[0],f[1],P.lato||0];if(Math.hypot(u.x-f[0],u.y-f[1])<.06)return true;u.path=P;return false}
 /* finita una risorsa, la prossima dello stesso tipo contando i passi veri e non in linea d'aria: niente alberi di là dal fiume. Se a piedi non ce n'è entro 20 passi si cerca come prima */
 function vRis(u,rk,d){PO=u.ow;const i0=u.x|0,j0=u.y|0;if(!inb(i0,j0))return null;const Q=[[i0,j0,0]],visti=new Set([j0*MW+i0]);
- for(const[i,j,n]of Q){for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=i+a,y=j+b,k=y*MW+x;if(!inb(x,y))continue;const r=resAt[k];if(r&&!r.dead&&r.rk===rk&&accessible(r))return r;if(a&&b||n>=20||visti.has(k)||!pas(x,y))continue;visti.add(k);Q.push([x,y,n+1])}}
+ for(const[i,j,n]of Q){for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=i+a,y=j+b,k=y*MW+x;if(!inb(x,y))continue;const r=resAt[k];if(r&&!r.dead&&r.rk===rk&&accessible(r))return r;if(a&&b||n>=20||visti.has(k)||!psVa(i,j,x,y))continue;visti.add(k);Q.push([x,y,n+1])}}
  return nearestRes(u.x,u.y,rk,d)}
 /* dove guarda chi lavora: il tronco o il punto più vicino del bersaglio */
 function vGuarda(u,e){const t=e.rt==='tree'&&VG.tronco(e.y*MW+e.x,u.x,u.y),w=e.w||1,h=e.h||1,x=t?t[0]:w===1?e.x+.5:Math.max(e.x+.4,Math.min(e.x+w-.4,u.x)),y=t?t[1]:h===1?e.y+.5:Math.max(e.y+.4,Math.min(e.y+h-.4,u.y));setDir(u,x-u.x,y-u.y)}
@@ -1779,7 +1803,7 @@ function makeGate(b,g,ready){const f=b.hp/b.maxhp;
 /* dopo un tratto il villico passa al tratto non finito più vicino */
 function nextWall(u){let best=null,bd=10;for(const b of blds)if(b.type==='wall'&&b.ow===u.ow&&b.built<1&&!b.dead){const d=distRect(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 /* un soldato che deve attaccare oltre delle mura nemiche e non trova la strada abbatte il tratto più vicino */
-function wallBlock(u,goal,hx,hy){const p=u.path,e=p.length?p[p.length-1]:[u.x,u.y];if(goal(e[0]|0,e[1]|0)||Math.hypot(e[0]-hx,e[1]-hy)<1.6)return;
+function wallBlock(u,goal,hx,hy){const p=u.path,e=p.length?p[p.length-1]:[u.x,u.y];if(goal(e[0]-.5,e[1]-.5)||Math.hypot(e[0]-hx,e[1]-hy)<1.6)return;
  let best=null,bd=2.6;for(const b of blds){if(b.type!=='wall'||b.dead||!foe(b.ow,u.ow))continue;const d=distRect(e[0],e[1],b.x,b.y,b.w,b.h)+distRect(hx,hy,b.x,b.y,b.w,b.h)*.05;if(d<bd){bd=d;best=b}}
  if(best&&u.tgt!==best){u.wb=u.tgt;setAttack(u,best)}}
 const tileOf=(sx,sy)=>{const[fx,fy]=inv(cam.x+sx/Z,cam.y+sy/Z);return[Math.floor(fx),Math.floor(fy)]};
@@ -1795,7 +1819,7 @@ function expTick(u,dt){u.exc=(u.exc||0)-dt;if(u.exc>0)return;u.exc=.4;const g=ex
  const q=expPick(u,g);if(!q){u.exp=0;u.exT=null;if(u.st==='move'&&!u.path.length)u.st='idle';say(u.ow,'Non c\'è altro da esplorare qui');return}
  u.exT=q;moveU(u,q[0]+.5,q[1]+.5);if(!u.path.length)(u.exS||(u.exS={}))[q[1]*MW+q[0]]=1}
 function expPick(u,g){const si=Math.max(0,Math.min(MW-1,u.x|0)),sj=Math.max(0,Math.min(MH-1,u.y|0)),dist=new Int16Array(N).fill(-1),Q=new Int32Array(N);let h=0,n=0;const s0=sj*MW+si;dist[s0]=0;Q[n++]=s0;const C=[];
- while(h<n&&C.length<240){const k=Q[h++],i=k%MW,j=(k/MW)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(!pas(a,b))continue;if(di&&dj&&(!pas(i+di,j)||!pas(i,j+dj)))continue;const kk=b*MW+a;if(dist[kk]>=0)continue;dist[kk]=dist[k]+1;Q[n++]=kk;if(!g[kk]&&!(u.exS&&u.exS[kk]))C.push(kk)}}
+ while(h<n&&C.length<240){const k=Q[h++],i=k%MW,j=(k/MW)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(!psVa(i,j,a,b))continue;const kk=b*MW+a;if(dist[kk]>=0)continue;dist[kk]=dist[k]+1;Q[n++]=kk;if(!g[kk]&&!(u.exS&&u.exS[kk])&&pas(a,b))C.push(kk)}}
  if(!C.length)return null;const oth=units.filter(x=>x!==u&&!x.dead&&x.ow===u.ow&&x.exp&&x.exT),hx=u.exT?u.exT[0]+.5-u.x:0,hy=u.exT?u.exT[1]+.5-u.y:0,hl=Math.hypot(hx,hy)||1;let best=null,bs=1e9;
  for(const k of C){const i=k%MW,j=(k/MW)|0;let sc=dist[k];for(const x of oth){const d=Math.hypot(x.exT[0]-i,x.exT[1]-j);if(d<12)sc+=(12-d)*2}if(u.exT){const dx=i+.5-u.x,dy=j+.5-u.y,dl=Math.hypot(dx,dy)||1;sc-=(dx*hx+dy*hy)/(dl*hl)*3}if(sc<bs){bs=sc;best=[i,j]}}return best}
 function spawnFrom(b,type){if(b.ow===ME)S('trained');const t=freeNear(b.x+b.w,b.y+b.h);const u=addU(type,b.ow,t[0]+.5,t[1]+.5);nmPadre(u);if(type==='hero'){u.hi=players[b.ow].ci;u.hd=heroDefFor(b.ow)||baseDef(u.hi);u.rng=u.hd.rng;u.maxhp=u.hp=u.hd.hp;u.acd=now+5;fxs.push({k:'ring',x:u.x,y:u.y,t:0,dur:1,r:2.5,c:'#ffd76a'});say(b.ow,u.hd.n+' scende in campo!')}if(b.ow===ME&&type==='villager')M.vill=(M.vill||0)+1;if(b.rally){const r=resAt[(b.rally[1]|0)*MW+(b.rally[0]|0)];if(r&&type==='villager')setGather(u,r);else{const q=rlSpot(u,b.rally);moveU(u,q[0],q[1])}}}
@@ -2619,7 +2643,7 @@ function rpFind(u,rk){PO=u.ow;const g=exGrid(u.ow),s=Math.max(0,Math.min(MH-1,u.
  while(h<n){const k=Q[h++],i=k%MW,j=(k/MW)|0,d=D[k];if(d>=bs)break;
   if(rk==='food'){const f=bAt[k];if(f&&rpFree(f,u))add(f,d,f.x+f.w/2,f.y+f.h/2)}
   for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){if(!inb(a,b))continue;const q=b*MW+a,r=resAt[q];if(r&&r.rk===rk&&!r.dead&&g[q])add(r,d+1,a+.5,b+.5);
-   if(D[q]>=0||!pas(a,b)||(a!==i&&b!==j&&(!pas(a,j)||!pas(i,b))))continue;D[q]=d+1;Q[n++]=q}}
+   if(D[q]>=0||!psVa(i,j,a,b))continue;D[q]=d+1;Q[n++]=q}}
  return best}
 const rpDoing=(u,rk)=>u.type==='villager'&&((u.gk===rk&&(u.st==='gather'||(u.st==='ret'&&u.prev==='gather')))||(rk==='food'&&(u.st==='farm'||(u.st==='ret'&&u.prev==='farm'))));
 function rpSeek(us,rk){const v=us.filter(u=>u.type==='villager');if(!v.length||!RN[rk])return;let ok=0;
@@ -2711,8 +2735,8 @@ function scGo(us,x,y,k,dir,P0,near=4){PO=us[0].ow;let cx=0,cy=0;for(const u of u
  let S=null;if(P0)S=abs(P0,x,y);else{let bv=-9;const C=[],seen=new Set([(y|0)*MW+(x|0)]),Q=[[x|0,y|0,0]];for(let h=0;h<Q.length;h++){const[i,j,d]=Q[h];C.push(h?[i+.5,j+.5,d]:[x,y,0]);if(d<near)for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const c=b*MW+a;if(inb(a,b)&&!seen.has(c)&&pas(a,b)){seen.add(c);Q.push([a,b,d+1])}}}
   for(const g of[1,.75,.5]){const P=scSlots(k,A.length,B.length,g);for(const[a,b,d]of C){const q=abs(P,a,b),v=q.reduce((t,z)=>t+(ok(z[0],z[1])?1:0),0)/n-d*.01-(1-g)*.1;if(v>bv){bv=v;S=q}}}}
  /* solo terreno collegato alla meta, mai due nello stesso punto */
- const s0=formation(x,y,1)[0],con=new Set([(s0[1]|0)*MW+(s0[0]|0)]),Q=[[s0[0]|0,s0[1]|0,0]],free=[];for(let h=0;h<Q.length;h++){const[i,j,d]=Q[h];free.push([i+.5,j+.5]);if(d<18)for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const c=b*MW+a;if(inb(a,b)&&!con.has(c)&&pas(a,b)){con.add(c);Q.push([a,b,d+1])}}}
- const took=[],busy=(a,b)=>took.some(q=>Math.hypot(q[0]-a,q[1]-b)<.55),bad=[];S.forEach((q,i)=>{if(inb(q[0]|0,q[1]|0)&&con.has((q[1]|0)*MW+(q[0]|0)))took.push(q);else bad.push(i)});
+ const s0=formation(x,y,1)[0],con=new Set([(s0[1]|0)*MW+(s0[0]|0)]),Q=[[s0[0]|0,s0[1]|0,0]],free=[];for(let h=0;h<Q.length;h++){const[i,j,d]=Q[h];if(pas(i,j))free.push([i+.5,j+.5]);if(d<18)for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const c=b*MW+a;if(inb(a,b)&&!con.has(c)&&psVa(i,j,a,b)){con.add(c);Q.push([a,b,d+1])}}}
+ const took=[],busy=(a,b)=>took.some(q=>Math.hypot(q[0]-a,q[1]-b)<.55),bad=[];S.forEach((q,i)=>{if(inb(q[0]|0,q[1]|0)&&con.has((q[1]|0)*MW+(q[0]|0))&&pas(q[0]|0,q[1]|0))took.push(q);else bad.push(i)});
  for(const i of bad){let m=1e9,r=null;for(const t of free){const d=Math.hypot(t[0]-S[i][0],t[1]-S[i][1]);if(d<m&&!busy(t[0],t[1])){m=d;r=t}}S[i]=r||[x,y];took.push(S[i])}
  /* chi va dove: scambi finché i percorsi non si incrociano più */
  const all=A.concat(B),D=(u,q)=>(u.x-q[0])**2+(u.y-q[1])**2,cl=i=>i<A.length;for(let t=0,mo=1;mo&&t<8;t++){mo=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(cl(i)===cl(j)&&D(all[i],S[j])+D(all[j],S[i])<D(all[i],S[i])+D(all[j],S[j])-.01){[S[i],S[j]]=[S[j],S[i]];mo=1}}
@@ -2754,7 +2778,7 @@ let RLY=0,PRO=0;const rlT=b=>b.kind==='b'&&b.ow===ME&&!b.dead&&b.built>=1&&(b.ty
 const rlB=()=>sel.filter(rlT),rlAll=()=>blds.filter(b=>rlT(b)&&b.type==='barracks');
 /* chi esce si ferma sul primo posto libero intorno alla bandierina, senza ammucchiarsi */
 function rlSpot(u,r){PO=u.ow;const L=units.filter(o=>o!==u&&o.ow===u.ow&&!o.dead).map(o=>o.path.length?o.path[o.path.length-1]:[o.x,o.y]);const p0=inb(r[0]|0,r[1]|0)&&pas(r[0]|0,r[1]|0)?r:formation(r[0],r[1],1)[0],Q=[[p0[0]|0,p0[1]|0]],S=new Set([Q[0].join()]);
- for(let h=0;h<Q.length&&h<400;h++){const[i,j]=Q[h],x=i+.5,y=j+.5;if(!L.some(o=>Math.hypot(o[0]-x,o[1]-y)<.7))return[x,y];for(const q of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const k=q.join();if(!S.has(k)&&inb(q[0],q[1])&&pas(q[0],q[1])){S.add(k);Q.push(q)}}}return p0}
+ for(let h=0;h<Q.length&&h<400;h++){const[i,j]=Q[h],x=i+.5,y=j+.5;if(pas(i,j)&&!L.some(o=>Math.hypot(o[0]-x,o[1]-y)<.7))return[x,y];for(const q of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const k=q.join();if(!S.has(k)&&inb(q[0],q[1])&&psVa(i,j,q[0],q[1])){S.add(k);Q.push(q)}}}return p0}
 function rlSet(x,y){const L=rlB();RLY=0;if(!L.length)return;const own=L.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);if(own){rlOff();return}
  PO=ME;if(!inb(x|0,y|0))return;if(!pas(x|0,y|0)&&!resAt[(y|0)*MW+(x|0)])[x,y]=formation(x,y,1)[0];
  for(const b of L)issue({c:'rally',b:b.id,x,y});marker(x,y,'#7fc8ff');S('ack');toast(L.length>1?'Raduno impostato per '+L.length+' caserme':'Punto di raduno impostato')}
@@ -3429,7 +3453,7 @@ function hostLost(c){if(NET.role!=='host')return;if(!NET.started&&(NET.lob||[]).
 const roomG=(code,g)=>roomId(code)+(g?'-g'+g:''),pausa=ms=>new Promise(r=>setTimeout(r,ms));
 let tBk=0,tKR=0,tKF=0;
 /* versione dei messaggi: a partita iniziata si rientra anche con una build diversa se questo numero è uguale. Va aumentato quando cambiano istantanea, comandi o regole del multiplayer */
-const NV=5;
+const NV=6;
 function sayAll(m){for(const p of players)if(isHum(p.id))say(p.id,m)}
 function toAI(o){const p=players[o];if(!p||p.ai)return;p.remote=false;p.ai=true;p.dv=DIFF[curDiff]||DIFF.normale;p.gm=p.dv.gm;p.next=now+60;p.wave=0}
 /* attesa di chi è uscito. L: numeri dei giocatori che mancano. running dipende anche da qui */

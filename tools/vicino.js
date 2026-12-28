@@ -31,7 +31,7 @@ function vAl(u,e){if(u.path.length)return false;const q=u.wq,k=vKey(e);if(q&&q[0
  const P=vPosto(u,e);if(!P){u.wq=[k,u.x,u.y];return true}const f=P[P.length-1];u.wq=[k,f[0],f[1],P.lato||0];if(Math.hypot(u.x-f[0],u.y-f[1])<.06)return true;u.path=P;return false}
 /* finita una risorsa, la prossima dello stesso tipo contando i passi veri e non in linea d'aria: niente alberi di là dal fiume. Se a piedi non ce n'è entro 20 passi si cerca come prima */
 function vRis(u,rk,d){PO=u.ow;const i0=u.x|0,j0=u.y|0;if(!inb(i0,j0))return null;const Q=[[i0,j0,0]],visti=new Set([j0*MW+i0]);
- for(const[i,j,n]of Q){for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=i+a,y=j+b,k=y*MW+x;if(!inb(x,y))continue;const r=resAt[k];if(r&&!r.dead&&r.rk===rk&&accessible(r))return r;if(a&&b||n>=20||visti.has(k)||!pas(x,y))continue;visti.add(k);Q.push([x,y,n+1])}}
+ for(const[i,j,n]of Q){for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=i+a,y=j+b,k=y*MW+x;if(!inb(x,y))continue;const r=resAt[k];if(r&&!r.dead&&r.rk===rk&&accessible(r))return r;if(a&&b||n>=20||visti.has(k)||!psVa(i,j,x,y))continue;visti.add(k);Q.push([x,y,n+1])}}
  return nearestRes(u.x,u.y,rk,d)}
 /* dove guarda chi lavora: il tronco o il punto più vicino del bersaglio */
 function vGuarda(u,e){const t=e.rt==='tree'&&VG.tronco(e.y*MW+e.x,u.x,u.y),w=e.w||1,h=e.h||1,x=t?t[0]:w===1?e.x+.5:Math.max(e.x+.4,Math.min(e.x+w-.4,u.x)),y=t?t[1]:h===1?e.y+.5:Math.max(e.y+.4,Math.min(e.y+h-.4,u.y));setDir(u,x-u.x,y-u.y)}
