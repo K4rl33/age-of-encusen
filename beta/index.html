@@ -564,7 +564,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=29;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=30;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 /* MIEI inizio — «I tuoi eroi» mostra solo quelli creati dal giocatore (Carlo, 27/12/2026: «non deve avere eroi perché non ne ho creati»). Blocco gestito da tools/patch_miei.py: modifica tools/miei.js e rilancia lo script.
@@ -975,13 +975,13 @@ const TLU=[.94,1.05,1,.97,1.06];
 const TINTE=new Map();function roccia(k,q){if(NGON&&NGJ.atlas[M0.keys[k]])q=2;const id=k*8+q;let c=TINTE.get(id);if(c)return c;const m=M0.meta[k],s=q===2?0:(q-2)/2*.75;c=document.createElement('canvas');c.width=m[2];c.height=m[3];const g=c.getContext('2d');g.drawImage((NGON?I['ng-atlas']:I.atlas),m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
  if(s||TLU[q]!==1)try{const d=g.getImageData(0,0,m[2],m[3]),a=d.data,t=s>0?[1.12,1,.82]:[.93,1,1.05],w=Math.abs(s),l=TLU[q];for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const y=(a[i]+a[i+1]+a[i+2])/3;for(let n=0;n<3;n++)a[i+n]=(a[i+n]*(1-w)+y*t[n]*w)*l}g.putImageData(d,0,0)}catch(e){}
  TINTE.set(id,c);return c}
-const viva=o=>o.ng?NGON&&vivo(o):viva0(o),viva0=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg&&(KM==='vg'||r.rt!=='tree'))return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdVe(o.c)},
+const viva=o=>o.ng?NGON&&vivo(o):viva0(o),viva0=o=>{const r=resAt[o.c];if(o.tree){if(!r||!r.vg&&(KM==='vg'||r.rt!=='tree'))return false}else if(r&&!r.vg)return false;return!bAt[o.c]&&!rdVe(o.c)&&!(T[o.c]===RO&&COD[o.c]!==3)},
 /* cespugli e sassi: si ricontrolla se c'è posto due o tre volte al secondo, non a ogni quadro */vivo=o=>{if(!(FR-o.vt<24)){o.vt=FR-(o.i&7);o.vv=vivo0(o)}return o.vv},
-vivo0=o=>{{if(o.ns){for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=o.c+b*W+a;if(bAt[k]||rdO[k]||rdG.has(k))return false}return true}if(o.bg){for(const q of[[.42,-.42],[-.42,.42],[-.34,-.34],[.16,.16]]){const c=(o.y+q[1]|0)*W+(o.x+q[0]|0);if(bAt[c]||rdVe(c))return false}}if(o.nb)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(bAt[o.c+b*W+a]||rdVe(o.c+b*W+a))return false;if(o.ro)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=bAt[o.c+b*W+a];if(q&&q.type==='bridge')return false}/* niente massi sulle testate dei ponti */if(T[o.c]===WA)return false}return viva0(o)};
+vivo0=o=>{{if(o.ns){for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=o.c+b*W+a;if(bAt[k]||rdO[k]||rdG.has(k)||T[k]===RO&&COD[k]!==3)return false}return true}if(o.bg){for(const q of[[.42,-.42],[-.42,.42],[-.34,-.34],[.16,.16]]){const c=(o.y+q[1]|0)*W+(o.x+q[0]|0);if(bAt[c]||rdVe(c))return false}}if(o.nb)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(bAt[o.c+b*W+a]||rdVe(o.c+b*W+a))return false;if(o.ro)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=bAt[o.c+b*W+a];if(q&&q.type==='bridge')return false}/* niente massi sulle testate dei ponti */if(T[o.c]===WA)return false}return viva0(o)};
 let TA=0,TB=0;function margini(){TA=TB=0;for(const o of O){const y=24*o.t+M0.oy;TA=Math.max(TA,y-o.py);TB=Math.max(TB,o.py+o.h-y)}}
 const primo=t=>{let a=0,b=O.length;while(a<b){const m=a+b>>1;if(O[m].t<t)a=m+1;else b=m}return a};
 /* ---------- due mappe, una scheda grafica ----------
-   Lo stesso disegno serve l'Alta Valcamonica ('vg', 192x128, coi livelli) e la mappa piccola di Forgia, Resistenza e multiplayer ('vc', 96x64, in piano: tools/valle-piccola.py).
+   Lo stesso disegno serve l'Alta Valcamonica ('vg', 192x128, coi livelli) e la mappa piccola di multiplayer, salvataggi vecchi e telefoni deboli ('vc', 96x64, in piano: tools/valle-piccola.py).
    F.mappa(k) mette da parte lo stato di una e riprende quello dell'altra; sulla scheda grafica restano i materiali, cambiano solo i pezzi della mappa (mapGL). */
 const SAL={};let vs=0;
 F.mappa=k=>{if(k===KM&&(k==='vg'||SAL.ok===res))return;
@@ -1000,12 +1000,12 @@ function piccola(){const N0=W*H,NV=(W+1)*(H+1),K=n=>M0.keys.indexOf(n),h=(a,b)=>
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=COD[j*W+i],u=i+.3+.4*h(i,j),v=j+.3+.4*h(j,i);if(c!==4&&c!==3)continue;let d=1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(cq(i+a,j+b)!==3&&cq(i+a,j+b)!==4)d=0;if(!d&&!(c===4&&(i>W-3||j>H-3)))continue;if(CI.some(q=>Math.hypot(q[0]-u,q[1]-v)<2.7))continue;CI.push([u,v]);met(c===4?'cima-innevata-'+(1+(h(i,j*3)*2|0)):'cima-roccia-'+(4+(h(i*3,j)*2|0)),u,v,.62+.25*h(j*3,i),2)}
  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const c=COD[j*W+i],p=h(i*5+1,j*3+2);if(c===3&&p<.16||c===9&&p<.012)met('affioramento-0'+(1+(p*1e3&1)),i+h(j,i),j+h(i+3,j),.42+.4*h(i,j+9),2)}
  semina();ordina()}
-/* guadi di sassi dell'inizio partita: anche dove i guadi sono fissi (Forgia, Resistenza) */
+/* guadi di sassi dell'inizio partita, anche dove sono fissi (missioni salvate prima dell'alpha 104) */
 const guadi=()=>{if(KM!=='vc'||GV)return GV?GVF.map(f=>[f[0],f[1],KM==='vc'?1.9:2.4]):null;const l=[];for(let k=0;k<N;k++)if(T[k]===FD&&!FDK[k])l.push([k%MW+.5,((k/MW)|0)+.5,1.7]);return l};
 /* la mappa piccola è disegnata da qui? */
 F.vc=()=>KM==='vc'&&NGON&&MAPK==='vc'&&!!G&&!G.lost;
 F.piccola=()=>{if(!NGON||!F.sup())return;F.need(v=>{if(!v||MAPK!=='vc'||!NGON)return;F.mappa('vc');ghiaia();F.show(true)})};
-/* passerelle di legno fisse sul fiume (Forgia, Resistenza): si disegnano come i ponti di adesso */
+/* passerelle di legno fisse sul fiume (missioni salvate prima dell'alpha 104): si disegnano come i ponti di adesso */
 let PAS=null,PAK=null;F.pas=()=>{if(!F.vc())return[];if(PAK===FDK&&PAS.t===T)return PAS;PAK=FDK;PAS=[];PAS.t=T;PAS.m=new Map();const v=new Uint8Array(N);for(let k=0;k<N;k++)if(T[k]===FD&&FDK[k]&&!v[k]){const s=FDO[k]===1?1:MW;let n=1;v[k]=1;while(k+s*n<N&&T[k+s*n]===FD&&FDK[k+s*n]){v[k+s*n]=1;n++}const b={type:'bridge',built:1,ow:null,hp:1,maxhp:1,x:k%MW,y:(k/MW)|0,w:s===1?n:1,h:s===1?1:n};PAS.push(b);for(let q=0;q<n;q++)PAS.m.set(k+s*q,b)}return PAS};
 F.pasIn=k=>F.pas().m?PAS.m.get(k):null;
 let HOT=new Set(),FR=0,GRI=null,NG=null,NT=[],SH=[],OG=[];const NV=new Uint8Array(W*H),NS=new Int32Array(W*H);const Q=128,QW=1e3;
@@ -1224,7 +1224,7 @@ F.scene=(L,vx0,vy0,vx1,vy1)=>{ritmo();FR++;const okg=G&&!G.lost,x0=vx0+60,y0=vy0
  const al=e=>e&&(e.vg||KM==='vc'&&e.rt==='tree'),sr=new Set();for(const e of sel)if(al(e))sr.add(e);if(FL&&al(FL.e))sr.add(FL.e);for(const o of FUO)if(!sr.has(resAt[o.c])){o.fuori=0;TOC.push(o);FUO.delete(o)}
  for(const r of sr)for(const o of CL[r.y*W+r.x]||[])if(o.tree&&vis[o.c]&&viva(o)){if(!o.fuori){o.fuori=1;TOC.push(o);FUO.add(o)}const l=o.L;l[2]=o.px+o.ax;l[3]=o.py+o.ay;L.push(l)}
  coperti(x0-40,y0-40,x1+40,y1+40);const[i0,i1]=fascia(LO,cam.y-120,y1+20);stati(i0,i1);elenca(LO,i0,i1,cam.x-4,cam.y-4,x1+4,y1+4,i=>LO.st[i])};
-const ingN=(e,x,y)=>{let q,k=1;if(e.kind==='f'||e.type==='rocca'){const l=ngL(e.kind==='f'?e.p.k:'rocca');q=l&&[l[5]/2,l[6]/2,l[3]/2,l[4]/2]}else if(e.type!=='wall'&&e.type!=='market'){const m=bSpr(drawEp(players[e.ow].age),BN[e.type]+'--'+(e.built<1?'costruzione':'completo'),e.ow,e);q=m&&m.ng;k=ngK(e.type,m)}return q&&[x-q[0]*k,y-q[1]*k,x+(q[2]-q[0])*k,y+(q[3]-q[1])*k]};
+const ingN=(e,x,y)=>{let q,k=1;if(e.kind==='f'||e.type==='rocca'){const l=ngL(e.kind==='f'?e.p.k:'rocca');q=l&&[l[5]/2,l[6]/2,l[3]/2,l[4]/2];k=mkZ()}else if(e.type!=='wall'&&e.type!=='market'){const m=bSpr(drawEp(players[e.ow].age),BN[e.type]+'--'+(e.built<1?'costruzione':'completo'),e.ow,e);q=m&&m.ng;k=ngK(e.type,m)}return q&&[x-q[0]*k,y-q[1]*k,x+(q[2]-q[0])*k,y+(q[3]-q[1])*k]};
 const ing=(e,x,y)=>{if(NGON&&(e.kind==='b'||e.kind==='f')){const q=ingN(e,x,y);if(q)return q}if(e.kind==='u')return e.type==='cart'?[x-75,y-95,x+75,y+35]:e.type==='hero'?[x-60,y-96,x+60,y+34]:[x-34,y-62,x+34,y+18];if(e.kind==='r')return[x-45,y-75,x+45,y+30];if(e.kind==='o')return[Math.min(e.px,x-24),e.py,Math.max(e.px+e.w,x+24),Math.max(e.py+e.h,y+14)];if(e.kind==='p')return[x-8,y-102,x+22,y-50];
  if(e.kind==='b'){const f=(e.w+e.h)*24+4,d=D.b1[BN[e.type]+'--'+(e.built<1?'costruzione':'completo')],a=d&&e.type!=='market'&&e.type!=='wall'?[d[4],d[2]-d[4],d[5]+30]:[150,150,240];return[x-Math.max(f,a[0]),y-Math.max(f/2+30,a[2]),x+Math.max(f,a[1]),y+f/2+30]}return[x-150,y-230,x+150,y+60]};
 /* gli alberi stanno sotto #g: dove un albero o una roccia sta davanti a un edificio o a un resto (X = ciò che sta a terra), se ne ridisegna su #g solo il pezzo che lo copre, subito dopo di lui (F.pezzi).
@@ -1265,7 +1265,7 @@ F.mini=(g,w,h)=>{if(mb&&mb.ngv!==NGON){const o=MC.map(c=>c&&c.slice());if(NGON)f
 F.miniPt=(wx,wy)=>{const a=(wx-OX)/48,b=(wy-OY)/24;centerOn(Math.max(0,Math.min(W,(a+b)/2)),Math.max(0,Math.min(H,(b-a)/2)))};
 F.dbg=()=>({COD,LV,O,CE,LMAX});
 /* ---------- scelta nel menu ---------- */
-/* dalla build 69 è l'unica mappa della partita classica; la vecchia ('vc') resta per multiplayer, Forgia, Resistenza, salvataggi vecchi e telefoni senza WebGL2 */
+/* dalla build 69 è l'unica mappa della partita classica; dalla 106 anche di Forgia e Resistenza; la vecchia ('vc') resta per multiplayer, salvataggi vecchi e telefoni senza WebGL2 */
 F.pick=()=>F.sup()?'vg':'vc';
 F.init=()=>{if(!F.sup())$s('mapTxt').textContent="Questo dispositivo non può disegnare l'Alta Valcamonica: si gioca su una mappa più piccola."};
 /* prepara la mappa e poi parte */
@@ -1339,7 +1339,7 @@ const quota=(e=1)=>{if(!NGON)return LIST.length?loaded/LIST.length:1;let n=0,t=0
 const pronti=()=>quota()>=1||performance.now()>2e4;
 /* partita salvata: strade, ponti e mura che ci sono già si aspettano come gli edifici */
 const vie=()=>players.every(p=>!(rdC[p.id]>0)||rdIm(p.age))&&blds.every(b=>b.type==='bridge'?ngPo(rdLv(b.ow)):b.type!=='wall'&&b.type!=='gate'||ngE(rdLv(b.ow),'m'));
-/* sipario sulla mappa finché l'epoca di chi gioca e la mappa piccola (Forgia, Resistenza, multiplayer) non sono pronte; da soli intanto la partita aspetta */
+/* sipario sulla mappa finché l'epoca di chi gioca e la mappa piccola (multiplayer, salvataggi vecchi) non sono pronte; da soli intanto la partita aspetta */
 let sipE=null,sipM='',sipP='',sipT=0;
 function attesa(){if(!NGON||!players.length||sipM===MID)return false;const t=performance.now();if(sipP!==MID){sipP=MID;sipT=t}
  if(t-sipT>2e4||quota(players[ME].age)>=1&&vie()&&(MAPK!=='vc'||!VG.sup()||VG.vc()||VG.err)){sipM=MID;if(sipE){const e=sipE;sipE=null;e.style.opacity=0;setTimeout(()=>e.remove(),450)}return false}
@@ -1384,7 +1384,7 @@ function ngR(sp,x,y){if(!NGON||!NGI.natura||!NGI.natura.ok)return null;const n=N
 const ngRq=e=>(.88+((e.x*7+e.y*13)%7)*.04)*(e.amt<e.max*.35?.72:1);/* grandezza un po' diversa; quasi finita = più piccola */
 /* luoghi e oggetti delle leggende: ngL(luogo) o ngL('',oggetto) = [foglio,x,y,l,h,appoggio x,y] in px doppi; la prima chiamata chiede i fogli. ngLd lo disegna */
 function ngL(k,o){if(!NGON||!NGJ.lu)return null;const g=(n,T,q)=>{let i=NGI[n];if(!i&&T){i=NGI[n]=new Image();i.onload=()=>{i.ok=true};i.onerror=()=>setTimeout(()=>delete NGI[n],4000);i.src='assets/ng/'+n+'.webp'}return i&&i.ok&&T[q]?[i,...T[q]]:null};const a=g('luoghi',NGJ.lu,k),b=g('oggetti',NGJ.og,o);return o?b:a}
-const ngLd=(l,x,y)=>VG.stampa(l[0],l[1],l[2],l[3],l[4],x-l[5]/2,y-l[6]/2,l[3]/2,l[4]/2);
+const ngLd=(l,x,y,k=1)=>VG.stampa(l[0],l[1],l[2],l[3],l[4],x-l[5]/2*k,y-l[6]/2*k,l[3]/2*k,l[4]/2*k);
 /* disegna un edificio, nuovo o di prima (d = cella del foglio di prima), con l'appoggio in x,y */
 const ngD=(im,x,y,d,k)=>{const q=im.ng||[d[4],d[5],d[2],d[3]];VG.stampa(im,0,0,im.width,im.height,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=[0,0,192,240,96,184];
 /* scala di un edificio: 75% sull'Alta Valcamonica; i campi hanno la loro, così restano dentro le quattro caselle */
@@ -3919,13 +3919,13 @@ const FG=(()=>{
    steps:[{t:"Prepara la difesa: soldati, torri e mura"},{t:"Respingi le orde dall'Aprica e dal Tonale"},{t:'Resisti a 10 ondate: la rocca non deve cadere'}]},
   {st:'fabbro',play:1,seq:'Recupera il ferro alla miniera, torna alla forgia e libera i prigionieri dalla gabbia prima dei rinforzi.',
    intro:"Gli sgherri del castellano hanno portato via i migliori uomini di Incudine e li tengono in catene, chiusi in una gabbia lungo l'Oglio. Nessuna lima morde quel ferro. Serve un martello battuto col ferro della vecchia miniera, oltre il fiume. Scegli un abitante del paese: sarà lui, o lei, a diventare il Fabbro.",
-   props:[{k:'miniera',x:24,y:11},{k:'forgia',x:37,y:21},{k:'gabbia',x:52,y:24}],
+   props:[{k:'miniera',x:24,y:11,vg:[63,62]},{k:'forgia',x:37,y:21,vg:[56,31]},{k:'gabbia',x:52,y:24,vg:[85,30]}],/* vg = posto sull'Alta Valcamonica: il monte di fronte a Incudine, il paese, la riva dell'Oglio verso Vezza */
    steps:[
     {t:'Scegli il prescelto',d:'Tocca un abitante di Incudine, poi premi «Scegli».',pick:1},
     {t:'Recupera il ferro',d:"Porta il prescelto alla vecchia miniera, oltre l'Oglio. È dentro un avamposto degli sgherri, con torri e caserma: abbattile o passa con la scorta.",at:0,dur:7,lab:'Estrae il ferro',sfx:'pick'},
     {t:'Torna alla forgia',d:'Porta il ferro alla forgia di Incudine e batti il martello.',at:1,dur:9,lab:'Batte il martello',sfx:'clang',spark:1},
     {t:'Libera i prigionieri',d:'Raggiungi la gabbia e spezza le catene prima dei rinforzi. Allontana le guardie.',at:2,dur:8,lab:'Spezza le catene',sfx:'clang',clear:4.5,spark:1}],
-   alarm:90,wave:60,outpost:[[0,1],[2,2]]},
+   alarm:90,wave:60,rf:[91,32],outpost:[[0,1],[2,2]]},/* rf = da dove arrivano i rinforzi sulla mappa grande: Vezza d'Oglio */
   {st:'duca',seq:'Raduna tre gruppi, attraversa la nebbia del Mortirolo e mantieni il presidio.'},
   {st:'stria',seq:'Salva gli abitanti e attiva tre rune al Sass prima che la piena chiuda i percorsi.'},
   {st:'astario',seq:"Scorta i superstiti, evita le pattuglie, spegni i bracieri e raggiungi il Blés prima dell'alba."},
@@ -3941,37 +3941,53 @@ const FG=(()=>{
  const SZ={gabbia:1,falo:1,presidio:3,rocca:3,rifugio:3},szOf=k=>SZ[k]||2;
  /* bordo alto del disegno (per il segnalino della meta), calcolato una volta per immagine */
  const TOP=new WeakMap();function topOf(im){let t=TOP.get(im);if(t!=null)return t;t=0;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const a=g.getImageData(0,0,c.width,c.height).data;t=-1;for(let j=0;j<c.height&&t<0;j++)for(let i=0;i<c.width;i++)if(a[(j*c.width+i)*4+3]>40){t=j;break}if(t<0)t=0}catch(e){t=0}TOP.set(im,t);return t}
- function site(p,s){let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+s,j+s))continue;let ok=true;for(let b=j;b<j+s&&ok;b++)for(let a=i;a<i+s;a++){const k=b*MW+a;if(VMAP[k]!=='0'||bAt[k]){ok=false;break}}if(!ok)continue;const d=Math.hypot(i+s/2-p.x,j+s/2-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x-1,p.y-1]}
+ /* sulla mappa grande i luoghi e gli edifici stanno solo in piano e mai sulla riva, come quelli che costruisce chi gioca */
+ const piano=(x,y,s)=>{if(MAPK!=='vg')return true;if(!inb(x,y)||!inb(x+s-1,y+s-1)||(s>1&&!VG.flat(x,y,s)))return false;for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)if(VG.noB(i,j))return false;return true};
+ function site(p,s){if(MAPK==='vg'&&p.vg)p={x:p.vg[0],y:p.vg[1]};let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+s,j+s))continue;let ok=true;for(let b=j;b<j+s&&ok;b++)for(let a=i;a<i+s;a++){const k=b*MW+a;if((MAPK==='vg'?T[k]!==GR&&T[k]!==FO:VMAP[k]!=='0')||bAt[k]){ok=false;break}}if(!ok||!piano(i,j,s))continue;const d=Math.hypot(i+s/2-p.x,j+s/2-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x-1,p.y-1]}
  function block(p){for(let j=p.ty;j<p.ty+p.s;j++)for(let i=p.tx;i<p.tx+p.s;i++)T[j*MW+i]=RO}
  function placeProps(){PR=M_().props.map(p=>{const s=szOf(p.k),[tx,ty]=site(p,s);return{k:p.k,tx,ty,s,x:tx+s/2,y:ty+s/2}});
-  for(const p of PR){for(let j=p.ty-3;j<=p.ty+p.s+2;j++)for(let i=p.tx-3;i<=p.tx+p.s+2;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+2.6){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
+  for(const p of PR){for(let j=p.ty-3;j<=p.ty+p.s+2;j++)for(let i=p.tx-3;i<=p.tx+p.s+2;i++){if(Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+2.6)unres(i,j)}
    block(p)}}
  /* --- vie d'accesso: da Incudine a ogni luogo c'è sempre un passaggio libero (le risorse sul percorso più breve si tolgono, corridoio largo 2) --- */
- function unres(i,j){if(!inb(i,j))return;const k=j*MW+i,r=resAt[k];if(!r)return;resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
+ function unres(i,j){if(!inb(i,j))return;const k=j*MW+i,r=resAt[k];if(!r)return;if(r.vg)VG.gone(r);r.dead=true;resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
+ F.unres=unres;F.piano=piano;
  const COR=new Set();/* caselle delle vie d'accesso: gli avamposti non ci si costruiscono sopra */
- function corridors(sx,sy){COR.clear();const N=MW*MH,D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1),ok=k=>{const t=T[k];if(t===WA||t===RO||t===SN)return false;const b=bAt[k];return !b||!!BT[b.type].walk},dq=[];
-  const s0=sy*MW+sx;D[s0]=0;dq.push(s0);let h=0;const q2=[];
+ function corridors(sx,sy){COR.clear();const N=MW*MH;let D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1);const ok=k=>{const t=T[k];if((t===WA&&!brOn(k))||t===RO||t===SN)return false;const b=bAt[k];return !b||!!BT[b.type].walk},dq=[];
+  const s0=sy*MW+sx;let h=0;const q2=[];if(MAPK==='vg')[D,PV]=F.valle(s0);else{D[s0]=0;dq.push(s0)}
   while(h<dq.length||q2.length){const k=h<dq.length?dq[h++]:q2.shift(),i=k%MW,j=(k/MW)|0;
    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(!inb(a,b))continue;const m=b*MW+a;if(!ok(m))continue;const c=D[k]+(resAt[m]?1:0);if(c<D[m]){D[m]=c;PV[m]=k;(resAt[m]?q2:dq).push(m)}}}
   for(const p of PR){let best=-1,bd=1e9;for(let j=p.ty-1;j<=p.ty+p.s;j++)for(let i=p.tx-1;i<=p.tx+p.s;i++){if(!inb(i,j))continue;const m=j*MW+i;if(D[m]<bd){bd=D[m];best=m}}
    for(let m=best;m>=0;m=PV[m]){const i=m%MW,j=(m/MW)|0;COR.add(m);unres(i,j);unres(i+1,j);unres(i,j+1)}}}
+ /* mappa grande: da una casella a tutte le altre per la strada che farebbe chi la conosce, salite e boschi costano (se no la più corta passa sulle cime). Torna [costi, casella di prima]; e = dove ci si può fermare */
+ F.valle=(s,e)=>{const D=new Int32Array(N).fill(1e9),V=new Int32Array(N).fill(-1),Q=[[s]],z=k=>VG.z(k%MW+.5,((k/MW)|0)+.5);D[s]=0;
+  for(let d=0;d<Q.length;d++)for(const k of Q[d]||[]){if(D[k]!==d)continue;if(k===e)return[D,V];const i=k%MW,j=(k/MW)|0;
+   for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(!inb(a,b))continue;const m=b*MW+a,t=T[m];if((t===WA&&!brOn(m))||t===RO||t===SN||(bAt[m]&&!BT[bAt[m].type].walk))continue;const q=resAt[m],n=d+1+(q?q.vg?2:6:0)+Math.round(Math.abs(z(m)-z(k))*8);if(n<D[m]){D[m]=n;V[m]=k;(Q[n]=Q[n]||[]).push(m)}}}
+  return[D,V]};
+ /* ponte già pronto, del giocatore, dove la strada a piedi da (ax,ay) a (bx,by) è più lunga di max: i guadi cambiano a ogni partita e sulla mappa grande il più vicino può essere lontanissimo */
+ F.ponte=(ax,ay,bx,by,max)=>{const ok=k=>pas(k%MW,(k/MW)|0),da=(x,y)=>{const t=freeNear(x|0,y|0),D=new Int32Array(N).fill(-1);gFill(t[1]*MW+t[0],ok,D);return[D,t[1]*MW+t[0]]},[A]=da(ax,ay),[B,b0]=da(bx,by);if(A[b0]>=0&&A[b0]<=max)return null;
+  let q=null,bd=1e9;for(let k=0;k<N;k++){if(T[k]!==WA||bAt[k])continue;const i=k%MW,j=(k/MW)|0;if(Math.hypot(i-(ax+bx)/2,j-(ay+by)/2)>40)continue;for(const a of[1,2]){const z=brRun(i,j,a,-1);if(!z||z.x!==i||z.y!==j)continue;const di=a===1?1:0,e=(j-1+di)*MW+i-di,f=(j+(1-di)*z.n)*MW+i+di*z.n;for(const[s,t]of[[e,f],[f,e]])if(A[s]>=0&&B[t]>=0){const d=A[s]+B[t]+z.n*2;if(d<bd){bd=d;q=z}}}}
+  if(!q||(A[b0]>=0&&bd>=A[b0]))return null;const b=brMake(q,players[0],0,{});b.built=1;b.hp=b.maxhp;for(const[i,j]of q.a===1?[[q.x-1,q.y],[q.x+q.n,q.y]]:[[q.x,q.y-1],[q.x,q.y+q.n]])unres(i,j);return b};
  F.reach=()=>{const c=players[0].civ,out=[];for(const p of PR){let ok=false;for(let j=p.ty-1;j<=p.ty+p.s&&!ok;j++)for(let i=p.tx-1;i<=p.tx+p.s&&!ok;i++){if(!pas(i,j))continue;const r=astar(c.cx+.5,c.cy+2.5,(a,b)=>a===i&&b===j,i,j,60000),e=r[r.length-1];if(e&&(e[0]|0)===i&&(e[1]|0)===j)ok=true}out.push(p.k+':'+ok)}return out};
  /* raggiungibile abbattendo le porte degli sgherri (le porte nemiche contano come aperte) */
  F.reachW=()=>{if(typeof wallAt!=='function')return F.reach();let o;try{o=PO;PO=1;return F.reach()}finally{PO=o}};
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
- F.start=n=>{if(!pronti()){attendi(()=>F.start(n));return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+ /* tutte le missioni si giocano sull'Alta Valcamonica, come la partita classica (Carlo, 28/12/2026: «vanno su quella nuova»). La mappa piccola resta solo se quella grande non si può disegnare o non si carica */
+ let solo=false;const mappa=F.mappa=f=>{if(VG.ok||solo||VG.pick()!=='vg')return true;const via=v=>()=>{if(running||NET.role!=='local')return;solo=!v;f();solo=false};VG.go('vg',via(true),via(false));return false};F.mapk=()=>VG.ok?VG.pick():'vc';
+ F.start=n=>{if(!pronti()){attendi(()=>F.start(n));return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}if(!mappa(()=>F.start(n)))return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
-  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
+  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:F.mapk(),dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
   ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
-  const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);corridors(c.cx,c.cy+2);Object.assign(players[0].res,n===1?{food:650,wood:300,gold:300,stone:100}:{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}
-  if(n===1){let sp=null;for(const[dx,dy]of[[-5,1],[-5,-3],[4,2],[0,5],[-3,-5],[5,-4]]){sp=bspot(c.cx+dx,c.cy+dy,3,1,true,3);if(sp)break}if(!sp)sp=bspot(c.cx,c.cy+2,3,0,true,8);if(sp)addB('barracks',0,sp[0],sp[1],true);let h=0;for(const[dx,dy]of[[-6,-6],[5,-7],[-9,-2],[7,-3],[0,-9],[-3,6],[4,6],[-9,4],[9,1],[-1,-12]]){if(h>=3)break;const q=bspot(c.cx+dx,c.cy+dy,2,0,true,3);if(q){addB('house',0,q[0],q[1],true);h++}}}/* missione difficile: prima ti prepari un esercito */
+  const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);if(MAPK==='vg')for(const p of PR)F.ponte(c.cx,c.cy+2,p.x,p.y+p.s/2+.5,34);corridors(c.cx,c.cy+2);Object.assign(players[0].res,n===1?{food:650,wood:300,gold:300,stone:100}:{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)metti('house',0,sp[0],sp[1])}
+  if(n===1){let sp=null;for(const[dx,dy]of[[-5,1],[-5,-3],[4,2],[0,5],[-3,-5],[5,-4]]){sp=bspot(c.cx+dx,c.cy+dy,3,1,true,3);if(sp)break}if(!sp)sp=bspot(c.cx,c.cy+2,3,0,true,8);if(sp)metti('barracks',0,sp[0],sp[1]);let h=0;for(const[dx,dy]of[[-6,-6],[5,-7],[-9,-2],[7,-3],[0,-9],[-3,6],[4,6],[-9,4],[9,1],[-1,-12]]){if(h>=3)break;const q=bspot(c.cx+dx,c.cy+dy,2,0,true,3);if(q){metti('house',0,q[0],q[1]);h++}}}/* missione difficile: prima ti prepari un esercito */
   for(let k=0;k<4;k++){const t=freeNear(c.cx+2+k%2,c.cy+2+(k>>1));addU('villager',0,t[0]+.5,t[1]+.5)}
-  for(let k=0;k<(n===1?6:4);k++){const t=freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}for(let k=0;k<(n===1?3:2);k++){const t=freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
+  for(let k=0;k<(n===1?6:4);k++){const t=MAPK==='vg'?freeNear(c.cx-2-k%3,c.cy+2+(k/3|0)):freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}/* sulla mappa grande l'Oglio è subito sotto il paese: si schierano in due file */for(let k=0;k<(n===1?3:2);k++){const t=MAPK==='vg'?freeNear(c.cx-1+k,c.cy+3):freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
   setupFoes();finishStart();$('#tip').hidden=true;running=false;if(F.seen[n])intro();else{F.seen[n]=1;F.pre(n,intro)}};
- const spot2=(cx,cy)=>{for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;for(let j=y-1;j<=y+2&&ok;j++)for(let i=x-1;i<=x+2;i++)if(!pas(i,j)||(inb(i,j)&&bAt[j*MW+i])){ok=false;break}if(ok)return[x,y]}return null};
+ const spot2=(cx,cy)=>{for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;for(let j=y-1;j<=y+2&&ok;j++)for(let i=x-1;i<=x+2;i++)if(!pas(i,j)||(inb(i,j)&&bAt[j*MW+i])){ok=false;break}if(ok&&piano(x,y,2))return[x,y]}return null};
+ /* edificio già pronto: sulla mappa grande gli alberi sotto e subito attorno se ne vanno */
+ const metti=(t,ow,x,y)=>{const s=BT[t].size;if(MAPK==='vg')for(let j=y-1;j<=y+s;j++)for(let i=x-1;i<=x+s;i++)unres(i,j);return addB(t,ow,x,y,true)};
  const guard=(type,x,y,r)=>{const t=freeNear(x|0,y|0),u=addU(type,1,t[0]+.5,t[1]+.5);u.fgR=r||'g';u.fgH=[u.x,u.y];return u};
  function setupFoes(){const[mi,,ga]=PR;
   /* molto più difficile dall'alpha 44 (Carlo): miniera e gabbia dentro avamposti degli sgherri (torri che tirano e caserma che manda guardie),
@@ -3981,22 +3997,23 @@ const FG=(()=>{
   const fo=PR[1];for(let k=0;k<3;k++){const u=guard('warrior',fo.x*.3+ga.x*.7+k*.8,fo.y*.3+ga.y*.7+1,'p');u.fgW=[[(fo.x*.2+ga.x*.8),(fo.y*.2+ga.y*.8)+1],[(fo.x*.5+ga.x*.5),(fo.y*.5+ga.y*.5)+1]];u.fgWi=k%2}
   for(const[i,nt]of M_().outpost||[])outpost(PR[i],nt)}
  /* avamposto: due torri ai lati del luogo e una caserma dietro (lato lontano da Incudine). Sono edifici nemici normali: si possono abbattere. */
- function bfree(x,y,s,m=1,cor=true){for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){if(!pas(i,j)||(inb(i,j)&&(bAt[j*MW+i]||(cor&&COR.has(j*MW+i)))))return false}return true}
+ function bfree(x,y,s,m=1,cor=true){for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){if(!pas(i,j)||(inb(i,j)&&(bAt[j*MW+i]||(cor&&COR.has(j*MW+i)))))return false}return piano(x,y,s)}
  function bspot(cx,cy,s,m=1,cor=true,R=9){for(let r=0;r<R;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=Math.round(cx+dx-s/2),y=Math.round(cy+dy-s/2);if(bfree(x,y,s,m,cor))return[x,y]}return m?bspot(cx,cy,s,0,cor,R):null}
  function outpost(p,nt){const c=players[0].civ,vx=p.x-c.cx,vy=p.y-c.cy,n=Math.hypot(vx,vy)||1,ux=vx/n,uy=vy/n;
   if(typeof makeGate==='function'&&BT.wall){/* alpha 44: avamposto cintato da una palizzata, porta cittadina sulla via d'accesso, torri ai lati della porta */
    const R=4,cx=Math.floor(p.x),cy=Math.floor(p.y),ring=[];for(let j=cy-R;j<=cy+R;j++)for(let i=cx-R;i<=cx+R;i++)if(Math.max(Math.abs(i-cx),Math.abs(j-cy))===R)ring.push([i,j]);
-   const W=[];for(const[i,j]of ring){if(!inb(i,j)||!pas(i,j)||bAt[j*MW+i])continue;W.push(addB('wall',1,i,j,true))}
+   const W=[];if(MAPK==='vg')for(let j=cy-R-1;j<=cy+R+1;j++)for(let i=cx-R-1;i<=cx+R+1;i++)unres(i,j);/* spiazzo tra gli alberi, se no il luogo non si vede */
+   for(const[i,j]of ring){if(!inb(i,j)||!pas(i,j)||bAt[j*MW+i])continue;W.push(addB('wall',1,i,j,true))}
    const gs=W.filter(b=>COR.has(b.y*MW+b.x)),dc=b=>Math.hypot(b.x-c.cx,b.y-c.cy);gs.sort((a,b)=>dc(a)-dc(b));
    const g0=gs[0];let tw=[];if(g0){const d=wallDir(g0),pl=gatePlan(g0);if(pl)makeGate(g0,pl,true);else g0.gate=1;
     if(d){const[dx,dy]=d==='i'?[1,0]:[0,1],o=pl&&pl.big?2:1;tw=[[g0.x+(d==='i'&&pl&&pl.big?1:0)-dx*0,0]];tw=[];const gx=pl&&pl.big?(d==='i'?g0.x+1:g0.x):g0.x,gy=pl&&pl.big?(d==='j'?g0.y+1:g0.y):g0.y;
      for(const sd of nt>1?[1,-1]:[1]){const q=wallAt(gx+dx*sd*(o+1),gy+dy*sd*(o+1));if(q&&!q.gate){kill0(q);addB('tower',1,q.x,q.y,true);tw.push(1)}}}}
    for(const b of gs.slice(1))if(!b.dead&&!b.gate)b.gate=1;
-   for(let k=tw.length;k<nt;k++){const sp=bspot(p.x+uy*(k?-1:1)*3.6-ux*.5,p.y-ux*(k?-1:1)*3.6-uy*.5,1);if(sp)addB('tower',1,sp[0],sp[1],true)}}
+   for(let k=tw.length;k<nt;k++){const sp=MAPK==='vg'?bspot(p.x+uy*(k?-1:1)*2.9,p.y-ux*(k?-1:1)*2.9,1,0):bspot(p.x+uy*(k?-1:1)*3.6-ux*.5,p.y-ux*(k?-1:1)*3.6-uy*.5,1);if(sp)addB('tower',1,sp[0],sp[1],true)}}/* sulla mappa grande contro il muro, se no copre il luogo */
   else for(const sd of nt>1?[1,-1]:[1]){const sp=bspot(p.x+uy*sd*3.6-ux*.5,p.y-ux*sd*3.6-uy*.5,1);if(sp)addB('tower',1,sp[0],sp[1],true)}
-  let sp=null;for(const[a,r]of[[0,4.5],[.6,4.5],[-.6,4.5],[1.2,4.5],[-1.2,4.5],[0,6.5]]){if(sp)break;const cs=Math.cos(a),sn=Math.sin(a);sp=bspot(p.x+(ux*cs-uy*sn)*r,p.y+(uy*cs+ux*sn)*r,3)}if(sp){const b=addB('barracks',1,sp[0],sp[1],true);b.fgC=now+25;b.fgN=[]}}
+  let sp=null;for(const[a,r]of[[0,4.5],[.6,4.5],[-.6,4.5],[1.2,4.5],[-1.2,4.5],[0,6.5]]){if(sp)break;const cs=Math.cos(a),sn=Math.sin(a);sp=bspot(p.x+(ux*cs-uy*sn)*r,p.y+(uy*cs+ux*sn)*r,3)}if(sp){const b=metti('barracks',1,sp[0],sp[1]);b.fgC=now+25;b.fgN=[]}}
  function kill0(b){b.dead=true;blds.splice(blds.indexOf(b),1);for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=null}
- function reinforce(){const ga=PR[2],w=ST.wv=(ST.wv||0)+1,n=Math.min(10,2+2*w);let x=ga.tx+ga.s+2,y=ga.ty+ga.s+3;if(!inb(x+3,y+3))x=ga.tx-5;
+ function reinforce(){const ga=PR[2],w=ST.wv=(ST.wv||0)+1,n=Math.min(10,2+2*w);let x=ga.tx+ga.s+2,y=ga.ty+ga.s+3;if(!inb(x+3,y+3))x=ga.tx-5;if(MAPK==='vg'&&M_().rf)[x,y]=M_().rf;
   for(let k=0;k<n;k++){const u=guard(k%3===2?'archer':'warrior',x+(k%4),y+(k/4|0),'rf');u.fgH=null}
   ST.alarm=now+M_().wave;ST.rf=0;toast(w===1?'Sono arrivati i rinforzi degli sgherri! Ne arriveranno altri.':'Nuova ondata di sgherri ('+n+')!');S('alarm');fxs.push({k:'ring',x:x+1,y:y+1,t:0,dur:1.2,r:3,c:'#e5533d'})}
  /* --- scelta del prescelto --- */
@@ -4060,15 +4077,15 @@ const FG=(()=>{
   presidio:['Presidio',"Un posto di guardia del castellano."],rocca:['Rocca',"La fortezza del nemico."],rifugio:['Rifugio',"Un riparo sicuro in montagna."],
   sass:['Sass',"Una pietra antica, carica di segni."],falo:['Falò',"Un fuoco di richiamo."],crollo:['Frana',"Un passaggio crollato."]};
  const SELO={};F.sel=p=>SELO[p.k]||(SELO[p.k]={kind:'f',k:p.k,id:'fg'+p.k,get p(){return PR.find(q=>q.k===this.k)}});
- F.hit=(wx,wy)=>{if(!F.on)return null;for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off);for(const p of PR)if(fx>=p.tx&&fx<p.tx+p.s&&fy>=p.ty&&fy<p.ty+p.s)return F.sel(p)}return null};
+ F.hit=(wx,wy)=>{if(!F.on)return null;for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off*mkZ());for(const p of PR)if(fx>=p.tx&&fx<p.tx+p.s&&fy>=p.ty&&fy<p.ty+p.s)return F.sel(p)}return null};
  function pstate(p){const n=PR.indexOf(p),st=M_().steps,k=st.findIndex(x=>x.at===n);if(k<0)return['',''];if(ST.won||ST.step>k)return['Fatto','fgok'];
   if(ST.step===k){const pc=ST.pr>0?' · '+Math.round(ST.pr*100)+'%':'';return['Obiettivo attuale: '+st[k].t+(ST.blk?' · guardie troppo vicine':pc),'fgnow']}return['Più avanti: '+st[k].t,'']}
  F.sig=e=>{const p=e&&e.p;if(!p||!ST)return'';const[a]=pstate(p);return a};
  F.info=e=>{const p=e.p;if(!p||!ST)return'<b>Luogo</b>';const l=LN[p.k]||[p.k,''],[a,c]=pstate(p);return '<b>'+l[0]+'</b><small>'+l[1]+(a?'<br><span class="'+c+'">'+a+'</span>':'')+'</small>'};
- F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),nl=ngL(op?'gabbia-aperta':p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184;
+ F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),nl=ngL(op?'gabbia-aperta':p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184,z=mkZ();
   if(sel.some(q=>q.kind==='f'&&q.k===p.k)){ctx.lineWidth=2;poly([P(p.tx,p.ty),P(p.tx+p.s,p.ty),P(p.tx+p.s,p.ty+p.s),P(p.tx,p.ty+p.s)],null,'#a6ff8f')}
-  if(nl)ngLd(nl,x,y);else if(im)ctx.drawImage(im,x-ax,y-ay);
-  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=nl?y-nl[6]/2:im?y-ay+topOf(im)+6:y-120;ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
+  if(nl)ngLd(nl,x,y,z);else if(im)ctx.drawImage(im,x-ax*z,y-ay*z,im.width*z,im.height*z);
+  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=nl?y-nl[6]/2*z:im?y+(topOf(im)+6-ay)*z:y-120;ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
  F.unitU=(u,x,y,pre)=>{if(!u.fgP||MO)return;if(pre===1){const a=fimg('interfaccia/anello');if(a){const w=64,h=a.height*w/a.width;ctx.save();ctx.globalAlpha=.85+.15*Math.sin(now*5);ctx.drawImage(a,x-w/2,y-h/2,w,h);ctx.restore()}return}
   if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
   if(ST&&ST.carry){const no=ngL('',ST.carry),c=fimg('oggetti/'+ST.carry);if(no)ctx.drawImage(no[0],no[1],no[2],no[3],no[4],x+7,y-63,28,28);else if(c)ctx.drawImage(c,x+8,y-62,26,26)}
@@ -4268,7 +4285,9 @@ BT.rocca={name:'Rocca di Mu',size:3,hp:2600,cost:{},time:90,sight:8,shoot:{range
 const RZ=(()=>{
  const F={on:false},ORDA={name:"L'orda",tag:'',bonus:'',fx:{},cx:-50,cy:-50};
  /* valichi: punto della mappa da cui entrano le orde */
- const PASS={a:{n:"dall'Aprica",x:2,y:31},t:{n:'dal Tonale',x:94,y:29}};
+ const PASS={a:{n:"dall'Aprica",x:2,y:31,vg:[1,57]},t:{n:'dal Tonale',x:94,y:29,vg:[190,86]}};/* vg = dove le due strade escono dalla mappa grande: Val di Corteno e oltre Ponte di Legno */
+ /* sulla mappa grande la valle è lunga il doppio: l'orda compare sulla sua strada a LONT passi dal paese, come dal bordo della mappa piccola, e mai dove chi gioca sta guardando */
+ const LONT=110,posto=k=>{const p=PASS[k],V=ST&&ST.via&&ST.via[k];if(!V)return p;let i=Math.max(0,V.length-1-LONT);while(i>0&&vis[V[i]]===2)i--;return{x:V[i]%MW,y:(V[i]/MW)|0}};
  const WIN=10,GAP=80,MAXU=70;/* ondate della missione, secondi tra un'ondata e l'altra, nemici in campo al massimo */
  let ST=null,sig='',tS=0;
  /* prime due dall'Aprica, due dal Tonale, poi da entrambi */
@@ -4282,33 +4301,39 @@ const RZ=(()=>{
  function base(c){addB('tc',0,c.cx-1,c.cy-1,true);
   const put=(t,n,dx)=>{for(let k=0;k<n;k++){const q=freeNear(c.cx+dx,c.cy+2+(k>>1));addU(t,0,q[0]+.5,q[1]+.5)}};
   put('villager',5,2);put('warrior',ST.m?4:2,-2);if(ST.m)put('archer',2,-3)}
- function putB(t,cx,cy,m=1){const s=BT[t].size;for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;
+ /* D = passi dal paese: l'edificio non finisce di là dal fiume */
+ function putB(t,cx,cy,m=1,D=null){const s=BT[t].size;for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;
    for(let j=y-m;j<y+s+m&&ok;j++)for(let i=x-m;i<x+s+m;i++)if(!inb(i,j)||bAt[j*MW+i]||(T[j*MW+i]!==GR&&T[j*MW+i]!==FO)){ok=false;break}
-   if(!ok)continue;for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){const g=resAt[j*MW+i];if(g)unres(i,j)}return addB(t,0,x,y,true)}return null}
- F.start=(ci,mission)=>{if(!pronti()){attendi(()=>F.start(ci,mission));return}netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
+   if(!ok||!FG.piano(x,y,s)||(D&&!(D[y*MW+x]>=0&&D[y*MW+x]<=30)))continue;for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){FG.unres(i,j)}return addB(t,0,x,y,true)}return null}
+ F.start=(ci,mission)=>{if(!pronti()){attendi(()=>F.start(ci,mission));return}if(!FG.mappa(()=>F.start(ci,mission)))return;netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
   if(mission)FG.img('luoghi/rocca');
-  setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[ci,ci?0:1],ai:[false,false],teams:[0,1],me:0});
+  setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:FG.mapk(),dk:'normale',ag:'equilibrata',civs:[ci,ci?0:1],ai:[false,false],teams:[0,1],me:0});
   ST={m:mission?1:0,ci,w:0,next:mission?150:180,won:0};F.on=true;
   const e=players[1],p=players[0],c=p.civ;e.civ=ORDA;e.ci=-1;e.fx={};
   base(c);
-  if(mission){p.hdef=null;Object.assign(p.res,{food:500,wood:400,gold:300,stone:250});putB('rocca',c.cx+7,c.cy-3);putB('barracks',c.cx-1,c.cy+6);putB('house',c.cx+4,c.cy+4);putB('house',c.cx+7,c.cy+4)}
+  if(mission){p.hdef=null;Object.assign(p.res,{food:500,wood:400,gold:300,stone:250});
+   if(MAPK==='vg'){/* la rocca sta dov'era davvero: sopra Mu, di là dall'Oglio. Un ponte la unisce a Edolo */
+    const D=new Int32Array(N).fill(-1),t=freeNear(c.cx,c.cy+2);gFill(t[1]*MW+t[0],k=>pas(k%MW,(k/MW)|0),D);const r=putB('rocca',25,65);if(r){for(let j=-2;j<5;j++)for(let i=-2;i<5;i++)FG.unres(r.x+i,r.y+j);FG.ponte(c.cx,c.cy+2,r.x-1,r.y+1,20)}putB('barracks',c.cx-3,c.cy-6,1,D);putB('house',c.cx+2,c.cy-5,1,D);putB('house',c.cx+2,c.cy-8,1,D)}
+   else{putB('rocca',c.cx+7,c.cy-3);putB('barracks',c.cx-1,c.cy+6);putB('house',c.cx+4,c.cy+4);putB('house',c.cx+7,c.cy+4)}}
   /* modalità libera: partenza uguale per tutti (niente premi di livello), così i record si confrontano */
   else Object.assign(p.res,{food:400,wood:350,gold:200,stone:200});
-  for(const k in PASS)road(PASS[k],c);
+  if(MAPK==='vg'){ST.via={};for(const k in PASS)ST.via[k]=valle(PASS[k].vg,c)}else for(const k in PASS)road(PASS[k],c);
   finishStart();$('#tip').hidden=true;hud();if(mission)toast('Preparati: difendi la Rocca di Mu')};
  /* strada sempre aperta: dal valico al centro del paese si tolgono alberi e rocce sul percorso più breve (corridoio largo 2) */
- const unres=(i,j)=>{if(!inb(i,j))return;const g=resAt[j*MW+i];if(g){resAt[j*MW+i]=null;g.dead=true;const n=res.indexOf(g);if(n>=0)res.splice(n,1)}};
+ const unres=(i,j)=>{if(!inb(i,j))return;const g=resAt[j*MW+i];if(g&&!g.vg){/* tra gli alberi della mappa grande si passa già */resAt[j*MW+i]=null;g.dead=true;const n=res.indexOf(g);if(n>=0)res.splice(n,1)}};
  function road(p,c){const D=new Int32Array(N).fill(1e9),V=new Int32Array(N).fill(-1),Q=[[],[]],s=p.y*MW+p.x,e=(c.cy+3)*MW+c.cx;D[s]=0;Q[0].push(s);
   while(Q[0].length||Q[1].length){if(!Q[0].length){Q[0]=Q[1];Q[1]=[]}const k=Q[0].shift(),i=k%MW,j=(k/MW)|0;if(k===e)break;
-   for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(!inb(a,b))continue;const m=b*MW+a,t=T[m];if(t===WA||t===RO||t===SN||(bAt[m]&&!BT[bAt[m].type].walk))continue;const d=D[k]+(resAt[m]?4:1);if(d<D[m]){D[m]=d;V[m]=k;Q[resAt[m]?1:0].push(m)}}}
+   for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(!inb(a,b))continue;const m=b*MW+a,t=T[m];if((t===WA&&!brOn(m))||t===RO||t===SN||(bAt[m]&&!BT[bAt[m].type].walk))continue;const d=D[k]+(resAt[m]?4:1);if(d<D[m]){D[m]=d;V[m]=k;Q[resAt[m]?1:0].push(m)}}}
   for(let m=e;m>=0;m=V[m]){const i=m%MW,j=(m/MW)|0;unres(i,j);unres(i+1,j);unres(i,j+1)}}
+ /* mappa grande: la strada dal valico al paese segue il fondovalle (salite e boschi costano, se no la più corta passa sulle cime); torna le caselle in ordine. Sul percorso si tolgono solo le risorse che bloccano, i boschi restano */
+ function valle(p,c){const at=(x,y)=>{const t=freeNear(x,y);return t[1]*MW+t[0]},e=at(c.cx,c.cy+2),[,V]=FG.valle(at(...p),e),L=[];for(let m=e;m>=0;m=V[m]){const i=m%MW,j=(m/MW)|0;unres(i,j);unres(i+1,j);unres(i,j+1);L.push(m)}return L.reverse()}
  /* n caselle libere collegate al valico: nessuno nasce in una sacca chiusa */
  function gate(p,n){const Q=[freeNear(p.x,p.y)],S=new Set([Q[0]+'']),o=[];while(Q.length&&o.length<n){const q=Q.shift();o.push(q);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const t=[q[0]+a,q[1]+b];if(!S.has(t+'')&&pas(t[0],t[1])){S.add(t+'');Q.push(t)}}}return o}
  /* --- ondate --- */
  function launch(){const w=++ST.w,e=players[1],age=Math.min(NAGE,1+Math.floor((w-1)/3)),D=from(w);if(age>e.age){e.age=age;loadEp(age)}
   if(w>10)e.fx={hp:1+.07*(w-10),atk:Math.floor((w-10)/3)};
   const n=Math.max(0,Math.min(count(w),MAXU-horde().length));
-  const G=D.map(k=>gate(PASS[k],14));
+  const G=D.map(k=>gate(posto(k),14));
   for(let k=0;k<n;k++){const L=G[k%G.length],q=L[(k/G.length|0)%L.length],u=addU(w>1&&k%3===2?'archer':'warrior',1,q[0]+.5,q[1]+.5);u.rz=1}
   for(let k=0;k<bosses(w);k++){const q=G[k%G.length][0],u=addU('hero',1,q[0]+.5,q[1]+.5),h=350+60*w;
    u.hd={spr:'ascia',n:"Capo dell'orda",base:'guerriero',rng:.9,hp:h,atk:12+w,spd:1.35,pw:1,pm:1,pwn:'',tr:[],col:'#e5533d'};u.hi=0;u.rng=.9;u.hp=u.maxhp=h;u.acd=1e9;u.rz=1}
@@ -4325,7 +4350,7 @@ const RZ=(()=>{
   tS+=dt;if(tS<1)return;tS=0;
   const H=horde();for(const u of H){if(u.hid)u.hid=0;const t=u.tgt;
    /* bloccato lontano dal bersaglio: dopo 4 s se la prende con la costruzione più vicina, dopo 10 s si apre la strada tra gli alberi */
-   if(!t||dEnt(u,t)<(u.rng||UT[u.type].range)+1||Math.hypot(u.x-(u.qx||0),u.y-(u.qy||0))>.3)u.qn=0;else u.qn=(u.qn||0)+1;u.qx=u.x;u.qy=u.y;
+   if(!t||dEnt(u,t)<(u.rng||UT[u.type].range)+1||Math.hypot(u.x-(u.qx||0),u.y-(u.qy||0))>(MAPK==='vg'?.1:.3))u.qn=0;else u.qn=(u.qn||0)+1;u.qx=u.x;u.qy=u.y;
    if(u.qn>=10){u.qn=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)unres((u.x|0)+i,(u.y|0)+j)}
    else if(u.qn===4){let g=null,d=1e9;for(const b of blds)if(b.ow===0&&!b.dead){const q=dEnt(u,b);if(q<d){d=q;g=b}}if(g&&g!==t){setAttack(u,g);continue}}
    if(u.st==='attack'&&t&&!t.dead&&(t.kind==='u'||t.type==='wall'))continue;
@@ -4348,11 +4373,11 @@ const RZ=(()=>{
  F.resume=o=>{F.stop();if(!o)return;ST=o;F.on=true;if(o.m){FG.img('luoghi/rocca');players[0].hdef=null}hud()};
  F.saveName=()=>ST.m?'Leggenda: '+HERO[0].n:'Resistenza: '+players[0].civ.name+', ondata '+ST.w;
  /* --- rocca: edificio vero (si seleziona, si ripara, tira frecce) con il disegno della Forgia --- */
- F.drawRocca=(b,x,y)=>{const im=FG.img('luoghi/rocca'),nl=ngL('rocca');if(nl)ngLd(nl,x,y);else if(im)ctx.drawImage(im,x-140,y-220);const s=sel.includes(b);
-  if(s){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+3,b.y),P(b.x+3,b.y+3),P(b.x,b.y+3)],null,'#a6ff8f')}if(s||b.hp<b.maxhp)bar(x,y-150,b.hp/b.maxhp)};
+ F.drawRocca=(b,x,y)=>{const im=FG.img('luoghi/rocca'),nl=ngL('rocca');const z=mkZ();if(nl)ngLd(nl,x,y,z);else if(im)ctx.drawImage(im,x-140*z,y-220*z,im.width*z,im.height*z);const s=sel.includes(b);
+  if(s){ctx.lineWidth=2;poly([P(b.x,b.y),P(b.x+3,b.y),P(b.x+3,b.y+3),P(b.x,b.y+3)],null,'#a6ff8f')}if(s||b.hp<b.maxhp)bar(x,y-150*z,b.hp/b.maxhp)};
  /* --- riquadro in partita: ondata, prossimo arrivo e direzione. Un tocco porta la visuale sul valico --- */
  function hud(){let h=document.getElementById('rzHud');const v=F.on&&ST&&running&&!over;if(!v){if(h)h.hidden=true;return}
-  if(!h)h=riq('rzHud',()=>{sig='';hud()},()=>{if(!ST)return;const L=from(ST.w&&horde().length?ST.w:ST.w+1),p=PASS[L[(ST.v=(ST.v|0)+1)%L.length]];centerOn(p.x,p.y)});
+  if(!h)h=riq('rzHud',()=>{sig='';hud()},()=>{if(!ST)return;const L=from(ST.w&&horde().length?ST.w:ST.w+1),p=posto(L[(ST.v=(ST.v|0)+1)%L.length]);centerOn(p.x,p.y)});
   h.hidden=false;const n=horde().length,last=ST.m&&ST.w>=WIN,tl=Math.max(0,Math.ceil(ST.next-now)),r=ST.m&&rocca(),rp=r?Math.ceil(r.hp/r.maxhp*100):0,s=[ST.w,n,last,tl,rp,ST.won].join('|');if(s===sig)return;sig=s;
   if(chiuso.rzHud){h.lastChild.innerHTML='<b>'+(ST.won?'Hai resistito!':last?'Ultima ondata':'Ondata '+(ST.w+1)+' tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span>')+'</b>';return}
   h.lastChild.innerHTML='<b>'+(ST.won?'Hai resistito!':ST.w?'Ondata '+ST.w+(ST.m?' di '+WIN:''):'Preparati')+'</b>'+(last?'<p>Ultima ondata: sconfiggi tutti.</p>':'<p>Prossima <em>'+fromT(ST.w+1)+'</em> tra <span class="rzt'+(tl<=15?' on':'')+'">'+fmtT(tl)+'</span></p>')+(n?'<p>Nemici in campo: '+n+'</p>':'')+(r?'<p>Rocca di Mu: '+rp+'%</p>':'')}
@@ -4371,7 +4396,7 @@ const RZ=(()=>{
   vd.play().catch(()=>{if(fin)return;vd.muted=true;vd.play().catch(()=>{});box.insertAdjacentHTML('beforeend','<button class="sec fgaud">Tocca per l\'audio</button>');box.querySelector('.fgaud').onclick=e=>{vd.muted=false;e.target.remove()}})};
  F.go=()=>{if(mode!=='r')return false;F.start(pick,false);return true};
  F.init=()=>{if(!$('#rzTr'))$('#rzRec').insertAdjacentHTML('afterend','<button class="sec" id="rzTr">Guarda il trailer</button>');$('#rzTr').onclick=()=>F.trailer();$('#rzSel').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;S('click');F.menu()}};F.menu()};
- F.dbg={st:()=>ST,launch,pass:PASS,horde,rocca};
+ F.dbg={st:()=>ST,launch,pass:PASS,horde,rocca,posto};
  return F})();
 {const st=document.createElement('style');st.textContent=`
 #rzHud{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(210px,42vw);z-index:6;border-style:solid;border-width:10px;border-image:url(assets/ui2_carta.webp) 26 fill/10px stretch;color:#f4e6c8;text-shadow:0 1px 2px #000;padding:0 2px;font-size:12px;cursor:pointer}

@@ -73,7 +73,7 @@ r("else if(e.kind==='f')FG.drawP(e,x,y);else if(e.kind==='p')","else if(e.kind==
 if 'illumina(e,lp[0]' not in s:r("else if(e.kind==='b'){twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1)}else drawU(e,x,y);if(hl||lt)ctx.restore()}\n","else if(e.kind==='b'){VG.cur(e);twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1);VG.cur(null)}else drawU(e,x,y);if(hl||lt)ctx.restore();if(pz)VG.pezzi(pz)}\n")# dalla 103 il bersaglio illuminato è di patch_truppe.py
 fra(" if(MR.length)for(const[,e,x,y]of L){if(e.kind!=='u')continue;if(MR.some("," for(const u of units){if(u.type!=='hero'||!(u.cp>0))continue;","")
 r("ctx.drawImage(im,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=","VG.stampa(im,0,0,im.width,im.height,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=")
-r("const ngLd=(l,x,y)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],","const ngLd=(l,x,y)=>VG.stampa(l[0],l[1],l[2],l[3],l[4],")
+r("const ngLd=(l,x,y,k=1)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],","const ngLd=(l,x,y,k=1)=>VG.stampa(l[0],l[1],l[2],l[3],l[4],")
 # chi è nascosto ai nemici (vicino agli alberi, o con un potere) resta pieno: lo dice un anello tratteggiato ai piedi
 r("if(u.hid>now)ctx.globalAlpha=.4;if(u.tfA!=null)","if(u.hid>now){ctx.save();ctx.strokeStyle='rgba(226,232,214,.75)';ctx.lineWidth=1.3;ctx.setLineDash([3.2,3.4]);ctx.beginPath();ctx.ellipse(0,0,12.5,6.2,0,0,7);ctx.stroke();ctx.restore()}if(u.tfA!=null)")
 # ---- disegni di prima: non si caricano più dove c'è la grafica nuova ----

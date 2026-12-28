@@ -7,7 +7,7 @@ const quota=(e=1)=>{if(!NGON)return LIST.length?loaded/LIST.length:1;let n=0,t=0
 const pronti=()=>quota()>=1||performance.now()>2e4;
 /* partita salvata: strade, ponti e mura che ci sono già si aspettano come gli edifici */
 const vie=()=>players.every(p=>!(rdC[p.id]>0)||rdIm(p.age))&&blds.every(b=>b.type==='bridge'?ngPo(rdLv(b.ow)):b.type!=='wall'&&b.type!=='gate'||ngE(rdLv(b.ow),'m'));
-/* sipario sulla mappa finché l'epoca di chi gioca e la mappa piccola (Forgia, Resistenza, multiplayer) non sono pronte; da soli intanto la partita aspetta */
+/* sipario sulla mappa finché l'epoca di chi gioca e la mappa piccola (multiplayer, salvataggi vecchi) non sono pronte; da soli intanto la partita aspetta */
 let sipE=null,sipM='',sipP='',sipT=0;
 function attesa(){if(!NGON||!players.length||sipM===MID)return false;const t=performance.now();if(sipP!==MID){sipP=MID;sipT=t}
  if(t-sipT>2e4||quota(players[ME].age)>=1&&vie()&&(MAPK!=='vc'||!VG.sup()||VG.vc()||VG.err)){sipM=MID;if(sipE){const e=sipE;sipE=null;e.style.opacity=0;setTimeout(()=>e.remove(),450)}return false}

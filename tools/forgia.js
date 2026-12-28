@@ -15,13 +15,13 @@ const FG=(()=>{
    steps:[{t:"Prepara la difesa: soldati, torri e mura"},{t:"Respingi le orde dall'Aprica e dal Tonale"},{t:'Resisti a 10 ondate: la rocca non deve cadere'}]},
   {st:'fabbro',play:1,seq:'Recupera il ferro alla miniera, torna alla forgia e libera i prigionieri dalla gabbia prima dei rinforzi.',
    intro:"Gli sgherri del castellano hanno portato via i migliori uomini di Incudine e li tengono in catene, chiusi in una gabbia lungo l'Oglio. Nessuna lima morde quel ferro. Serve un martello battuto col ferro della vecchia miniera, oltre il fiume. Scegli un abitante del paese: sarà lui, o lei, a diventare il Fabbro.",
-   props:[{k:'miniera',x:24,y:11},{k:'forgia',x:37,y:21},{k:'gabbia',x:52,y:24}],
+   props:[{k:'miniera',x:24,y:11,vg:[63,62]},{k:'forgia',x:37,y:21,vg:[56,31]},{k:'gabbia',x:52,y:24,vg:[85,30]}],/* vg = posto sull'Alta Valcamonica: il monte di fronte a Incudine, il paese, la riva dell'Oglio verso Vezza */
    steps:[
     {t:'Scegli il prescelto',d:'Tocca un abitante di Incudine, poi premi «Scegli».',pick:1},
     {t:'Recupera il ferro',d:"Porta il prescelto alla vecchia miniera, oltre l'Oglio. È dentro un avamposto degli sgherri, con torri e caserma: abbattile o passa con la scorta.",at:0,dur:7,lab:'Estrae il ferro',sfx:'pick'},
     {t:'Torna alla forgia',d:'Porta il ferro alla forgia di Incudine e batti il martello.',at:1,dur:9,lab:'Batte il martello',sfx:'clang',spark:1},
     {t:'Libera i prigionieri',d:'Raggiungi la gabbia e spezza le catene prima dei rinforzi. Allontana le guardie.',at:2,dur:8,lab:'Spezza le catene',sfx:'clang',clear:4.5,spark:1}],
-   alarm:90,wave:60,outpost:[[0,1],[2,2]]},
+   alarm:90,wave:60,rf:[91,32],outpost:[[0,1],[2,2]]},/* rf = da dove arrivano i rinforzi sulla mappa grande: Vezza d'Oglio */
   {st:'duca',seq:'Raduna tre gruppi, attraversa la nebbia del Mortirolo e mantieni il presidio.'},
   {st:'stria',seq:'Salva gli abitanti e attiva tre rune al Sass prima che la piena chiuda i percorsi.'},
   {st:'astario',seq:"Scorta i superstiti, evita le pattuglie, spegni i bracieri e raggiungi il Blés prima dell'alba."},
@@ -37,37 +37,53 @@ const FG=(()=>{
  const SZ={gabbia:1,falo:1,presidio:3,rocca:3,rifugio:3},szOf=k=>SZ[k]||2;
  /* bordo alto del disegno (per il segnalino della meta), calcolato una volta per immagine */
  const TOP=new WeakMap();function topOf(im){let t=TOP.get(im);if(t!=null)return t;t=0;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const a=g.getImageData(0,0,c.width,c.height).data;t=-1;for(let j=0;j<c.height&&t<0;j++)for(let i=0;i<c.width;i++)if(a[(j*c.width+i)*4+3]>40){t=j;break}if(t<0)t=0}catch(e){t=0}TOP.set(im,t);return t}
- function site(p,s){let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+s,j+s))continue;let ok=true;for(let b=j;b<j+s&&ok;b++)for(let a=i;a<i+s;a++){const k=b*MW+a;if(VMAP[k]!=='0'||bAt[k]){ok=false;break}}if(!ok)continue;const d=Math.hypot(i+s/2-p.x,j+s/2-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x-1,p.y-1]}
+ /* sulla mappa grande i luoghi e gli edifici stanno solo in piano e mai sulla riva, come quelli che costruisce chi gioca */
+ const piano=(x,y,s)=>{if(MAPK!=='vg')return true;if(!inb(x,y)||!inb(x+s-1,y+s-1)||(s>1&&!VG.flat(x,y,s)))return false;for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)if(VG.noB(i,j))return false;return true};
+ function site(p,s){if(MAPK==='vg'&&p.vg)p={x:p.vg[0],y:p.vg[1]};let best=null,bd=1e9;for(let j=p.y-5;j<=p.y+5;j++)for(let i=p.x-5;i<=p.x+5;i++){if(!inb(i-1,j-1)||!inb(i+s,j+s))continue;let ok=true;for(let b=j;b<j+s&&ok;b++)for(let a=i;a<i+s;a++){const k=b*MW+a;if((MAPK==='vg'?T[k]!==GR&&T[k]!==FO:VMAP[k]!=='0')||bAt[k]){ok=false;break}}if(!ok||!piano(i,j,s))continue;const d=Math.hypot(i+s/2-p.x,j+s/2-p.y);if(d<bd){bd=d;best=[i,j]}}return best||[p.x-1,p.y-1]}
  function block(p){for(let j=p.ty;j<p.ty+p.s;j++)for(let i=p.tx;i<p.tx+p.s;i++)T[j*MW+i]=RO}
  function placeProps(){PR=M_().props.map(p=>{const s=szOf(p.k),[tx,ty]=site(p,s);return{k:p.k,tx,ty,s,x:tx+s/2,y:ty+s/2}});
-  for(const p of PR){for(let j=p.ty-3;j<=p.ty+p.s+2;j++)for(let i=p.tx-3;i<=p.tx+p.s+2;i++){if(!inb(i,j))continue;const k=j*MW+i,r=resAt[k];if(r&&Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+2.6){resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}}
+  for(const p of PR){for(let j=p.ty-3;j<=p.ty+p.s+2;j++)for(let i=p.tx-3;i<=p.tx+p.s+2;i++){if(Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+2.6)unres(i,j)}
    block(p)}}
  /* --- vie d'accesso: da Incudine a ogni luogo c'è sempre un passaggio libero (le risorse sul percorso più breve si tolgono, corridoio largo 2) --- */
- function unres(i,j){if(!inb(i,j))return;const k=j*MW+i,r=resAt[k];if(!r)return;resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
+ function unres(i,j){if(!inb(i,j))return;const k=j*MW+i,r=resAt[k];if(!r)return;if(r.vg)VG.gone(r);r.dead=true;resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
+ F.unres=unres;F.piano=piano;
  const COR=new Set();/* caselle delle vie d'accesso: gli avamposti non ci si costruiscono sopra */
- function corridors(sx,sy){COR.clear();const N=MW*MH,D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1),ok=k=>{const t=T[k];if(t===WA||t===RO||t===SN)return false;const b=bAt[k];return !b||!!BT[b.type].walk},dq=[];
-  const s0=sy*MW+sx;D[s0]=0;dq.push(s0);let h=0;const q2=[];
+ function corridors(sx,sy){COR.clear();const N=MW*MH;let D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1);const ok=k=>{const t=T[k];if((t===WA&&!brOn(k))||t===RO||t===SN)return false;const b=bAt[k];return !b||!!BT[b.type].walk},dq=[];
+  const s0=sy*MW+sx;let h=0;const q2=[];if(MAPK==='vg')[D,PV]=F.valle(s0);else{D[s0]=0;dq.push(s0)}
   while(h<dq.length||q2.length){const k=h<dq.length?dq[h++]:q2.shift(),i=k%MW,j=(k/MW)|0;
    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(!inb(a,b))continue;const m=b*MW+a;if(!ok(m))continue;const c=D[k]+(resAt[m]?1:0);if(c<D[m]){D[m]=c;PV[m]=k;(resAt[m]?q2:dq).push(m)}}}
   for(const p of PR){let best=-1,bd=1e9;for(let j=p.ty-1;j<=p.ty+p.s;j++)for(let i=p.tx-1;i<=p.tx+p.s;i++){if(!inb(i,j))continue;const m=j*MW+i;if(D[m]<bd){bd=D[m];best=m}}
    for(let m=best;m>=0;m=PV[m]){const i=m%MW,j=(m/MW)|0;COR.add(m);unres(i,j);unres(i+1,j);unres(i,j+1)}}}
+ /* mappa grande: da una casella a tutte le altre per la strada che farebbe chi la conosce, salite e boschi costano (se no la più corta passa sulle cime). Torna [costi, casella di prima]; e = dove ci si può fermare */
+ F.valle=(s,e)=>{const D=new Int32Array(N).fill(1e9),V=new Int32Array(N).fill(-1),Q=[[s]],z=k=>VG.z(k%MW+.5,((k/MW)|0)+.5);D[s]=0;
+  for(let d=0;d<Q.length;d++)for(const k of Q[d]||[]){if(D[k]!==d)continue;if(k===e)return[D,V];const i=k%MW,j=(k/MW)|0;
+   for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(!inb(a,b))continue;const m=b*MW+a,t=T[m];if((t===WA&&!brOn(m))||t===RO||t===SN||(bAt[m]&&!BT[bAt[m].type].walk))continue;const q=resAt[m],n=d+1+(q?q.vg?2:6:0)+Math.round(Math.abs(z(m)-z(k))*8);if(n<D[m]){D[m]=n;V[m]=k;(Q[n]=Q[n]||[]).push(m)}}}
+  return[D,V]};
+ /* ponte già pronto, del giocatore, dove la strada a piedi da (ax,ay) a (bx,by) è più lunga di max: i guadi cambiano a ogni partita e sulla mappa grande il più vicino può essere lontanissimo */
+ F.ponte=(ax,ay,bx,by,max)=>{const ok=k=>pas(k%MW,(k/MW)|0),da=(x,y)=>{const t=freeNear(x|0,y|0),D=new Int32Array(N).fill(-1);gFill(t[1]*MW+t[0],ok,D);return[D,t[1]*MW+t[0]]},[A]=da(ax,ay),[B,b0]=da(bx,by);if(A[b0]>=0&&A[b0]<=max)return null;
+  let q=null,bd=1e9;for(let k=0;k<N;k++){if(T[k]!==WA||bAt[k])continue;const i=k%MW,j=(k/MW)|0;if(Math.hypot(i-(ax+bx)/2,j-(ay+by)/2)>40)continue;for(const a of[1,2]){const z=brRun(i,j,a,-1);if(!z||z.x!==i||z.y!==j)continue;const di=a===1?1:0,e=(j-1+di)*MW+i-di,f=(j+(1-di)*z.n)*MW+i+di*z.n;for(const[s,t]of[[e,f],[f,e]])if(A[s]>=0&&B[t]>=0){const d=A[s]+B[t]+z.n*2;if(d<bd){bd=d;q=z}}}}
+  if(!q||(A[b0]>=0&&bd>=A[b0]))return null;const b=brMake(q,players[0],0,{});b.built=1;b.hp=b.maxhp;for(const[i,j]of q.a===1?[[q.x-1,q.y],[q.x+q.n,q.y]]:[[q.x,q.y-1],[q.x,q.y+q.n]])unres(i,j);return b};
  F.reach=()=>{const c=players[0].civ,out=[];for(const p of PR){let ok=false;for(let j=p.ty-1;j<=p.ty+p.s&&!ok;j++)for(let i=p.tx-1;i<=p.tx+p.s&&!ok;i++){if(!pas(i,j))continue;const r=astar(c.cx+.5,c.cy+2.5,(a,b)=>a===i&&b===j,i,j,60000),e=r[r.length-1];if(e&&(e[0]|0)===i&&(e[1]|0)===j)ok=true}out.push(p.k+':'+ok)}return out};
  /* raggiungibile abbattendo le porte degli sgherri (le porte nemiche contano come aperte) */
  F.reachW=()=>{if(typeof wallAt!=='function')return F.reach();let o;try{o=PO;PO=1;return F.reach()}finally{PO=o}};
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
- F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+ /* tutte le missioni si giocano sull'Alta Valcamonica, come la partita classica (Carlo, 28/12/2026: «vanno su quella nuova»). La mappa piccola resta solo se quella grande non si può disegnare o non si carica */
+ let solo=false;const mappa=F.mappa=f=>{if(VG.ok||solo||VG.pick()!=='vg')return true;const via=v=>()=>{if(running||NET.role!=='local')return;solo=!v;f();solo=false};VG.go('vg',via(true),via(false));return false};F.mapk=()=>VG.ok?VG.pick():'vc';
+ F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}if(!mappa(()=>F.start(n)))return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
-  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
+  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:F.mapk(),dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
   ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
-  const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);corridors(c.cx,c.cy+2);Object.assign(players[0].res,n===1?{food:650,wood:300,gold:300,stone:100}:{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}
-  if(n===1){let sp=null;for(const[dx,dy]of[[-5,1],[-5,-3],[4,2],[0,5],[-3,-5],[5,-4]]){sp=bspot(c.cx+dx,c.cy+dy,3,1,true,3);if(sp)break}if(!sp)sp=bspot(c.cx,c.cy+2,3,0,true,8);if(sp)addB('barracks',0,sp[0],sp[1],true);let h=0;for(const[dx,dy]of[[-6,-6],[5,-7],[-9,-2],[7,-3],[0,-9],[-3,6],[4,6],[-9,4],[9,1],[-1,-12]]){if(h>=3)break;const q=bspot(c.cx+dx,c.cy+dy,2,0,true,3);if(q){addB('house',0,q[0],q[1],true);h++}}}/* missione difficile: prima ti prepari un esercito */
+  const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);if(MAPK==='vg')for(const p of PR)F.ponte(c.cx,c.cy+2,p.x,p.y+p.s/2+.5,34);corridors(c.cx,c.cy+2);Object.assign(players[0].res,n===1?{food:650,wood:300,gold:300,stone:100}:{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)metti('house',0,sp[0],sp[1])}
+  if(n===1){let sp=null;for(const[dx,dy]of[[-5,1],[-5,-3],[4,2],[0,5],[-3,-5],[5,-4]]){sp=bspot(c.cx+dx,c.cy+dy,3,1,true,3);if(sp)break}if(!sp)sp=bspot(c.cx,c.cy+2,3,0,true,8);if(sp)metti('barracks',0,sp[0],sp[1]);let h=0;for(const[dx,dy]of[[-6,-6],[5,-7],[-9,-2],[7,-3],[0,-9],[-3,6],[4,6],[-9,4],[9,1],[-1,-12]]){if(h>=3)break;const q=bspot(c.cx+dx,c.cy+dy,2,0,true,3);if(q){metti('house',0,q[0],q[1]);h++}}}/* missione difficile: prima ti prepari un esercito */
   for(let k=0;k<4;k++){const t=freeNear(c.cx+2+k%2,c.cy+2+(k>>1));addU('villager',0,t[0]+.5,t[1]+.5)}
-  for(let k=0;k<(n===1?6:4);k++){const t=freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}for(let k=0;k<(n===1?3:2);k++){const t=freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
+  for(let k=0;k<(n===1?6:4);k++){const t=MAPK==='vg'?freeNear(c.cx-2-k%3,c.cy+2+(k/3|0)):freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}/* sulla mappa grande l'Oglio è subito sotto il paese: si schierano in due file */for(let k=0;k<(n===1?3:2);k++){const t=MAPK==='vg'?freeNear(c.cx-1+k,c.cy+3):freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
   setupFoes();finishStart();$('#tip').hidden=true;running=false;if(F.seen[n])intro();else{F.seen[n]=1;F.pre(n,intro)}};
- const spot2=(cx,cy)=>{for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;for(let j=y-1;j<=y+2&&ok;j++)for(let i=x-1;i<=x+2;i++)if(!pas(i,j)||(inb(i,j)&&bAt[j*MW+i])){ok=false;break}if(ok)return[x,y]}return null};
+ const spot2=(cx,cy)=>{for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;for(let j=y-1;j<=y+2&&ok;j++)for(let i=x-1;i<=x+2;i++)if(!pas(i,j)||(inb(i,j)&&bAt[j*MW+i])){ok=false;break}if(ok&&piano(x,y,2))return[x,y]}return null};
+ /* edificio già pronto: sulla mappa grande gli alberi sotto e subito attorno se ne vanno */
+ const metti=(t,ow,x,y)=>{const s=BT[t].size;if(MAPK==='vg')for(let j=y-1;j<=y+s;j++)for(let i=x-1;i<=x+s;i++)unres(i,j);return addB(t,ow,x,y,true)};
  const guard=(type,x,y,r)=>{const t=freeNear(x|0,y|0),u=addU(type,1,t[0]+.5,t[1]+.5);u.fgR=r||'g';u.fgH=[u.x,u.y];return u};
  function setupFoes(){const[mi,,ga]=PR;
   /* molto più difficile dall'alpha 44 (Carlo): miniera e gabbia dentro avamposti degli sgherri (torri che tirano e caserma che manda guardie),
@@ -77,22 +93,23 @@ const FG=(()=>{
   const fo=PR[1];for(let k=0;k<3;k++){const u=guard('warrior',fo.x*.3+ga.x*.7+k*.8,fo.y*.3+ga.y*.7+1,'p');u.fgW=[[(fo.x*.2+ga.x*.8),(fo.y*.2+ga.y*.8)+1],[(fo.x*.5+ga.x*.5),(fo.y*.5+ga.y*.5)+1]];u.fgWi=k%2}
   for(const[i,nt]of M_().outpost||[])outpost(PR[i],nt)}
  /* avamposto: due torri ai lati del luogo e una caserma dietro (lato lontano da Incudine). Sono edifici nemici normali: si possono abbattere. */
- function bfree(x,y,s,m=1,cor=true){for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){if(!pas(i,j)||(inb(i,j)&&(bAt[j*MW+i]||(cor&&COR.has(j*MW+i)))))return false}return true}
+ function bfree(x,y,s,m=1,cor=true){for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){if(!pas(i,j)||(inb(i,j)&&(bAt[j*MW+i]||(cor&&COR.has(j*MW+i)))))return false}return piano(x,y,s)}
  function bspot(cx,cy,s,m=1,cor=true,R=9){for(let r=0;r<R;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=Math.round(cx+dx-s/2),y=Math.round(cy+dy-s/2);if(bfree(x,y,s,m,cor))return[x,y]}return m?bspot(cx,cy,s,0,cor,R):null}
  function outpost(p,nt){const c=players[0].civ,vx=p.x-c.cx,vy=p.y-c.cy,n=Math.hypot(vx,vy)||1,ux=vx/n,uy=vy/n;
   if(typeof makeGate==='function'&&BT.wall){/* alpha 44: avamposto cintato da una palizzata, porta cittadina sulla via d'accesso, torri ai lati della porta */
    const R=4,cx=Math.floor(p.x),cy=Math.floor(p.y),ring=[];for(let j=cy-R;j<=cy+R;j++)for(let i=cx-R;i<=cx+R;i++)if(Math.max(Math.abs(i-cx),Math.abs(j-cy))===R)ring.push([i,j]);
-   const W=[];for(const[i,j]of ring){if(!inb(i,j)||!pas(i,j)||bAt[j*MW+i])continue;W.push(addB('wall',1,i,j,true))}
+   const W=[];if(MAPK==='vg')for(let j=cy-R-1;j<=cy+R+1;j++)for(let i=cx-R-1;i<=cx+R+1;i++)unres(i,j);/* spiazzo tra gli alberi, se no il luogo non si vede */
+   for(const[i,j]of ring){if(!inb(i,j)||!pas(i,j)||bAt[j*MW+i])continue;W.push(addB('wall',1,i,j,true))}
    const gs=W.filter(b=>COR.has(b.y*MW+b.x)),dc=b=>Math.hypot(b.x-c.cx,b.y-c.cy);gs.sort((a,b)=>dc(a)-dc(b));
    const g0=gs[0];let tw=[];if(g0){const d=wallDir(g0),pl=gatePlan(g0);if(pl)makeGate(g0,pl,true);else g0.gate=1;
     if(d){const[dx,dy]=d==='i'?[1,0]:[0,1],o=pl&&pl.big?2:1;tw=[[g0.x+(d==='i'&&pl&&pl.big?1:0)-dx*0,0]];tw=[];const gx=pl&&pl.big?(d==='i'?g0.x+1:g0.x):g0.x,gy=pl&&pl.big?(d==='j'?g0.y+1:g0.y):g0.y;
      for(const sd of nt>1?[1,-1]:[1]){const q=wallAt(gx+dx*sd*(o+1),gy+dy*sd*(o+1));if(q&&!q.gate){kill0(q);addB('tower',1,q.x,q.y,true);tw.push(1)}}}}
    for(const b of gs.slice(1))if(!b.dead&&!b.gate)b.gate=1;
-   for(let k=tw.length;k<nt;k++){const sp=bspot(p.x+uy*(k?-1:1)*3.6-ux*.5,p.y-ux*(k?-1:1)*3.6-uy*.5,1);if(sp)addB('tower',1,sp[0],sp[1],true)}}
+   for(let k=tw.length;k<nt;k++){const sp=MAPK==='vg'?bspot(p.x+uy*(k?-1:1)*2.9,p.y-ux*(k?-1:1)*2.9,1,0):bspot(p.x+uy*(k?-1:1)*3.6-ux*.5,p.y-ux*(k?-1:1)*3.6-uy*.5,1);if(sp)addB('tower',1,sp[0],sp[1],true)}}/* sulla mappa grande contro il muro, se no copre il luogo */
   else for(const sd of nt>1?[1,-1]:[1]){const sp=bspot(p.x+uy*sd*3.6-ux*.5,p.y-ux*sd*3.6-uy*.5,1);if(sp)addB('tower',1,sp[0],sp[1],true)}
-  let sp=null;for(const[a,r]of[[0,4.5],[.6,4.5],[-.6,4.5],[1.2,4.5],[-1.2,4.5],[0,6.5]]){if(sp)break;const cs=Math.cos(a),sn=Math.sin(a);sp=bspot(p.x+(ux*cs-uy*sn)*r,p.y+(uy*cs+ux*sn)*r,3)}if(sp){const b=addB('barracks',1,sp[0],sp[1],true);b.fgC=now+25;b.fgN=[]}}
+  let sp=null;for(const[a,r]of[[0,4.5],[.6,4.5],[-.6,4.5],[1.2,4.5],[-1.2,4.5],[0,6.5]]){if(sp)break;const cs=Math.cos(a),sn=Math.sin(a);sp=bspot(p.x+(ux*cs-uy*sn)*r,p.y+(uy*cs+ux*sn)*r,3)}if(sp){const b=metti('barracks',1,sp[0],sp[1]);b.fgC=now+25;b.fgN=[]}}
  function kill0(b){b.dead=true;blds.splice(blds.indexOf(b),1);for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=null}
- function reinforce(){const ga=PR[2],w=ST.wv=(ST.wv||0)+1,n=Math.min(10,2+2*w);let x=ga.tx+ga.s+2,y=ga.ty+ga.s+3;if(!inb(x+3,y+3))x=ga.tx-5;
+ function reinforce(){const ga=PR[2],w=ST.wv=(ST.wv||0)+1,n=Math.min(10,2+2*w);let x=ga.tx+ga.s+2,y=ga.ty+ga.s+3;if(!inb(x+3,y+3))x=ga.tx-5;if(MAPK==='vg'&&M_().rf)[x,y]=M_().rf;
   for(let k=0;k<n;k++){const u=guard(k%3===2?'archer':'warrior',x+(k%4),y+(k/4|0),'rf');u.fgH=null}
   ST.alarm=now+M_().wave;ST.rf=0;toast(w===1?'Sono arrivati i rinforzi degli sgherri! Ne arriveranno altri.':'Nuova ondata di sgherri ('+n+')!');S('alarm');fxs.push({k:'ring',x:x+1,y:y+1,t:0,dur:1.2,r:3,c:'#e5533d'})}
  /* --- scelta del prescelto --- */
@@ -156,15 +173,15 @@ const FG=(()=>{
   presidio:['Presidio',"Un posto di guardia del castellano."],rocca:['Rocca',"La fortezza del nemico."],rifugio:['Rifugio',"Un riparo sicuro in montagna."],
   sass:['Sass',"Una pietra antica, carica di segni."],falo:['Falò',"Un fuoco di richiamo."],crollo:['Frana',"Un passaggio crollato."]};
  const SELO={};F.sel=p=>SELO[p.k]||(SELO[p.k]={kind:'f',k:p.k,id:'fg'+p.k,get p(){return PR.find(q=>q.k===this.k)}});
- F.hit=(wx,wy)=>{if(!F.on)return null;for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off);for(const p of PR)if(fx>=p.tx&&fx<p.tx+p.s&&fy>=p.ty&&fy<p.ty+p.s)return F.sel(p)}return null};
+ F.hit=(wx,wy)=>{if(!F.on)return null;for(const off of[0,30,60,90]){const[fx,fy]=inv(wx,wy+off*mkZ());for(const p of PR)if(fx>=p.tx&&fx<p.tx+p.s&&fy>=p.ty&&fy<p.ty+p.s)return F.sel(p)}return null};
  function pstate(p){const n=PR.indexOf(p),st=M_().steps,k=st.findIndex(x=>x.at===n);if(k<0)return['',''];if(ST.won||ST.step>k)return['Fatto','fgok'];
   if(ST.step===k){const pc=ST.pr>0?' · '+Math.round(ST.pr*100)+'%':'';return['Obiettivo attuale: '+st[k].t+(ST.blk?' · guardie troppo vicine':pc),'fgnow']}return['Più avanti: '+st[k].t,'']}
  F.sig=e=>{const p=e&&e.p;if(!p||!ST)return'';const[a]=pstate(p);return a};
  F.info=e=>{const p=e.p;if(!p||!ST)return'<b>Luogo</b>';const l=LN[p.k]||[p.k,''],[a,c]=pstate(p);return '<b>'+l[0]+'</b><small>'+l[1]+(a?'<br><span class="'+c+'">'+a+'</span>':'')+'</small>'};
- F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184;
+ F.drawP=(e,x,y)=>{const p=e.p,op=p.k==='gabbia'&&ST&&ST.freed,im=(op&&fimg('luoghi/gabbia-aperta'))||fimg('luoghi/'+p.k),big=im&&im.width>200,ax=big?140:96,ay=big?220:184,z=mkZ();
   if(sel.some(q=>q.kind==='f'&&q.k===p.k)){ctx.lineWidth=2;poly([P(p.tx,p.ty),P(p.tx+p.s,p.ty),P(p.tx+p.s,p.ty+p.s),P(p.tx,p.ty+p.s)],null,'#a6ff8f')}
-  if(im)ctx.drawImage(im,x-ax,y-ay);
-  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=im?y-ay+topOf(im)+6:y-120;ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
+  if(im)ctx.drawImage(im,x-ax*z,y-ay*z,im.width*z,im.height*z);
+  const s=ST&&!ST.won&&step();if(s&&s.at!=null&&PR[s.at]===p){const o=fimg('interfaccia/obiettivo');if(o){const b=Math.sin(now*4)*5,top=im?y+(topOf(im)+6-ay)*z:y-120;ctx.drawImage(o,x-21,top-42+b,42,42*o.height/o.width)}}};
  F.unitU=(u,x,y,pre)=>{if(!u.fgP||MO)return;if(pre===1){const a=fimg('interfaccia/anello');if(a){const w=64,h=a.height*w/a.width;ctx.save();ctx.globalAlpha=.85+.15*Math.sin(now*5);ctx.drawImage(a,x-w/2,y-h/2,w,h);ctx.restore()}return}
   if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
   if(ST&&ST.carry){const c=fimg('oggetti/'+ST.carry);if(c)ctx.drawImage(c,x+8,y-62,26,26)}

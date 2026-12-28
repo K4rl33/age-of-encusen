@@ -1,9 +1,15 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 28/12/2026: stabile 1.8.3 · beta 1.7.3 build 29 · alpha 1.7.3 build 105.
+Stato al 28/12/2026: stabile 1.8.4 · beta 1.7.3 build 30 · alpha 1.7.3 build 106.
 
 ## 2026-12-28
+- **Stabile 1.8.4 (cache 67), beta 1.7.3 build 30 (cache 106) e alpha 1.7.3 build 106 (cache 105)** (Claude), uguali nei tre canali: **le leggende e la Resistenza si giocano sulla mappa grande**, chiesto da Carlo («ho visto che in encusen le leggende sono ancora sulla mappa vecchia! noooo vanno su quella nuova»).
+  - **Fabbro**: parte da Incudine; la miniera è sul monte di fronte, oltre l'Oglio, la forgia in paese, la gabbia lungo il fiume verso Vezza d'Oglio, da dove arrivano i rinforzi.
+  - **Bettinzone**: la Rocca di Mu è al suo posto vero, sopra Edolo oltre l'Oglio; le orde scendono dall'Aprica e dal Tonale lungo la valle. Lo stesso nella Resistenza.
+  - Se il guado più vicino è troppo lontano c'è già un ponte del giocatore. Tempi di cammino, ondate e difficoltà misurati uguali a prima.
+  - Le partite salvate sulla mappa piccola continuano lì; un telefono che non può disegnare la mappa grande usa la piccola.
+  - Codice: `tools/forgia.js`, `tools/resistenza.js` (`FG.mappa`, `FG.mapk`, `FG.piano`, `FG.valle`, `FG.ponte`), `ngLd` con la scala, rocce e cespugli nascosti sotto i luoghi.
 - **Stabile 1.8.3 (cache 66), beta 1.7.3 build 29 (cache 104) e alpha 1.7.3 build 105 (cache 103)** (Claude): una sola correzione, uguale nei tre canali. **Dalla seconda partita senza chiudere il gioco, villici e soldati non si incastrano più** contro fiumi, rocce e case. Le strade usavano gli appunti della partita di prima. Difetto nato con l'alpha 103 (strade un po' per quadro).
   - Codice: `setMap` azzera `PV.A`, `PV.fuori` e `PV.Q`; anche in `tools/patch_truppe.py`.
 - **Icona nuova dell'app** (Claude, disegno di Astra), in tutti i canali (cache alpha 101, beta 102, radice 65), scelta da Carlo («Deve essere un simbolo quasi araldico con un martello che batte su un incudine e forgia un eroe», poi «come se fosse una fotografia di una moneta antica vera»): moneta d'argento antica con il cavaliere che nasce dall'incudine. Cambiano `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (radice, alpha, beta) e le tre icone in `android/res/drawable/` (si vedono dal prossimo guscio, `versionCode` 21). Numero di build invariato: il gioco è lo stesso.

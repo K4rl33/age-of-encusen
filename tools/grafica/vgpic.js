@@ -1,5 +1,5 @@
 /* ---------- due mappe, una scheda grafica ----------
-   Lo stesso disegno serve l'Alta Valcamonica ('vg', 192x128, coi livelli) e la mappa piccola di Forgia, Resistenza e multiplayer ('vc', 96x64, in piano: tools/valle-piccola.py).
+   Lo stesso disegno serve l'Alta Valcamonica ('vg', 192x128, coi livelli) e la mappa piccola di multiplayer, salvataggi vecchi e telefoni deboli ('vc', 96x64, in piano: tools/valle-piccola.py).
    F.mappa(k) mette da parte lo stato di una e riprende quello dell'altra; sulla scheda grafica restano i materiali, cambiano solo i pezzi della mappa (mapGL). */
 const SAL={};let vs=0;
 F.mappa=k=>{if(k===KM&&(k==='vg'||SAL.ok===res))return;
@@ -18,11 +18,11 @@ function piccola(){const N0=W*H,NV=(W+1)*(H+1),K=n=>M0.keys.indexOf(n),h=(a,b)=>
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=COD[j*W+i],u=i+.3+.4*h(i,j),v=j+.3+.4*h(j,i);if(c!==4&&c!==3)continue;let d=1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(cq(i+a,j+b)!==3&&cq(i+a,j+b)!==4)d=0;if(!d&&!(c===4&&(i>W-3||j>H-3)))continue;if(CI.some(q=>Math.hypot(q[0]-u,q[1]-v)<2.7))continue;CI.push([u,v]);met(c===4?'cima-innevata-'+(1+(h(i,j*3)*2|0)):'cima-roccia-'+(4+(h(i*3,j)*2|0)),u,v,.62+.25*h(j*3,i),2)}
  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const c=COD[j*W+i],p=h(i*5+1,j*3+2);if(c===3&&p<.16||c===9&&p<.012)met('affioramento-0'+(1+(p*1e3&1)),i+h(j,i),j+h(i+3,j),.42+.4*h(i,j+9),2)}
  semina();ordina()}
-/* guadi di sassi dell'inizio partita: anche dove i guadi sono fissi (Forgia, Resistenza) */
+/* guadi di sassi dell'inizio partita, anche dove sono fissi (missioni salvate prima dell'alpha 104) */
 const guadi=()=>{if(KM!=='vc'||GV)return GV?GVF.map(f=>[f[0],f[1],KM==='vc'?1.9:2.4]):null;const l=[];for(let k=0;k<N;k++)if(T[k]===FD&&!FDK[k])l.push([k%MW+.5,((k/MW)|0)+.5,1.7]);return l};
 /* la mappa piccola è disegnata da qui? */
 F.vc=()=>KM==='vc'&&NGON&&MAPK==='vc'&&!!G&&!G.lost;
 F.piccola=()=>{if(!NGON||!F.sup())return;F.need(v=>{if(!v||MAPK!=='vc'||!NGON)return;F.mappa('vc');ghiaia();F.show(true)})};
-/* passerelle di legno fisse sul fiume (Forgia, Resistenza): si disegnano come i ponti di adesso */
+/* passerelle di legno fisse sul fiume (missioni salvate prima dell'alpha 104): si disegnano come i ponti di adesso */
 let PAS=null,PAK=null;F.pas=()=>{if(!F.vc())return[];if(PAK===FDK&&PAS.t===T)return PAS;PAK=FDK;PAS=[];PAS.t=T;PAS.m=new Map();const v=new Uint8Array(N);for(let k=0;k<N;k++)if(T[k]===FD&&FDK[k]&&!v[k]){const s=FDO[k]===1?1:MW;let n=1;v[k]=1;while(k+s*n<N&&T[k+s*n]===FD&&FDK[k+s*n]){v[k+s*n]=1;n++}const b={type:'bridge',built:1,ow:null,hp:1,maxhp:1,x:k%MW,y:(k/MW)|0,w:s===1?n:1,h:s===1?1:n};PAS.push(b);for(let q=0;q<n;q++)PAS.m.set(k+s*q,b)}return PAS};
 F.pasIn=k=>F.pas().m?PAS.m.get(k):null;

@@ -19,7 +19,7 @@ function ngR(sp,x,y){if(!NGON||!NGI.natura||!NGI.natura.ok)return null;const n=N
 const ngRq=e=>(.88+((e.x*7+e.y*13)%7)*.04)*(e.amt<e.max*.35?.72:1);/* grandezza un po' diversa; quasi finita = più piccola */
 /* luoghi e oggetti delle leggende: ngL(luogo) o ngL('',oggetto) = [foglio,x,y,l,h,appoggio x,y] in px doppi; la prima chiamata chiede i fogli. ngLd lo disegna */
 function ngL(k,o){if(!NGON||!NGJ.lu)return null;const g=(n,T,q)=>{let i=NGI[n];if(!i&&T){i=NGI[n]=new Image();i.onload=()=>{i.ok=true};i.onerror=()=>setTimeout(()=>delete NGI[n],4000);i.src='assets/ng/'+n+'.webp'}return i&&i.ok&&T[q]?[i,...T[q]]:null};const a=g('luoghi',NGJ.lu,k),b=g('oggetti',NGJ.og,o);return o?b:a}
-const ngLd=(l,x,y)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],x-l[5]/2,y-l[6]/2,l[3]/2,l[4]/2);
+const ngLd=(l,x,y,k=1)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],x-l[5]/2*k,y-l[6]/2*k,l[3]/2*k,l[4]/2*k);
 /* disegna un edificio, nuovo o di prima (d = cella del foglio di prima), con l'appoggio in x,y */
 const ngD=(im,x,y,d,k)=>{const q=im.ng||[d[4],d[5],d[2],d[3]];ctx.drawImage(im,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=[0,0,192,240,96,184];
 /* scala di un edificio: 75% sull'Alta Valcamonica; i campi hanno la loro, così restano dentro le quattro caselle */
