@@ -1,9 +1,10 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 28/12/2026: stabile 1.8.1 · beta 1.7.3 build 28 · alpha 1.7.3 build 104.
+Stato al 28/12/2026: stabile 1.8.2 · beta 1.7.3 build 28 · alpha 1.7.3 build 104.
 
 ## 2026-12-28
+- **Stabile 1.8.2 (cache 64)** (Claude), con l'«ok push» di Carlo delle 09:46: **è la beta 28 intera**, generata con `python tools/a_stabile.py 1.8.2 64`. Differenze come nella 1.8: account spenti, niente riga dettagliata delle partite. Chi gioca insieme deve avere la 1.8.2 (multiplayer NV 6). APK di GitHub e `version.json` della radice restano alla 1.7.3.
 - **Beta 1.7.3 build 28 (cache 100)** (Claude): **uguale all'alpha 104 intera**, generata con `python tools/alpha_a_beta.py`.
 - **Alpha 1.7.3 build 104 (cache 99)** (Claude), sopra la 103. Chi gioca insieme deve avere la stessa build (multiplayer NV 6).
   - **Strada a pennello**, chiesta da Carlo («penso che debba essere una specie di paintbrush che pittura al passaggio del dito»): strade e piazze si dipingono col dito e la strada compare subito sotto il dito; un secondo tocco la costruisce e la paga. Oltre il fiume nasce il ponte; «Largo» per le piazze, «Gomma» per togliere.
