@@ -26,6 +26,13 @@ if '/* CARICA inizio' in s: cambia(r'/\* CARICA inizio.*?/\* CARICA fine \*/', l
 else:
     cambia(r"\{const sp=\$\('#splash'\),bi=\$\('#lbi'\),t0=performance\.now\(\).*?sp\.addEventListener\('click',fin\)\}", leggi('carica.js'))
     cambia(r'\n<script>if\("serviceWorker" in navigator&&location\.protocol==="https:"\)\{const had=[^\n]*</script>', '')
+# 3b. dopo una ricarica il menu c'è già mentre la grafica arriva: chi tocca «Gioca» o «Riprendi» in quel momento non deve toccare due volte (attendi: tools/carica.js)
+for prima, poi in (("function openSave(id){", "openSave(id)"), ("$('#mpHost').onclick=()=>{", "$('#mpHost').onclick()"), ("$('#mpBack').onclick=()=>{", "$('#mpBack').onclick()"), ("$('#mpJoin').onclick=()=>{", "$('#mpJoin').onclick()"),
+                   ("F.start=n=>{", "F.start(n)"), ("F.start=(ci,mission)=>{", "F.start(ci,mission)"), ("fo.unshift(ally);", "$('#bStart').onclick()")):
+    v = prima + "if(!pronti()){toast('Sto caricando la grafica…');return}"; n = prima + "if(!pronti()){attendi(()=>%s);return}" % poi
+    if n not in s:
+        if s.count(v) != 1: sys.exit('punto non trovato: ' + prima)
+        s = s.replace(v, n)
 q.write_bytes(s.encode('utf8'))
 # 4. sw.js: restano nome, elenco dei file e impronte, il resto è tools/sw_codice.js
 q = D / 'sw.js'; w = q.read_bytes().decode('utf8'); testa = w[:w.index('];', w.index('F=[')) + 2]

@@ -3,6 +3,9 @@
    Ora sw.js dice se i disegni sono cambiati. Alla prima apertura di una versione (la copia salvata, KP+'copia', è di un'altra) si aspetta la risposta sulla schermata iniziale, al massimo nove secondi:
    se non è cambiato niente si va al menu, se no si ricarica lì, con la barra che riparte da dov'era (CAR.da). Più tardi si ricarica solo dal menu, se nessuno lo ha ancora toccato, e senza schermata (CAR.salta): mai in partita, in una stanza o mentre si sceglie qualcosa. */
 const CAR=window.CARICA||{};
+/* «Gioca», «Riprendi» e missioni toccati mentre la grafica sta ancora arrivando: partono da soli appena è pronta. Un altro tocco annulla */
+const attendi=f=>{toast('Sto caricando la grafica…');clearInterval(attendi.k);attendi.k=setInterval(()=>{if(!pronti())return;clearInterval(attendi.k);if(!running&&NET.role==='local')f()},100)};
+addEventListener('pointerdown',()=>clearInterval(attendi.k),true);
 {const sp=$('#splash'),bi=$('#lbi'),nt=sp.querySelector('small'),t0=performance.now(),da=CAR.da||0,ATT=9e3;let done=false,agg=0,visto=0,tocco=0,bar=da;const IO=APP_VERSION+'/'+BETA_N;
  const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(KP+k):sessionStorage.setItem(KP+k,v)}catch(e){return null}};
  const fin=()=>{if(done)return;done=true;if(NGON&&VG.sup())setTimeout(()=>VG.need(()=>{}),500);bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};

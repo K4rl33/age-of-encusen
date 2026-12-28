@@ -2244,7 +2244,7 @@ function updSaveBtn(){const b=document.getElementById('bLoad');if(!b)return;cons
  b.innerHTML='Partite salvate ('+L.length+')<small>ultima: '+x.name+'</small>'}
 function renderSaves(){const L=saveList().slice().reverse(),el=$('#saveL');if(!L.length){$('#saveBox').hidden=true;return}
  el.innerHTML=L.map(x=>{const i=x.info||{};return '<div class="savr"><button class="go" data-l="'+x.id+'">'+esc(x.name)+'<small>Tempo '+fmtT(i.t|0)+' · '+((DIFF[i.dk]||DIFF.normale).n)+' · '+(i.foes|0)+' avversari</small></button><button class="sec" data-d="'+x.id+'" aria-label="Elimina">✕</button></div>'}).join('')}
-function openSave(id){if(!pronti()){toast('Sto caricando la grafica…');return}{const q=readSave(id);if(q&&q.cfg&&q.cfg.mapk==='vg'&&!VG.ok){VG.go('vg',()=>openSave(id));return}}$('#saveBox').hidden=true;$('#menu').hidden=true;
+function openSave(id){if(!pronti()){attendi(()=>openSave(id));return}{const q=readSave(id);if(q&&q.cfg&&q.cfg.mapk==='vg'&&!VG.ok){VG.go('vg',()=>openSave(id));return}}$('#saveBox').hidden=true;$('#menu').hidden=true;
  let ok=false;try{ok=loadGame(id)}catch(e){console.error(e)}if(ok){toast('Partita ripresa');return}
  running=false;players=[];delSave(id);$('#menu').hidden=false;renderProf();toast('Questo salvataggio non è più valido per questa versione')}
 $('#bSave').onclick=()=>{const n=saveGame();if(!n){toast('Non riesco a salvare la partita');return}STAT('esci','salvata');netLeave();running=false;$('#pause').hidden=true;$('#menu').hidden=false;renderProf();toast('Partita salvata: '+n)};
@@ -3853,11 +3853,11 @@ function guestMsg(m){if(m.t==='s'&&NET.conn){NET.conn.sp=0;OSP.t1=performance.no
 function guestLost(c){if(NET.role!=='guest'||NET.conn!==c)return;NET.conn=null;
  if(!NET.started){mpStatus('Collegamento perso. Riprova.');$('#mpGo').disabled=false;return}if(over)return;
  running=false;netRecover(!!c.bye)}
-$('#mpHost').onclick=()=>{if(!pronti()){toast('Sto caricando la grafica…');return}mpHost();$('#mpGo').textContent='Inizia'};
+$('#mpHost').onclick=()=>{if(!pronti()){attendi(()=>$('#mpHost').onclick());return}mpHost();$('#mpGo').textContent='Inizia'};
 $('#mpW1').onclick=()=>goOn();$('#mpW2').onclick=()=>$('#mpShare').click();$('#mpW3').onclick=()=>$('#bNew').click();
 $('#pzInv').onclick=()=>$('#mpShare').click();
-$('#mpBack').onclick=()=>{if(!pronti()){toast('Sto caricando la grafica…');return}const q=mpLast();if(!q){backBtn();return}mpJoinUI();$('#mpIn').value=q.c;mpJoin(q.c)};backBtn();
-$('#mpJoin').onclick=()=>{if(!pronti()){toast('Sto caricando la grafica…');return}mpJoinUI()};
+$('#mpBack').onclick=()=>{if(!pronti()){attendi(()=>$('#mpBack').onclick());return}const q=mpLast();if(!q){backBtn();return}mpJoinUI();$('#mpIn').value=q.c;mpJoin(q.c)};backBtn();
+$('#mpJoin').onclick=()=>{if(!pronti()){attendi(()=>$('#mpJoin').onclick());return}mpJoinUI()};
 $('#mpGo').onclick=()=>{if(NET.role==='host')hostStart();else mpJoin($('#mpIn').value)};
 $('#mpIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#mpGo').click()});
 $('#mpNo').onclick=()=>{netLeave();$('#mpBox').hidden=true};
@@ -3961,7 +3961,7 @@ const FG=(()=>{
  /* --- avvio --- */
  F.stop=()=>{F.on=false;ST=null;PR=[];hud(false);if(typeof sel!=='undefined'&&sel.some(q=>q.kind==='f')){sel=sel.filter(q=>q.kind!=='f')}};
  F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
- F.start=n=>{if(!pronti()){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+ F.start=n=>{if(!pronti()){attendi(()=>F.start(n));return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
   STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
@@ -4285,7 +4285,7 @@ const RZ=(()=>{
  function putB(t,cx,cy,m=1){const s=BT[t].size;for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;
    for(let j=y-m;j<y+s+m&&ok;j++)for(let i=x-m;i<x+s+m;i++)if(!inb(i,j)||bAt[j*MW+i]||(T[j*MW+i]!==GR&&T[j*MW+i]!==FO)){ok=false;break}
    if(!ok)continue;for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){const g=resAt[j*MW+i];if(g)unres(i,j)}return addB(t,0,x,y,true)}return null}
- F.start=(ci,mission)=>{if(!pronti()){toast('Sto caricando la grafica…');return}netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
+ F.start=(ci,mission)=>{if(!pronti()){attendi(()=>F.start(ci,mission));return}netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
   if(mission)FG.img('luoghi/rocca');
   setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[ci,ci?0:1],ai:[false,false],teams:[0,1],me:0});
   ST={m:mission?1:0,ci,w:0,next:mission?150:180,won:0};F.on=true;
@@ -4520,7 +4520,7 @@ $('#tip').onclick=tipOff;tipsUI();$('#bTips').onclick=()=>{TIPS=!TIPS;try{localS
  if(window.SND)mostra()}
 /* VOLUME fine */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)S('click')},true);
-$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(!pronti()){toast('Sto caricando la grafica…');return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;const via=()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};VG.go(VG.pick(),via,via)};
+$('#bStart').onclick=()=>{const fo=[...foes].sort((a,b)=>a-b);if($('#mode').value==='ally')fo.unshift(ally);if(!pronti()){attendi(()=>$('#bStart').onclick());return}const dk=$('#diff').value,ag=$('#agg').value;try{localStorage.setItem(KP+'diff',dk);localStorage.setItem(KP+'agg',ag)}catch(e){}if(RZ.go())return;const via=()=>{if($('#menu').hidden)return;$('#menu').hidden=true;start(pick,fo,dk,$('#mode').value,ag)};VG.go(VG.pick(),via,via)};
 try{const v=localStorage.getItem(KP+'diff');if(v&&DIFF[v])$('#diff').value=v;const a=localStorage.getItem(KP+'agg');if(a&&AGG[a])$('#agg').value=a}catch(e){}
 /* MERCATO inizio — mercato, carretto e scambi tra paesi alleati o con un Centro conquistato. Blocco gestito da tools/patch_mercato.py: modifica tools/mercato.js e rilancia lo script.
    Un patto sta sul carretto: u.dl={to,g,w,r,ok,t,ph,n}. to = alleato, g = risorsa mandata, w = risorsa chiesta ('' = regalo), r = si ripete da solo,
@@ -4776,6 +4776,9 @@ window.__dbg={ngon:()=>NGON,vg:()=>VG,rd:()=>({O:rdO,P:rdP,U:rdU,C:rdC,line:(a,b
    Ora sw.js dice se i disegni sono cambiati. Alla prima apertura di una versione (la copia salvata, KP+'copia', è di un'altra) si aspetta la risposta sulla schermata iniziale, al massimo nove secondi:
    se non è cambiato niente si va al menu, se no si ricarica lì, con la barra che riparte da dov'era (CAR.da). Più tardi si ricarica solo dal menu, se nessuno lo ha ancora toccato, e senza schermata (CAR.salta): mai in partita, in una stanza o mentre si sceglie qualcosa. */
 const CAR=window.CARICA||{};
+/* «Gioca», «Riprendi» e missioni toccati mentre la grafica sta ancora arrivando: partono da soli appena è pronta. Un altro tocco annulla */
+const attendi=f=>{toast('Sto caricando la grafica…');clearInterval(attendi.k);attendi.k=setInterval(()=>{if(!pronti())return;clearInterval(attendi.k);if(!running&&NET.role==='local')f()},100)};
+addEventListener('pointerdown',()=>clearInterval(attendi.k),true);
 {const sp=$('#splash'),bi=$('#lbi'),nt=sp.querySelector('small'),t0=performance.now(),da=CAR.da||0,ATT=9e3;let done=false,agg=0,visto=0,tocco=0,bar=da;const IO=APP_VERSION+'/'+BETA_N;
  const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(KP+k):sessionStorage.setItem(KP+k,v)}catch(e){return null}};
  const fin=()=>{if(done)return;done=true;if(NGON&&VG.sup())setTimeout(()=>VG.need(()=>{}),500);bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};
