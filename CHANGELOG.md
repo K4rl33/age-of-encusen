@@ -1,10 +1,17 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 27/12/2026: stabile 1.8 · beta 1.7.3 build 26 · alpha 1.7.3 build 102.
+Stato al 28/12/2026: stabile 1.8 · beta 1.7.3 build 27 · alpha 1.7.3 build 103.
 
 ## 2026-12-28
-- **Alpha, prossima build** (Claude), sopra la 102.
+- **Beta 1.7.3 build 27 (cache 98)** (Claude): **uguale all'alpha 103 intera**, generata con `python tools/alpha_a_beta.py`.
+- **Alpha 1.7.3 build 103 (cache 97)** (Claude), sopra la 102. Pubblicazione su tutti i canali chiesta da Carlo («Tutte queste cose mettile già in app release , beta e alpha»).
+  - **Truppe che non fanno più scattare il gioco**, segnalato da Carlo («Secondo me anche le truppe facevano scattare»). Causa: a un ordine di attacco ogni soldato rifaceva la strada nello stesso quadro degli altri, e di nuovo ogni 1,2 secondi. Ora le strade si calcolano un po' per quadro, si rifanno solo se il nemico si è spostato, e la ricerca dà le stesse strade in metà tempo. Quadro peggiore con 20, 50 e 100 soldati all'attacco, processore rallentato 4 volte: 88, 129 e 264 ms → 26, 20 e 20 ms.
+  - **Persone disegnate da un foglio solo** (fascia, ombra e cerchio già composti): in una battaglia di 100 soldati 416 disegni per quadro invece di 736, aspetto uguale. Sulla scheda grafica vera (RTX 5080) quel quadro passa da 4,7 a 3,4 ms. Il bersaglio di un ordine si illumina con un alone già pronto, senza filtri.
+  - **Fiume più calmo e più leggero**, chiesto da Carlo («forse il fiume potrebbe essere meno animato»): la corrente segue le stesse anse a metà velocità, e l'acqua si ricalcola una striscia per volta invece che tutta a ogni quadro. Non misurato su un telefono vero.
+    - Codice: `tools/percorsi.js`, `tools/patch_truppe.py`, `tools/schieramenti.js`, `tools/grafica/omini.js`, `tools/grafica/leggero.js`, `tools/grafica/fiume.glsl`.
+  - **Pagina ingrandita su iPhone, seconda parte** (Carlo: «il mio amico ha ancora problemi con lo zoom (iphone)», con la beta 26). Dentro i menu, la pausa e il mercato Safari non guardava la regola messa su `html`: due dita ingrandivano ancora la pagina, e da lì non si tornava più indietro, nemmeno ricaricando. Ora la regola sta su ogni elemento; se la pagina è comunque ingrandita le due dita la rimpiccioliscono e compare «Torna alla misura normale». La mappa non viene più rifatta della misura sbagliata mentre la pagina è ingrandita.
+    - Codice: `tools/schermo.js`, `tools/patch_schermo.py`. Provato con le regole di Safari simulate e con il motore WebKit per Linux; non su un iPhone vero.
   - **Tasti di costruzione e di ricerca con sfondi diversi**, chiesto da Carlo («cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito»): mattone per costruire, verde bosco per cercare cibo, legno, oro e pietra; abitanti, truppe, epoca e comandi restano di legno. I tasti spenti hanno il disegno sbiadito e la scritta più leggibile. In verticale «Deposito» e «Caserma» si leggono interi; sull'arciere bloccato c'è «2ª epoca» al posto di «serve Età del Ferro», che finiva sopra i tasti vicini.
     - Codice: `tools/colori.css`, `tools/patch_colori.py`; disegni `assets/nu/ui2_costr*.webp` e `ui2_cerca*.webp`.
 
