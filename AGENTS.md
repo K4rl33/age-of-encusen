@@ -68,7 +68,11 @@ Aggiorna questa sezione quando cambi una build.
 - `index.html`: tutto il gioco stabile (HTML, CSS, JS in un file). `alpha/index.html` e `beta/index.html` sono le copie dei canali.
 - `assets/` (e `alpha/assets/`, `beta/assets/`): atlanti WebP. `b{età}_{giocatore}.webp` edifici, `u_{tipo}_{giocatore}.webp` unità, già ricolorati per 7 giocatori. Coordinate degli sprite nella costante `D` dentro `index.html`.
 - `sw.js`, `manifest.webmanifest`, icone, `splash.jpg`: web app installabile (iPhone). Ogni canale ha i suoi.
-- `version.json` (uno per canale): letto dall'app per l'avviso di aggiornamento.
+- `version.json` (uno per canale): letto dall'app per l'avviso di aggiornamento. L'avviso (`tools/avviso.js`, blocco `AVVISO`) controlla all'apertura, a fine partita e quando si torna su una pagina rimasta aperta; compare solo nel menu, mai in partita né in una stanza.
+- **Una schermata di caricamento per volta** (Carlo, 28/12/2026: «a volte il gioco si carica 2 volte»): `tools/carica.js` (blocco `CARICA`: schermata iniziale e registrazione di `sw.js`), `tools/sw_codice.js` (il codice di `sw.js`, uguale in tutti i canali) + `python tools/patch_carica.py alpha`, rilanciabile, in qualsiasi ordine. Regole:
+  - Mai `location.reload()` quando cambia il service worker, se non passando da `arriva()`: ricarica solo sulla schermata iniziale (la barra continua) o nel menu mai toccato (senza schermata). Mai in partita o in una stanza.
+  - Mai `skipWaiting()` mentre la pagina sta caricando: Chrome lascia la copia nuova in attesa fino all'apertura dopo. La pagina manda «usa» quando ha finito.
+  - **Impronte** (`const H` in `sw.js`, `python tools/copia.py <cartella>`): a ogni versione il telefono scarica solo i file cambiati (GitHub Pages cambia l'ETag di tutti, quindi senza impronte sono 25 MB ogni volta). Le rifanno da soli `alpha_a_beta.py` (alpha e beta) e `a_stabile.py`. **Se dopo cambi ancora un disegno, rilancia `python tools/copia.py alpha beta .`**; `python tools/copia.py --controlla` dice se sono giuste. Con un numero di cache nuovo e impronte vecchie si scarica tutto, come prima.
 - `online.js` (alpha e beta, file uguale): profilo online Supabase (`window.ONL`).
 - `peerjs.min.js`: multiplayer peer-to-peer.
 - `server/schema*.sql`: tabelle e funzioni Supabase, da applicare in ordine dall'editor SQL. Il gioco non scrive mai nelle tabelle: chiama solo funzioni RPC.
@@ -184,7 +188,7 @@ Prova sempre con **Playwright headless** sul canale toccato: avvio, una partita 
 ## Flusso di rilascio
 ### Nuova build alpha (lavoro normale)
 1. Modifica `alpha/index.html` (e `alpha/assets/` se cambia la grafica).
-2. Aumenta `BETA_N` in `alpha/index.html` e `build` in `alpha/version.json` (stesso numero), e il numero della cache in `alpha/sw.js`.
+2. Aumenta `BETA_N` in `alpha/index.html` e `build` in `alpha/version.json` (stesso numero), e il numero della cache in `alpha/sw.js`. Poi `python tools/copia.py alpha` (lo fa anche `alpha_a_beta.py`) e, prima del commit, `python tools/copia.py --controlla`.
 3. Prova con Playwright, aggiorna `CHANGELOG.md`, commit. Push solo con ok di Carlo. Avvisa Carlo con il link /alpha/.
 
 ### Da alpha a beta (solo con ok di Carlo)

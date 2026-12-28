@@ -84,7 +84,7 @@ r("LIST=['terrain','res','vterr','vres','vmont','e1_b','e1_u_uomo','e1_u_donna',
 r("const loadEp=e=>{for(","const loadEp=e=>{if(!NGON)for(")
 r("loaded++;if(loaded===LIST.length){for(const h of HSPR)","loaded++;if(!NGON&&loaded===LIST.length){for(const h of HSPR)")
 s=s.replace("if(loaded<LIST.length){toast(","if(!pronti()){toast(")
-r("(performance.now()-t0)/1800,loaded/LIST.length,1)","(performance.now()-t0)/1800,pronti()?1:quota(),1)")
+if '/* CARICA inizio' not in s: r("(performance.now()-t0)/1800,loaded/LIST.length,1)","(performance.now()-t0)/1800,pronti()?1:quota(),1)") # con CARICA la schermata iniziale sta in tools/carica.js
 # mentre il giocatore guarda il menu si prepara la mappa: così la partita parte subito
 r("const fin=()=>{if(done)return;done=true;bi.style.width='100%';","const fin=()=>{if(done)return;done=true;if(NGON&&VG.sup())setTimeout(()=>VG.need(()=>{}),500);bi.style.width='100%';")
 r("const drawEp=a=>{for(","const drawEp=a=>{if(NGON)return a;for(")

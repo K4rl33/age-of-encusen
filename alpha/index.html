@@ -279,7 +279,11 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
 <div id="toast"></div><div id="tip" hidden></div>
 
 <div id="splash"><div class="f"><img alt="Encüsen: Anvil of Heroes"><div class="lb"><i id="lbi"></i></div></div><small>Tocca per continuare</small></div>
-<script>{const v=innerHeight>innerWidth,f=document.querySelector("#splash .f");if(v)f.classList.add("v");f.querySelector("img").src=v?"assets/splash-v.jpg":"splash.jpg"}</script>
+<script>{const v=innerHeight>innerWidth,p=document.querySelector("#splash"),f=p.querySelector(".f"),C=window.CARICA={da:0,salta:false};if(v)f.classList.add("v");f.querySelector("img").src=v?"assets/splash-v.jpg":"splash.jpg";
+/* barra: lasciata da CARICA (tools/carica.js) quando la pagina si ricarica mentre c'è ancora la schermata iniziale */
+try{const k=(/\/alpha\//.test(location.pathname)?"enca-":/\/beta\//.test(location.pathname)?"encb-":"enc-")+"barra";C.da=+sessionStorage.getItem(k)||0;sessionStorage.removeItem(k)}catch(e){}
+if(C.da){p.querySelector("#lbi").style.width=C.da*100+"%";p.querySelector("small").textContent="Aggiorno il gioco…"}
+else{const n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];C.salta=!!n&&n.type==="reload"||/[?&#](code|access_token|error)=/.test(location.search+location.hash);if(C.salta)p.style.display="none"}}</script>
 <div class="ov" id="menu"><div class="mz">
  <h1>Encüsen: Anvil of Heroes</h1>
  <div class="tabs"><button class="tb on" data-t="tabPlay">Gioca</button><button class="tb" data-t="tabCards">Eroi</button><button class="tb" data-t="tabMp">Multiplayer</button><button class="tb" data-t="tabProf">Profilo</button><button class="tb" data-t="tabHelp">Aiuto</button></div>
@@ -4453,10 +4457,22 @@ function openChest(){const ks=['food','wood','gold','stone'],k=ks[(Math.random()
 $('#chestOk').onclick=()=>{$('#chestBox').hidden=true};
 renderProf();
 const verGt=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
-let updInfo=null;
-function checkUpdate(){if(!/^https?:|^file:/.test(location.protocol))return;fetch(UPDATE_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.version)return;if(!verGt(String(j.version),APP_VERSION)&&!(BETA&&String(j.version)===APP_VERSION&&(j.build|0)>BETA_N))return;j.version=String(j.version)+(BETA&&j.build?' beta '+j.build:'');try{if(localStorage.getItem(KP+'skip')===j.version&&!j.required)return}catch(e){}updInfo=j;$('#updT').textContent='Nuova versione '+j.version+' disponibile'+(j.note?': '+j.note:'');$('#upd').hidden=false}).catch(()=>{})}
-$('#updGo').onclick=()=>{if(!updInfo)return;if(window.EncusenApp&&updInfo.apk)window.EncusenApp.openUrl(updInfo.apk);else location.reload();$('#upd').hidden=true};
-$('#updNo').onclick=()=>{try{localStorage.setItem(KP+'skip',updInfo.version)}catch(e){}$('#upd').hidden=true};
+/* AVVISO inizio — «Nuova versione disponibile»: si controlla all'apertura, a fine partita e quando si torna su una pagina rimasta aperta (gioco nella schermata Home, scheda in sottofondo), che da sola terrebbe la versione vecchia.
+   Compare solo nel menu, mai in partita né in una stanza con gli amici: in partita basta una scritta, una volta sola. Blocco gestito da tools/patch_carica.py */
+let updInfo=null,updQ=0,updD=0;
+const updLib=()=>!$('#menu').hidden&&NET.role==='local';
+function updMostra(){if(!updInfo)return;$('#upd').hidden=!updLib();if($('#menu').hidden&&!updD){updD=1;toast('C\'è una versione nuova: la installi quando torni al menu')}}
+setInterval(updMostra,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-updQ>6e4)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
+function checkUpdate(){if(!/^https?:|^file:/.test(location.protocol))return;updQ=Date.now();fetch(UPDATE_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.version)return;if(!verGt(String(j.version),APP_VERSION)&&!(BETA&&String(j.version)===APP_VERSION&&(j.build|0)>BETA_N))return;j.version=String(j.version)+(BETA&&j.build?' '+CH+' '+j.build:'');try{if(localStorage.getItem(KP+'skip')===j.version&&!j.required)return}catch(e){}updInfo=j;$('#updT').textContent='Nuova versione '+j.version+' disponibile'+(j.note?': '+j.note:'');updMostra()}).catch(()=>{})}
+/* «Installa»: prima si completa la copia nuova (sw.js scarica solo i file cambiati), poi si ricarica una volta sola, già con tutto nuovo */
+$('#updGo').onclick=async()=>{if(!updInfo)return;const j=updInfo;updInfo=null;if(window.EncusenApp&&j.apk){window.EncusenApp.openUrl(j.apk);$('#upd').hidden=true;return}
+ $('#updT').textContent='Scarico la versione nuova…';$('#updGo').hidden=$('#updNo').hidden=true;const max=t=>new Promise(k=>setTimeout(k,t));
+ try{const r=await navigator.serviceWorker.getRegistration();await Promise.race([r.update(),max(8e3)]);const w=r.installing||r.waiting;
+  if(w)await Promise.race([new Promise(k=>w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant')k()})),max(6e4)])}catch(e){}
+ if(updLib())location.reload();else{$('#upd').hidden=true;$('#updGo').hidden=$('#updNo').hidden=false}};
+$('#updNo').onclick=()=>{try{localStorage.setItem(KP+'skip',updInfo.version)}catch(e){}updInfo=null;$('#upd').hidden=true};
+/* AVVISO fine */
 checkUpdate();
 if(BETA){document.title='Encüsen '+CH.toUpperCase();const h=document.querySelector('#menu h1');if(h)h.insertAdjacentHTML('beforeend',' <small style="font-size:.45em;background:#c0392b;color:#fff;padding:2px 8px;border-radius:6px;vertical-align:middle">'+CH.toUpperCase()+' '+APP_VERSION+' · '+BETA_N+'</small>')}
 /* suggerimenti: un tocco chiude il consiglio, il tasto in Aiuto li spegne e li riaccende */
@@ -4755,14 +4771,39 @@ function aiFede(p,mb,vill,army,cx,cy){const o=p.id,ch=mb.find(b=>b.type==='churc
   if(Math.hypot(x-u.x,y-u.y)>3.5){const t=freeNear(x|0,y|0);moveU(u,t[0]+.5,t[1]+.5)}}}
 /* FEDE fine */
 window.__dbg={ngon:()=>NGON,vg:()=>VG,rd:()=>({O:rdO,P:rdP,U:rdU,C:rdC,line:(a,b)=>rdPlan(a,b),ok:(i,j)=>rdOk(i,j,ME),pack:rdPack,save:()=>snapState(),load:q=>loadState(q),build:rdBuild}),fg:()=>FG,rz:()=>RZ,pl:()=>players,blds:()=>blds,issue:c=>issue(c),select(a){sel=a;renderPanel(true)},center(x,y){centerOn(x,y)},step(n){for(let k=0;k<n;k++){const dt=.05;now+=dt;HL=units.filter(u=>u.type==='hero');pcGiro();for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of blds.slice())if(!b.dead)updB(b,dt);if(FG.on)FG.tick(dt);if(RZ.on)RZ.tick(dt);tAi+=dt;if(tAi>1){tAi=0;for(const p of players)if(p.ai&&p.alive)aiTick(p);checkWin()}}updVis()},info(){return{pl:players.map(p=>p.id+':'+p.civ.name+':t'+p.team+':'+(p.alive?'A':'X')+':'+units.filter(u=>u.ow===p.id).map(u=>u.type[0]+u.st[0]).join('')+'|'+blds.filter(b=>b.ow===p.id).length+'b|'+JSON.stringify(p.res)),now,u:players.map(p=>units.filter(u=>u.ow===p.id).map(u=>u.type+':'+u.st).join(' ')),b:blds.map(b=>b.ow+b.type+(b.built<1?'*':'')).join(' '),r:players.map(p=>JSON.stringify(p.res)),over}},iso,get cam(){return cam},get Z(){return Z},units:()=>units,res:()=>res,reveal(){vis.fill(1)},hero(){const b=blds.find(b=>b.ow===ME&&b.type==='tc');players[ME].res.food+=500;players[ME].res.gold+=500;b.queue.push({type:'hero',t:0})},ab(){const h=units.find(u=>u.ow===ME&&u.type==='hero');return h?useAbility(h):'nohero'},killAI(){units.filter(u=>players[u.ow].ai).forEach(u=>kill(u));blds.filter(b=>players[b.ow].ai&&b.type==='tc').forEach(b=>kill(b))},killP(o){units.filter(u=>u.ow===o).forEach(u=>kill(u));blds.filter(b=>b.ow===o).forEach(b=>kill(b))},ai(){players.forEach(p=>{p.res.food+=2000;p.res.gold+=2000})},center(i,j){centerOn(i,j)},cmd(c,o){return o==null?issue(c):applyCmd(c,o)},blds:()=>blds,players:()=>players,get ME(){return ME},set ME(v){ME=v},net:()=>NET,snap:()=>netSnap(null,true),valid:(x,y,s)=>valid(x,y,s,ME),get running(){return running},get over(){return over},get now(){return now}};
-{const sp=$('#splash'),bi=$('#lbi'),t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;if(NGON&&VG.sup())setTimeout(()=>VG.need(()=>{}),500);bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};
- const tick=()=>{if(done)return;const f=Math.min((performance.now()-t0)/1800,pronti()?1:quota(),1);bi.style.width=(f*100)+'%';if(f>=1)setTimeout(fin,350);else requestAnimationFrame(tick)};
- const im=sp.querySelector('img');if(im.complete)requestAnimationFrame(tick);else{im.onload=()=>requestAnimationFrame(tick);im.onerror=fin}sp.addEventListener('click',fin)}
+/* CARICA inizio — una sola schermata di caricamento per volta (Carlo, 28/12/2026: «a volte il gioco si carica 2 volte»). Blocco gestito da tools/patch_carica.py.
+   Prima la pagina, già nuova, si ricaricava appena finiva di scaricarsi la copia senza rete: seconda schermata a ogni versione, e anche passando dalla RELEASE alla BETA.
+   Ora sw.js dice se i disegni sono cambiati. Alla prima apertura di una versione (la copia salvata, KP+'copia', è di un'altra) si aspetta la risposta sulla schermata iniziale, al massimo nove secondi:
+   se non è cambiato niente si va al menu, se no si ricarica lì, con la barra che riparte da dov'era (CAR.da). Più tardi si ricarica solo dal menu, se nessuno lo ha ancora toccato, e senza schermata (CAR.salta): mai in partita, in una stanza o mentre si sceglie qualcosa. */
+const CAR=window.CARICA||{};
+{const sp=$('#splash'),bi=$('#lbi'),nt=sp.querySelector('small'),t0=performance.now(),da=CAR.da||0,ATT=9e3;let done=false,agg=0,visto=0,tocco=0,bar=da;const IO=APP_VERSION+'/'+BETA_N;
+ const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(KP+k):sessionStorage.setItem(KP+k,v)}catch(e){return null}};
+ const fin=()=>{if(done)return;done=true;if(NGON&&VG.sup())setTimeout(()=>VG.need(()=>{}),500);bi.style.width='100%';sp.classList.add('out');setTimeout(()=>sp.remove(),700)};
+ const attesa=()=>agg&&performance.now()<ATT;
+ const tick=()=>{if(done)return;const at=attesa(),f=Math.min(da?1:(performance.now()-t0)/1800,pronti()?1:quota(),at?.92:1);if(at)nt.textContent='Aggiorno il gioco…';
+  bar=Math.max(bar,f);bi.style.width=(bar*100)+'%';if(f>=1)setTimeout(()=>attesa()?tick():fin(),da?60:350);else requestAnimationFrame(tick)};
+ if(CAR.salta){fin();sp.remove()}else{const im=sp.querySelector('img');if(im.complete)requestAnimationFrame(tick);else{im.onload=()=>requestAnimationFrame(tick);im.onerror=fin}sp.addEventListener('click',()=>{if(!attesa())fin()})}
+ /* copia senza rete e versioni nuove (sw.js) */
+ if("serviceWorker" in navigator&&location.protocol==="https:"){const SW=navigator.serviceWorker,mio=!!SW.controller&&SW.controller.scriptURL===new URL('sw.js',location.href).href;
+  const copia=v=>{try{return v?localStorage.setItem(KP+'copia',v):localStorage.getItem(KP+'copia')}catch(e){return IO}};if(mio&&!da&&copia()!==IO)agg=1;
+  for(const e of['pointerdown','keydown'])addEventListener(e,()=>{if(done)tocco=1},true);
+  /* la copia nuova w si mette in uso solo quando la pagina non sta caricando niente da mezzo secondo (perché: sw.js) */
+  let ult=0;try{new PerformanceObserver(()=>{ult=performance.now()}).observe({type:'resource'})}catch(e){}
+  const quiete=w=>{const k=setInterval(()=>{if(document.readyState!=='complete'||!pronti()||performance.now()-ult<500)return;clearInterval(k);w.postMessage('usa')},100)};
+  /* d: ciò che racconta sw.js, {ver, cambiati, attiva}: se è tutto come nella pagina basta che la copia sia completa, se no si aspetta che sia in uso; null se è di una versione che non lo sa dire */
+  const arriva=d=>{if(d)copia(d.ver);if(visto||!mio)return;visto=1;agg=0;if(d&&d.ver===IO&&!d.cambiati)return;
+   if(Date.now()-(+ses('ric')||0)<3e5)return; /* mai due volte di fila, anche se il sito ridà per un po' la versione di prima */
+   if(done&&(tocco||$('#menu').hidden||NET.role!=='local'))return;
+   ses('ric',Date.now());if(!done)ses('barra',Math.max(.05,bar).toFixed(3));location.reload()};
+  SW.addEventListener('message',e=>{const d=e.data;if(!d||!d.copia)return;if(!d.attiva&&mio)quiete(e.source);if(d.attiva||d.ver===IO&&!d.cambiati)arriva(d)});SW.addEventListener('controllerchange',()=>setTimeout(arriva,1500,null));
+  /* n: la copia nuova che si sta installando. Se fallisce, o se resta pronta ma in attesa (succede di rado), la schermata non aspetta oltre: servirà dall'apertura dopo */
+  SW.register("sw.js",{updateViaCache:"none"}).then(r=>{const w=()=>{const n=r.installing;if(!n||!mio||visto)return;agg=1;n.addEventListener('statechange',()=>{if(n.state==='redundant')agg=0;else if(n.state==='installed')setTimeout(()=>{if(n.state==='installed')agg=0},2e3)})};
+   r.addEventListener('updatefound',w);w();return r.update().then(()=>{if(r.installing||r.waiting)return;agg=0;if(mio)copia(IO)})}).catch(()=>{agg=0})}}
+/* CARICA fine */
 resize();requestAnimationFrame(loop);
 })();
 </script>
 <script src="online.js"></script>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:"){const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});navigator.serviceWorker.addEventListener("controllerchange",()=>{const m=document.getElementById("menu");if(had&&!rl&&m&&!m.hidden){rl=1;location.reload()}})}</script>
 <style id="barra">/* BARRA: scheda della selezione stretta su più righe, più spazio ai pulsanti */
 #info{flex:0 0 auto;width:100px;max-width:100px}
 #info b{font-size:12.5px;line-height:1.15;white-space:normal;overflow-wrap:normal;hyphens:auto}
@@ -4872,7 +4913,7 @@ resize();requestAnimationFrame(loop);
 #age{position:fixed!important;left:9px!important;top:auto!important;bottom:calc(var(--pl,0px) + 4px);font-size:12px;gap:4px;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 #toast{bottom:calc(var(--pb,107px) + var(--hb,0px) + 24px)}#tip{bottom:calc(var(--pb,107px) + 64px)}
 #fgHud,#rzHud{top:auto!important;bottom:calc(var(--pl,0px) + 25px);max-width:calc(100vw - 155px);max-height:calc(100vh - var(--pl,0px) - var(--tb,40px) - 32px);overflow:auto}
-#upd{top:auto;bottom:calc(var(--pb,8px) + 30px)}
+#upd{top:auto;bottom:calc(var(--pb,8px) + 30px);box-sizing:border-box;width:min(94vw,420px)}
 #fgFilm .fgskip,#fgFilm .fgaud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}#fgFilm .fgn{bottom:max(7%,66px)}
 /* VERTICALE (disposizione di Carlo, 26/12): in alto risorse, x1, pausa, epoca e minimappa; in basso una griglia di 8 colonne uguali:
    guerrieri e inattivi sempre nelle prime due, sopra Casa e Fattoria; le informazioni della selezione stanno sopra la barra */
