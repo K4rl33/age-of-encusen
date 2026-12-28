@@ -14,11 +14,13 @@ def r(a, b, fatto):
 js, css = rd('icone.js'), '<style id="iconeCss">' + rd('icone.css') + '</style>'
 if '/* ICONE inizio' in s: s = re.sub(r'/\* ICONE inizio.*?ICONE fine \*/', lambda m: js, s, flags=re.S)
 else: r('/* RAPIDI inizio', js + '\n/* RAPIDI inizio', '/* ICONE inizio')
-r("${b.sv||(est?`<i class=\"ic\"", "${b.sv||tsIc(b,pa)||(est?`<i class=\"ic\"", 'b.sv||tsIc(b,pa)')
+r("${b.sv||(est?`<i class=\"ic\"", "${b.sv||tsIc(b,pa)||(est?`<i class=\"ic\"", 'tsIc(b,pa)')
 r('one=b=>{const z=b.c?21:24', 'one=b=>{tsNome(b);const z=b.c?21:24', 'one=b=>{tsNome(b)')
 # barra e riga della selezione: si cambia solo ciò che è diverso, senza perdere lo scorrimento
 r("$('#acts').innerHTML=barHTML(btns);", "tsBarra(barHTML(btns));", 'tsBarra(barHTML(btns))')
 r("$('#info').innerHTML=info.replace(/<br>/g,'<br><i class=\"sp\"></i>')+(e?'<i class=\"dx\">✕</i>':'');", "tsInfo(info.replace(/<br>/g,'<br><i class=\"sp\"></i>')+(e?'<i class=\"dx\">✕</i>':''));", 'tsInfo(info.replace')
+# il prete dell'epoca al posto del segno a tratto
+r("sv:FDI.p}", "sv:NGON?'':FDI.p}", "sv:NGON?'':FDI.p")
 # porta piccola o porta cittadina
 r("{a:'gate',l:", "{a:'gate',big:g.big,l:", "{a:'gate',big:")
 # il villico degli inattivi segue l'epoca

@@ -1,9 +1,9 @@
 /* ICONE inizio — iconcine dei tasti dai disegni della grafica nuova, dell'epoca in cui si è (Carlo, 28/12/2026: «le iconcine forse è meglio aggiornarle»). Blocco gestito da tools/patch_icone.py: modifica tools/icone.js e rilancia lo script.
    Foglio assets/nu/tasti.webp: una riga per epoca, prima le caselle larghe (edifici), poi quelle quadrate (persone) */
-const TSX={casa:0,fattoria:112,deposito:224,caserma:336,torre:448,mura:560,chiesa:672,ponte:784,strada:896,mercato:1008,mezzo:1120,centro:1232,porta:1344,portona:1456,uomo:1568,donna:1644,guerriero:1720,arciere:1796},
- TSA={'b:house':'casa','b:farm':'fattoria','b:depot':'deposito','b:barracks':'caserma','b:tower':'torre','b:wall':'mura','b:church':'chiesa','b:bridge':'ponte','b:road':'strada','b:market':'mercato','t:cart':'mezzo','t:villager':'uomo','t:warrior':'guerriero','t:archer':'arciere',rlall:'caserma',snd:'uomo',age:'centro'};
+const TSX={casa:0,fattoria:112,deposito:224,caserma:336,torre:448,mura:560,chiesa:672,ponte:784,strada:896,mercato:1008,mezzo:1120,centro:1232,porta:1344,portona:1456,uomo:1568,donna:1644,guerriero:1720,arciere:1796,prete:1872},
+ TSA={'b:house':'casa','b:farm':'fattoria','b:depot':'deposito','b:barracks':'caserma','b:tower':'torre','b:wall':'mura','b:church':'chiesa','b:bridge':'ponte','b:road':'strada','b:market':'mercato','t:cart':'mezzo','t:villager':'uomo','t:warrior':'guerriero','t:archer':'arciere','t:priest':'prete',rlall:'caserma',snd:'uomo',age:'centro'};
 /* posizione e grandezza in percentuale: quanto è grande l'icona lo decide lo stile */
-const tsSt=(e,n)=>{const x=TSX[n],w=x<1568?108:72;return `background:url(assets/nu/tasti.webp) ${x/(1872-w)*100}% ${(e-1)*76/460*100}%/${1872/w*100}% ${532/72*100}% no-repeat`};
+const tsSt=(e,n)=>{const x=TSX[n],w=x<1568?108:72;return `background:url(assets/nu/tasti.webp) ${x/(1948-w)*100}% ${(e-1)*76/460*100}%/${1948/w*100}% ${532/72*100}% no-repeat`};
 /* comandi che avevano solo la scritta: stesso tratto di Esplora e Fermi */
 const TSV={mvb:'<path d="M12 3v18M3 12h18M9.200 5.800L12 3l2.800 2.800M9.200 18.200L12 21l2.800-2.800M5.800 9.200L3 12l2.800 2.800M18.200 9.200L21 12l-2.800 2.800"/>',
  rep:'<path d="M4 20.500L13.200 11.300M10.300 8.400l5.300 5.300M8.700 6.800c2.500-3 6-4 9-2.900l-2.300 2.700 5.200 5.200-2.700 2.700-9.200-7.700z"/>',
