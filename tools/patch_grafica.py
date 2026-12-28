@@ -102,10 +102,13 @@ r("if(im){const n=Math.max(1,Math.round(im.width/W));ctx","if(nc);else if(im){co
 r("D[b]=o.ro?(o.q-2)/2*.75:0;D[b+1]=o.ro?TLU[o.q]:1","const nr=NGON&&NGJ.atlas[M0.keys[o.k]];D[b]=o.ro&&!nr?(o.q-2)/2*.75:0;D[b+1]=o.ro&&!nr?TLU[o.q]:1")
 r("function roccia(k,q){","function roccia(k,q){if(NGON&&NGJ.atlas[M0.keys[k]])q=2;")
 # strada di terra battuta e ponte di legno
-r("function rdIm(l){l=rdArt(l);","function rdIm(l){l=rdArt(l);if(NGON){let i=rdNg[l];if(!i){i=rdNg[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>{delete rdNg[l]};i.src='assets/ng/s'+l+'.webp'}return i.ok?i:null}")
+r("function rdIm(l){l=rdArt(l);","function rdIm(l){l=rdArt(l);if(NGON){let i=rdNg[l];if(!i){i=rdNg[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete rdNg[l],4000);i.src='assets/ng/s'+l+'.webp'}return i.ok?i:null}")
 r("rdIms={},rdArt=","rdIms={},rdNg={},rdArt=")
+r("const i=rdIms[l];return i&&i.ok}","const i=(NGON?rdNg:rdIms)[l];return i&&i.ok}")
 r("k=L.join();","k=L.join()+NGON;")
 r("/* dal foglio di Astra: schiena d'asino, sale e scende in una casella */const H=BRQ[E];","const H=ngPo(E)?NPH[E]:BRQ[E];")
+# finché il foglio dei ponti di un'epoca non è arrivato si vede quello di prima
+r("const e=rdLv(b.ow==null?ME:b.ow);return mImg('',e)?e:0}","const e=rdLv(b.ow==null?ME:b.ow);if(NGON)return ngPo(e)?e:epPro(e,i=>NGI['p'+i]&&NGI['p'+i].ok);return mImg('',e)?e:0}")
 # terreno: le due serie di materiali si scambiano al volo
 r("'m-greto','acqua','atlas'].map(im)","'m-greto','acqua','atlas',...(NGC?['ng-prato','ng-alpeggio','ng-greto','ng-acqua','ng-sottobosco','ng-strada','ng-atlas','ng-letto','ng-roccia']:[])].map(im)")
 r("F.q=()=>RS;","""F.q=()=>RS;F.im=n=>I[n];
@@ -172,12 +175,12 @@ r("float br=.30+a1.b*.75+fine*.12;","float br=.30+a1.b*(ng>.5?1.15:.75)+fine*.12
 # riva: sempre una striscia di ghiaia, larga dalla parte interna delle anse, scura e bagnata sull'orlo dell'acqua
 r("g=mix(g,gr*.98,S((br-f)/.07));","if(ng>.5){float ba=S((.21+a2.b*.22+fine*.10-f)/.13);g=mix(g,gr*mix(vec3(.63,.62,.59),vec3(.98),S((f-.03+a2.r*.12)/.17)),max(S((br-f)/.16)*S(.62+a2.g*2.6+n1*1.6+a3.r*.8),ba));}else g=mix(g,gr*.98,S((br-f)/.07));")
 r("float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),","""float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07);
-  if(ng>.5&&(e==1||e==3)){/* strada di terra: solchi delle ruote paralleli ai bordi, ciuffi d'erba che invadono, polvere ai lati */
+  if(ng>.5&&e==1){/* età del Bronzo, terra battuta: solchi delle ruote paralleli ai bordi, ciuffi d'erba che invadono, polvere ai lati; la piazza (pz) è tutta terra, senza solchi né erba in mezzo */
    float dt=min((.84-f)*.6,.5-q.a),d0=max(min(.5-q.r,.5-q.g),dt),j=n1*.03+a2.b*.035+a4.b*.02,dn=d0+fine*.14+a3.g*.16+n1*.12+.05,aw=max(.02,length(fwidth(uv))*.7);
-   vec3 c=textureGrad(RA,vec3(w/540.,float(rs[e])),dFdx(w)/700.,dFdy(w)/700.).rgb;c=mix(vec3(dot(c,vec3(.333)))*vec3(1.08,.99,.86),vec3(.43,.385,.32),.45)*(1.10+a1.a*.14);float x=min(.5-q.r,.5-q.g)+j;
+   vec3 c=textureGrad(RA,vec3(w/540.,float(rs[e])),dFdx(w)/700.,dFdy(w)/700.).rgb;c=mix(vec3(dot(c,vec3(.333)))*vec3(1.08,.99,.86),vec3(.43,.385,.32),.45)*(1.24+a1.a*.14);float x=min(.5-q.r,.5-q.g)+j;
    float rt=.45+1.1*S(N(w,34.,22.).r*2.2+.5),so=S(1.-abs(x+.115)/.062)*rt,s2=S(1.-abs(x+.205)/.035)*rt,st=N(vec2(x*620.,dot(w,vec2(.06,.05))),9.,21.).r;
-   c*=1.+st*.34*S(-x*9.);c=mix(c,c*vec3(.60,.56,.55),clamp(so*(.8+a3.g*1.6),0.,1.)*.8);c*=1.-.16*s2;c*=1.+.20*S(1.-abs(x+.172)/.03)+.10*S(1.-abs(x+.07)/.03);
-   float er=S((a3.r+a2.a*.8+fine*.5-.16)*5.)*S(1.-abs(x+.24)/.05)*.55;c=mix(c,g*.95,er);c=mix(c,g*.93,S((-x-.27+a3.g*.20+n1*.15)/.09)*S(.72+a2.g*2.2+fine*.5)*.85);
+   float pz=S((q.g-.45)/.07),st1=1.-pz;c*=1.+st*.34*S(-x*9.)*st1;c=mix(c,c*vec3(.60,.56,.55),clamp(so*(.8+a3.g*1.6),0.,1.)*.8*st1);c*=1.-.16*s2*st1;c*=1.+(.20*S(1.-abs(x+.172)/.03)+.10*S(1.-abs(x+.07)/.03))*st1;
+   float er=S((a3.r+a2.a*.8+fine*.5-.16)*5.)*S(1.-abs(x+.24)/.05)*.55*st1;c=mix(c,g*.95,er);c=mix(c,g*.93,S((-x-.27+a3.g*.20+n1*.15)/.09)*S(.72+a2.g*2.2+fine*.5)*.6*st1);
    g=mix(g,mix(g,c,.75)*.90,S((.16-dn)/.16)*.62);g=mix(g,c,S(.5-(dn+.02)/max(.07,aw)));
   }else{float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),""")
 r("g=mix(g,c,S(.5-d/aw));}}","g=mix(g,c,S(.5-d/aw));}}}")
@@ -200,7 +203,7 @@ r("const ti=IMG.terrain,VCM=MAPK==='vc',","const VCM=MAPK==='vc',ti=VCM||MAPK!==
 r("ctx.drawImage(r[2]?IMG.vterr:ti,","ctx.drawImage(r[2]?gI('vterr'):ti,")
 r("if(t[3])ctx.drawImage(IMG.vmont,","if(t[3])ctx.drawImage(gI('vmont'),")
 r("const d=e.d;ctx.drawImage(IMG.vmont,","const d=e.d;ctx.drawImage(gI('vmont'),")
-r("L=F.L,x=F.I?'b':'a',im=mImg('',E),","L=F.L,x=F.I?'b':'a',im=gV('m'+E,mImg('',E)),")
+r("L=F.L,x=F.I?'b':'a',im=mImg('',E),","L=F.L,x=F.I?'b':'a',im=ngPo(E)?null:gV('m'+E,mImg('',E)),")
 # le rocce rimpicciolite molto perdono i puntini solo con il filtro buono
 r("for(const[x0,y0,x1,y1]of e.R)ctx.drawImage(im,","if(NGON&&o.ro)ctx.imageSmoothingQuality='medium';for(const[x0,y0,x1,y1]of e.R)ctx.drawImage(im,")
 r("(y1-y0)*ky,x0,y0,x1-x0,y1-y0)};","(y1-y0)*ky,x0,y0,x1-x0,y1-y0);if(NGON&&o.ro)ctx.imageSmoothingQuality='low'};")

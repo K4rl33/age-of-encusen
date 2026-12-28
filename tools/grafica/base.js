@@ -6,7 +6,7 @@ const NGJ=__J__,NGI={},NGB={'centro-villaggio':'centro',casa:'casa',fattoria:'or
 function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','campi','natura',...NGJ.ep[0].orto_c?['campi2']:[]]){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}if(players.length){ngE(players[ME].age);ngE(players[ME].age,'m')}OM.via()}
 /* foglio di un'epoca (e = edifici, m = mura e porte, p = ponti, c = mezzi dei mercanti), chiesto la prima volta che serve; appena arriva quello dell'epoca del giocatore si chiede anche il prossimo */
 const NGT={e:'ep',m:'mu',p:'po',c:'ca'};
-function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(NGJ[NGT[t]]||{})[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(players.length&&players[ME].age===e)ngE(e+1,t);if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}return i&&i.ok?i:null}
+function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(NGJ[NGT[t]]||{})[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}if(!i||!i.ok)return null;if(e<7&&!NGI[t+(e+1)]&&players.length&&players[ME].age===e)ngE(e+1,t);return i}
 /* disegno nuovo di un edificio (finito, in cantiere o in rovina), a risoluzione doppia e col suo punto d'appoggio in .ng = [ax,ay,larghezza,altezza] in px di gioco; null se quell'epoca non ce l'ha ancora.
    Quattro case diverse e più campi: la scelta dipende solo dalla casella, quindi resta sempre quella. Finché il foglio di un'epoca non è arrivato si vede l'epoca prima. */
 function ngP(e,nome,ow,b){let[p,st]=nome.split('--');p=NGB[p];if(!p)return null;st=st==='costruzione'?'_c':st==='distrutto'?'_r':'';

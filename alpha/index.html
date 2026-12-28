@@ -848,12 +848,12 @@ void main(){
  /* strade: q.r e q.g = distanza dal bordo di strada e piazza, b = epoca, a = strada in testa a un ponte; f = distanza dall'acqua: la strada si ferma prima del greto (tools/strade.js) */
  if(ron>.5){vec4 q=texture(RM,uv/MD);int e=int(texelFetch(RM,ivec2(uv*8.),0).b*255.+.5);if(e>0&&rs[e]>=0&&max(q.r,q.g)>.01){
   float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07);
-  if(ng>.5&&(e==1||e==3)){/* strada di terra: solchi delle ruote paralleli ai bordi, ciuffi d'erba che invadono, polvere ai lati */
+  if(ng>.5&&e==1){/* età del Bronzo, terra battuta: solchi delle ruote paralleli ai bordi, ciuffi d'erba che invadono, polvere ai lati; la piazza (pz) è tutta terra, senza solchi né erba in mezzo */
    float dt=min((.84-f)*.6,.5-q.a),d0=max(min(.5-q.r,.5-q.g),dt),j=n1*.03+a2.b*.035+a4.b*.02,dn=d0+fine*.14+a3.g*.16+n1*.12+.05,aw=max(.02,length(fwidth(uv))*.7);
-   vec3 c=textureGrad(RA,vec3(w/540.,float(rs[e])),dFdx(w)/700.,dFdy(w)/700.).rgb;c=mix(vec3(dot(c,vec3(.333)))*vec3(1.08,.99,.86),vec3(.43,.385,.32),.45)*(1.10+a1.a*.14);float x=min(.5-q.r,.5-q.g)+j;
+   vec3 c=textureGrad(RA,vec3(w/540.,float(rs[e])),dFdx(w)/700.,dFdy(w)/700.).rgb;c=mix(vec3(dot(c,vec3(.333)))*vec3(1.08,.99,.86),vec3(.43,.385,.32),.45)*(1.24+a1.a*.14);float x=min(.5-q.r,.5-q.g)+j;
    float rt=.45+1.1*S(N(w,34.,22.).r*2.2+.5),so=S(1.-abs(x+.115)/.062)*rt,s2=S(1.-abs(x+.205)/.035)*rt,st=N(vec2(x*620.,dot(w,vec2(.06,.05))),9.,21.).r;
-   c*=1.+st*.34*S(-x*9.);c=mix(c,c*vec3(.60,.56,.55),clamp(so*(.8+a3.g*1.6),0.,1.)*.8);c*=1.-.16*s2;c*=1.+.20*S(1.-abs(x+.172)/.03)+.10*S(1.-abs(x+.07)/.03);
-   float er=S((a3.r+a2.a*.8+fine*.5-.16)*5.)*S(1.-abs(x+.24)/.05)*.55;c=mix(c,g*.95,er);c=mix(c,g*.93,S((-x-.27+a3.g*.20+n1*.15)/.09)*S(.72+a2.g*2.2+fine*.5)*.85);
+   float pz=S((q.g-.45)/.07),st1=1.-pz;c*=1.+st*.34*S(-x*9.)*st1;c=mix(c,c*vec3(.60,.56,.55),clamp(so*(.8+a3.g*1.6),0.,1.)*.8*st1);c*=1.-.16*s2*st1;c*=1.+(.20*S(1.-abs(x+.172)/.03)+.10*S(1.-abs(x+.07)/.03))*st1;
+   float er=S((a3.r+a2.a*.8+fine*.5-.16)*5.)*S(1.-abs(x+.24)/.05)*.55*st1;c=mix(c,g*.95,er);c=mix(c,g*.93,S((-x-.27+a3.g*.20+n1*.15)/.09)*S(.72+a2.g*2.2+fine*.5)*.6*st1);
    g=mix(g,mix(g,c,.75)*.90,S((.16-dn)/.16)*.62);g=mix(g,c,S(.5-(dn+.02)/max(.07,aw)));
   }else{float nz=(fine*.30+n1*.35)*(e==1?.42:e==2?.30:.07),d=max(min(.5-q.r,.5-q.g),min((.84-f)*.6,.5-q.a))+nz,aw=max(.045,length(fwidth(uv))*.7);
   vec3 c=rdM(uv,e);if(e>2)c*=1.-.2*S((d+.07)/.03);
@@ -956,12 +956,15 @@ F.show=v=>{if(v&&MAPK==='vg'&&F.ok)F.mappa('vg');const c=$s('gw');if(c)c.style.d
 /* strade: carica sulla scheda grafica la forma (solo i pezzi cambiati) e i materiali delle epoche che hanno strade */
 const RDL=new Int32Array(8);
 function strade(){const{gl}=G,D=G.rdd=rdBuild();if(!rdM){G.rdm=null;return 0}gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
- const L=[...new Set(players.filter(p=>rdC[p.id]>0&&rdIm(p.age)).map(p=>rdArt(p.age)))].sort(),k=L.join()+NGON;
- if(L.length&&G.rdk!==k){G.rdk=k;if(G.rda)gl.deleteTexture(G.rda);G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);const A=gl.TEXTURE_2D_ARRAY;gl.bindTexture(A,G.rda);gl.texStorage3D(A,11,gl.RGBA8,1536,1536,L.length);L.forEach((l,n)=>gl.texSubImage3D(A,0,0,0,n,1536,1536,1,gl.RGBA,gl.UNSIGNED_BYTE,rdIm(l)));gl.generateMipmap(A);gl.texParameteri(A,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(A,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
- for(let e=1;e<8;e++)RDL[e]=L.indexOf(rdArt(e));if(!L.length)return 0;
+ /* prima la forma, sempre: i pezzi cambiati arrivano una volta sola, anche quando il materiale non è ancora pronto */
  gl.activeTexture(gl.TEXTURE14);const w=W*RDQ,h=H*RDQ;if(G.rdm!==rdM){if(!G.rdt){G.rdt=gl.createTexture()}gl.bindTexture(gl.TEXTURE_2D,G.rdt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,rdM);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);G.rdm=rdM}
  else if(D.length){gl.pixelStorei(gl.UNPACK_ROW_LENGTH,w);for(const[x,y,a,b]of D){gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x*RDQ);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y*RDQ);gl.texSubImage2D(gl.TEXTURE_2D,0,x*RDQ,y*RDQ,a*RDQ,b*RDQ,gl.RGBA,gl.UNSIGNED_BYTE,rdM)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)}
- return 1}
+ /* materiale di ognuno: quello della sua epoca o, finché l'immagine non è arrivata, l'ultimo che si vedeva; intanto si chiede già quello dell'epoca dopo */
+ const L=[...new Set(players.filter(p=>rdC[p.id]>0).map(p=>{rdIm(p.age);return rdMo(p.age)}).filter(l=>l))].sort(),k=L.join()+NGON;
+ if(L.length&&G.rdk!==k){G.rdk=k;if(G.rda)gl.deleteTexture(G.rda);G.rda=gl.createTexture();gl.activeTexture(gl.TEXTURE15);const A=gl.TEXTURE_2D_ARRAY;gl.bindTexture(A,G.rda);gl.texStorage3D(A,11,gl.RGBA8,1536,1536,L.length);L.forEach((l,n)=>gl.texSubImage3D(A,0,0,0,n,1536,1536,1,gl.RGBA,gl.UNSIGNED_BYTE,rdIm(l)));gl.generateMipmap(A);gl.texParameteri(A,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(A,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+ for(let e=1;e<8;e++)RDL[e]=L.indexOf(rdMo(e));
+ const e=players[ME]?players[ME].age:0;if(rdC[ME]>0&&e<7&&rdPr(rdArt(e)))rdIm(e+1);
+ return L.length?1:0}
 const TLU=[.94,1.05,1,.97,1.06];
 /* ---------- oggetti sul canvas del gioco ---------- */
 const TINTE=new Map();function roccia(k,q){if(NGON&&NGJ.atlas[M0.keys[k]])q=2;const id=k*8+q;let c=TINTE.get(id);if(c)return c;const m=M0.meta[k],s=q===2?0:(q-2)/2*.75;c=document.createElement('canvas');c.width=m[2];c.height=m[3];const g=c.getContext('2d');g.drawImage((NGON?I['ng-atlas']:I.atlas),m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
@@ -1329,10 +1332,12 @@ const NUO=CH==='alpha'||CH==='beta';/* come NGON, che nasce più sotto */
 const quota=(e=1)=>{if(!NGON)return LIST.length?loaded/LIST.length:1;let n=0,t=0;for(const k of['edifici','edifici2','campi','natura']){t++;if(NGI[k]&&NGI[k].ok)n++}t++;if(ngE(e))n++;for(const k of['uomo','donna','guerriero']){t++;if(OM.ha(k,e)===(e===3?k:k+e))n++}for(const k of LIST){t++;if(IMG[k]&&IMG[k].done)n++}return n/t};
 /* si può cominciare? Dopo venti secondi sì comunque: ciò che manca arriva a partita aperta */
 const pronti=()=>quota()>=1||performance.now()>2e4;
+/* partita salvata: strade, ponti e mura che ci sono già si aspettano come gli edifici */
+const vie=()=>players.every(p=>!(rdC[p.id]>0)||rdIm(p.age))&&blds.every(b=>b.type==='bridge'?ngPo(rdLv(b.ow)):b.type!=='wall'&&b.type!=='gate'||ngE(rdLv(b.ow),'m'));
 /* sipario sulla mappa finché l'epoca di chi gioca e la mappa piccola (Forgia, Resistenza, multiplayer) non sono pronte; da soli intanto la partita aspetta */
 let sipE=null,sipM='',sipP='',sipT=0;
 function attesa(){if(!NGON||!players.length||sipM===MID)return false;const t=performance.now();if(sipP!==MID){sipP=MID;sipT=t}
- if(t-sipT>2e4||quota(players[ME].age)>=1&&(MAPK!=='vc'||!VG.sup()||VG.vc()||VG.err)){sipM=MID;if(sipE){const e=sipE;sipE=null;e.style.opacity=0;setTimeout(()=>e.remove(),450)}return false}
+ if(t-sipT>2e4||quota(players[ME].age)>=1&&vie()&&(MAPK!=='vc'||!VG.sup()||VG.vc()||VG.err)){sipM=MID;if(sipE){const e=sipE;sipE=null;e.style.opacity=0;setTimeout(()=>e.remove(),450)}return false}
  if(!sipE){sipE=document.createElement('div');sipE.style.cssText='position:fixed;inset:0;z-index:4;background:#110f0d;color:#cfc3a6;display:grid;place-items:center;font:500 15px Rubik,system-ui,sans-serif;transition:opacity .4s';sipE.textContent='Preparo la partita…';document.body.append(sipE)}return true}
 /* SUBITO fine */
 const IMG={},LIST=['terrain','res','vterr','vres','vmont',...NUO?[]:['e1_b','e1_u_uomo','e1_u_donna','e1_u_guerriero','e1_u_arciere']].filter(()=>!NUO||!VG.sup());let loaded=0;
@@ -1361,7 +1366,7 @@ const NGJ={"atlas":{"nmv3":[0,0,732,453],"nmv5":[734,0,594,383],"nmc10":[1330,0,
 function ngLoad(){if(!NGON||NGI.edifici)return;for(const n of['edifici','edifici2','campi','natura',...NGJ.ep[0].orto_c?['campi2']:[]]){const i=new Image();i.onload=()=>{i.ok=true;BRI={}};i.src='assets/ng/'+n+'.webp';NGI[n]=i}if(players.length){ngE(players[ME].age);ngE(players[ME].age,'m')}OM.via()}
 /* foglio di un'epoca (e = edifici, m = mura e porte, p = ponti, c = mezzi dei mercanti), chiesto la prima volta che serve; appena arriva quello dell'epoca del giocatore si chiede anche il prossimo */
 const NGT={e:'ep',m:'mu',p:'po',c:'ca'};
-function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(NGJ[NGT[t]]||{})[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(players.length&&players[ME].age===e)ngE(e+1,t);if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}return i&&i.ok?i:null}
+function ngE(e,t='e'){const k=t+e;let i=NGI[k];if(!i&&(NGJ[NGT[t]]||{})[e]){i=NGI[k]=new Image();i.onload=()=>{i.ok=true;if(running)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete NGI[k],4000);i.src='assets/ng/'+k+'.webp'}if(!i||!i.ok)return null;if(e<7&&!NGI[t+(e+1)]&&players.length&&players[ME].age===e)ngE(e+1,t);return i}
 /* disegno nuovo di un edificio (finito, in cantiere o in rovina), a risoluzione doppia e col suo punto d'appoggio in .ng = [ax,ay,larghezza,altezza] in px di gioco; null se quell'epoca non ce l'ha ancora.
    Quattro case diverse e più campi: la scelta dipende solo dalla casella, quindi resta sempre quella. Finché il foglio di un'epoca non è arrivato si vede l'epoca prima. */
 function ngP(e,nome,ow,b){let[p,st]=nome.split('--');p=NGB[p];if(!p)return null;st=st==='costruzione'?'_c':st==='distrutto'?'_r':'';
@@ -2482,7 +2487,10 @@ function rdReset(){rdO=new Uint8Array(N);rdP=new Float32Array(N);rdU=new Set();r
 const rdOn=k=>rdO[k]>0&&rdP[k]>=1,rdLv=o=>players[o]?players[o].age:1,rdName=o=>RDN[rdLv(o)-1];
 /* materiali: si carica solo quello delle epoche in gioco. RDA = epoche che hanno già il loro disegno, le altre prendono il più vicino */
 const RDA=[1,2,3,4,5,6,7],RDS=24,rdIms={},rdNg={},rdArt=l=>RDA.reduce((a,b)=>Math.abs(b-l)<Math.abs(a-l)?b:a);
-function rdIm(l){l=rdArt(l);if(NGON){let i=rdNg[l];if(!i){i=rdNg[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>{delete rdNg[l]};i.src='assets/ng/s'+l+'.webp'}return i.ok?i:null}let i=rdIms[l];if(!i){i=rdIms[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>{delete rdIms[l]};i.src='assets/strade/m'+l+'.webp'}return i.ok?i:null}
+/* epoca più vicina di cui c'è già il disegno: prima quelle passate (resta ciò che si vedeva), poi le seguenti; 0 = nessuna. Serve al passaggio di epoca, finché il disegno nuovo non è arrivato */
+const epPro=(e,f)=>{for(let i=e;i>0;i--)if(f(i))return i;for(let i=e+1;i<8;i++)if(f(i))return i;return 0};
+const rdPr=l=>{const i=(NGON?rdNg:rdIms)[l];return i&&i.ok},rdMo=l=>epPro(rdArt(l),rdPr);
+function rdIm(l){l=rdArt(l);if(NGON){let i=rdNg[l];if(!i){i=rdNg[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete rdNg[l],4000);i.src='assets/ng/s'+l+'.webp'}return i.ok?i:null}let i=rdIms[l];if(!i){i=rdIms[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete rdIms[l],4000);i.src='assets/strade/m'+l+'.webp'}return i.ok?i:null}
 const rdLoadIm=()=>{for(const p of players)if(p.id===ME||rdC[p.id]>0)rdIm(p.age)};
 /* cambia una casella: o = proprietario (-1 = niente strada), p = lavoro fatto */
 function rdSet(k,o,p){if(rdOn(k))rdC[rdO[k]-1]--;rdO[k]=o+1;rdP[k]=p;if(o>=0){rdLoadIm();if(p>=1){rdC[o]=(rdC[o]||0)+1;rdU.delete(k);const x=k%MW,y=(k/MW)|0;if(MAPK==='vg')VG.gone({vg:1,x,y});decals=decals.filter(g=>g.k!=='stump'||(g.x|0)!==x||(g.y|0)!==y)}else rdU.add(k)}else rdU.delete(k);rdV++;rdD.add(k)}
@@ -2585,7 +2593,7 @@ function rdBuild(){let sig=players.map(p=>p.age).join();for(const b of blds)if(b
 const rdMin=(a,b)=>{const k=.07,h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
 /* ---------- mappa vecchia (canvas): la stessa forma, a riquadri di 8x8 caselle tenuti in memoria ---------- */
 function rdChunk(a,b){const Q=48,n=8*Q,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),o=im.data,W8=MW*RDQ,H8=MH*RDQ,PX={};let any=false;
- const mat=l=>{if(PX[l])return PX[l];const q=rdIm(l);if(!q)return null;const d=document.createElement('canvas');d.width=d.height=n;const h=d.getContext('2d',{willReadFrequently:true});h.drawImage(q,a*8%RDS*64,b*8%RDS*64,512,512,0,0,n,n);return PX[l]=h.getImageData(0,0,n,n).data};
+ const mat=l=>{if(PX[l])return PX[l];const q=rdIm(l)||rdIm(rdMo(l)||l);if(!q)return null;const d=document.createElement('canvas');d.width=d.height=n;const h=d.getContext('2d',{willReadFrequently:true});h.drawImage(q,a*8%RDS*64,b*8%RDS*64,512,512,0,0,n,n);return PX[l]=h.getImageData(0,0,n,n).data};
  const at=(x,y,e)=>rdM[(Math.max(0,Math.min(H8-1,y))*W8+Math.max(0,Math.min(W8-1,x)))*4+e];
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=a*8+(x+.5)/Q,v=b*8+(y+.5)/Q,fx=u*RDQ-.5,fy=v*RDQ-.5,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,s0=e=>(at(ix,iy,e)*(1-tx)+at(ix+1,iy,e)*tx)*(1-ty)+(at(ix,iy+1,e)*(1-tx)+at(ix+1,iy+1,e)*tx)*ty;
   const r=s0(0),pz=s0(1);if(r<4&&pz<4)continue;const l=at(u*RDQ|0,v*RDQ|0,2);if(!l)continue;const nz=(fbm(u*7+40,v*7+9)-.5)*(l===1?.34:l===2?.24:.07),s=.5-r/255,q=.5-pz/255,d=Math.min(s,q)+nz,al=Math.max(0,Math.min(1,.5-d/.05)),f=Math.max(0,Math.min(1,(.12-d)/.16))*.5,A=al+f*(1-al);if(A<=.01)continue;const mc=mat(l);if(!mc)return;any=true;
@@ -2853,7 +2861,7 @@ const brCorn=b=>[P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.h),P(b.x,b.y+b.h)];
 function brPath(g,l){g.beginPath();l.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
 /* punto dello schermo sul ponte: fra le due rive la quota è una retta, così va bene anche dove il terreno ha i livelli */
 /* epoca del ponte: quella di chi lo possiede (in cantiere e finché mancano i materiali è di legno) */
-const brEp=b=>{if(b.built<1)return 0;const e=rdLv(b.ow==null?ME:b.ow);return mImg('',e)?e:0};
+const brEp=b=>{if(b.built<1)return 0;const e=rdLv(b.ow==null?ME:b.ow);if(NGON)return ngPo(e)?e:epPro(e,i=>NGI['p'+i]&&NGI['p'+i].ok);return mImg('',e)?e:0};
 /* quota del piano al centro del ponte, per epoca (0 = passerella di legno piana) */
 const BRQ=[0,10,10,22,22,22,22,22];
 function brF(b,at=iso,E=brEp(b)){const I=b.w>b.h||(b.w===b.h&&brDry(b.x-1,b.y)&&brDry(b.x+1,b.y)),L=I?b.w:b.h,W=(s,v)=>I?at(b.x+s,b.y+v):at(b.x+v,b.y+s);
@@ -2876,7 +2884,7 @@ function brPaint(g,b,built,col,at,E=built<1?0:brEp(b)){if(E>0)return brArt(g,b,c
  if(built>=1){rail(V1);for(const s of[0,L]){const q=F.p(s,V1,14);g.fillStyle=col;g.beginPath();g.moveTo(q[0]+1,q[1]-7);g.lineTo(q[0]+13,q[1]-3.5);g.lineTo(q[0]+1,q[1]);g.fill();g.fillStyle='#3f2917';g.fillRect(q[0]-1,q[1]-8,2.4,9)}}
  g.restore()}
 /* ponte di Astra a pezzi da una casella: testata, campate, testata (foglio delle mura, tools/mura.js). Dove le due rive hanno quote diverse i pezzi si inclinano */
-function brArt(g,b,col,at,E){const F=brF(b,at,E),L=F.L,x=F.I?'b':'a',im=gV('m'+E,mImg('',E)),sx=F.I?48:-48,A=F.p(0,.5),B=F.p(L,.5),k=((B[1]-A[1])/L-24)/sx,put=(n,s,clip)=>{const q=F.p(s+.5,.5,-F.z(s+.5)),c=MUC['ponte-'+n+'-'+x];g.save();g.transform(1,k,0,1,q[0],q[1]);if(clip){/* un ponte di una casella: mezza testata per parte, tagliate di traverso al piano */const e=Math.sign(sx),y=-F.z(.5),X=clip*e*120;g.beginPath();g.moveTo(X,-200);g.lineTo(e*24,-200);g.lineTo(e*24,y-12);g.lineTo(-e*24,y+12);g.lineTo(-e*24,100);g.lineTo(X,100);g.clip()}const np=ngPo(E);if(np)g.drawImage(np,n==='testa1'?0:n==='campata'?384:768,x==='a'?0:480,384,480,-96,-184,192,240);else g.drawImage(im,...c,-96,-184,192,240);g.restore()};
+function brArt(g,b,col,at,E){const F=brF(b,at,E),L=F.L,x=F.I?'b':'a',im=ngPo(E)?null:gV('m'+E,mImg('',E)),sx=F.I?48:-48,A=F.p(0,.5),B=F.p(L,.5),k=((B[1]-A[1])/L-24)/sx,put=(n,s,clip)=>{const q=F.p(s+.5,.5,-F.z(s+.5)),c=MUC['ponte-'+n+'-'+x];g.save();g.transform(1,k,0,1,q[0],q[1]);if(clip){/* un ponte di una casella: mezza testata per parte, tagliate di traverso al piano */const e=Math.sign(sx),y=-F.z(.5),X=clip*e*120;g.beginPath();g.moveTo(X,-200);g.lineTo(e*24,-200);g.lineTo(e*24,y-12);g.lineTo(-e*24,y+12);g.lineTo(-e*24,100);g.lineTo(X,100);g.clip()}const np=ngPo(E);if(np)g.drawImage(np,n==='testa1'?0:n==='campata'?384:768,x==='a'?0:480,384,480,-96,-184,192,240);else g.drawImage(im,...c,-96,-184,192,240);g.restore()};
  if(L===1){put('testa1',0,-1);put('testa2',0,1)}else for(let s=0;s<L;s++)put(s?s===L-1?'testa2':'campata':'testa1',s);
  for(const s of[0,L]){const q=F.p(s,.95,13);g.fillStyle=col;g.beginPath();g.moveTo(q[0]+1,q[1]-9);g.lineTo(q[0]+13,q[1]-5.5);g.lineTo(q[0]+1,q[1]-2);g.fill();g.fillStyle='#3f2917';g.fillRect(q[0]-1,q[1]-10,2.2,11)}}
 /* i ponti stanno sotto a tutto: si disegnano subito dopo il terreno */

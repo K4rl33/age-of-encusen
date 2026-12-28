@@ -13,7 +13,10 @@ function rdReset(){rdO=new Uint8Array(N);rdP=new Float32Array(N);rdU=new Set();r
 const rdOn=k=>rdO[k]>0&&rdP[k]>=1,rdLv=o=>players[o]?players[o].age:1,rdName=o=>RDN[rdLv(o)-1];
 /* materiali: si carica solo quello delle epoche in gioco. RDA = epoche che hanno già il loro disegno, le altre prendono il più vicino */
 const RDA=[1,2,3,4,5,6,7],RDS=24,rdIms={},rdArt=l=>RDA.reduce((a,b)=>Math.abs(b-l)<Math.abs(a-l)?b:a);
-function rdIm(l){l=rdArt(l);let i=rdIms[l];if(!i){i=rdIms[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>{delete rdIms[l]};i.src='assets/strade/m'+l+'.webp'}return i.ok?i:null}
+/* epoca più vicina di cui c'è già il disegno: prima quelle passate (resta ciò che si vedeva), poi le seguenti; 0 = nessuna. Serve al passaggio di epoca, finché il disegno nuovo non è arrivato */
+const epPro=(e,f)=>{for(let i=e;i>0;i--)if(f(i))return i;for(let i=e+1;i<8;i++)if(f(i))return i;return 0};
+const rdPr=l=>{const i=rdIms[l];return i&&i.ok},rdMo=l=>epPro(rdArt(l),rdPr);
+function rdIm(l){l=rdArt(l);let i=rdIms[l];if(!i){i=rdIms[l]=new Image();i.onload=()=>{i.ok=true;rdH=new Map();if(players.length)renderPanel(true)};i.onerror=()=>setTimeout(()=>delete rdIms[l],4000);i.src='assets/strade/m'+l+'.webp'}return i.ok?i:null}
 const rdLoadIm=()=>{for(const p of players)if(p.id===ME||rdC[p.id]>0)rdIm(p.age)};
 /* cambia una casella: o = proprietario (-1 = niente strada), p = lavoro fatto */
 function rdSet(k,o,p){if(rdOn(k))rdC[rdO[k]-1]--;rdO[k]=o+1;rdP[k]=p;if(o>=0){rdLoadIm();if(p>=1){rdC[o]=(rdC[o]||0)+1;rdU.delete(k);const x=k%MW,y=(k/MW)|0;if(MAPK==='vg')VG.gone({vg:1,x,y});decals=decals.filter(g=>g.k!=='stump'||(g.x|0)!==x||(g.y|0)!==y)}else rdU.add(k)}else rdU.delete(k);rdV++;rdD.add(k)}
@@ -116,7 +119,7 @@ function rdBuild(){let sig=players.map(p=>p.age).join();for(const b of blds)if(b
 const rdMin=(a,b)=>{const k=.07,h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
 /* ---------- mappa vecchia (canvas): la stessa forma, a riquadri di 8x8 caselle tenuti in memoria ---------- */
 function rdChunk(a,b){const Q=48,n=8*Q,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),o=im.data,W8=MW*RDQ,H8=MH*RDQ,PX={};let any=false;
- const mat=l=>{if(PX[l])return PX[l];const q=rdIm(l);if(!q)return null;const d=document.createElement('canvas');d.width=d.height=n;const h=d.getContext('2d',{willReadFrequently:true});h.drawImage(q,a*8%RDS*64,b*8%RDS*64,512,512,0,0,n,n);return PX[l]=h.getImageData(0,0,n,n).data};
+ const mat=l=>{if(PX[l])return PX[l];const q=rdIm(l)||rdIm(rdMo(l)||l);if(!q)return null;const d=document.createElement('canvas');d.width=d.height=n;const h=d.getContext('2d',{willReadFrequently:true});h.drawImage(q,a*8%RDS*64,b*8%RDS*64,512,512,0,0,n,n);return PX[l]=h.getImageData(0,0,n,n).data};
  const at=(x,y,e)=>rdM[(Math.max(0,Math.min(H8-1,y))*W8+Math.max(0,Math.min(W8-1,x)))*4+e];
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=a*8+(x+.5)/Q,v=b*8+(y+.5)/Q,fx=u*RDQ-.5,fy=v*RDQ-.5,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,s0=e=>(at(ix,iy,e)*(1-tx)+at(ix+1,iy,e)*tx)*(1-ty)+(at(ix,iy+1,e)*(1-tx)+at(ix+1,iy+1,e)*tx)*ty;
   const r=s0(0),pz=s0(1);if(r<4&&pz<4)continue;const l=at(u*RDQ|0,v*RDQ|0,2);if(!l)continue;const nz=(fbm(u*7+40,v*7+9)-.5)*(l===1?.34:l===2?.24:.07),s=.5-r/255,q=.5-pz/255,d=Math.min(s,q)+nz,al=Math.max(0,Math.min(1,.5-d/.05)),f=Math.max(0,Math.min(1,(.12-d)/.16))*.5,A=al+f*(1-al);if(A<=.01)continue;const mc=mat(l);if(!mc)return;any=true;
