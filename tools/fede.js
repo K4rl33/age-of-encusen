@@ -3,11 +3,11 @@
    Il prete si crea alla chiesa e va in campo: Benedici, Guarisci e Ispira partono da lui e costano fede. Non combatte. */
 const CHN=['Rocce incise','Santuario','Tempio','Pieve','Chiesa','Parrocchiale','Cappella al fronte'],PRN=['Sciamano','Sacerdote','Flamine','Monaco','Curato','Parroco','Cappellano'];
 EP.forEach((e,i)=>{e.b.church=CHN[i]});
-const PRAYMAX=5,PRAYRATE=.15,FEMAX=300,PRMAX=3,PRR=6,BLDUR=30,BLATK=1.25,BLDEF=.8;
+const PRAYMAX=5,PRAYRATE=.15,FEMAX=300,PRMAX=3,PRR=6,ISPT=90,BLDUR=30,BLATK=1.25,BLDEF=.8;
 /* poteri del prete: c = fede che costano */
 const PW={b:{l:'Benedici',c:60,t:'Le truppe entro '+PRR+' caselle attaccano di più (+25%) e subiscono meno danni (-20%) per '+BLDUR+' secondi'},
  g:{l:'Guarisci',c:40,t:'I feriti entro '+PRR+' caselle recuperano metà della vita'},
- i:{l:'Ispira',c:50,t:'Il potere dell\'eroe torna subito pronto; se è caduto, puoi rievocarlo subito'}};
+ i:{l:'Ispira',c:50,t:'Il potere dell\'eroe torna subito pronto; se è caduto, puoi rievocarlo subito. Poi tutti i preti aspettano '+ISPT+' secondi'}};
 const prN=p=>PRN[Math.max(1,Math.min(7,p.age))-1];
 /* icone a linea dei comandi, come quelle delle truppe */
 const FDI={p:rpSvg('<circle cx="9.5" cy="6" r="2.700"/><path d="M4.500 20.500c0-6.500 1.800-9.500 5-9.500s5 3 5 9.500z"/><path d="M18.500 4v16.500M16 7.500h5"/>'),
@@ -61,8 +61,8 @@ function prPow(u,k){const o=u.ow,p=players[o],w=PW[k],x=u.x,y=u.y;if(!w)return;i
  const V=alliesNear(x,y,o,PRR);let c='#f3e8cc',m='';
  if(k==='b'){const L=V.filter(e=>UT[e.type].mil&&!(e.bless>now+BLDUR/2));if(!L.length)return V.some(e=>UT[e.type].mil)?'Le truppe qui vicino sono già benedette':'Nessuna truppa qui vicino da benedire';for(const e of V)if(UT[e.type].mil)e.bless=now+BLDUR;m='Truppe benedette per '+BLDUR+' s'}
  else if(k==='g'){const L=V.filter(e=>e.type!=='cart'&&e.hp<e.maxhp-.5);if(!L.length)return 'Nessun ferito qui vicino';for(const e of L)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*.5);c='#b9cf8e';m=L.length>1?'Guariti '+L.length+' feriti':'Guarito un ferito'}
- else{const h=units.find(e=>e.ow===o&&e.type==='hero'&&!e.dead);if(h){if(!((h.acd||0)>now))return 'Il potere dell\'eroe è già pronto';h.acd=now;fxs.push({k:'ring',x:h.x,y:h.y,t:0,dur:1,r:2,c:'#a9b8ee'});m=h.hd.pwn+': pronto'}
-  else if(p.heroCd>now&&(p.ai||heroDefFor(o))){p.heroCd=now;m='L\'eroe può tornare subito'}else return 'Nessun eroe da ispirare';c='#a9b8ee'}
+ else{if(p.isp>now)return 'Ispira di nuovo tra '+Math.ceil(p.isp-now)+' s: vale per tutti i preti';const h=units.find(e=>e.ow===o&&e.type==='hero'&&!e.dead);if(h){if(!((h.acd||0)>now))return 'Il potere dell\'eroe è già pronto';h.acd=now;fxs.push({k:'ring',x:h.x,y:h.y,t:0,dur:1,r:2,c:'#a9b8ee'});m=h.hd.pwn+': pronto'}
+  else if(p.heroCd>now&&(p.ai||heroDefFor(o))){p.heroCd=now;m='L\'eroe può tornare subito'}else return 'Nessun eroe da ispirare';p.isp=now+ISPT;c='#a9b8ee'}
  p.res.faith-=w.c;u.atkT=now;u.path=[];u.st='idle';u.tgt=null;fxs.push({k:'ring',x,y,t:0,dur:1,r:k==='i'?1.5:PRR,c});{const v=onScr(x,y);if(v)S('magic',v)}say(o,m)}
 function fedeCmd(cmd,us,o,b){const p=players[o];
  if(cmd.c==='pfree'){if(b&&b.type==='church')chLibera(b);return}
@@ -75,12 +75,13 @@ function chBuildBtn(btns,p){const c=costOf('church',p);btns.push({a:'b:church',l
 function chBtns(btns,p,e){const n=chPray(e).length;if(n)btns.push({a:'lib',l:'Libera',t:'Rimanda al lavoro chi prega',c:n+' su '+PRAYMAX,sv:FDI.l});
  if(typeof OM!=='undefined')OM.ha('prete',p.age);const c=UT.priest.cost;btns.push({a:'t:priest',l:prN(p),c:cIc(c),no:!afford(p,c)||prOf(ME).length+prQ(ME)>=PRMAX,sv:FDI.p})}
 function prBtns(btns,s,p){if(!s.some(u=>u.type==='priest'&&u.ow===ME))return;const h=units.some(u=>u.ow===ME&&u.type==='hero'&&!u.dead)||!!heroDefFor(ME),L=[];
- for(const k in PW)if(k!=='i'||h)L.push({a:'pw:'+k,l:PW[k].l,t:PW[k].l+': '+PW[k].t,c:cIc({faith:PW[k].c}),no:(p.res.faith||0)<PW[k].c,sv:FDI[k]});btns.unshift(...L)}
+ const cd=Math.max(0,Math.ceil((p.isp||0)-now)),da=s.some(u=>u.type==='priest'&&prDa(u));
+ for(const k in PW)if(k!=='i'||h){const w=k==='i'?cd:0;L.push({a:'pw:'+k,l:PW[k].l,t:PW[k].l+(da&&k!=='i'?' (lo fa anche da solo)':'')+': '+PW[k].t,c:w?'tra '+w+' s':cIc({faith:PW[k].c}),no:w>0||(p.res.faith||0)<PW[k].c,hi:da&&k!=='i',sv:FDI[k]})}btns.unshift(...L)}
 /* truppe e prete insieme: i poteri nella prima riga, gli ordini delle truppe nella seconda */
-const prRighe=L=>{if(L.some(b=>b.a.startsWith('pw:'))&&L.some(b=>b.a==='at:o'))for(const b of L)if(/^(at:|pro$|expl$|stop$)/.test(b.a))b.r=1;return L};
+const prRighe=L=>{if(L.some(b=>b.a.startsWith('pw:'))&&L.some(b=>b.a==='at:o'))for(const b of L)if(/^(at:|pro$|sgu$|expl$|stop$)/.test(b.a))b.r=1;return L};
 const chInfo=e=>e.ow!==ME?'':'<small>'+(e.built<1?'Qui i tuoi abitanti pregheranno e la fede salirà':'Pregano '+chPray(e).length+' su '+PRAYMAX+' · +'+(chPray(e).length*PRAYRATE*60|0)+'/min')+'</small>';
-const prInfo=e=>'<br>'+(e.ow===ME?'aiuta chi è entro '+PRR+' caselle':'cura e benedice le truppe');
-const fedeSig=e=>!e||e.ow!==ME?'':e.type==='church'?'ch'+chPray(e).length+'|'+prOf(ME).length+prQ(ME):e.type==='priest'?'pr':'';
+const prInfo=e=>'<br>'+(e.ow===ME?prDa(e)?'benedice e guarisce da solo':'aiuta chi è entro '+PRR+' caselle':'cura e benedice le truppe');
+const fedeSig=e=>!e||e.ow!==ME?'':e.type==='church'?'ch'+chPray(e).length+'|'+prOf(ME).length+prQ(ME):e.type==='priest'?'pr'+(prDa(e)?1:0):'';
 let fdV=-1;function fedeTop(p){const v=p.res.faith|0;if(v!==fdV){fdV=v;$('#rfe').textContent=v}}
 
 /* ---------- computer ---------- */

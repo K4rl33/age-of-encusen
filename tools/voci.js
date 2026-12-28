@@ -22,7 +22,7 @@ const voPuo=l=>VO.n&&SND.get('e')&&l.length&&l.every(u=>u.kind==='u'&&u.ow===ME&
 function voDi(l){if(!voPuo(l))return false;const u=l.find(u=>/^(villager|warrior|archer|priest)$/.test(u.type)),t=performance.now()/1000;if(!u||t<VO.tocco+(VO.chi===u.id?VOS-VOP:0))return false;
  return voParla(u,u.type==='priest'||u.st==='pray'?'p':u.type==='villager'?'t':'s')}
 /* ordine appena dato dal giocatore: risponde uno, preferibilmente chi hai toccato. Copre la frase del tocco («Alura?» … «Andóm!»), non un'altra risposta */
-const VOC=/^(move|gather|use|place|wall|road|repair|seek|explore|guard|attack)$/;
+const VOC=/^(move|gather|use|place|wall|road|repair|seek|explore|guard|follow|attack)$/;
 function voOrd(c){if(!c.u||!VOC.test(c.c))return false;const l=[].concat(c.u).map(byId).filter(Boolean);if(!voPuo(l)||performance.now()/1000<VO.ord)return false;
  const a=c.c==='attack',mil=l.filter(u=>/^(warrior|archer)$/.test(u.type)),v=l.filter(u=>u.type==='villager'),L=mil.length?mil:v;if(!L.length)return false;
  return voParla(L.find(u=>u.id===VO.chi)||L[0],mil.length?(a?'a':'m'):a?'a':'o')}

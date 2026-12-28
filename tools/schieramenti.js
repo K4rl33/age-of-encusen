@@ -28,7 +28,7 @@ function scSlots(k,nm,nf,g=1){const n=nm+nf,out=[];let f=0;const row=(c,dl,o=0)=
  return out}
 /* mette us in (x,y) nello schieramento k, rivolti a dir o verso la meta. Direzione solo su 8 lati, così le file sono dritte;
    se non ci sta intero si sposta di poco o stringe il fronte; tutti al passo del più lento. P0 = posti già pronti (cerchio attorno a un edificio) */
-function scGo(us,x,y,k,dir,P0,near=4){PO=us[0].ow;let cx=0,cy=0;for(const u of us){cx+=u.x/us.length;cy+=u.y/us.length}
+function scGo(us,x,y,k,dir,P0,near=4,dai){PO=us[0].ow;let cx=0,cy=0;for(const u of us){cx+=u.x/us.length;cy+=u.y/us.length}
  if(!P0&&(!inb(x|0,y|0)||!pas(x|0,y|0))){const q=formation(x,y,1)[0];x=q[0];y=q[1]}
  let dx=x-cx,dy=y-cy;if(dir||Math.hypot(dx,dy)<1.5)[dx,dy]=dir||us[0].fd||[1,1];const an=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;dx=Math.cos(an);dy=Math.sin(an);
  const A=us.filter(u=>!scFar(u)),B=us.filter(scFar),n=us.length,mid=P=>P.reduce((m,q)=>Math.min(m,q[0]),0)/2,ok=(a,b)=>inb(a|0,b|0)&&pas(a|0,b|0);
@@ -41,13 +41,14 @@ function scGo(us,x,y,k,dir,P0,near=4){PO=us[0].ow;let cx=0,cy=0;for(const u of u
  for(const i of bad){let m=1e9,r=null;for(const t of free){const d=Math.hypot(t[0]-S[i][0],t[1]-S[i][1]);if(d<m&&!busy(t[0],t[1])){m=d;r=t}}S[i]=r||[x,y];took.push(S[i])}
  /* chi va dove: scambi finché i percorsi non si incrociano più */
  const all=A.concat(B),D=(u,q)=>(u.x-q[0])**2+(u.y-q[1])**2,cl=i=>i<A.length;for(let t=0,mo=1;mo&&t<8;t++){mo=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(cl(i)===cl(j)&&D(all[i],S[j])+D(all[j],S[i])<D(all[i],S[i])+D(all[j],S[j])-.01){[S[i],S[j]]=[S[j],S[i]];mo=1}}
+ if(dai){dai(all,S);return}
  const v=Math.min(...us.map(scV))*(k==='testuggine'?.6:k==='falange'?.85:1),ro=P0||k==='cerchio';
  all.forEach((u,i)=>{const r=S[i];moveG(u,r[0],r[1],r);
   u.gv=v/scV(u);u.fd=ro&&Math.hypot(r[0]-x,r[1]-y)>.6?[r[0]-x,r[1]-y]:[dx,dy];u.fa=1;u.post=r})}
 const scK=us=>{const m=scMil(us);return m.length>1&&(m.find(u=>u.fm)||{}).fm||0};
 /* ordine di movimento di un gruppo: se ha uno schieramento lo mantiene */
 function scMove(us,x,y){const k=scK(us);if(k){for(const u of scMil(us))u.fm=k;scGo(us,x,y,k);return}const f=formation(x,y,us.length);us.forEach((u,n)=>{moveG(u,f[n][0],f[n][1]);u.post=f[n]})}
-function scForm(us,k){const m=scMil(us);if(k&&!Object.hasOwn(SCH,k))return;for(const u of m)u.fm=k||0;if(!k||m.length<2)return;const g=m[0].gd&&byId(m[0].gd);if(g){scGuard(m,g);return}
+function scForm(us,k){let m=scMil(us);if(k&&!Object.hasOwn(SCH,k))return;for(const u of m)u.fm=k||0;m=m.filter(u=>!u.sg);if(!k||m.length<2)return;const g=m[0].gd&&byId(m[0].gd);if(g){scGuard(m,g);return}
  let x=0,y=0;for(const u of m){x+=u.x/m.length;y+=u.y/m.length}const e=rpNear({x,y},rpFoes(m[0].ow).filter(e=>Math.hypot(e.x-x,e.y-y)<14));scGo(m,x,y,k,e?[e.x+(e.w||0)/2-x,e.y+(e.h||0)/2-y]:null,null,10)}
 /* attacco ordinato: un gruppo schierato arriva compatto a pochi passi dal nemico e poi carica */
 function scAttack(us,e){const k=scK(us),m=scMil(us);let x=0,y=0;for(const u of us){x+=u.x/us.length;y+=u.y/us.length}const ex=e.x+(e.w||0)/2,ey=e.y+(e.h||0)/2,d=Math.hypot(ex-x,ey-y),st=3.8+(e.w||0)/2;
@@ -89,13 +90,14 @@ const rlPick=e=>{const L=rlB();return L.length>1?L.reduce((a,b)=>b.queue.length<
 function rlInfo(L){if(RLY)return '<b>Tocca la mappa dove vuoi il raduno</b>';const q=L.reduce((n,b)=>n+b.queue.length,0);return '<b>'+L.length+' caserme</b><small>'+(q?q+' in addestramento':'nessuno in addestramento')+'</small>'}
 /* tasti in più: seconda riga delle truppe e raduno degli edifici */
 function rlBtns(btns,s){const e=s[0],L=rlB();if(RLY&&!L.length)RLY=0;if(PRO&&!scMil(s.filter(u=>u.kind==='u'&&u.ow===ME)).length)PRO=0;if(!e||e.ow!==ME)return btns;
+ if(SGU&&!sgSel().length)SGU=0;if(SGU)return sgBtns();
  if(PRO)return[{a:'cancel',l:'Annulla',c:'lascia com\'è'}];
  if(RLY){const r=[{a:'cancel',l:'Annulla',c:'lascia com\'è'}];if(L.some(b=>b.rally))r.push({a:'rloff',l:'Togli raduno',c:'restano lì'});return r}
  if(e.kind==='u'){const us=s.filter(u=>u.kind==='u'&&u.ow===ME),m=scMil(us);if(m.length>1&&m.length===us.length)for(const k in SCH)btns.push({a:'fm:'+k,l:SCH[k].l,t:SCH[k].t,sv:SCH[k].sv,hi:m.every(u=>u.fm===k),r:1});return btns}
  if(!rlT(e))return btns;if(L.length>1)btns=btns.filter(b=>b.a.startsWith('t:'));
  let i=btns.findIndex(b=>b.r);if(i<0)i=btns.length;const add=[{a:'rl',l:'Raduno',t:'Punto di raduno',sv:RPI.rad,hi:L.some(b=>b.rally)}],n=rlAll().length;
  if(e.type==='barracks'&&n>1)add.push({a:'rlall',l:'Tutte le caserme',c:'sono '+n,st:epIc(players[ME].age,EIC.barracks||'caserma',21),hi:L.length>1});btns.splice(i,0,...add);return btns}
-function scPro(e){const m=scMil(sel.filter(u=>u.kind==='u'&&u.ow===ME));if(!e||e.kind!=='b'||foe(e.ow,ME)){toast('Tocca un edificio tuo o di un alleato');S('error');return}PRO=0;if(m.length&&issue({c:'guard',u:ids(m),b:e.id})){FL={e,t0:performance.now(),c:'166,255,143'};S('ack');toast('Proteggono: '+nameOf(e))}}
+function scPro(e){if(e&&e.kind==='u'&&!foe(e.ow,ME)){sgPro(e);return}const m=scMil(sel.filter(u=>u.kind==='u'&&u.ow===ME));if(!e||e.kind!=='b'||foe(e.ow,ME)){toast('Tocca un edificio tuo o di un alleato');S('error');return}PRO=0;if(m.length&&issue({c:'guard',u:ids(m),b:e.id})){FL={e,t0:performance.now(),c:'166,255,143'};S('ack');toast('Proteggono: '+nameOf(e))}}
 function rlTap(a){const M=scMil(sel.filter(u=>u.kind==='u'&&u.ow===ME));if(a==='pro'){PRO=1;S('click');toast('Tocca l\'edificio da proteggere')}
  else if(a.startsWith('at:')){const q=a.slice(3);issue({c:'at',u:ids(M),a:q});if(NET.role==='guest')for(const u of M)u.at=q;S('click');toast(q==='d'?'Difensivo: tengono il posto e colpiscono chi si avvicina':'Offensivo: assalgono chi vedono e lo inseguono')}
  else if(a==='rl'){RLY=1;S('click');toast('Tocca la mappa dove vuoi il raduno')}else if(a==='rloff')rlOff();

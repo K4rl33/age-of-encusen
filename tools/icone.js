@@ -15,7 +15,7 @@ const TSN={Osservatorio:'Vedetta',Baraccamenti:'Baracche'};
 function tsNome(b){if(innerHeight<innerWidth)return;const l=/^t:(villager|warrior|archer)$/.test(b.a)&&b.l.length>11?b.l.split(' ')[0]:b.a==='age'?b.l.split(',')[0]:b.a.startsWith('b:')&&TSN[b.l]||b.l;if(l!==b.l){b.t=b.t||b.l;b.l=l}}
 /* COLORE DEL TASTO (Carlo, 28/12: «mettere colore diverso a cose di guerra e cose di risorse e fede»): dice a cosa serve; co = si costruisce. Stile in tools/colori.css */
 function tsTema(b){const a=b.a,k=a.startsWith('b:');
- return (/^(b:(barracks|tower|wall)$|t:(warrior|archer|hero)$|gate$|abil$|at:|fm:|pro$)/.test(a)?' tg':/^(g:|b:(farm|depot|market)$|t:cart$|mktr$|cgo$)/.test(a)||a==='snd'&&b.l==='Coltiva'?' tr':/^(b:church$|t:priest$|pw:|lib$)/.test(a)||a==='snd'&&b.l==='Prega'?' tf':k?' tc':'')+(k?' co':'')}
+ return (/^(b:(barracks|tower|wall)$|t:(warrior|archer|hero)$|gate$|abil$|at:|fm:|pro$|sgu$)/.test(a)?' tg':/^(g:|b:(farm|depot|market)$|t:cart$|mktr$|cgo$)/.test(a)||a==='snd'&&b.l==='Coltiva'?' tr':/^(b:church$|t:priest$|pw:|lib$)/.test(a)||a==='snd'&&b.l==='Prega'?' tf':k?' tc':'')+(k?' co':'')}
 /* FILE CHE SCORRONO (Carlo, 28/12/2026: «ci sono nomi che si sovrappongono. Piuttosto crea uno scorrimento per farli leggere»): ogni tasto è largo quanto la sua scritta, chi non ci sta si raggiunge col dito.
    Chi ridisegna la barra cambia solo i tasti diversi, così la fila resta dov'era e un dito che scorre non viene interrotto */
 function tsBarra(h){const A=$('#acts'),t=document.createElement('div');t.innerHTML=h;const V=[...A.children],N=[...t.children],k=r=>r.className.replace(/ (sx|dx|drag)\b/g,'')+[...r.children].map(b=>b.dataset.a).join();

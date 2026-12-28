@@ -32,6 +32,7 @@ const rpSvg=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f4e6c8"
 const RPI={atk:rpSvg('<path d="M4 3.5l10.5 11M20 3.5L9.5 14.5M12.5 17l4.5-4.5M11.5 17L7 12.5M15.5 15.5L20 20.5M8.5 15.5L4 20.5"/>'),
  def:rpSvg('<path d="M12 3l7.5 2.5v5.5c0 4.800-3 8.200-7.5 10-4.5-1.800-7.5-5.200-7.5-10V5.5z"/><path d="M12 7v9M8 11h8"/>'),
  pro:rpSvg('<path d="M3 11L12 3.5 21 11M5.5 9.500V20h5"/><path d="M17 11.500l4.500 1.500v3c0 2.800-1.800 4.600-4.500 5.500-2.700-.900-4.500-2.700-4.500-5.500v-3z" fill="#f4e6c8"/>'),
+ seg:rpSvg('<circle cx="16.8" cy="5.600" r="2.600"/><path d="M12.600 20.500v-5.300a4.200 4.200 0 0 1 8.400 0v5.300"/><circle cx="6.200" cy="11" r="2"/><path d="M3 20.500v-2.300a3.200 3.200 0 0 1 6.400 0v2.300"/>'),
  rad:rpSvg('<path d="M6 21V3.5M6 4.5c4-2 7 2 12.5 0v8c-5.5 2-8.5-2-12.5 0"/>'),
  expl:rpSvg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
  stop:rpSvg('<path transform="translate(.8 .1) scale(.93)" d="M4.300 15.200V9.300a1.550 1.550 0 0 1 3.100 0v3.200M7.400 12V6a1.600 1.600 0 0 1 3.200 0v5.500M10.600 11.500V4.400a1.600 1.600 0 0 1 3.200 0v7.100M13.800 12V6.200a1.600 1.600 0 0 1 3.200 0v8.300M17 14.500l1.700-2.400a1.550 1.550 0 0 1 2.600 1.700l-3.900 5.800c-1.400 2-3.200 2.900-6 2.900-4.300 0-7.100-2.900-7.100-7.300"/>')/* mano aperta: alt (Carlo, 27/12) */};
@@ -44,6 +45,7 @@ function rpBtns(btns,s){const e=s[0];if(!e||e.ow!==ME)return btns;
   const ab=get('abil');if(ab&&!v.length)q.push(ab);
   if(v.length)for(const k of['food','wood','gold','stone'])q.push({a:'g:'+k,l:RN[k][0].toUpperCase()+RN[k].slice(1),t:'Cerca '+RN[k],hi:v.every(u=>rpDoing(u,k)),st:icSt(RN[k],24)});
   if(m.length&&!v.length)q.push({a:'at:o',l:'Offensivo',t:'Atteggiamento offensivo',sv:RPI.atk,hi:m.every(u=>u.at!=='d')},{a:'at:d',l:'Difensivo',t:'Atteggiamento difensivo',sv:RPI.def,hi:m.every(u=>u.at==='d')},{a:'pro',l:'Proteggi',t:'Proteggi un edificio',sv:RPI.pro,hi:m.every(u=>u.gd)});
+  if(!v.length&&us.some(sgPuo))q.push({a:'sgu',l:'Segui',t:'Segui un compagno',sv:RPI.seg,hi:us.filter(sgPuo).every(u=>u.sg)});
   const ex=get('expl'),st=get('stop');if(ex&&v.length&&m.length)btns.splice(btns.indexOf(ex),1);else if(ex){ex.sv=RPI.expl;ex.c='';q.push(ex)}if(st){st.sv=RPI.stop;st.c='';q.push(st)}
   const rest=btns.filter(b=>!q.includes(b));for(const b of rest)b.r=v.length?1:0;
   if(innerHeight>=innerWidth)for(const b of rest)if(b.a.startsWith('b:')){b.t=b.l;b.l=b.l.split(' ')[0]} // in verticale nomi corti: tasti tutti larghi uguali
