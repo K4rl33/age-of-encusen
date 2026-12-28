@@ -9,6 +9,7 @@ La stabile è la beta così com'è (Carlo, 27/12/2026: «La release è la beta c
 manifest e icone della radice restano i suoi. I disegni che la beta non usa più restano nella radice per una versione: servono a chi ha ancora
 aperta la pagina di prima. version.json della radice NON si tocca: si aggiorna dopo che la release con l'APK esiste (AGENTS.md)."""
 import sys, re, shutil, argparse, pathlib
+sys.dont_write_bytecode = True; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import copia
 ap = argparse.ArgumentParser(); ap.add_argument('ver'); ap.add_argument('cache', type=int)
 ap.add_argument('--account', action='store_true'); ap.add_argument('--partite', action='store_true'); o = ap.parse_args()
 R = pathlib.Path(__file__).resolve().parent.parent; B = R / 'beta'
@@ -35,5 +36,5 @@ elif (R / 'online.js').exists(): (R / 'online.js').unlink()
 el = re.findall(r'"([^"]+)"', w[w.index('F=['):w.index('];', w.index('F=['))])
 for f in el:
     if f != './' and not (R / f).is_file(): sys.exit("manca un file dell'elenco del sw: " + f)
-(R / 'index.html').write_bytes(s.encode('utf8')); (R / 'sw.js').write_bytes(w.encode('utf8'))
+(R / 'index.html').write_bytes(s.encode('utf8')); (R / 'sw.js').write_bytes(w.encode('utf8')); copia.scrivi(R)
 print('ok: stabile', o.ver, 'cache', o.cache, '· account', 'accesi' if o.account else 'spenti', '· righe delle partite', 'accese' if o.partite else 'spente')
