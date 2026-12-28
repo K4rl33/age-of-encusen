@@ -30,7 +30,7 @@ function netSnap(c,full,T){T=T||snapT();c=c||{};if(!c.sU)full=true;
  const una=L=>L.filter(g=>!c.vs.has(g)),D=una(decals).filter(g=>!full||!(g.k==='stump'&&/^v-/.test(g.name))),F=una(fxs).filter(f=>f.k!=='mark'),J=una(proj);
  if(D.length)s.DC=D.map(plain);if(F.length)s.FX=F.map(plain);if(J.length)s.PJ=J.map(p=>[r2(p.x0),r2(p.y0),r2(p.x1),r2(p.y1),r2(p.t),p.z0||0]);
  for(const L of[decals,fxs,proj])for(const g of L)c.vs.add(g);
- if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}return s}
+ if(c.notes&&c.notes.length){s.M=c.notes;c.notes=[]}AM.snap(s,c,full);return s}
 /* spedisce un'istantanea e la segna come in viaggio, finché l'ospite non conferma */
 function snapSend(c,full,T){const s=netSnap(c,full,T);csend(c,s);c.fl.push([s.q,performance.now()])}
 /* si può spedire? No se la più vecchia in viaggio tarda più del solito (rete o telefono in affanno): allora si aspetta che arrivino tutte */

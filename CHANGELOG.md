@@ -1,9 +1,16 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 28/12/2026: stabile 1.8.6 · beta 1.7.3 build 32 · alpha 1.7.3 build 108.
+Stato al 28/12/2026: stabile 1.8.7 · beta 1.7.3 build 33 · alpha 1.7.3 build 109.
 
 ## 2026-12-28
+- **Stabile 1.8.7 (cache 70), beta 1.7.3 build 33 (cache 112) e alpha 1.7.3 build 109 (cache 111)** (Claude), uguali nei tre canali. **Chi gioca insieme deve aggiornare: il multiplayer è alla versione 7.**
+  - **Le leggende si giocano anche con gli amici**, da 2 a 6 giocatori, chiesto da Carlo («missioni degli eroi un po' + difficili ma anche fattibili con un amico alleato», «non solo in due anche più di due»). Nella Forgia, nella scheda della leggenda, c'è «Con gli amici»: si apre la stanza e si manda il codice. Solo amici veri, tutti alleati, ognuno con il suo campo vicino al paese della leggenda.
+  - **Più difficili, a salire**: più si è, più nemici arrivano, e a ogni ondata sono più forti, con dei capi. Nel Fabbro ci sono anche incursioni ai campi e ondate da due parti; in Bettinzone l'orda si divide tra la rocca, Edolo e i campi.
+  - **Se un amico esce la sfida è persa per tutti**; se gli cade la rete lo si aspetta un minuto. Se si vince, l'eroe si sblocca a tutti. «Riprova insieme» riparte subito con gli stessi amici.
+  - **Da soli le missioni sono identiche a prima** (Carlo: «il da solo non più difficile di oggi»): stessa partita, colpo per colpo.
+  - **Corretto nel multiplayer**: se il telefono di chi ospitava si impuntava per 2-3 secondi, l'ospite perdeva il collegamento e doveva rientrare. Ora la partita continua.
+  - Codice: `tools/amici.js`, `tools/patch_amici.py`, ganci in `forgia.js`, `resistenza.js`, `recupero.js`, `rete.js`.
 - **Stabile 1.8.6 (cache 69), beta 1.7.3 build 32 (cache 110) e alpha 1.7.3 build 108 (cache 109)** (Claude), uguali nei tre canali: **tasto che riporta la vista al Centro del villaggio**, chiesto da Carlo («vorrei un tasto che se non ho nulla selezionato mi centra sul centro cittadino la visuale (a scorrimento se ne ho + di uno)»).
   - È il terzo simbolo in basso, col disegno del Centro dell'epoca in cui si è. Con più Centri ogni tocco passa al successivo (prima il proprio, poi quelli conquistati) e una scritta dice quale si guarda. In verticale c'è quando non è selezionato niente, in orizzontale sempre. Vale in tutte le modalità.
   - Aiuto: spiegato il tasto e tolto «Riquadro», che non c'è più dal 26/12.

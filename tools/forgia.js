@@ -45,8 +45,8 @@ const FG=(()=>{
   for(const p of PR){for(let j=p.ty-3;j<=p.ty+p.s+2;j++)for(let i=p.tx-3;i<=p.tx+p.s+2;i++){if(Math.hypot(i+.5-p.x,j+.5-p.y)<=p.s/2+2.6)unres(i,j)}
    block(p)}}
  /* --- vie d'accesso: da Incudine a ogni luogo c'è sempre un passaggio libero (le risorse sul percorso più breve si tolgono, corridoio largo 2) --- */
- function unres(i,j){if(!inb(i,j))return;const k=j*MW+i,r=resAt[k];if(!r)return;if(r.vg)VG.gone(r);r.dead=true;resAt[k]=null;const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
- F.unres=unres;F.piano=piano;
+ function unres(i,j){if(!inb(i,j))return;const k=j*MW+i,r=resAt[k];if(!r)return;if(r.vg)VG.gone(r);r.dead=true;resAt[k]=null;if(AM.on)resGone.push(k);const n=res.indexOf(r);if(n>=0)res.splice(n,1)}
+ F.unres=unres;F.piano=piano;F.chiudi=()=>closeCard();F.st=n=>MIS[n].st;F.FOE=FOE;F.via=(x,y,s)=>{if(F.on)for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)if(COR.has(j*MW+i))return true;return false};
  const COR=new Set();/* caselle delle vie d'accesso: gli avamposti non ci si costruiscono sopra */
  function corridors(sx,sy){COR.clear();const N=MW*MH;let D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1);const ok=k=>{const t=T[k];if((t===WA&&!brOn(k))||t===RO||t===SN)return false;const b=bAt[k];return !b||!!BT[b.type].walk},dq=[];
   const s0=sy*MW+sx;let h=0;const q2=[];if(MAPK==='vg')[D,PV]=F.valle(s0);else{D[s0]=0;dq.push(s0)}
@@ -55,7 +55,7 @@ const FG=(()=>{
   for(const p of PR){let best=-1,bd=1e9;for(let j=p.ty-1;j<=p.ty+p.s;j++)for(let i=p.tx-1;i<=p.tx+p.s;i++){if(!inb(i,j))continue;const m=j*MW+i;if(D[m]<bd){bd=D[m];best=m}}
    for(let m=best;m>=0;m=PV[m]){const i=m%MW,j=(m/MW)|0;COR.add(m);unres(i,j);unres(i+1,j);unres(i,j+1)}}}
  /* mappa grande: da una casella a tutte le altre per la strada che farebbe chi la conosce, salite e boschi costano (se no la più corta passa sulle cime). Torna [costi, casella di prima]; e = dove ci si può fermare */
- F.valle=(s,e)=>{const D=new Int32Array(N).fill(1e9),V=new Int32Array(N).fill(-1),Q=[[s]],z=k=>VG.z(k%MW+.5,((k/MW)|0)+.5);D[s]=0;
+ F.valle=(s,e)=>{const D=new Int32Array(N).fill(1e9),V=new Int32Array(N).fill(-1),Q=[[s]],z=k=>MAPK!=='vg'?0:VG.z(k%MW+.5,((k/MW)|0)+.5);D[s]=0;
   for(let d=0;d<Q.length;d++)for(const k of Q[d]||[]){if(D[k]!==d)continue;if(k===e)return[D,V];const i=k%MW,j=(k/MW)|0;
    for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(!inb(a,b))continue;const m=b*MW+a,t=T[m];if((t===WA&&!brOn(m))||t===RO||t===SN||(bAt[m]&&!BT[bAt[m].type].walk))continue;const q=resAt[m],n=d+1+(q?q.vg?2:6:0)+Math.round(Math.abs(z(m)-z(k))*8);if(n<D[m]){D[m]=n;V[m]=k;(Q[n]=Q[n]||[]).push(m)}}}
   return[D,V]};
@@ -71,16 +71,16 @@ const FG=(()=>{
  F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
  /* tutte le missioni si giocano sull'Alta Valcamonica, come la partita classica (Carlo, 28/12/2026: «vanno su quella nuova»). La mappa piccola resta solo se quella grande non si può disegnare o non si carica */
  let solo=false;const mappa=F.mappa=f=>{if(VG.ok||solo||VG.pick()!=='vg')return true;const via=v=>()=>{if(running||NET.role!=='local')return;solo=!v;f();solo=false};VG.go('vg',via(true),via(false));return false};F.mapk=()=>VG.ok?VG.pick():'vc';
- F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}if(!mappa(()=>F.start(n)))return;netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
+ F.start=(n,co)=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){if(co)RZ.start(n,true,co);else startRes(n);return}if(!co){if(!mappa(()=>F.start(n)))return;netLeave()}closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
-  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:F.mapk(),dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
+  STAT('inizio','forgia');setupMatch(co||{seed:(Math.random()*9999)|0,gv:1,mapk:F.mapk(),dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
-  ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
+  if(!co){ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
   const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);if(MAPK==='vg')for(const p of PR)F.ponte(c.cx,c.cy+2,p.x,p.y+p.s/2+.5,34);corridors(c.cx,c.cy+2);Object.assign(players[0].res,n===1?{food:650,wood:300,gold:300,stone:100}:{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)metti('house',0,sp[0],sp[1])}
   if(n===1){let sp=null;for(const[dx,dy]of[[-5,1],[-5,-3],[4,2],[0,5],[-3,-5],[5,-4]]){sp=bspot(c.cx+dx,c.cy+dy,3,1,true,3);if(sp)break}if(!sp)sp=bspot(c.cx,c.cy+2,3,0,true,8);if(sp)metti('barracks',0,sp[0],sp[1]);let h=0;for(const[dx,dy]of[[-6,-6],[5,-7],[-9,-2],[7,-3],[0,-9],[-3,6],[4,6],[-9,4],[9,1],[-1,-12]]){if(h>=3)break;const q=bspot(c.cx+dx,c.cy+dy,2,0,true,3);if(q){metti('house',0,q[0],q[1]);h++}}}/* missione difficile: prima ti prepari un esercito */
   for(let k=0;k<4;k++){const t=freeNear(c.cx+2+k%2,c.cy+2+(k>>1));addU('villager',0,t[0]+.5,t[1]+.5)}
   for(let k=0;k<(n===1?6:4);k++){const t=MAPK==='vg'?freeNear(c.cx-2-k%3,c.cy+2+(k/3|0)):freeNear(c.cx-2,c.cy+2+k);addU('warrior',0,t[0]+.5,t[1]+.5)}/* sulla mappa grande l'Oglio è subito sotto il paese: si schierano in due file */for(let k=0;k<(n===1?3:2);k++){const t=MAPK==='vg'?freeNear(c.cx-1+k,c.cy+3):freeNear(c.cx-3,c.cy+3+k);addU('archer',0,t[0]+.5,t[1]+.5)}
-  setupFoes();finishStart();$('#tip').hidden=true;running=false;if(F.seen[n])intro();else{F.seen[n]=1;F.pre(n,intro)}};
+  if(co)AM.campi(c);setupFoes();finishStart();$('#tip').hidden=true;if(co){hud(true);AM.parti();return}running=false;if(F.seen[n])intro();else{F.seen[n]=1;F.pre(n,intro)}};
  const spot2=(cx,cy)=>{for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;let ok=true;for(let j=y-1;j<=y+2&&ok;j++)for(let i=x-1;i<=x+2;i++)if(!pas(i,j)||(inb(i,j)&&bAt[j*MW+i])){ok=false;break}if(ok&&piano(x,y,2))return[x,y]}return null};
  /* edificio già pronto: sulla mappa grande gli alberi sotto e subito attorno se ne vanno */
  const metti=(t,ow,x,y)=>{const s=BT[t].size;if(MAPK==='vg')for(let j=y-1;j<=y+s;j++)for(let i=x-1;i<=x+s;i++)unres(i,j);return addB(t,ow,x,y,true)};
@@ -91,7 +91,7 @@ const FG=(()=>{
   for(const[dx,dy,t]of[[1.5,1.5,'warrior'],[-1.5,2,'warrior'],[.5,2.5,'warrior'],[2.5,-.5,'archer'],[-2,-1,'archer']])guard(t,mi.x+dx,mi.y+dy);
   for(const[dx,dy,t]of[[-2,1.5,'warrior'],[1.5,1.5,'warrior'],[-1,2.5,'warrior'],[.5,3,'archer']])guard(t,ga.x+dx,ga.y+dy);
   const fo=PR[1];for(let k=0;k<3;k++){const u=guard('warrior',fo.x*.3+ga.x*.7+k*.8,fo.y*.3+ga.y*.7+1,'p');u.fgW=[[(fo.x*.2+ga.x*.8),(fo.y*.2+ga.y*.8)+1],[(fo.x*.5+ga.x*.5),(fo.y*.5+ga.y*.5)+1]];u.fgWi=k%2}
-  for(const[i,nt]of M_().outpost||[])outpost(PR[i],nt)}
+  for(const[i,nt]of M_().outpost||[])outpost(PR[i],nt);if(AM.on)AM.guardie(guard,ga,mi)}
  /* avamposto: due torri ai lati del luogo e una caserma dietro (lato lontano da Incudine). Sono edifici nemici normali: si possono abbattere. */
  function bfree(x,y,s,m=1,cor=true){for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){if(!pas(i,j)||(inb(i,j)&&(bAt[j*MW+i]||(cor&&COR.has(j*MW+i)))))return false}return piano(x,y,s)}
  function bspot(cx,cy,s,m=1,cor=true,R=9){for(let r=0;r<R;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=Math.round(cx+dx-s/2),y=Math.round(cy+dy-s/2);if(bfree(x,y,s,m,cor))return[x,y]}return m?bspot(cx,cy,s,0,cor,R):null}
@@ -109,20 +109,20 @@ const FG=(()=>{
   else for(const sd of nt>1?[1,-1]:[1]){const sp=bspot(p.x+uy*sd*3.6-ux*.5,p.y-ux*sd*3.6-uy*.5,1);if(sp)addB('tower',1,sp[0],sp[1],true)}
   let sp=null;for(const[a,r]of[[0,4.5],[.6,4.5],[-.6,4.5],[1.2,4.5],[-1.2,4.5],[0,6.5]]){if(sp)break;const cs=Math.cos(a),sn=Math.sin(a);sp=bspot(p.x+(ux*cs-uy*sn)*r,p.y+(uy*cs+ux*sn)*r,3)}if(sp){const b=metti('barracks',1,sp[0],sp[1]);b.fgC=now+25;b.fgN=[]}}
  function kill0(b){b.dead=true;blds.splice(blds.indexOf(b),1);for(let j=b.y;j<b.y+b.h;j++)for(let i=b.x;i<b.x+b.w;i++)bAt[j*MW+i]=null}
- function reinforce(){const ga=PR[2],w=ST.wv=(ST.wv||0)+1,n=Math.min(10,2+2*w);let x=ga.tx+ga.s+2,y=ga.ty+ga.s+3;if(!inb(x+3,y+3))x=ga.tx-5;if(MAPK==='vg'&&M_().rf)[x,y]=M_().rf;
+ function reinforce(){const ga=PR[2],w=ST.wv=(ST.wv||0)+1,n=AM.on?AM.ondata(w,Math.min(10,2+2*w)):Math.min(10,2+2*w);let x=ga.tx+ga.s+2,y=ga.ty+ga.s+3;if(!inb(x+3,y+3))x=ga.tx-5;if(MAPK==='vg'&&M_().rf)[x,y]=M_().rf;
   for(let k=0;k<n;k++){const u=guard(k%3===2?'archer':'warrior',x+(k%4),y+(k/4|0),'rf');u.fgH=null}
-  ST.alarm=now+M_().wave;ST.rf=0;toast(w===1?'Sono arrivati i rinforzi degli sgherri! Ne arriveranno altri.':'Nuova ondata di sgherri ('+n+')!');S('alarm');fxs.push({k:'ring',x:x+1,y:y+1,t:0,dur:1.2,r:3,c:'#e5533d'})}
+  ST.alarm=now+M_().wave;ST.rf=0;AM.dico(w===1?'Sono arrivati i rinforzi degli sgherri! Ne arriveranno altri.':AM.on?'Nuova ondata di sgherri, da due parti!':'Nuova ondata di sgherri ('+n+')!');S('alarm');fxs.push({k:'ring',x:x+1,y:y+1,t:0,dur:1.2,r:3,c:'#e5533d'})}
  /* --- scelta del prescelto --- */
  F.pick=()=>{const u=sel.length===1&&sel[0];if(!u||u.ow!==ME||u.type!=='villager'||u.dead){toast('Tocca prima un tuo abitante');return}
-  u.fgP=1;u.maxhp=u.hp=120;renderPanel(true);fxs.push({k:'ring',x:u.x,y:u.y,t:0,dur:1.2,r:2,c:'#ffd76a'});S('ageup');toast('Hai scelto il tuo prescelto: proteggilo!');next()};
- function next(){ST.step++;ST.pr=0;if(ST.step>=M_().steps.length){ST.won=now+2.5;return}ckSave();hudSig=''}
+  u.fgP=1;u.maxhp=u.hp=120;renderPanel(true);fxs.push({k:'ring',x:u.x,y:u.y,t:0,dur:1.2,r:2,c:'#ffd76a'});S('ageup');AM.dico(AM.on?'Il prescelto è scelto: proteggetelo!':'Hai scelto il tuo prescelto: proteggilo!');next()};
+ function next(){ST.step++;ST.pr=0;if(ST.step>=M_().steps.length){ST.won=now+2.5;return}if(!AM.on)ckSave();hudSig=''}
  /* --- ciclo --- */
  let tSlow=0,tSnd=0;
- F.tick=dt=>{if(!F.on||!ST||over)return;const s=step(),u=presc();
+ F.tick=dt=>{if(!F.on||!ST||over)return;if(NET.role==='guest'){hud(true);return}const s=step(),u=presc();
   if(ST.won){if(now>=ST.won)win();return}
   if(u&&u.hp<u.maxhp&&!units.some(e=>foe(e.ow,ME)&&Math.hypot(e.x-u.x,e.y-u.y)<6))u.hp=Math.min(u.maxhp,u.hp+2*dt);
   if(s&&s.at!=null&&u){const p=PR[s.at],d=Math.hypot(u.x-p.x,u.y-p.y);ST.blk=0;
-   if(ST.lhp!=null&&u.hp<ST.lhp-.01&&ST.pr>0){ST.pr=0;if(now>(ST.it||0)){ST.it=now+4;toast('Il prescelto è stato colpito: deve ricominciare!')}}ST.lhp=u.hp;
+   if(ST.lhp!=null&&u.hp<ST.lhp-.01&&ST.pr>0){ST.pr=0;if(now>(ST.it||0)){ST.it=now+4;AM.dico('Il prescelto è stato colpito: deve ricominciare!')}}ST.lhp=u.hp;
    if(d<2.4&&!u.path.length&&u.st!=='attack'){if(s.clear&&units.some(e=>e.ow!==ME&&foe(e.ow,ME)&&Math.hypot(e.x-p.x,e.y-p.y)<s.clear))ST.blk=1;
     else{ST.pr+=dt/s.dur;u.work=true;setDir(u,p.x-u.x,p.y-u.y);if(now>tSnd){tSnd=now+.7;S(s.sfx,.8)}if(s.spark&&Math.random()<dt*3)fxs.push({k:'spark',x:p.x,y:p.y,t:0,dur:.6})}
     if(ST.pr>=1)done(s)}else if(d>3.5)ST.pr=0}
@@ -135,14 +135,14 @@ const FG=(()=>{
    else if(P&&ST.carry&&e.st!=='attack'&&Math.hypot(e.x-P.x,e.y-P.y)<9){setAttack(e,P)}/* chi porta il ferro o il martello attira le guardie */
    else if(e.fgR==='p'&&e.st==='idle'){const w=e.fgW[e.fgWi^=1];moveU(e,w[0],w[1])}
    else if(e.fgH){const dh=Math.hypot(e.x-e.fgH[0],e.y-e.fgH[1]);if((e.st==='idle'&&dh>1.5)||(e.st==='attack'&&dh>9)){moveU(e,e.fgH[0],e.fgH[1])}}}}
-  hud(true)};
+  if(AM.on)AM.tick(dt,ST,MAPK==='vg'&&M_().rf);hud(true)};
  function done(s){const p=PR[s.at];ST.pr=0;fxs.push({k:'ring',x:p.x,y:p.y,t:0,dur:1,r:2.5,c:'#ffd76a'});S('ageup');
-  if(ST.id===1){if(ST.step===1){ST.carry='ferro';ST.alarm=now+M_().alarm;toast("Hai il ferro! Gli sgherri danno l'allarme: rinforzi tra "+fmtT(M_().alarm));S('alarm')}
-   else if(ST.step===2){ST.carry='martello';toast('Il martello è pronto: ora spezza le catene!')}
+  if(ST.id===1){if(ST.step===1){ST.carry='ferro';ST.alarm=now+M_().alarm;AM.dico("Hai il ferro! Gli sgherri danno l'allarme: rinforzi tra "+fmtT(M_().alarm));S('alarm')}
+   else if(ST.step===2){ST.carry='martello';AM.dico('Il martello è pronto: ora spezza le catene!')}
    else if(ST.step===3){ST.carry=null;ST.freed=1;for(let k=0;k<5;k++){const t=freeNear(Math.floor(p.x)+(k%3)-1,p.ty+p.s+(k>2)),q=addU(k<3?'villager':'warrior',ME,t[0]+.5,t[1]+.5);fxs.push({k:'ring',x:q.x,y:q.y,t:-k*.1,dur:.9,r:1,c:'#ffe9a8'})}
-    fxs.push({k:'spark',x:p.x,y:p.y,t:0,dur:1.2});toast('Le catene sono spezzate: i prigionieri sono liberi!')}}
+    fxs.push({k:'spark',x:p.x,y:p.y,t:0,dur:1.2});AM.dico('Le catene sono spezzate: i prigionieri sono liberi!')}}
   next()}
- F.check=()=>{if(!F.on||!ST||over||ST.won)return;if(ST.step>0&&!presc())lose()};
+ F.check=()=>{if(!F.on||!ST||over||ST.won||NET.role==='guest')return;if(ST.step>0&&!presc())lose()};
  /* --- salvataggio e traguardi --- */
  F.snap=()=>F.on&&ST?{st:JSON.parse(JSON.stringify(ST)),pr:PR}:undefined;
  F.resume=o=>{F.stop();if(!o||!o.st)return;ST=o.st;PR=(o.pr||[]).map(p=>p.s?p:{k:p.k,tx:p.x-1,ty:p.y-1,s:2,x:p.x,y:p.y});F.on=true;for(const p of PR)block(p);players[0].hdef=null;
@@ -154,14 +154,14 @@ const FG=(()=>{
  function hud(show){let h=document.getElementById('fgHud');if(!show){if(h)h.hidden=true;return}
   if(!h)h=riq('fgHud',()=>{hudSig=''},b=>{if(b&&b.dataset.k==='pick'){F.pick();return}if(b&&b.dataset.k==='go'){const s=step(),u=presc();if(s&&s.at!=null)centerOn(PR[s.at].x,PR[s.at].y);else if(u)centerOn(u.x,u.y);return}hudOpen=!hudOpen;hudSig=''});
   h.hidden=!(running&&!over);
-  const s=step(),m=M_(),u=presc(),tl=ST.alarm&&!ST.rf?Math.max(0,Math.ceil(ST.alarm-now)):-1,canPick=s&&s.pick&&sel.length===1&&sel[0].ow===ME&&sel[0].type==='villager';
-  const sig=[ST.step,hudOpen,tl,canPick,ST.blk,Math.round(ST.pr*20),!!u,ST.won].join('|');if(sig===hudSig)return;hudSig=sig;
+  const s=step(),m=M_(),u=presc(),tl=ST.alarm&&!ST.rf?Math.max(0,Math.ceil(ST.alarm-now)):-1,ni=AM.on&&!ST.alarm&&!ST.won?Math.max(0,Math.ceil((ST.nx||AM.nx())-now)):-1,canPick=s&&s.pick&&NET.role!=='guest'&&sel.length===1&&sel[0].ow===ME&&sel[0].type==='villager';
+  const sig=[ST.step,hudOpen,tl,ni,canPick,ST.blk,Math.round(ST.pr*20),!!u,ST.won].join('|');if(sig===hudSig)return;hudSig=sig;
   const ic=k=>'<img src="'+A+'interfaccia/'+k+'.png" alt="">';
   /* chiuso: solo la targhetta, con quello che serve comunque (conto alla rovescia, avanzamento, «Scegli») */
-  if(chiuso.fgHud){h.lastChild.innerHTML='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<b>'+(ST.won?'Leggenda compiuta!':tl>=0?'Rinforzi tra '+fmtT(tl):'Obiettivo')+'</b></div>'+(canPick?'<button class="go" data-k="pick">Scegli</button>':'')+(ST.pr>0&&!ST.won?'<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div>':'');return}
-  let x='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<div><b>'+(ST.won?'Leggenda compiuta!':s.t)+'</b>'+(tl>=0?'<span class="fgt">Rinforzi tra '+fmtT(tl)+'</span>':ST.rf&&!ST.won?'<span class="fgt">I rinforzi sono qui!</span>':'')+'</div></div>';
-  if(!ST.won){x+='<p>'+s.d+'</p>';if(ST.blk)x+='<p class="fgw">Le guardie sono troppo vicine alla gabbia.</p>';else if(ST.pr>0)x+='<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div><p class="fgw">'+s.lab+'…</p>';
-   x+='<div class="fgr">'+(s.pick?'<button class="go" data-k="pick"'+(canPick?'':' disabled')+'>Scegli</button>':'')+'<button class="sec" data-k="go">'+(s.at!=null?'Mostra la meta':'Mostra il prescelto')+'</button></div>'}
+  if(chiuso.fgHud){h.lastChild.innerHTML='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<b>'+(ST.won?'Leggenda compiuta!':tl>=0?'Rinforzi tra '+fmtT(tl):ni>0?'Incursione tra '+fmtT(ni):'Obiettivo')+'</b></div>'+(canPick?'<button class="go" data-k="pick">Scegli</button>':'')+(ST.pr>0&&!ST.won?'<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div>':'');return}
+  let x='<div class="fgh">'+ic(ST.won?'completato':'obiettivo')+'<div><b>'+(ST.won?'Leggenda compiuta!':s.t)+'</b>'+(tl>=0?'<span class="fgt">Rinforzi tra '+fmtT(tl)+'</span>':ST.rf&&!ST.won?'<span class="fgt">I rinforzi sono qui!</span>':ni>0?'<span class="fgt">Incursione ai campi tra '+fmtT(ni)+'</span>':'')+'</div></div>';
+  if(!ST.won){x+='<p>'+(s.pick&&NET.role==='guest'?'Chi guida '+CIVS[ST.id].name+' sceglie il prescelto. Intanto prepara i tuoi soldati.':s.d)+'</p>';if(ST.blk)x+='<p class="fgw">Le guardie sono troppo vicine alla gabbia.</p>';else if(ST.pr>0)x+='<div class="fgb"><i style="width:'+Math.round(ST.pr*100)+'%"></i></div><p class="fgw">'+s.lab+'…</p>';
+   x+='<div class="fgr">'+(s.pick&&NET.role!=='guest'?'<button class="go" data-k="pick"'+(canPick?'':' disabled')+'>Scegli</button>':'')+(s.pick&&NET.role==='guest'?'':'<button class="sec" data-k="go">'+(s.at!=null?'Mostra la meta':'Mostra il prescelto')+'</button>')+'</div>'}
   if(hudOpen)x+='<ol class="fgl">'+m.steps.map((q,i)=>'<li class="'+(i<ST.step||ST.won?'ok':i===ST.step?'on':'')+'">'+ic(i<ST.step||ST.won?'completato':'aperto')+q.t+'</li>').join('')+'</ol>';
   h.lastChild.innerHTML=x}
  /* --- disegno sulla mappa --- */
@@ -186,7 +186,7 @@ const FG=(()=>{
   if(pre===0)return;const b=Math.sin(now*4)*3,pi=fimg('interfaccia/prescelto');if(pi){ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.drawImage(pi,x-20,y-92+b,40,40*pi.height/pi.width);ctx.restore()}
   if(ST&&ST.carry){const c=fimg('oggetti/'+ST.carry);if(c)ctx.drawImage(c,x+8,y-62,26,26)}
   if(ST&&ST.pr>0){ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.beginPath();ctx.arc(x,y-100,11,0,7);ctx.stroke();ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y-100,11,-Math.PI/2,-Math.PI/2+ST.pr*Math.PI*2);ctx.stroke()}};
- F.over=()=>{if(MO){drawMorph();return}if(!F.on)return;const u=presc();if(!u||u.ow!==ME)return;const[x,y]=iso(u.x,u.y);F.unitU(u,x,y,2)};
+ F.over=()=>{if(MO){drawMorph();return}if(!F.on)return;const u=presc();if(!u||foe(u.ow,ME))return;const[x,y]=iso(u.x,u.y);F.unitU(u,x,y,2)};
  /* luoghi che si illuminano (come l'albero che si taglia): quando il prescelto ci va o ci lavora */
  F.go=(us,q)=>{const u=us.find(x=>x.fgP);if(u)u.fgTo=q.k};
  F.lit=e=>{const p=e.p;if(!p||!ST||ST.won)return false;const u=presc();if(!u)return false;const s=step(),cur=s&&s.at!=null&&PR[s.at]===p,d=Math.hypot(u.x-p.x,u.y-p.y);
@@ -225,16 +225,23 @@ const FG=(()=>{
    $('#fgGo').onclick=()=>{ovlX();RZ.start(n,true)};$('#fgQ').onclick=quit};
   if(F.seen[n])go();else{F.seen[n]=1;F.pre(n,go)}}
  function quit(){ovlX();F.stop();running=false;$('#menu').hidden=false;renderProf();renderCards()}
- function lose(){over=true;running=false;S('lose');hud(false);dropSave();STAT('fine','sconfitta');
+ function lose(){if(AM.on){AM.fine(0,'presc');return}over=true;running=false;S('lose');hud(false);dropSave();STAT('fine','sconfitta');
   ovl('<img class="fgs" src="'+A+'storie/'+M_().st+'.webp" alt="" style="filter:grayscale(.7) brightness(.6)"><div class="fgx"><span class="fgk">'+HERO[ST.id].n+'</span><h1>Il prescelto è caduto</h1><p>La leggenda non è ancora scritta. Puoi riprovare dall\'ultimo traguardo raggiunto o ricominciare da capo.</p><div class="row"><button class="go" id="fgR">Riprova dal traguardo</button><button class="sec" id="fgN">Ricomincia</button><button class="sec" id="fgQ">Torna al menu</button></div></div>');
   const n=ST.id;$('#fgR').onclick=()=>{ovlX();if(!ckLoad()){F.start(n);return}running=true;toast('Si riparte dall\'ultimo traguardo')};$('#fgN').onclick=()=>{ovlX();F.start(n)};$('#fgQ').onclick=quit}
- function win(){award(ST.id,Math.floor(now-(ST.t0||0)),presc())}
+ /* con gli amici: lo stato che va agli ospiti, e come lo leggono */
+ F.osp=n=>{ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};PR=[];F.on=true;hudSig='';for(const k of['interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/martello','luoghi/gabbia-aperta'])fimg(k)};
+ F.rete=()=>{const u=presc();return{s:[ST.step,Math.round(ST.pr*20)/20,ST.carry,ST.alarm,ST.rf,ST.won,ST.freed?1:0,ST.blk?1:0,ST.wv||0,ST.t0,AM.nx()],u:u?u.id:0,p:PR.map(p=>[p.k,p.tx,p.ty,p.s])}};
+ F.leggi=o=>{if(!ST||!Array.isArray(o.s))return;const a=o.s,st=ST.step,wv=ST.wv|0,al=ST.alarm;Object.assign(ST,{step:Math.min(M_().steps.length,a[0]|0),pr:+a[1]||0,carry:a[2]==='ferro'||a[2]==='martello'?a[2]:null,alarm:+a[3]||0,rf:a[4]|0,won:+a[5]||0,freed:a[6]|0,blk:a[7]|0,wv:a[8]|0,t0:+a[9]||0,nx:+a[10]||0,pu:o.u|0});
+  if(!PR.length&&Array.isArray(o.p)){PR=o.p.map(([k,tx,ty,s])=>({k,tx,ty,s,x:tx+s/2,y:ty+s/2}));for(const p of PR){block(p);fimg('luoghi/'+p.k)}}
+  if(ST.step>st)S('ageup');if(ST.wv>wv||ST.alarm&&!al)S('alarm');hudSig=''};
+ F.segna=()=>{if(ST&&ST.pu!=null)for(const u of units)u.fgP=u.id===ST.pu?1:0};
+ function win(){if(AM.on){AM.fine(1,'',0,presc(),Math.floor(now-(ST.t0||0)));return}award(ST.id,Math.floor(now-(ST.t0||0)),presc())}
  /* vittoria: registra lo sblocco, trasforma l'unità u nell'eroe, filmato e ritorno alla Forgia (usata anche da RZ) */
- F.award=award;function award(n,t,u){const P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);dropSave();STAT('fine','vittoria');
+ F.award=award;function award(n,t,u){const P=fgP(),old=P[n],first=!(old&&old.done);over=true;running=false;hud(false);if(!AM.on)dropSave();STAT('fine','vittoria');
   P[n]={done:1,at:(old&&old.at)||Date.now(),best:Math.min(t,(old&&old.best)||1e9),runs:((old&&old.runs)||0)+1};
   let gave=false;if(!PROF.cards[n]){PROF.cards[n]=true;if(!PROF.active[n])PROF.active[n]='base';gave=true}saveProf();try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ckMem=null;S('win');
   morph(n,u,()=>F.film(n,()=>{const h=HERO[n];ovl('<img class="fgs" src="'+A+'storie/'+MIS[n].st+'.webp" alt=""><img class="fgrit" src="assets/hr_'+MIS[n].st+'.webp" alt="'+h.n+'"><div class="fgx"><span class="fgk">Leggenda compiuta · '+fmtT(t)+'</span><h1>'+h.n+'</h1><p>'+(gave?(first?'La leggenda è forgiata: la carta di <b>'+h.n+'</b> è tua.':'Hai riconquistato la carta di <b>'+h.n+'</b>.'):'Hai rivissuto la leggenda. La carta è già tua: nessun nuovo premio.')+'</p>'+(gave&&!(PROF.wins>=10||PROF.adm)?'<p class="help">Potrai usarlo in partita dopo 10 vittorie (ora '+PROF.wins+').</p>':'')+'<div class="row"><button class="go" id="fgB">Torna alla Forgia</button></div></div>');
-   $('#fgB').onclick=()=>{ovlX();F.stop();RZ.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}}))}
+   $('#fgB').onclick=()=>{ovlX();AM.finito();F.stop();RZ.stop();$('#menu').hidden=false;renderProf();renderCards();for(const x of document.querySelectorAll('.tb'))if(x.dataset.t==='tabCards')x.click();F.open(n,gave)}}))}
  /* --- fumetti: storia illustrata prima della missione (tavole 1 e 2) e dopo la vittoria (dalla 3), con la musica della leggenda.
     Tavole e musica in assets/forgia/fumetti/. FUM[tavola]=[larghezza,altezza,riquadri delle vignette in pixel,parole di ogni vignetta]:
     lo scrive video/bettinzone/v4/riquadri.py. In verticale si vede la tavola intera e le vignette si scoprono una alla volta;
@@ -299,10 +306,10 @@ const FG=(()=>{
   b.querySelector('.fgo').innerHTML='<button class="fgX" aria-label="Chiudi">✕</button><div class="fgc"><div class="fgcl"><img class="fgs" src="'+A+'storie/'+m.st+'.webp" alt=""><div class="fgtit"><span class="fgk">'+CIVS[n].name+'</span><h1>'+h.n+'</h1><span class="fgsot">'+h.t+'</span></div><div class="fgspr'+(reveal?' rv':'')+(u?'':' lk')+'">'+'<canvas width="'+Math.round(190*DP)+'" height="'+Math.round(230*DP)+'"></canvas>'+(u?'':'<img class="fgluc" src="'+A+'interfaccia/sigillo.png" alt="Eroe non ancora sbloccato">')+(reveal?'<img class="fgf1" src="'+A+'interfaccia/forgiare.png" alt=""><img class="fgf2" src="'+A+'interfaccia/forgiato.png" alt=""><i class="fgsp"></i>':'')+'</div></div>'
    +'<div class="fgx"><p class="lore">'+h.lore+'</p><p><b>La leggenda:</b> '+m.seq+'</p>'+(st?'<ol class="fgl">'+st+'</ol>':'')
    +(P&&P.done?'<p class="help">Leggenda compiuta'+(P.best<1e9?' · miglior tempo '+fmtT(P.best):'')+(P.runs>1?' · giocata '+P.runs+' volte':'')+'. Rigiocarla non dà altri premi'+(PROF.cards[n]?'':', ma ti ridà la carta persa')+'.</p>':m.play?'<p class="help">Vincendo la missione ottieni la carta dell\'eroe. Per usarlo in partita servono comunque 10 vittorie.</p>':'')
-   +'<div class="fgact"></div><div class="row">'+(m.play&&hasFum(m)?'<button class="sec" data-fgiv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi l\'introduzione</button>':'')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il finale</button>':'')+'</div></div></div><div class="fgvai">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button>':'<button class="sec" disabled>In preparazione</button>')+'</div>';/* il tasto principale resta sempre in vista in fondo alla scheda */
+   +'<div class="fgact"></div><div class="row">'+(m.play&&hasFum(m)?'<button class="sec" data-fgiv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi l\'introduzione</button>':'')+(P&&P.done&&m.play?'<button class="sec" data-fgv="'+n+'"><img class="fgbi" src="'+A+'interfaccia/video.png" alt="">Rivedi il finale</button>':'')+'</div></div></div><div class="fgvai">'+(m.play?'<button class="go" data-fgp="'+n+'">'+(P&&P.done?'Rigioca la leggenda':'Vivi la leggenda')+'</button><button class="sec fgco" data-fgc="'+n+'">Con gli amici</button>':'<button class="sec" disabled>In preparazione</button>')+'</div>';/* il tasto principale resta sempre in vista in fondo alla scheda */
   b.hidden=false;b.querySelector('.fgo').scrollTop=0;
   {const cs=[...document.querySelectorAll('#cards>.hc:not(#mkCard)')],c=cs[n],a=b.querySelector('.fgact');if(c&&a)for(const x of c.querySelectorAll('.act>*:not([data-fg])')){if(x.tagName!=='BUTTON'&&!/^(In uso|Si usa)/.test(x.textContent))continue;const y=x.cloneNode(true);if(y.tagName==='BUTTON'){y.removeAttribute('data-f');y.removeAttribute('data-use');y.onclick=()=>{x.click();setTimeout(()=>F.open(n),60)}}a.append(y)}}
-  b.querySelector('.fgX').onclick=closeCard;const pb=b.querySelector('[data-fgp]');if(pb)pb.onclick=()=>F.start(n);const vb=b.querySelector('[data-fgv]');if(vb)vb.onclick=()=>F.film(n,null);const ib=b.querySelector('[data-fgiv]');if(ib)ib.onclick=()=>F.pre(n,null);
+  b.querySelector('.fgX').onclick=closeCard;const pb=b.querySelector('[data-fgp]');if(pb)pb.onclick=()=>F.start(n);const cb=b.querySelector('[data-fgc]');if(cb)cb.onclick=()=>AM.apri(n);const vb=b.querySelector('[data-fgv]');if(vb)vb.onclick=()=>F.film(n,null);const ib=b.querySelector('[data-fgiv]');if(ib)ib.onclick=()=>F.pre(n,null);
   if(reveal)setTimeout(()=>S('clang'),500),setTimeout(()=>S('ageup'),1500);
   const cv2=b.querySelector('.fgspr canvas');cancelAnimationFrame(fgAn);if(cv2){const t0=performance.now(),sp=m.st;hzImg('h_'+sp+'_i');hzImg('h_'+sp);
    const fr=tm=>{if(b.hidden||!cv2.isConnected)return;fgAn=requestAnimationFrame(fr);const g=cv2.getContext('2d');g.setTransform(DP,0,0,DP,0,0);g.clearRect(0,0,190,230);const t=(tm-t0)/1000;if(reveal&&t<2.2)return;
