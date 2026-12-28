@@ -1,9 +1,18 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 28/12/2026: stabile 1.8.1 · beta 1.7.3 build 27 · alpha 1.7.3 build 103.
+Stato al 28/12/2026: stabile 1.8.1 · beta 1.7.3 build 28 · alpha 1.7.3 build 104.
 
 ## 2026-12-28
+- **Beta 1.7.3 build 28 (cache 100)** (Claude): **uguale all'alpha 104 intera**, generata con `python tools/alpha_a_beta.py`.
+- **Alpha 1.7.3 build 104 (cache 99)** (Claude), sopra la 103. Chi gioca insieme deve avere la stessa build (multiplayer NV 6).
+  - **Strada a pennello**, chiesta da Carlo («penso che debba essere una specie di paintbrush che pittura al passaggio del dito»): strade e piazze si dipingono col dito e la strada compare subito sotto il dito; un secondo tocco la costruisce e la paga. Oltre il fiume nasce il ponte; «Largo» per le piazze, «Gomma» per togliere.
+    - Codice: `tools/patch_pennello.py`, da lanciare dopo `patch_linea.py`.
+  - **Si passa tra le case**, chiesto da Carlo («vorrei che si potesse passare tra le case perché se costruisco 4 case attorno resto chiuso dentro»): chi è circondato da edifici, anche attaccati, non resta più chiuso dentro. Chiudono solo mura, porte e torri. Vale anche per soldati, nemici e carretti.
+    - Codice: `tools/passa.js`, `tools/patch_passa.py`, `tools/percorsi.js`.
+  - **Iconcine dei tasti rifatte**, chiesto da Carlo («le iconcine forse è meglio aggiornarle»): edifici, abitanti, truppe, mezzi e risorse ora sono i disegni della grafica nuova, più chiari e con un filo scuro intorno, e cambiano con l'epoca, compreso il villico in alto. Il passaggio d'epoca mostra il centro che si avrà. Sposta, Ripara e gli Annulla hanno un simbolo. La mano di «Fermi» e la X restano quelle scelte da Carlo. Nessun credito Astra.
+  - **Nessuna scritta sopra il tasto vicino**, segnalato da Carlo («attenzione che ci sono nomi che si sovrappongono. Piuttosto crea uno scorrimento per farli leggere»; «conviene anche rimpicciolire tanti nomi, vedo che i simboli occupano troppo»): ogni tasto è largo quanto la sua scritta, nomi, disegni e simboli dei costi sono più piccoli e, dove non ci stanno tutti, la fila scorre col dito con una freccina al bordo. Su un telefono largo 412 punti i nove edifici ci stanno tutti. Quando la barra si aggiorna lo scorrimento resta dov'era. In verticale sul tasto c'è il nome corto («Fante di montagna» → «Fante», «Osservatorio» → «Vedetta», «Baraccamenti» → «Baracche»), quello intero nella scheda; anche la riga in alto con la spiegazione scorre.
+    - Codice: `tools/icone.js`, `tools/icone.css`, `tools/patch_icone.py`; disegni `assets/nu/tasti.webp` (nuovo) e `assets/nu/icons.webp`.
 - **Stabile 1.8.1 (cache 63)** (Claude), chiesta da Carlo («Tutte queste cose mettile già in app release , beta e alpha. In questo momento possiamo stare aggionrati»): **è la beta 27 intera**, generata con `python tools/a_stabile.py 1.8.1 63`. Differenze come nella 1.8: account spenti, niente riga dettagliata delle partite.
   - Per giocare insieme serve la stessa versione: tra 1.8 e 1.8.1 il gioco avvisa di aggiornare. Solo sul sito e nell'app del Play Store: APK di GitHub e `version.json` della radice restano alla 1.7.3.
 - **Beta 1.7.3 build 27 (cache 98)** (Claude): **uguale all'alpha 103 intera**, generata con `python tools/alpha_a_beta.py`.
