@@ -16,6 +16,7 @@ def fra(a,z,b,dopo=False):
     global s,nuovi
     if a not in s:return False
     i=s.index(a);j=s.index(z,i)+(len(z) if dopo else 0);s=s[:i]+b+s[j:];nuovi+=1;return True
+s=s.replace('for(const P of[G.PG,G.PA]){gl.useProgram(P);','for(const P of[G.PG,G.PA,G.PQ]){gl.useProgram(P);')# alpha 103: c'è anche il programma dell'acqua già pronta
 js=(R/'grafica'/'leggero.js').read_text(encoding='utf-8')
 INI='/* LEGGERO inizio';FIN='/* LEGGERO fine */\n'
 if INI in s:
@@ -45,7 +46,7 @@ else:
     r("fv[k*8+i*2+1]=YS[n]+4*(p+q)});/* sul margine la nebbia esce di qualche pixel dalla mappa: a mappa coperta non si deve vedere nemmeno il filo del terreno */fi.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}","fv[k*8+i*2+1]=YS[n]+4*(p+q)})}/* sul margine la nebbia esce di qualche pixel dalla mappa: a mappa coperta non si deve vedere nemmeno il filo del terreno *//* in ordine di diagonale, come il terreno */for(let s=0,q=0;s<W+H-1;s++)for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++,q+=6){const k=((s-i)*W+i)*4;fi.set([k,k+1,k+2,k,k+2,k+3],q)}")
     r("om:elenco(PO),og:elenco(PT)})}","om:elenco(PO),og:elenco(PT)});mapGL1(gb,gva)}")
     fra("/* risoluzione del solo terreno: scende da sola se il telefono fatica */\n","F.im=","let fl=0;\n")
-    r("gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0)};","for(const P of[G.PG,G.PA]){gl.useProgram(P);gl.uniform1f(gl.getUniformLocation(P,'ng'),v?1:0)}G.lo=null};")
+    r("gl.useProgram(G.PG);gl.uniform1f(gl.getUniformLocation(G.PG,'ng'),v?1:0)};","for(const P of[G.PG,G.PA,G.PQ]){gl.useProgram(P);gl.uniform1f(gl.getUniformLocation(P,'ng'),v?1:0)}G.lo=null};")
     # che cosa cambia nel terreno
     r("gl.UNSIGNED_BYTE,I.cg||IC)}}\n","gl.UNSIGNED_BYTE,I.cg||IC);svuota()}}\n")
     r("gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*4,H*4,gl.RGBA,gl.UNSIGNED_BYTE,PIE)}\n","gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*4,H*4,gl.RGBA,gl.UNSIGNED_BYTE,PIE);sporca(-1e9,-1e9,1e9,1e9)}\n")
@@ -69,7 +70,7 @@ r("const MR=[];let li=0;for(const[,e,x,y]of L){li++;if(e.kind==='m'){const d=e.d
 r("if(e.kind==='q')VG.pezzi(e);else if(e.kind==='o'){","if(e.kind==='o'){")
 r("else if(e.kind==='m'){const d=e.d;ctx.drawImage(gI('vmont'),d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3])}else if(e.kind==='r')","else if(e.kind==='m'){const d=e.d;if(e.su)ctx.globalAlpha=.5;ctx.drawImage(gI('vmont'),d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2],d[3]);ctx.globalAlpha=1}else if(e.kind==='r')")
 r("else if(e.kind==='f')FG.drawP(e,x,y);else if(e.kind==='p')","else if(e.kind==='f'){VG.cur(e);FG.drawP(e,x,y);VG.cur(null)}else if(e.kind==='p')")
-r("else if(e.kind==='b'){twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1)}else drawU(e,x,y);if(hl||lt)ctx.restore()}\n","else if(e.kind==='b'){VG.cur(e);twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1);VG.cur(null)}else drawU(e,x,y);if(hl||lt)ctx.restore();if(pz)VG.pezzi(pz)}\n")
+if 'illumina(e,lp[0]' not in s:r("else if(e.kind==='b'){twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1)}else drawU(e,x,y);if(hl||lt)ctx.restore()}\n","else if(e.kind==='b'){VG.cur(e);twArm(e,x,y,0);drawB(e,x,y);twArm(e,x,y,1);VG.cur(null)}else drawU(e,x,y);if(hl||lt)ctx.restore();if(pz)VG.pezzi(pz)}\n")# dalla 103 il bersaglio illuminato è di patch_truppe.py
 fra(" if(MR.length)for(const[,e,x,y]of L){if(e.kind!=='u')continue;if(MR.some("," for(const u of units){if(u.type!=='hero'||!(u.cp>0))continue;","")
 r("ctx.drawImage(im,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=","VG.stampa(im,0,0,im.width,im.height,x-q[0]*k,y-q[1]*k,q[2]*k,q[3]*k)},NGM=")
 r("const ngLd=(l,x,y)=>ctx.drawImage(l[0],l[1],l[2],l[3],l[4],","const ngLd=(l,x,y)=>VG.stampa(l[0],l[1],l[2],l[3],l[4],")
@@ -103,6 +104,8 @@ r("const im=ngE(e,'m');if(!im)return null;\n const c=TINT[k]=","const im=ngE(e,'
 r("...['a','b','c','m-prato','m-sottobosco','m-alpeggio','m-roccia','m-greto','acqua','atlas',...(NGC?['ng-prato','ng-alpeggio','ng-greto','ng-acqua','ng-sottobosco','ng-strada','ng-atlas','ng-letto','ng-roccia','p-a','p-b','p-c']:[])].map(im)","...['a','b','c',...(NGC?['ng-prato','ng-alpeggio','ng-greto','ng-acqua','ng-sottobosco','ng-atlas','ng-letto','ng-roccia','p-a','p-b','p-c']:['m-prato','m-sottobosco','m-alpeggio','m-roccia','m-greto','acqua','atlas'])].map(im)")
 r("tex(3,ns,1);tex(4,I['m-prato'],1,1);tex(5,I['m-sottobosco'],1,1);tex(6,I['m-alpeggio'],1,1);tex(7,I['m-roccia'],1,1);tex(8,I['m-greto'],1,1);tex(9,I.acqua,1,1);tex(10,I.atlas,0,1,1);","tex(3,ns,1);for(const[u,a,b]of[[4,'m-prato','ng-prato'],[5,'m-sottobosco','ng-sottobosco'],[6,'m-alpeggio','ng-alpeggio'],[7,'m-roccia','ng-roccia'],[8,'m-greto','ng-greto'],[9,'acqua','ng-acqua']])tex(u,I[NGON?b:a],1,1);tex(10,I[NGON?'ng-atlas':'atlas'],0,1,1);")
 r("lost:false};gl1();mapGL()}","lost:false,tv:NGON};gl1();mapGL()}")
+# fiume: le formule stanno in tools/grafica/fiume.glsl, qui si aggiornano se sono cambiate
+fg=(R/'grafica'/'fiume.glsl').read_text(encoding='utf-8').strip();FZ='return mix(g,wa,S(.5-ff/.05));}';i=s.index('/* fiume: st =');j=s.index(FZ,i)+len(FZ);s=s[:i]+fg+s[j:]
 # ciclo: finché non è tutto pronto il sipario copre la mappa
 r("last=t;\n if(running&&!over){const dt=dtR*speed;","last=t;const att=attesa();\n if(running&&!over&&!(att&&NET.role==='local')){const dt=dtR*speed;")
 if 'if(!att)render()' not in s: # in mezzo ci possono essere trTick (patch_linea.py) e il try di patch_schermo.py

@@ -29,7 +29,7 @@ function volta(s,su){if(!su&&Math.abs(giro(s.a-VE[s.d]))<29*GR)return;let b=9;fo
 /* posizione morbida: chi parte prende velocità, chi arriva rallenta, le svolte si arrotondano; il gioco sotto non cambia di un millimetro */
 function pos(u){const s=stato(u);muovi(u,s);s.p.x=s.x+s.ox;s.p.y=s.y+s.oy;return s.p}
 /* chi finisce nello stesso punto si fa un po' di posto (al massimo un terzo di casella): niente persone una dentro l'altra */
-let tS=0;function spazio(L){pulizia();const dt=Math.min(.1,Math.max(0,now-tS));tS=now;if(!dt)return;const G=new Map(),q=[];for(const u of L){if(u.type==='cart'||u.dead)continue;const s=stato(u),b=bAt[(s.y|0)*MW+(s.x|0)];s.fx=s.fy=0;s.po=b&&b.type==='bridge';if(s.po)continue;const k=(s.x|0)+(s.y|0)*1e3;let c=G.get(k);if(!c)G.set(k,c=[]);c.push(s);s.id=u.id;q.push(s)}
+let tS=0;function spazio(L){pulizia();fogli();const dt=Math.min(.1,Math.max(0,now-tS));tS=now;if(!dt)return;const G=new Map(),q=[];for(const u of L){if(u.type==='cart'||u.dead)continue;const s=stato(u),b=bAt[(s.y|0)*MW+(s.x|0)];s.fx=s.fy=0;s.po=b&&b.type==='bridge';if(s.po)continue;const k=(s.x|0)+(s.y|0)*1e3;let c=G.get(k);if(!c)G.set(k,c=[]);c.push(s);s.id=u.id;q.push(s)}
  for(const s of q)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const c=G.get((s.x|0)+i+((s.y|0)+j)*1e3);if(c)for(const z of c){if(z===s)continue;let X=s.x+s.ox-z.x-z.ox,Y=s.y+s.oy-z.y-z.oy,d=Math.hypot(X,Y);if(d>.46)continue;if(d<.02){const a=s.id*2.4;X=Math.cos(a);Y=Math.sin(a);d=1;s.fx+=X*.23;s.fy+=Y*.23}else{const f=(.46-d)/2/d;s.fx+=X*f;s.fy+=Y*f}}}
  const k=1-Math.exp(-dt*7),r=Math.exp(-dt*1.2);for(const u of L){const s=S.get(u);if(!s)continue;s.ox=(s.ox+(s.fx||0)*k)*(s.fx||s.fy?1:r);s.oy=(s.oy+(s.fy||0)*k)*(s.fx||s.fy?1:r);const m=Math.hypot(s.ox,s.oy),M=s.po?0:.34;if(m>M){const f=1-(1-M/m)*k;s.ox*=f;s.oy*=f}}}
 function muovi(u,s){const dt=Math.min(.12,Math.max(0,now-s.t));s.t=now;if(dt<=0)return;
@@ -65,6 +65,32 @@ function foto(c,n,ow,e,d,j,ck,ombra){const F=e.f,p=(d*e.n+j)*e.k,x=F[p+4]/2,y=F[
  if(q&&!F[p+14])ca();c.drawImage(I[n],F[p],F[p+1],w,h,x,y,w/2,h/2);if(F[p+8]>1)c.drawImage(tinta(n,ow),F[p+6],F[p+7],F[p+8],F[p+9],F[p+10]/2,F[p+11]/2,F[p+8]/2,F[p+9]/2);if(q&&F[p+14])ca()}
 const disegna=(c,u,n)=>{const s=stato(u),g=inGinocchio(u,n,s);if(g)return foto(c,g[0],u.ow,g[1],s.d,g[2],null,1);const[e,j]=posa(u,n,s);foto(c,n,u.ow,e,s.d,j,u.ck,1)};
 const caduto=(c,g,n)=>{const e=J[n].m.caduta;if(g.dv==null){const a=verso(g);let b=9;for(let i=0;i<8;i++){const q=Math.abs(giro(a-VE[i]));if(q<b){b=q;g.dv=i}}}foto(c,n,g.ow,e,g.dv,Math.min(e.n-1,Math.floor(g.t/.72*e.n)),null,0)};
+/* ---------- FOGLI COMPLETI (28/12/2026, Carlo: «Secondo me anche le truppe facevano scattare») ----------
+   Una persona si disegnava in quattro pezzi (ombra ai piedi, sagoma d'ombra inclinata, corpo, fascia di squadra) presi da quattro immagini. Quando in vista ce ne sono almeno GENTE dello stesso tipo e della stessa squadra
+   si prepara un foglio solo, con la fascia già sul corpo e le due ombre già unite e inclinate: due pezzi a testa, dalla stessa immagine. Il foglio si prepara un po' per quadro, prima di disegnare, e finché non è pronto si usa il modo di prima.
+   Al massimo FOGLI in memoria; chi non serve da mezzo minuto si lascia andare. */
+const GENTE=8,FOGLI=8,FC=new Map(),CONTA=new Map(),CER=[1,2,3.5];let LAV=null;
+/* passi di preparazione: corpo, fasce, ombre, cerchi di selezione */
+function* prepFoglio(k,n,ow){const im=I[n],fa=tinta(n,ow),sg=sagoma(n),W=im.width,L=[],o=new Map();let X=0,Y=im.height+2,R=0;
+ for(const a in J[n].m){const e=J[n].m[a],F=e.f,m=F.length/e.k,O=new Float32Array(m*6);o.set(e,O);for(let i=0;i<m;i++){const p=i*e.k,x=F[p+4]/2-1,y=F[p+5]/2-1,w=F[p+2]/2+2,h=F[p+3]/2+2,x0=Math.floor(Math.min(x-1.5*(y+h),-8))-1,x1=Math.ceil(Math.max(x+w-1.5*y,14))+1,y0=Math.floor(Math.min(-.4*(y+h),-3.2))-1,y1=Math.ceil(Math.max(-.4*y,6.2))+1,A=x1-x0,B=y1-y0;
+   if(X+A>W){X=0;Y+=R;R=0}O.set([X,Y,A,B,x0,y0],i*6);L.push([e,p,X,Y,x,y,w,h,x0,y0,A,B]);X+=A;R=Math.max(R,B)}}
+ Y+=R+2;const CY=Y;for(const q of CER)Y+=Math.ceil(17*q)+2;const c=document.createElement('canvas');c.width=W;c.height=Y;const g=c.getContext('2d');g.drawImage(im,0,0);yield;
+ const col=selC({ow});let cy=CY;const ce=[];for(const q of CER){const w=Math.ceil(31*q),h=Math.ceil(17*q);g.strokeStyle=col;g.lineWidth=2*q;g.beginPath();g.ellipse(w/2,cy+h/2,14*q,7*q,0,0,7);g.stroke();ce.push([0,cy,w,h,w/q,h/q]);cy+=h+2}
+ let t=0;for(const[e,p,X,Y,x,y,w,h,x0,y0,A,B]of L){const F=e.f;if(F[p+8]>1)g.drawImage(fa,F[p+6],F[p+7],F[p+8],F[p+9],F[p]+F[p+10]-F[p+4],F[p+1]+F[p+11]-F[p+5],F[p+8],F[p+9]);
+  g.save();g.beginPath();g.rect(X,Y,A,B);g.clip();g.translate(X-x0,Y-y0);g.globalAlpha=.352;g.drawImage(SHD,3-11,1.5-4.62,22,9.24);g.globalAlpha=.55;g.transform(1,0,-1.5,-.40,0,0);g.drawImage(sg,F[p]/2-1,F[p+1]/2-1,w,h,x,y,w,h);g.restore();if(++t%28===0)yield}
+ const f=FC.get(k);if(f){f.c=c;f.o=o;f.ce=ce;f.ok=1}}
+/* a ogni quadro, prima di disegnare: chi merita un foglio, quale lasciare andare, avanti con quello in preparazione */
+function fogli(){for(const[k,q]of CONTA){if(q[2]>=GENTE&&!FC.has(k)&&!LAV){if(FC.size>=FOGLI){let v=null;for(const[z,f]of FC)if(!v||f.t<v[1])v=[z,f.t];if(now-v[1]<6)continue;FC.delete(v[0])}FC.set(k,{t:now,ok:0});LAV=[k,prepFoglio(k,q[0],q[1])]}q[2]=0}
+ if(LAV){let r;try{r=LAV[1].next()}catch(e){r={done:1};FC.delete(LAV[0])}if(r.done)LAV=null}
+ for(const[k,f]of FC)if(now-f.t>30||now<f.t-1){if(LAV&&LAV[0]===k)LAV=null;FC.delete(k)}if(CONTA.size>60)CONTA.clear()}
+/* questa persona si può disegnare dal foglio completo? Si decide una volta per quadro (prima delle ombre). Eroi e chi ha qualcosa addosso (nascosto, stordito, benedetto...) restano al modo di prima */
+function scelta(u){const s=stato(u);s.fo=null;if(u.type==='hero'||u.fgP||u.tfA!=null||u.hid>now||u.bless>now||u.stun>now||u.root>now||u.work&&u.st==='pray')return false;
+ const n=ha(uSet(u),drawEp(players[u.ow].age));if(!n)return false;const k=n+players[u.ow].color;let q=CONTA.get(k);if(!q)CONTA.set(k,q=[n,u.ow,0]);q[2]++;const f=FC.get(k);if(!f)return false;f.t=now;if(!f.ok)return false;s.fo=f;s.fn=n;return true}
+function presto(u,x,y){const s=S.get(u),f=s&&s.fo;if(!f)return false;const n=s.fn,c=ctx,sl=sel.includes(u);
+ if(sl){if(selQ(u)>0)selRing(u,x,y,14);else{const z=dpr*Z,q=f.ce[z<=1.1?0:z<=2.1?1:2];c.drawImage(f.c,q[0],q[1],q[2],q[3],x-q[4]/2,y-q[5]/2,q[4],q[5])}}
+ const[e,j]=posa(u,n,s),F=e.f,m=s.d*e.n+j,p=m*e.k,i=m*6,O=f.o.get(e),w=F[p+2],h=F[p+3];c.drawImage(f.c,O[i],O[i+1],O[i+2],O[i+3],x+O[i+4],y+O[i+5],O[i+2],O[i+3]);
+ const q=e.k===15&&u.ck&&J.carichi[u.ck],ca=()=>c.drawImage(I.carichi,q[0],q[1],q[2],q[3],x+F[p+12]/2-q[2]/4,y+F[p+13]/2-q[3]*.31,q[2]/2,q[3]/2);if(q&&!F[p+14])ca();
+ c.drawImage(f.c,F[p],F[p+1],w,h,x+F[p+4]/2,y+F[p+5]/2,w/2,h/2);if(q&&F[p+14])ca();if(sl||u.hp<u.maxhp)bar(x,y-46,u.hp/u.maxhp);return true}
 /* l'eroe grande nelle schede del menu: k = 0 riposo, 1 cammina, 2 attacco; row = girato dall'altra parte */
 /* eroi grandi e nitidi per le schede del menu: fogli a parte (gr-/gf-<nome>.webp, grandi.json), presi solo quando la scheda si apre; ne restano in memoria tre */
 let GJ=null,GQ=0;const GL=[];
@@ -74,4 +100,8 @@ const grande=k=>{if(!GQ){GQ=1;fetch('assets/ng/grandi.json').then(r=>r.json()).t
 const scheda=(g,h,k,t,row,x,y,S)=>{const n=ha('h_'+h,0),mo=['fermo','passo','colpo'][k],p=k===2?t/1.05:k?t/1.0:t/5.2,fr=p-Math.floor(p),K=h+(row?'-r':''),q=NGON&&grande(K);
  if(q){const E=GJ[K],e=E.m[mo],F=e.f,i=Math.floor(fr*e.n)%e.n*12,z=S/E.s;g.save();g.translate(x,y);g.imageSmoothingQuality='high';g.drawImage(I[q],F[i],F[i+1],F[i+2],F[i+3],F[i+4]*z,F[i+5]*z,F[i+2]*z,F[i+3]*z);if(F[i+8]>1)g.drawImage(tinta(q,'#3a78d8'),F[i+6],F[i+7],F[i+8],F[i+9],F[i+10]*z,F[i+11]*z,F[i+8]*z,F[i+9]*z);g.restore();return true}
  if(!n)return false;const e=J[n].m[mo];g.save();g.translate(x,y);g.scale(S,S);g.imageSmoothingQuality='high';foto(g,n,'#3a78d8',e,row?5:1,Math.floor(fr*e.n),null,0);g.restore();return true};
-return{ha,via,scheda,pos,spazio,disegna,caduto,foto,J:()=>J,S}})();
+return{ha,via,scheda,pos,spazio,disegna,caduto,foto,scelta,presto,J:()=>J,S,FC}})();
+/* il bersaglio toccato o dell'ultimo ordine si illumina con un alone già pronto, prima e dopo la figura. Mai con ctx.filter: la sfumatura si rifaceva a ogni quadro in una tela a parte e pesava proprio mentre si danno gli ordini.
+   e = figura, x,y = dove sta, c = colore (r,g,b), a = forza, su = passata sopra la figura */
+const ALO={};function illumina(e,x,y,c,a,su){let q=ALO[c];if(!q){q=ALO[c]=document.createElement('canvas');q.width=q.height=96;const g=q.getContext('2d'),r=g.createRadialGradient(48,48,0,48,48,48);r.addColorStop(0,'rgba('+c+',.8)');r.addColorStop(.45,'rgba('+c+',.42)');r.addColorStop(1,'rgba('+c+',0)');g.fillStyle=r;g.fillRect(0,0,96,96)}
+ const b=e.kind==='b',w=b?(e.w||1)*36+14:e.kind==='u'?24:e.kind==='f'?70:38,h=b?(e.w||1)*30+22:e.kind==='u'?34:e.kind==='f'?56:36,k=su?.8:1.15;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a*(su?.38:.6)));if(su)ctx.globalCompositeOperation='lighter';ctx.drawImage(q,x-w*k,y-h*.5-h*k,w*2*k,h*2*k);ctx.restore()}

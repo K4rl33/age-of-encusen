@@ -42,11 +42,11 @@ function scGo(us,x,y,k,dir,P0,near=4){PO=us[0].ow;let cx=0,cy=0;for(const u of u
  /* chi va dove: scambi finché i percorsi non si incrociano più */
  const all=A.concat(B),D=(u,q)=>(u.x-q[0])**2+(u.y-q[1])**2,cl=i=>i<A.length;for(let t=0,mo=1;mo&&t<8;t++){mo=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(cl(i)===cl(j)&&D(all[i],S[j])+D(all[j],S[i])<D(all[i],S[i])+D(all[j],S[j])-.01){[S[i],S[j]]=[S[j],S[i]];mo=1}}
  const v=Math.min(...us.map(scV))*(k==='testuggine'?.6:k==='falange'?.85:1),ro=P0||k==='cerchio';
- all.forEach((u,i)=>{const r=S[i];moveU(u,r[0],r[1]);const z=u.path[u.path.length-1];if(z&&(z[0]|0)===(r[0]|0)&&(z[1]|0)===(r[1]|0))u.path[u.path.length-1]=r;else if(!z&&(u.x|0)===(r[0]|0)&&(u.y|0)===(r[1]|0))u.path=[r];
+ all.forEach((u,i)=>{const r=S[i];moveG(u,r[0],r[1],r);
   u.gv=v/scV(u);u.fd=ro&&Math.hypot(r[0]-x,r[1]-y)>.6?[r[0]-x,r[1]-y]:[dx,dy];u.fa=1;u.post=r})}
 const scK=us=>{const m=scMil(us);return m.length>1&&(m.find(u=>u.fm)||{}).fm||0};
 /* ordine di movimento di un gruppo: se ha uno schieramento lo mantiene */
-function scMove(us,x,y){const k=scK(us);if(k){for(const u of scMil(us))u.fm=k;scGo(us,x,y,k);return}const f=formation(x,y,us.length);us.forEach((u,n)=>{moveU(u,f[n][0],f[n][1]);u.post=f[n]})}
+function scMove(us,x,y){const k=scK(us);if(k){for(const u of scMil(us))u.fm=k;scGo(us,x,y,k);return}const f=formation(x,y,us.length);us.forEach((u,n)=>{moveG(u,f[n][0],f[n][1]);u.post=f[n]})}
 function scForm(us,k){const m=scMil(us);if(k&&!Object.hasOwn(SCH,k))return;for(const u of m)u.fm=k||0;if(!k||m.length<2)return;const g=m[0].gd&&byId(m[0].gd);if(g){scGuard(m,g);return}
  let x=0,y=0;for(const u of m){x+=u.x/m.length;y+=u.y/m.length}const e=rpNear({x,y},rpFoes(m[0].ow).filter(e=>Math.hypot(e.x-x,e.y-y)<14));scGo(m,x,y,k,e?[e.x+(e.w||0)/2-x,e.y+(e.h||0)/2-y]:null,null,10)}
 /* attacco ordinato: un gruppo schierato arriva compatto a pochi passi dal nemico e poi carica */
@@ -58,7 +58,7 @@ function scAttack(us,e){const k=scK(us),m=scMil(us);let x=0,y=0;for(const u of u
 const GDR=7,scBD=(b,e)=>distRect(e.x,e.y,b.x,b.y,b.w,b.h);
 function scEye(u){const r=u.rng||UT[u.type].range;if(u.gd){const b=byId(u.gd);if(b&&!b.dead){let t=null,m=1e9;for(const e of units){if(e.dead||!foe(e.ow,u.ow)||!visTo(e,u.ow)||scBD(b,e)>GDR)continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<m){m=d;t=e}}return t}}
  return u.at==='d'?findEnemy(u.x,u.y,u.ow,r>2?r:2.4,false):findEnemy(u.x,u.y,u.ow,sightOf(u)+(isHum(u.ow)?2:0),true)}
-function scTick(u,dt){if(u.nx){/* in marcia verso l'attacco */const e=byId(u.nx);if(!e||e.dead||!foe(e.ow,u.ow)){u.nx=0;return}const c=u.st==='move'&&findEnemy(u.x,u.y,u.ow,3,false);if(c){u.nx=0;setAttack(u,c);return}if(u.st==='idle'){u.nt+=dt;if(u.nt>2.5||!units.some(o=>o.nx===u.nx&&o.ow===u.ow&&o.st==='move'&&!o.dead)){const t=u.nx;for(const o of units)if(o.nx===t&&o.ow===u.ow&&o.st==='idle'){if(visTo(e,o.ow)){o.nx=0;setAttack(o,e)}else{o.nt=0;moveU(o,e.x,e.y);if(!o.path.length)o.nx=0}}}}else if(u.st!=='move')u.nx=0;return}
+function scTick(u,dt){if(u.nx){/* in marcia verso l'attacco */const e=byId(u.nx);if(!e||e.dead||!foe(e.ow,u.ow)){u.nx=0;return}const c=u.st==='move'&&findEnemy(u.x,u.y,u.ow,3,false);if(c){u.nx=0;setAttack(u,c);return}if(u.st==='idle'){u.nt+=dt;if(u.nt>2.5||!units.some(o=>o.nx===u.nx&&o.ow===u.ow&&o.st==='move'&&!o.dead)){const t=u.nx;for(const o of units)if(o.nx===t&&o.ow===u.ow&&o.st==='idle'){if(visTo(e,o.ow)){o.nx=0;setAttack(o,e)}else{o.nt=0;moveG(o,e.x,e.y);if(!o.path.length&&!PV.Q.has(o))o.nx=0}}}}else if(u.st!=='move')u.nx=0;return}
  if(u.gd){const b=byId(u.gd);if(!b||b.dead||foe(b.ow,u.ow)){u.gd=0;return}}
  if(u.fo){if(u.st==='idle'){u.fo=0;u.post=null}else return}if(u.st==='idle'&&!u.post)u.post=[u.x,u.y];if(!u.post)return;
  if(u.st==='attack'&&u.tgt){const e=u.tgt,far=u.gd?e.kind==='u'&&scBD(byId(u.gd),e)>GDR+2:Math.hypot(u.x-u.post[0],u.y-u.post[1])>3.2;if(far){u.st='idle';u.tgt=null;u.path=[];u.sc=1}else return}

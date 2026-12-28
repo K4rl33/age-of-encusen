@@ -4,7 +4,7 @@
    Alberi, cespugli e rocce (LO) stanno già sulla scheda grafica, come l'erba (BO), in una tabella: a ogni quadro si manda solo l'elenco di chi si vede, numero e stato (st: 0 non c'è, 1 c'è, 2 c'è ma si apre davanti a un personaggio, 3 solo l'ombra perché l'albero è scelto e sta su #g).
    Regola di Carlo (27/12): un personaggio non diventa mai trasparente; si apre in modo morbido la cosa che gli sta davanti, solo attorno a lui. */
 /* l'acqua da sola: stesse formule di FS, colore già moltiplicato per quanto copre */
-const FA=FS.slice(0,FS.indexOf('void main')).replace('return mix(g,wa,S(.5-ff/.05));','wK=S(.5-ff/.05);return wa;').replace('float mk;','float mk,wK;').replace(/float ombra\(\)\{.*\}\n/,'float ombra(){return texture(om,gl_FragCoord.xy/vp).r;}\n')+`void main(){
+const FA=FS.slice(0,FS.indexOf('void main')).replace('return mix(g,wa,S(.5-ff/.05));','wK=S(.5-ff/.05);return wa;').replace('float mk;','float mk,wK;').replace(/float ombra\(\)\{.*\}\n/,'uniform float oz;float ombra(){return texture(om,gl_FragCoord.xy/vp).r*oz;}\n')+`void main(){
  vec4 a1=N(w,120.,1.),a2=N(w,40.,2.),a3=N(w,12.,3.),nn=a1*.7+a2*.45+a3*.2;float n1=nn.r,f=texture(A,(uv+nn.rg*.16)/MD).g*2.55-1.;
  if(ng>.5){float gu=S((texture(C,uv/MD).g+n1*.25-.30)*2.4);f=mix(f,max(f,min(.07,-.09+a2.r*1.0+a3.g*.55)),gu);}
  if(f>=.1){o=vec4(0.);return;}
@@ -30,6 +30,11 @@ precision highp float;in vec2 uv;uniform sampler2D om;uniform vec2 d;out vec4 o;
 VE=`#version 300 es
 in vec2 q;in vec4 r;in float k;uniform vec4 cam;out vec2 p;out float f;void main(){p=q*2.-1.;f=k;gl_Position=vec4((r.xy+p*r.zw-cam.xy)*cam.zw,0,1);}`,FE=`#version 300 es
 precision mediump float;in vec2 p;in float f;out vec4 o;void main(){o=vec4(f*(1.-smoothstep(.38,1.,length(p))));}`;
+/* l'acqua già pronta: due copie (q0, q1) dello stesso pezzo di fiume in due momenti vicini, mescolate col peso della loro fila (pe; meno di zero = fila non pronta). L'ombra degli alberi si dà qui */
+const FQ=`#version 300 es
+precision highp float;uniform sampler2D q0,q1,om;uniform vec2 vp,og,qs;uniform float ng,pe[40];out vec4 o;
+void main(){vec2 g=vec2(gl_FragCoord.x,vp.y-gl_FragCoord.y)+og;float m=pe[int(mod(floor(g.y/128.),qs.y/128.)+.5)];if(m<0.){o=vec4(0.);return;}
+ vec4 c=mix(texture(q0,g/qs),texture(q1,g/qs),m);o=vec4(c.rgb*mix(vec3(1.),ng>.5?vec3(.30,.34,.44):vec3(.40,.44,.50),texture(om,gl_FragCoord.xy/vp).r),c.a);}`;
 const TL=128,resto=(a,b)=>((a%b)+b)%b,gruppo=u=>({A:[],st:new Uint8Array(0),l:new Uint16Array(0),d:null,n:0,a:0,b:0,u}),DLA=1536;
 let LO=gruppo(25),BO=gruppo(26),CL=[],SV=0,BUD=10,NVv=null,giroS=0,sI0=0,sI1=0,TOC=[],FLAG=new Set(),FUO=new Set(),BU=[];const PIC=new Map();
 /* il primo oggetto di un gruppo che sta a t o più avanti */
@@ -57,7 +62,7 @@ function vasca(i,nx,ny){const{gl}=G;let c=G.ca[i];if(c&&c.nx===nx&&c.ny===ny)ret
  gl.activeTexture(gl.TEXTURE19+i);gl.bindTexture(gl.TEXTURE_2D,c.tx);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,nx*TL,ny*TL);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,c.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,c.tx,0);return c}
 const kT=(a,b)=>(b+512)*65536+a+512,kA=k=>k%65536-512,kB=k=>Math.floor(k/65536)-512;
 /* mappa nuova o materiali nuovi: si riparte da zero */
-function svuota(){if(!G||!G.ca)return;for(const c of G.ca)if(c){c.v.fill(0);c.s=0}G.lar.ok=false}
+function svuota(){if(!G||!G.ca)return;for(const c of G.ca)if(c){c.v.fill(0);c.s=0}G.lar.ok=false;if(QA)QA.r=[]}
 /* un pezzo di mondo è cambiato (px di gioco): le sue piastrelle si rifanno */
 function sporca(x0,y0,x1,y1){if(!G||!G.ca)return;for(const c of G.ca)if(c&&c.s)for(let n=0,q=TL/c.s;n<c.v.length;n++){if(c.v[n]!==1)continue;const a=kA(c.k[n]),b=kB(c.k[n]);if(a*q<x1&&(a+1)*q>x0&&b*q<y1&&(b+1)*q>y0)c.v[n]=2}const l=G.lar;if(l.ok&&l.x<x1&&l.x+l.w>x0&&l.y<y1&&l.y+l.h>y0)l.ok=false}
 function sporcaC(i0,j0,i1,j1){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of[i0,i1])for(const j of[j0,j1]){const k=Math.max(0,Math.min(H,j))*(W+1)+Math.max(0,Math.min(W,i));x0=Math.min(x0,XS[k]);x1=Math.max(x1,XS[k]);y0=Math.min(y0,YS[k]);y1=Math.max(y1,YS[k])}sporca(x0-56,y0-56,x1+56,y1+56)}
@@ -94,12 +99,34 @@ function cambiate(D){for(const[x,y,a,b]of D)sporcaC(x,y,x+a,y+b);if(D.length)G.r
  const p=G.bl;G.bl=m;if(!p){G.rp=1;return}for(const[i,v]of m){const q=p.get(i);if(!q)tocca(...v);else if(q!==v&&q.join()!==v.join()){tocca(...q);tocca(...v)}}for(const[i,v]of p)if(!m.has(i))tocca(...v)}
 /* strade: se cambia il materiale si rifà tutto, se cambia la forma solo lì */
 function stradeL(){const k=G.rdk,m=G.rdm,r=strade();if(k!==G.rdk||m!==G.rdm)sporca(-1e9,-1e9,1e9,1e9);cambiate(G.rdd||[]);return r}
+/* ---------- acqua ----------
+   Il fiume è la cosa più cara da calcolare per ogni pixel. Prima si rifaceva tutto a ogni quadro; ora (28/12/2026, Carlo: «forse il fiume potrebbe essere meno animato») si tengono due copie in due momenti distanti QT secondi e a ogni quadro
+   si mescolano: il movimento resta continuo e a ogni quadro si ricalcola solo qualche fila di piastrelle (una fila ogni QT secondi, a turno). Chi non è ancora pronto (zoom appena cambiato, fila appena entrata) si disegna come prima. */
+let QA=null,QT=.066,QD=.0167,QL=0,QNO=false;
+function vascheA(nx,ny){const{gl}=G;if(QA&&QA.G===G&&QA.nx===nx&&QA.ny===ny)return QA;if(QA&&QA.G===G)for(const q of QA.q){gl.deleteTexture(q.tx);gl.deleteFramebuffer(q.fb)}
+ QA={G,nx,ny,s:0,r:[],pe:new Float32Array(40),q:[0,1].map(i=>{const tx=gl.createTexture(),fb=gl.createFramebuffer();gl.activeTexture(gl.TEXTURE27+i);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,nx*TL,ny*TL);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);return{tx,fb}})};return QA}
+const cista=(D,y,h)=>{const lim=v=>Math.max(0,Math.min(D.length-1,v));return D[lim(Math.ceil((y+h+LMAX*M0.passo-M0.oy)/24)+1)]>D[lim(Math.floor((y-M0.oy)/24)-2)]};
+/* calcola la fila b, colonne da a0 ad a1, com'è all'istante tm, nella copia già scelta */
+function filaA([b,a0,a1,tm],s){const{gl}=G,u=G.ua,h=TL/s;for(let a=a0;a<=a1;){const c=resto(a,QA.nx),k=Math.min(a1-a+1,QA.nx-c),w=k*TL/s,x=a*TL/s,y=b*h;gl.viewport(c*TL,resto(b,QA.ny)*TL,k*TL,TL);gl.scissor(c*TL,resto(b,QA.ny)*TL,k*TL,TL);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(u.cam,x+w/2,y+h/2,2/w,2/h);gl.uniform1f(u.tm,(tm%600+600)%600);fetta(G.wa0,y,h,gl.UNSIGNED_SHORT,2);a+=k}}
+/* X,Y = angolo della vista in pixel veri; pronta = lo zoom è fermo. Torna le file da disegnare come prima, [da, a] in pixel di schermo */
+function preparaA(s,X,Y,w,h,pronta){const{gl}=G,t=performance.now()/1000,d=t-QL,nx=Math.ceil(w/TL)+1,ny=Math.ceil(h/TL)+1;QL=t;if(d>0&&d<.25)QD+=(d-QD)*.08;QT=Math.max(.066,Math.min(.2,QD*4));
+ const no=[[0,h]];if(QNO||!pronta||ny>40||nx>G.mt0)return no;const A=vascheA(nx,ny);if(A.s!==s){A.s=s;A.r=[]}
+ const a0=Math.floor(X/TL),a1=Math.floor((X+w-1)/TL),b0=Math.floor(Y/TL),b1=Math.floor((Y+h-1)/TL),u=G.ua,D=[],J=[[],[]];/* lavori per copia: si fanno tutti insieme, così la scheda grafica cambia tela al massimo due volte */let n=3,g=Math.ceil((b1-b0+1)*Math.min(1,d/QT)*1.3);A.pe.fill(-1);
+ for(let b=b0;b<=b1;b++){const k=resto(b,ny);let R=A.r[k];if(!cista(G.wa0,b*TL/s,TL/s))continue;
+  if(!R||R.b!==b||R.a0>a1||R.a1<a0){/* fila nuova: le due copie insieme, poche per quadro */
+   if(n<=0){D.push([b*TL-Y,(b+1)*TL-Y]);continue}n-=1;R=A.r[k]={b,a0,a1,v:0,t0:t,t1:t+QT*(.35+.65*(resto(b*7,10)/10))};J[0].push([b,a0,a1,R.t0]);J[1].push([b,a0,a1,R.t1])}
+  else{/* colonne entrate spostando la vista */
+   for(const[p,q]of[[a0,R.a0-1],[R.a1+1,a1]])if(p<=q){J[R.v].push([b,p,q,R.t0]);J[1-R.v].push([b,p,q,R.t1])}R.a0=a0;R.a1=a1;
+   if(t>=R.t1&&g-->0){const o=R.v;R.v=1-o;R.t0=R.t1;R.t1=Math.max(R.t1+QT,t+QT*.7);J[o].push([b,a0,a1,R.t1])}}
+  const m=Math.max(0,Math.min(1,.5+((t-R.t0)/(R.t1-R.t0)-.5)*1.5));/* più tempo sulle copie nette che a metà */A.pe[k]=R.v?1-m:m}
+ if(J[0].length+J[1].length){gl.useProgram(G.PA);gl.uniform1f(u.oz,0);gl.uniform1f(u.px,s);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/s)));gl.bindVertexArray(G.wa);gl.enable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);for(const i of[0,1])if(J[i].length){gl.bindFramebuffer(gl.FRAMEBUFFER,A.q[i].fb);for(const l of J[i])filaA(l,s)}gl.disable(gl.SCISSOR_TEST)}
+ return D}
 /* ---------- un quadro ---------- */
 function terra(){if(!G||G.lost)return;const{gl}=G,w=cv.width,h=cv.height,s=dpr*Z,vw=w/s,vh=h/s,c4=[cam.x+vw/2,cam.y+vh/2,2/vw,-2/vh],sw=w>>1,s2=h>>1;if(cvw.width!==w||cvw.height!==h){cvw.width=w;cvw.height=h}
  const tela=(k,fk,un,f0,f1,a,b)=>{if(!G[k]){G[k]=gl.createTexture();G[fk]=gl.createFramebuffer()}gl.activeTexture(gl.TEXTURE0+un);gl.bindTexture(gl.TEXTURE_2D,G[k]);gl.texImage2D(gl.TEXTURE_2D,0,f0,a,b,0,f1,gl.UNSIGNED_BYTE,null);for(const[q,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,q,v);gl.bindFramebuffer(gl.FRAMEBUFFER,G[fk]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G[k],0)};
  if(sw!==G.fw||s2!==G.fh){G.fw=sw;G.fh=s2;tela('ft','fb',11,gl.R8,gl.RED,sw,s2);tela('st','sb',24,gl.R8,gl.RED,sw,s2);G.kw=Math.max(1,w>>2);G.kh=Math.max(1,h>>2);tela('kt','kf',22,gl.R8,gl.RED,G.kw,G.kh);const l=G.lar;l.pw=Math.max(64,Math.round(w*.36));l.ph=Math.max(64,Math.round(h*.36));l.ok=false;tela('lt','lf',21,gl.RGBA8,gl.RGBA,l.pw,l.ph);
   G.fila=8;G.ow=Math.max(G.fila*TL+16,l.pw+16)+1>>1;G.oh=Math.max(TL+16,l.ph+16)+1>>1;tela('ot','of',23,gl.R8,gl.RED,G.ow,G.oh)}
- const R=piastrelle(s,stradeL()),om=NGON?24:11;
+ const R=piastrelle(s,stradeL()),om=NGON?24:11,X0A=Math.round(cam.x*s),Y0A=Math.round(cam.y*s);gl.disable(gl.BLEND);const DA=preparaA(s,X0A,Y0A,w,h,performance.now()-zT>130);
  /* ombre degli oggetti vivi, poi i buchi */
  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,sw,s2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);vivi(G.om,LO,c4);
  if(NGON){gl.bindFramebuffer(gl.FRAMEBUFFER,G.sb);gl.useProgram(G.PS);gl.uniform2f(G.us,2.2*s/w,2.2*s/h);gl.bindVertexArray(G.sv);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
@@ -108,8 +135,9 @@ function terra(){if(!G||G.lost)return;const{gl}=G,w=cv.width,h=cv.height,s=dpr*Z
  /* il terreno pronto */
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);NGON?gl.clearColor(17/255,15/255,13/255,1):gl.clearColor(.051,.11,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.PC);gl.uniform4f(G.uc.cam,...c4);gl.uniform2f(G.uc.vp,w,h);gl.uniform1f(G.uc.ng,NGON?1:0);gl.uniform1i(G.uc.om,om);gl.bindVertexArray(G.cv);
  for(const[un,a,b,sc,q,ox,oy]of R){if(!q.length)continue;gl.uniform1i(G.uc.ca,un);gl.uniform4f(G.uc.mu,ox,oy,sc/a,sc/b);gl.bindBuffer(gl.ARRAY_BUFFER,G.cb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q),gl.STREAM_DRAW);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,q.length/4)}
- /* l'acqua che scorre, solo sulle caselle del fiume */
- {const u=G.ua;gl.useProgram(G.PA);gl.uniform1i(u.om,om);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,s);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/s)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.bindVertexArray(G.wa);gl.enable(gl.BLEND);fetta(G.wa0,cam.y,vh,gl.UNSIGNED_SHORT,2);gl.disable(gl.BLEND)}
+ /* l'acqua che scorre, solo sulle caselle del fiume: quella pronta, poi le file che non lo sono ancora */
+ {const u=G.ua,q=G.uq;gl.bindVertexArray(G.wa);gl.enable(gl.BLEND);if(DA.length!==1||DA[0][1]-DA[0][0]<h){gl.useProgram(G.PQ);gl.uniform4f(q.cam,...c4);gl.uniform1i(q.om,om);gl.uniform2f(q.vp,w,h);gl.uniform2f(q.og,X0A,Y0A);gl.uniform2f(q.qs,QA.nx*TL,QA.ny*TL);gl.uniform1fv(q.pe,QA.pe);fetta(G.wa0,cam.y,vh,gl.UNSIGNED_SHORT,2)}
+  if(DA.length){gl.useProgram(G.PA);gl.uniform1f(u.oz,1);gl.uniform1i(u.om,om);gl.uniform2f(u.vp,w,h);gl.uniform1f(u.px,s);gl.uniform4f(u.cam,...c4);gl.uniform1f(u.lod,Math.max(0,Math.log2(512/520/s)));gl.uniform1f(u.tm,performance.now()/1000%600);gl.enable(gl.SCISSOR_TEST);for(const[a,b]of DA){gl.scissor(0,h-b,w,b-a);fetta(G.wa0,cam.y+a/s,(b-a)/s,gl.UNSIGNED_SHORT,2)}gl.disable(gl.SCISSOR_TEST)}gl.disable(gl.BLEND)}
  gl.useProgram(G.PT);gl.uniform1f(G.og.kb,nb?1:0);gl.uniform2f(G.og.vp,w,h);vivi(G.og,LO,c4);
  /* nebbia; lo stencil fa contare una volta sola le caselle che si sovrappongono */
  let nu=!NVv||NVv.length!==NV.length;for(let k=0;k<NV.length&&!nu;k++)nu=NV[k]!==NVv[k];if(nu){NVv=NV.slice();gl.activeTexture(gl.TEXTURE13);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,W,H,0,gl.RED,gl.UNSIGNED_BYTE,NV);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
@@ -118,20 +146,20 @@ function terra(){if(!G||G.lost)return;const{gl}=G,w=cv.width,h=cv.height,s=dpr*Z
  gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
 /* ---------- programmi e reti in più ---------- */
 const luogo=(p,n)=>G.gl.getUniformLocation(p,n);
-function gl1(){const{gl}=G,PA=prog(gl,VS,FA),PC=prog(gl,VC,FC),PE=prog(gl,VE,FE),PS=prog(gl,VS1,FS1);
- gl.useProgram(PA);for(const[n,i]of[['A',0],['C',2],['NN',3],['m4',8],['wt',9],['FL',16],['BD',17],['ST',18]])gl.uniform1i(luogo(PA,n),i);gl.useProgram(PS);gl.uniform1i(luogo(PS,'om'),11);gl.useProgram(G.PT);gl.uniform1i(luogo(G.PT,'bu'),22);gl.useProgram(G.PG);gl.uniform1i(luogo(G.PG,'om'),23);
- const ind=(p,l)=>Object.fromEntries(l.map(n=>[n,luogo(p,n)]));Object.assign(G,{PA,PC,PE,PS,us:luogo(PS,'d'),lb:gl.createBuffer(),sv:gl.createVertexArray(),ue:luogo(PE,'cam'),ua:ind(PA,['cam','lod','tm','vp','px','om']),uc:ind(PC,['cam','vp','om','ng','ca','mu']),ca:[null,null],cu:0,lar:{ok:false},mt0:Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE)/TL),cb:gl.createBuffer(),eb:gl.createBuffer(),q4:gl.createBuffer(),cv:gl.createVertexArray(),ev:gl.createVertexArray(),ft:null});G.u.vo=luogo(G.PG,'vo');
+function gl1(){const{gl}=G,PA=prog(gl,VS,FA),PC=prog(gl,VC,FC),PE=prog(gl,VE,FE),PS=prog(gl,VS1,FS1),PQ=prog(gl,VS,FQ);
+ gl.useProgram(PA);for(const[n,i]of[['A',0],['C',2],['NN',3],['m4',8],['wt',9],['FL',16],['BD',17],['ST',18]])gl.uniform1i(luogo(PA,n),i);gl.useProgram(PQ);gl.uniform1i(luogo(PQ,'q0'),27);gl.uniform1i(luogo(PQ,'q1'),28);gl.useProgram(PS);gl.uniform1i(luogo(PS,'om'),11);gl.useProgram(G.PT);gl.uniform1i(luogo(G.PT,'bu'),22);gl.useProgram(G.PG);gl.uniform1i(luogo(G.PG,'om'),23);
+ const ind=(p,l)=>Object.fromEntries(l.map(n=>[n,luogo(p,n)]));Object.assign(G,{PA,PC,PE,PS,PQ,uq:ind(PQ,['cam','vp','om','og','qs','pe']),us:luogo(PS,'d'),lb:gl.createBuffer(),sv:gl.createVertexArray(),ue:luogo(PE,'cam'),ua:ind(PA,['cam','lod','tm','vp','px','om','oz']),uc:ind(PC,['cam','vp','om','ng','ca','mu']),ca:[null,null],cu:0,lar:{ok:false},mt0:Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE)/TL),cb:gl.createBuffer(),eb:gl.createBuffer(),q4:gl.createBuffer(),cv:gl.createVertexArray(),ev:gl.createVertexArray(),ft:null});G.u.vo=luogo(G.PG,'vo');
  gl.bindBuffer(gl.ARRAY_BUFFER,G.q4);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const at=(P,n,b,z,st,of,dv)=>{const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,gl.FLOAT,false,st,of);if(dv)gl.vertexAttribDivisor(l,1)};
  gl.bindVertexArray(G.sv);at(PS,'q',G.q4,2,0,0,0);gl.bindVertexArray(G.cv);at(PC,'q',G.q4,2,0,0,0);at(PC,'r',G.cb,4,16,0,1);gl.bindVertexArray(G.ev);at(PE,'q',G.q4,2,0,0,0);at(PE,'r',G.eb,4,20,0,1);at(PE,'k',G.eb,1,20,16,1);gl.bindVertexArray(null)}
 /* per ogni mappa: oggetti, diagonali, caselle con acqua */
-function mapGL1(gb,gva){const{gl,PA}=G;gl.useProgram(PA);gl.uniform1f(luogo(PA,'ng'),NGON&&G.tv?1:0);gl.uniform1f(luogo(PA,'passo'),M0.passo);gl.uniform1f(luogo(PA,'oy'),M0.oy);gl.uniform1f(luogo(PA,'ox'),X0);gl.uniform2f(luogo(PA,'MD'),W,H);
+function mapGL1(gb,gva){const{gl,PA}=G;for(const P of[PA,G.PQ]){gl.useProgram(P);gl.uniform1f(luogo(P,'ng'),NGON&&G.tv?1:0);gl.uniform1f(luogo(P,'passo'),M0.passo);gl.uniform1f(luogo(P,'oy'),M0.oy);gl.uniform1f(luogo(P,'ox'),X0);gl.uniform2f(luogo(P,'MD'),W,H)}
  for(const E of[G.om,G.og]){E.va=gva();E.dt=luogo(E.P,'dt');gl.bindVertexArray(E.va);for(const[n,b,t,st,dv]of[['q',G.q4,gl.FLOAT,0,0],['h',G.lb,gl.UNSIGNED_SHORT,4,1]]){const l=gl.getAttribLocation(E.P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,t,false,st,0);gl.vertexAttribDivisor(l,dv)}}
  G.og.kb=luogo(G.PT,'kb');G.og.vp=luogo(G.PT,'vp');
  const D=G.va0=new Uint32Array(W+H),DW=G.wa0=new Uint32Array(W+H),AA=KM==='vc'?I['p-a']:I.a,c=document.createElement('canvas'),w=c.width=AA.width,h=c.height=AA.height,g=c.getContext('2d',{willReadFrequently:true});g.drawImage(AA,0,0);const a=g.getImageData(0,0,w,h).data,riva=(x,y)=>a[4*(y*w+x)+1]/100-1,bag=new Uint8Array(W*H),ix=[];
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(riva(x,y)<.30)for(const p of[-.3,.3+W/w])for(const r of[-.3,.3+H/h]){const i=x*W/w+p|0,j=y*H/h+r|0;if(i<W&&j<H)bag[j*W+i]=1}
  /* questo punto è in acqua o sull'orlo? */G.fa=(u,v)=>riva(Math.max(0,Math.min(w-1,u*w/W|0)),Math.max(0,Math.min(h-1,v*h/H|0)))<.22;
  for(let s=0,q=0;s<W+H-1;s++){for(let i=Math.max(0,s-H+1);i<=Math.min(W-1,s);i++){q+=6;if(bag[(s-i)*W+i]){const k=(s-i)*(W+1)+i;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}D[s+1]=q;DW[s+1]=ix.length}
- G.wa=gva();gl.bindVertexArray(G.wa);gl.bindBuffer(gl.ARRAY_BUFFER,G.vb);const lp=gl.getAttribLocation(PA,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);gl.bindVertexArray(null);G.lo=null;G.bl=null;G.rr=null;NVv=null;svuota()}
+ G.wa=gva();gl.bindVertexArray(G.wa);gl.bindBuffer(gl.ARRAY_BUFFER,G.vb);for(const P of[PA,G.PQ]){const lp=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0)}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gb());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);gl.bindVertexArray(null);G.lo=null;G.bl=null;G.rr=null;NVv=null;svuota()}
 /* ---------- chi è coperto ---------- */
 /* appunti del disegno su personaggi ed edifici: a parte, mai dentro di loro, perché le partite si salvano copiando i loro campi */
 const DIS=new WeakMap(),di=e=>{let d=DIS.get(e);if(!d)DIS.set(e,d={});return d};
@@ -206,5 +234,5 @@ F.copri=(L,X)=>{if(!G||G.lost){NT=[];return}
 const figura=o=>{const m=M0.meta[o.k],im=ridotta(o.ro?roccia(o.k,o.q):ritaglio(o.k),m[2]/o.w/(dpr*Z));return[im,0,0,im.width,im.height,o.px,o.py,o.w,o.h]};
 F.pezzi=l=>{for(const[o,R]of l){const q=figura(o);if(BU.length&&FLAG.has(o))buca(o,q,null,.86,R);else{const kx=q[3]/o.w,ky=q[4]/o.h;for(const[x0,y0,x1,y1]of R)ctx.drawImage(q[0],(x0-o.px)*kx,(y0-o.py)*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0)}}};
 F.draw=o=>{const q=figura(o);if(BU.length&&FLAG.has(o))buca(o,q,null,.86);else ctx.drawImage(...q)};
-F.leg=()=>({LO,BO,BU,FLAG,G,BUD,FO,svuota,sporca});/* per le prove */
+F.leg=()=>({LO,BO,BU,FLAG,G,BUD,FO,svuota,sporca,QA,QT,acquaDiretta:v=>QNO=v});/* per le prove */
 /* LEGGERO fine */
