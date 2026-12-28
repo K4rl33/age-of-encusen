@@ -59,7 +59,7 @@ const FG=(()=>{
  F.img=fimg;F.panel=h=>{if(h==null)ovlX();else ovl(h)};
  F.start=n=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}const m=MIS[n];if(!m||!m.play)return;if(m.res){startRes(n);return}netLeave();closeCard();$('#menu').hidden=true;$('#end').hidden=true;
   for(const k of ['luoghi/'+m.props.map(p=>p.k).join(',luoghi/'),'interfaccia/anello','interfaccia/prescelto','interfaccia/obiettivo','oggetti/ferro','oggetti/catene','oggetti/martello','luoghi/gabbia-aperta'].join(',').split(','))fimg(k);
-  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
+  STAT('inizio','forgia');setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[n,n?0:1],ai:[false,false],teams:[0,1],me:0});
   const e=players[1];e.civ=FOE;e.ci=-1;e.fx=FOE.fx;e.alive=true;players[0].hdef=null;
   ckMem=null;try{localStorage.removeItem(KP+'fg_ck')}catch(e){}ST={id:n,step:0,pr:0,carry:null,alarm:0,rf:0,won:0,t0:0,stars:0};F.on=true;placeProps();
   const c=players[0].civ;addB('tc',0,c.cx-1,c.cy-1,true);corridors(c.cx,c.cy+2);Object.assign(players[0].res,n===1?{food:650,wood:300,gold:300,stone:100}:{food:300,wood:250,gold:150,stone:100});for(const dd of [[-5,-3],[3,-5]]){const sp=spot2(c.cx+dd[0],c.cy+dd[1]);if(sp)addB('house',0,sp[0],sp[1],true)}

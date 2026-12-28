@@ -24,13 +24,13 @@ const RZ=(()=>{
    if(!ok)continue;for(let j=y-m;j<y+s+m;j++)for(let i=x-m;i<x+s+m;i++){const g=resAt[j*MW+i];if(g)unres(i,j)}return addB(t,0,x,y,true)}return null}
  F.start=(ci,mission)=>{if(loaded<LIST.length){toast('Sto caricando la grafica…');return}netLeave();FG.panel(null);$('#menu').hidden=true;$('#end').hidden=true;STAT('inizio',mission?'forgia':'resistenza');
   if(mission)FG.img('luoghi/rocca');
-  setupMatch({seed:(Math.random()*9999)|0,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[ci,ci?0:1],ai:[false,false],teams:[0,1],me:0});
+  setupMatch({seed:(Math.random()*9999)|0,gv:1,mapk:'vc',dk:'normale',ag:'equilibrata',civs:[ci,ci?0:1],ai:[false,false],teams:[0,1],me:0});
   ST={m:mission?1:0,ci,w:0,next:mission?150:180,won:0};F.on=true;
   const e=players[1],p=players[0],c=p.civ;e.civ=ORDA;e.ci=-1;e.fx={};
   base(c);
-  if(mission){p.hdef=null;p.res={food:500,wood:400,gold:300,stone:250};putB('rocca',c.cx+7,c.cy-3);putB('barracks',c.cx-1,c.cy+6);putB('house',c.cx+4,c.cy+4);putB('house',c.cx+7,c.cy+4)}
+  if(mission){p.hdef=null;Object.assign(p.res,{food:500,wood:400,gold:300,stone:250});putB('rocca',c.cx+7,c.cy-3);putB('barracks',c.cx-1,c.cy+6);putB('house',c.cx+4,c.cy+4);putB('house',c.cx+7,c.cy+4)}
   /* modalità libera: partenza uguale per tutti (niente premi di livello), così i record si confrontano */
-  else p.res={food:400,wood:350,gold:200,stone:200};
+  else Object.assign(p.res,{food:400,wood:350,gold:200,stone:200});
   for(const k in PASS)road(PASS[k],c);
   finishStart();$('#tip').hidden=true;hud();if(mission)toast('Preparati: difendi la Rocca di Mu')};
  /* strada sempre aperta: dal valico al centro del paese si tolgono alberi e rocce sul percorso più breve (corridoio largo 2) */
@@ -73,7 +73,7 @@ const RZ=(()=>{
  F.check=()=>{if(!F.on||!ST||over||ST.won)return;if(!blds.some(b=>b.ow===0&&b.type==='tc')||(ST.m&&!rocca()))lose()};
  /* --- fine --- */
  const leave=()=>{FG.panel(null);F.stop();FG.stop();running=false;$('#menu').hidden=false;renderProf();renderCards();F.menu()};
- function win(){over=true;running=false;hud();dropSave();const r=rocca(),d=q=>Math.hypot(q.x-r.x-1.5,q.y-r.y-1.5),L=units.filter(u=>u.ow===0&&!u.dead&&u.type!=='hero').sort((a,b)=>(a.type==='villager'?0:99)+d(a)-(b.type==='villager'?0:99)-d(b));
+ function win(){over=true;running=false;hud();dropSave();const r=rocca(),d=q=>Math.hypot(q.x-r.x-1.5,q.y-r.y-1.5),L=units.filter(u=>u.ow===0&&!u.dead&&u.type!=='hero'&&u.type!=='priest'&&u.type!=='cart').sort((a,b)=>(a.type==='villager'?0:99)+d(a)-(b.type==='villager'?0:99)-d(b));
   FG.award(0,Math.floor(now),L[0])}
  function lose(){const w=ST.w,k=M.kills||0,t=Math.floor(now),ci=ST.ci,m=ST.m;over=true;running=false;S('lose');hud();dropSave();STAT('fine','sconfitta');
   if(m){FG.panel('<img class="fgs" src="assets/forgia/storie/bettinzone.webp" alt="" style="filter:grayscale(.7) brightness(.6)"><div class="fgx"><span class="fgk">Bettinzone · ondata '+w+' di '+WIN+'</span><h1>'+(blds.some(b=>b.type==='rocca')?'Edolo è caduta':'La rocca è caduta')+'</h1><p>Le orde hanno sfondato. Prova con torri e mura sulle strade dei due valichi, e fai riparare la rocca ai villici.</p><div class="row"><button class="go" id="rzR">Riprova</button><button class="sec" id="rzQ">Torna al menu</button></div></div>')}

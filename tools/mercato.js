@@ -6,7 +6,7 @@
 const TRQ=100,TRCQ=80,TRBAL=200,TRFAR=10,TRMAX=3,TRASK=60,TRWAIT=20,RKS=['food','wood','gold','stone'],RIC={food:'cibo',wood:'legno',gold:'oro',stone:'pietra'};
 const alliesOf=o=>players.filter(p=>p.id!==o&&p.alive&&!foe(p.id,o));
 /* Centri conquistati (non quello del proprio paese) e mercato da cui partire: il più lontano dal Centro, almeno TRFAR caselle */
-const colsOf=o=>FG.on||RZ.on?[]:blds.filter(b=>{const c=b.ow===o&&!b.dead&&b.built>=1&&tcCiv(b);return c&&c!==players[o].civ});
+const colsOf=o=>blds.filter(b=>{const c=b.ow===o&&!b.dead&&b.built>=1&&tcCiv(b);return c&&c!==players[o].civ});
 const canTrade=o=>alliesOf(o).length>0||colsOf(o).length>0;
 function colMkt(o,c){let best=null,bd=TRFAR;for(const b of blds){if(b.ow!==o||b.type!=='market'||b.built<1||b.dead)continue;const d=Math.hypot(b.x-c.x,b.y-c.y);if(d>=bd){bd=d;best=b}}return best}
 /* bilanciamento: conta anche quello che gli altri carretti stanno già riportando; null = risorse già pari */
@@ -72,7 +72,7 @@ function cartLoot(e,src){if(e.kind!=='u'||e.type!=='cart')return;const c=e.carry
  say(e.ow,cM(e.ow)+' distrutto'+(c>0?': persi '+Math.floor(c)+' '+RN[e.ck]:''));if(e.dl&&e.dl.ok)say(e.dl.to,cU(e.ow)+' di '+players[e.ow].civ.name+' è stato distrutto')}
 function cartsDie(p){for(const u of units.slice())if(u.ow===p.id&&u.type==='cart'&&!u.dead)kill(u)}
 /* il computer con un alleato costruisce un mercato, così il carretto non deve arrivare fino al Centro */
-function aiMarket(p,mb,nv,cx,cy){if(FG.on||RZ.on||p.age<BT.market.age||nv<10||p.res.wood<300||mb.some(b=>b.type==='market')||!alliesOf(p.id).length)return;aiBuild(p,'market',cx,cy,null,4)}
+function aiMarket(p,mb,nv,cx,cy){if(p.age<BT.market.age||nv<10||p.res.wood<300||mb.some(b=>b.type==='market')||!alliesOf(p.id).length)return;aiBuild(p,'market',cx,cy,null,4)}
 
 /* ---------- mercato: disegno ---------- */
 const MKI={};function mkImg(n){let i=MKI[n];if(!i){i=MKI[n]=new Image();i.onload=()=>{i.ok=1};i.src='assets/mercato/'+n+'.png'}return i.ok?i:null}
@@ -100,7 +100,7 @@ function drawCart(u,x,y){const s=sel.includes(u);if(s){ctx.strokeStyle=selC(u);c
 /* ---------- mercato: comandi e finestra degli scambi ---------- */
 let MKS={to:-1,g:'wood',w:'gold',r:0,a:0},mkSigL='';
 const mkBld=()=>blds.find(b=>b.ow===ME&&b.type==='market'&&b.built>=1);
-function mkBuildBtn(btns,p){if(FG.on||RZ.on||!canTrade(ME))return;const c=costOf('market',p),lk=p.age<BT.market.age;btns.push({a:'b:market',l:BT.market.name,c:lk?'2ª epoca':cIc(c),no:lk||!afford(p,c),st:mkIc(mkE(ME)+'icona-mercato')})}
+function mkBuildBtn(btns,p){if(!canTrade(ME))return;const c=costOf('market',p),lk=p.age<BT.market.age;btns.push({a:'b:market',l:BT.market.name,c:lk?'2ª epoca':cIc(c),no:lk||!afford(p,c),st:mkIc(mkE(ME)+'icona-mercato')})}
 const mkIc=n=>'background:url(assets/mercato/'+n+'.png) 50% 60%/contain no-repeat';
 const MKSV='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f4e6c8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h15M15 4.500l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 function mkBtns(btns,p){const n=cartsOf(ME).length+cartQ(ME),f=n>=TRMAX;btns.push({a:'mktr',l:'Scambi',c:n+' su '+TRMAX,hi:1,sv:MKSV},{a:'t:cart',l:cM(ME),c:f?'massimo':cIc(UT.cart.cost),st:mkIc(p.age>2?mkE(ME)+'icona-mezzo':'icona-carretto'),no:f||!afford(p,UT.cart.cost)})}

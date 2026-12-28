@@ -8,7 +8,7 @@ const PRAYMAX=5,PRAYRATE=.15,FEMAX=300,PRMAX=3,PRR=6,BLDUR=30,BLATK=1.25,BLDEF=.
 const PW={b:{l:'Benedici',c:60,t:'Le truppe entro '+PRR+' caselle attaccano di più (+25%) e subiscono meno danni (-20%) per '+BLDUR+' secondi'},
  g:{l:'Guarisci',c:40,t:'I feriti entro '+PRR+' caselle recuperano metà della vita'},
  i:{l:'Ispira',c:50,t:'Il potere dell\'eroe torna subito pronto; se è caduto, puoi rievocarlo subito'}};
-const prN=p=>PRN[Math.max(1,Math.min(7,p.age))-1],fedeOff=()=>FG.on||RZ.on;
+const prN=p=>PRN[Math.max(1,Math.min(7,p.age))-1];
 /* icone a linea dei comandi, come quelle delle truppe */
 const FDI={p:rpSvg('<circle cx="9.5" cy="6" r="2.700"/><path d="M4.500 20.500c0-6.500 1.800-9.500 5-9.500s5 3 5 9.500z"/><path d="M18.500 4v16.500M16 7.500h5"/>'),
  b:rpSvg('<path d="M12 7.500V19M8.800 16h6.400M12 19v2"/><path d="M12 2v2.200M5.200 4.800l1.700 1.900M18.800 4.800l-1.700 1.900M2.800 11h2.600M18.600 11h2.600"/>'),
@@ -71,7 +71,7 @@ function fedeCmd(cmd,us,o,b){const p=players[o];
  for(const u of L){e=prPow(u,cmd.k);if(!e)return}return e}
 
 /* ---------- barra comandi ---------- */
-function chBuildBtn(btns,p){if(fedeOff())return;const c=costOf('church',p);btns.push({a:'b:church',l:'Chiesa',t:bName('church',p),c:cIc(c),no:!afford(p,c),st:chIc(p.age)})}
+function chBuildBtn(btns,p){const c=costOf('church',p);btns.push({a:'b:church',l:'Chiesa',t:bName('church',p),c:cIc(c),no:!afford(p,c),st:chIc(p.age)})}
 function chBtns(btns,p,e){const n=chPray(e).length;if(n)btns.push({a:'lib',l:'Libera',t:'Rimanda al lavoro chi prega',c:n+' su '+PRAYMAX,sv:FDI.l});
  if(typeof OM!=='undefined')OM.ha('prete',p.age);const c=UT.priest.cost;btns.push({a:'t:priest',l:prN(p),c:cIc(c),no:!afford(p,c)||prOf(ME).length+prQ(ME)>=PRMAX,sv:FDI.p})}
 function prBtns(btns,s,p){if(!s.some(u=>u.type==='priest'&&u.ow===ME))return;const h=units.some(u=>u.ow===ME&&u.type==='hero'&&!u.dead)||!!heroDefFor(ME),L=[];
@@ -81,7 +81,7 @@ const prRighe=L=>{if(L.some(b=>b.a.startsWith('pw:'))&&L.some(b=>b.a==='at:o'))f
 const chInfo=e=>e.ow!==ME?'':'<small>'+(e.built<1?'Qui i tuoi abitanti pregheranno e la fede salirà':'Pregano '+chPray(e).length+' su '+PRAYMAX+' · +'+(chPray(e).length*PRAYRATE*60|0)+'/min')+'</small>';
 const prInfo=e=>'<br>'+(e.ow===ME?'aiuta chi è entro '+PRR+' caselle':'cura e benedice le truppe');
 const fedeSig=e=>!e||e.ow!==ME?'':e.type==='church'?'ch'+chPray(e).length+'|'+prOf(ME).length+prQ(ME):e.type==='priest'?'pr':'';
-let fdV=-1;function fedeTop(p){const c=$('#cfe');if(!c)return;const off=fedeOff();if(c.hidden!==off)c.hidden=off;const v=p.res.faith|0;if(v!==fdV){fdV=v;$('#rfe').textContent=v}}
+let fdV=-1;function fedeTop(p){const v=p.res.faith|0;if(v!==fdV){fdV=v;$('#rfe').textContent=v}}
 
 /* ---------- computer ---------- */
 /* dove il computer mette la chiesa: prima il posto comodo come gli altri edifici; se il paese è già pieno, più in là, purché ci si arrivi e davanti resti libero */
@@ -89,7 +89,7 @@ function chSpot(o,cx,cy){const a=findSpot(o,'church',cx,cy,4);if(a)return a;cons
  while(q.length){const[i,j]=q.pop(),k=j*MW+i;if(R.has(k)||!pas(i,j)||Math.abs(i-cx)>30||Math.abs(j-cy)>30)continue;R.add(k);q.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}
  for(let r=3;r<27;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx+=Math.abs(dy)===r?1:2*r){const x=cx+dx,y=cy+dy;if(!valid(x,y,2,o,0)||![0,1].every(n=>R.has((y+2)*MW+x+n)&&R.has((y+3)*MW+x+n)))continue;
   let n=0;for(let j=y-1;j<y+3;j++)for(let i=x-1;i<x+3;i++)if(R.has(j*MW+i))n++;if(n>=8)return[x,y]}return null}
-function aiFede(p,mb,vill,army,cx,cy){if(fedeOff())return;const o=p.id,ch=mb.find(b=>b.type==='church');
+function aiFede(p,mb,vill,army,cx,cy){const o=p.id,ch=mb.find(b=>b.type==='church');
  if(!ch){if(vill.length>=11&&now>300&&now>(p.cht||0)&&mb.some(b=>b.type==='barracks')&&!mb.some(b=>b.built<1&&b.type!=='farm')&&afford(p,costOf('church',p))){const s=chSpot(o,cx,cy);p.cht=now+20;if(s){pay(p,costOf('church',p));const b=addB('church',o,s[0],s[1],false),v=vill.filter(v=>v.st!=='build').sort((a,c)=>dEnt(a,b)-dEnt(c,b))[0];if(v)setBuild(v,b)}}return}if(ch.built<1)return;
  const F=p.res.faith||0,n=chPray(ch).length,q=F>200?0:Math.min(4,Math.floor(vill.length/6));
  if(n<q){const v=vill.filter(v=>(v.st==='idle'||v.st==='gather')&&!v.carry&&v.gk!=='food').sort((a,b)=>dEnt(a,ch)-dEnt(b,ch))[0];if(v)setPray(v,ch)}else if(n>q&&F>200)chLibera(ch);

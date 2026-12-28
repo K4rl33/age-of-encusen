@@ -50,7 +50,7 @@ function rdWork(u,dt,p){if(rdBld(u))return;let k=u.rdk;if(k==null||k<0||rdO[k]!=
 /* strade lasciate a metà: ci torna un villico inattivo (non quelli fermati con «Fermi»), uno solo e non se c'è già chi fa un ponte della strada */
 function rdTick(p){let any=false;for(const k of rdU)if(rdO[k]===p.id+1){any=true;break}if(!any||units.some(u=>u.ow===p.id&&(u.st==='road'||u.st==='build'&&u.tgt&&u.tgt.rd)))return;const u=units.find(u=>u.ow===p.id&&u.type==='villager'&&!u.dead&&u.st==='idle'&&!u.sh&&!u.exp&&!u.fgP&&rdNext(u)>=0);if(u)rdGo(u)}
 /* ---------- comandi ---------- */
-function rdCmd(cmd,us,p,o){if(FG.on)return 'In questa missione non si costruiscono strade';const c=costOf('road',p),L=(Array.isArray(cmd.pts)?cmd.pts:[]).slice(0,cmd.x?600:RDMAX);
+function rdCmd(cmd,us,p,o){const c=costOf('road',p),L=(Array.isArray(cmd.pts)?cmd.pts:[]).slice(0,cmd.x?600:RDMAX);
  if(cmd.go!=null){const k=cmd.go|0;if(rdO[k]===o+1&&rdP[k]<1)for(const u of us)if(u.type==='villager'){rdGo(u);u.rdk=k;u.rdt=now}return}
  if(cmd.x){let n=0;for(const i of cmd.bs||[]){const b=byId(i);if(canDem(b,o)&&b.rd&&demKind(b)==='sito'){demol(b,p);n++}}for(const q of L){const i=q[0]|0,j=q[1]|0,k=j*MW+i;if(!rdMine(i,j,o))continue;if(rdP[k]<1)pay(p,c,-1);rdSet(k,-1,0);n++}return n?undefined:'Qui non ci sono tue strade'}
  /* prima i ponti, poi la strada fino alle loro teste */let n=0,poor=false;const cb=costOf('bridge',p);for(const q of(Array.isArray(cmd.br)?cmd.br:[]).slice(0,4)){const r=brRun(q[0]|0,q[1]|0,q[2]===2?2:1,o,1);if(!r)continue;if(!afford(p,cb)){poor=true;continue}brMake(r,p,o,cb).rd=1;n++}
@@ -92,7 +92,7 @@ let rdIC={};
 /* icona del tasto: un pezzo di strada con il materiale dell'epoca */
 function rdIc(a){if(rdIC[a])return rdIC[a];const im=rdIm(a);if(!im)return '';const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),m=document.createElement('canvas');m.width=m.height=96;const h=m.getContext('2d');h.lineCap='round';h.lineWidth=RDK[a-1][0]*2*64;h.beginPath();h.moveTo(48,-40);h.lineTo(48,48);h.lineTo(140,48);h.stroke();h.globalCompositeOperation='source-in';h.drawImage(im,64,64,96,96,0,0,96,96);g.setTransform(.42,.21,-.42,.21,32,12);g.drawImage(m,0,0);
  g.setTransform(1,0,0,1,0,0);return rdIC[a]='background:url('+c.toDataURL()+') 50% 50%/118% auto no-repeat'}
-function rdBtn(btns,p){if(FG.on)return;rdLoadIm();const c=costOf('road',p);btns.push({a:'b:road',l:'Strada',t:'Strada: '+RDN[p.age-1].toLowerCase(),c:cIc(c),no:!afford(p,c),st:rdIc(p.age)})}
+function rdBtn(btns,p){rdLoadIm();const c=costOf('road',p);btns.push({a:'b:road',l:'Strada',t:'Strada: '+RDN[p.age-1].toLowerCase(),c:cIc(c),no:!afford(p,c),st:rdIc(p.age)})}
 /* ---------- forma ---------- */
 const RD8=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];
 const rdAt=(i,j)=>inb(i,j)&&(rdOn(j*MW+i)||rdG.has(j*MW+i)),rdDi=k=>rdOn(k)?rdO[k]-1:ME,rdVe=k=>rdOn(k)||rdG.has(k);

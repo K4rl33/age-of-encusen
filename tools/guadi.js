@@ -1,6 +1,6 @@
 /* GUADI inizio — pochi guadi, diversi a ogni partita. Blocco gestito da tools/patch_guadi.py: modifica tools/guadi.js e rilancia lo script. */
 /* I guadi dipendono solo dal seme della partita: sono uguali per tutti in multiplayer e nei salvataggi. GV = 1 se la partita li usa (cfg.gv);
-   Forgia, Resistenza e salvataggi vecchi non ce l'hanno e tengono i guadi fissi di prima (vFords, COD). */
+   i salvataggi vecchi non ce l'hanno e tengono i guadi fissi di prima (vFords, COD). */
 let GV=0;const GVN={vc:3,vg:5};
 /* mappa grande: centri dei guadi fissi disegnati nei dati (texture C, verde): si richiudono e se ne aprono di nuovi */
 const GVC=[[65.9,34.3],[78.6,35.2],[53.3,36.9],[91.2,38.4],[103.7,41.6],[43.5,45.2],[115.4,46.9],[127.5,51.2],[34,54],[187.3,53.6],[139.1,56],[151.8,57.6],[22.9,60.6],[164.2,61.1],[177,61],[6.8,62.5],[15.2,70],[18.1,81.3],[11.4,92.1],[2.4,101.2]];
@@ -23,7 +23,7 @@ function gFords(){const vg=MAPK==='vg',n=GVN[vg?'vg':'vc'];FDO.fill(0);FDK.fill(
    if(vg)for(const x of R)if(Math.hypot(x%MW+.5-q.cx,((x/MW)|0)+.5-q.cy)<1.9)T[x]=FD;break}}
  for(const k of R)if(T[k]===FD)EL[k]=.3}
 /* ---------- il computer costruisce ponti dove il fiume gli allunga troppo la strada verso il nemico ---------- */
-function aiBridge(p,mb,vill,cx,cy){if(!GV||FG.on||RZ.on||now<(p.brN||150)||vill.length<8)return;p.brN=now+20;const c=costOf('bridge',p);if(!afford(p,c)||mb.some(b=>b.type==='bridge'&&b.built<1)||mb.filter(b=>b.type==='bridge').length>=2)return;
+function aiBridge(p,mb,vill,cx,cy){if(!GV||now<(p.brN||150)||vill.length<8)return;p.brN=now+20;const c=costOf('bridge',p);if(!afford(p,c)||mb.some(b=>b.type==='bridge'&&b.built<1)||mb.filter(b=>b.type==='bridge').length>=2)return;
  let tg=null,bd=1e9;for(const b of blds){if(b.type==='bridge'||!foe(b.ow,p.id)||!players[b.ow].alive)continue;const d=Math.hypot(b.x-cx,b.y-cy);if(d<bd){bd=d;tg=b}}if(!tg)return;
  PO=p.id;const ok=k=>pas(k%MW,(k/MW)|0),near=(x,y)=>{const t=freeNear(x|0,y|0);return t[1]*MW+t[0]},A=new Int32Array(N).fill(-1),B=new Int32Array(N).fill(-1),kt=near(tg.x+tg.w/2,tg.y+tg.h/2);gFill(near(cx,cy),ok,A);gFill(kt,ok,B);
  const d0=A[kt]<0?1e4:A[kt],Q=[];for(let k=0;k<N;k++){if(T[k]!==WA)continue;const i=k%MW,j=(k/MW)|0;for(const a of[1,2]){const di=a===1?1:0,dj=1-di;if(!inb(i-di,j-dj)||T[k-di-dj*MW]===WA)continue;let m=1;while(inb(i+di*m,j+dj*m)&&T[k+(di+dj*MW)*m]===WA)m++;if(m>BRMAX||!inb(i+di*m,j+dj*m))continue;

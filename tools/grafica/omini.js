@@ -51,7 +51,7 @@ function posa(u,n,s){const m=J[n].m,vil=u.type==='villager',f=(a,p)=>[m[a],Math.
   if(a==='raccogli')return f(a,now/2.2+u.id*.37);const im=a==='zappa'?.34:.38;/* il colpo cade quando si sente il rumore */
   if(u.snd&&u.snd!==s.tN){s.tI=now;s.tN=u.snd}if(s.tN>now-.02&&s.tN-s.tI>.3)return f(a,im+Math.min(.999,(now-s.tI)/(s.tN-s.tI)));return f(a,now/.95+u.id*.37)}
  if(vil){const t=now-u.atkT;if(t>=0&&t<.6)return f('taglia',.38+t)}
- else if(u.type==='priest'){const t=now-u.atkT;if(t>=0&&t<BENE)return[m.colpo,Math.min(m.colpo.n-1,benF(t))]}
+ else if(u.type==='priest'){const t=now-u.atkT;if(m.colpo&&t>=0&&t<BENE)return[m.colpo,Math.min(m.colpo.n-1,benF(t))]}
  else if(m.colpo){const[im,D0]=COLPO[base(n)]||[.5,.95],cd=UT[u.type].cd,D=Math.min(D0,cd*.97),t=now-u.atkT;
   if(t>=0&&im+t/D<1)return f('colpo',im+t/D);
   if(u.st==='attack'&&t<cd+.6)return f('colpo',Math.max(0,Math.min(im-.001,im-(cd-t)/D)))}
