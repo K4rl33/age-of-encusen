@@ -23,6 +23,8 @@ r("army.forEach((a,n)=>moveU(a,f[n][0],f[n][1]))","army.forEach((a,n)=>moveG(a,f
 r("{HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);\n","{HL=units.filter(u=>u.type==='hero');pcGiro();for(const u of units.slice())if(!u.dead)updU(u,dt);\n")
 r("HL=units.filter(u=>u.type==='hero');for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of","HL=units.filter(u=>u.type==='hero');pcGiro();for(const u of units.slice())if(!u.dead)updU(u,dt);for(const b of")
 r("function snapState(){if(NET.role!=='local'||!players.length||over||meDone)return false;\n","function snapState(){if(NET.role!=='local'||!players.length||over||meDone)return false;pcGiro(true);\n")
+# partita nuova: gli appunti delle strade ripartono da zero, se no la seconda partita usa quelli della prima e le persone si fermano contro fiumi, rocce e case
+r("CF=new Int32Array(N);stamp=0;vis=new Uint8Array(N);","CF=new Int32Array(N);stamp=0;PV.A=PV.fuori=null;PV.Q.clear();vis=new Uint8Array(N);")
 # --- disegno: blocco dei personaggi e ganci
 om=(R/'grafica'/'omini.js').read_bytes().decode('utf8').strip()+'\n';i=s.index('/* ===== PERSONAGGI NUOVI');j=s.index('function drawU(u,x,y){',i);s=s[:i]+om+s[j:]
 r("function drawU(u,x,y){if(u.type==='cart'){drawCart(u,x,y);return}const set=","function drawU(u,x,y){if(u.type==='cart'){drawCart(u,x,y);return}if(NGON&&OM.presto(u,x,y))return;const set=")
