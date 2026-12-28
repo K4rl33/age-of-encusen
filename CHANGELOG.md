@@ -4,6 +4,7 @@ Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, c
 Stato al 28/12/2026: stabile 1.8.2 · beta 1.7.3 build 28 · alpha 1.7.3 build 104.
 
 ## 2026-12-28
+- **Icona nuova dell'app** (Claude, disegno di Astra), in tutti i canali (cache alpha 101, beta 102, radice 65), scelta da Carlo («Deve essere un simbolo quasi araldico con un martello che batte su un incudine e forgia un eroe», poi «come se fosse una fotografia di una moneta antica vera»): moneta d'argento antica con il cavaliere che nasce dall'incudine. Cambiano `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (radice, alpha, beta) e le tre icone in `android/res/drawable/` (si vedono dal prossimo guscio, `versionCode` 21). Numero di build invariato: il gioco è lo stesso.
 - **Stabile 1.8.2 (cache 64)** (Claude), con l'«ok push» di Carlo delle 09:46: **è la beta 28 intera**, generata con `python tools/a_stabile.py 1.8.2 64`. Differenze come nella 1.8: account spenti, niente riga dettagliata delle partite. Chi gioca insieme deve avere la 1.8.2 (multiplayer NV 6). APK di GitHub e `version.json` della radice restano alla 1.7.3.
 - **Beta 1.7.3 build 28 (cache 100)** (Claude): **uguale all'alpha 104 intera**, generata con `python tools/alpha_a_beta.py`.
 - **Alpha 1.7.3 build 104 (cache 99)** (Claude), sopra la 103. Chi gioca insieme deve avere la stessa build (multiplayer NV 6).

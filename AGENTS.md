@@ -67,7 +67,7 @@ Aggiorna questa sezione quando cambi una build.
 ## Struttura del progetto
 - `index.html`: tutto il gioco stabile (HTML, CSS, JS in un file). `alpha/index.html` e `beta/index.html` sono le copie dei canali.
 - `assets/` (e `alpha/assets/`, `beta/assets/`): atlanti WebP. `b{età}_{giocatore}.webp` edifici, `u_{tipo}_{giocatore}.webp` unità, già ricolorati per 7 giocatori. Coordinate degli sprite nella costante `D` dentro `index.html`.
-- `sw.js`, `manifest.webmanifest`, icone, `splash.jpg`: web app installabile (iPhone). Ogni canale ha i suoi.
+- `sw.js`, `manifest.webmanifest`, icone, `splash.jpg`: web app installabile (iPhone). Ogni canale ha i suoi. Icona (28/12/2026): moneta d'argento con cavaliere, incudine e martello; in `icon-*.png` la moneta è larga l'86% perché Android la ritaglia in tondo (`any maskable`), in `android/res/drawable/icon_fg.png` 272 px su 432.
 - `version.json` (uno per canale): letto dall'app per l'avviso di aggiornamento. L'avviso (`tools/avviso.js`, blocco `AVVISO`) controlla all'apertura, a fine partita e quando si torna su una pagina rimasta aperta; compare solo nel menu, mai in partita né in una stanza.
 - **Una schermata di caricamento per volta** (Carlo, 28/12/2026: «a volte il gioco si carica 2 volte»): `tools/carica.js` (blocco `CARICA`: schermata iniziale e registrazione di `sw.js`), `tools/sw_codice.js` (il codice di `sw.js`, uguale in tutti i canali) + `python tools/patch_carica.py alpha`, rilanciabile, in qualsiasi ordine. Regole:
   - Mai `location.reload()` quando cambia il service worker, se non passando da `arriva()`: ricarica solo sulla schermata iniziale (la barra continua) o nel menu mai toccato (senza schermata). Mai in partita o in una stanza.
