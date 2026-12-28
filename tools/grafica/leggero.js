@@ -80,9 +80,9 @@ let zS=0,zT=0;
 function piastrelle(s,rdy){const X=Math.round(cam.x*s),Y=Math.round(cam.y*s),VW=cv.width,VH=cv.height,nx=Math.min(G.mt0,Math.ceil(VW/TL)+3),ny=Math.min(G.mt0,Math.ceil(VH/TL)+3),t=performance.now();let A=vasca(G.cu,nx,ny),N=null,manca=0;
  if(s!==zS){zS=s;zT=t}const nuova=!A.s;if(nuova||A.s===s){A.s=s;N=A}else if(t-zT>130){N=vasca(1-G.cu,nx,ny);if(N.s!==s){N.s=s;N.v.fill(0)}}
  const a0=Math.floor(X/TL),a1=Math.floor((X+VW-1)/TL),b0=Math.floor(Y/TL),b1=Math.floor((Y+VH-1)/TL);
- if(N){const L=[],mx=(a0+a1)/2,my=(b0+b1)/2;for(let b=b0-1;b<=b1+1;b++)for(let a=a0-1;a<=a1+1;a++){const n=resto(b,ny)*nx+resto(a,nx),v=N.k[n]===kT(a,b)?N.v[n]:0;if(v===1)continue;const q=b>=b0&&b<=b1&&a>=a0&&a<=a1;if(!v&&q)manca++;L.push([a,b,n,(v?1e3:0)+(q?0:2e3)+Math.hypot(a-mx,b-my),!v&&q])}
+ if(N){const L=[],pn=placing==='road',dt=pn&&drag&&drag.tr&&drag.tr.on?drag:null,mx=dt?(X+dt.x*VW/innerWidth)/TL-.5:(a0+a1)/2,my=dt?(Y+dt.y*VH/innerHeight)/TL-.5:(b0+b1)/2;for(let b=b0-1;b<=b1+1;b++)for(let a=a0-1;a<=a1+1;a++){const n=resto(b,ny)*nx+resto(a,nx),v=N.k[n]===kT(a,b)?N.v[n]:0;if(v===1)continue;const q=b>=b0&&b<=b1&&a>=a0&&a<=a1;if(!v&&q)manca++;L.push([a,b,n,(v?1e3:0)+(q?0:2e3)+Math.hypot(a-mx,b-my),!v&&q])}
   if(L.length){/* prima quello che si vede e manca (se è poco, o all'inizio, tutto subito), poi ciò che è cambiato, poi un giro di piastrelle attorno, pronte per quando si sposta la vista */
-   const n=manca?nuova||manca<=Math.max(8,BUD)?manca:BUD:Math.min(4,BUD),F0=L.sort((p,q)=>p[3]-q[3]).slice(0,n).sort((p,q)=>p[1]-q[1]||p[0]-q[0]);
+   const n=manca?nuova||manca<=Math.max(8,BUD)?manca:BUD:pn?Math.max(4,BUD):Math.min(4,BUD),F0=L.sort((p,q)=>p[3]-q[3]).slice(0,n).sort((p,q)=>p[1]-q[1]||p[0]-q[0]);
    for(let i=0;i<F0.length;){const[a,b]=F0[i];let k=1;while(k<G.fila&&i+k<F0.length&&F0[i+k][1]===b&&F0[i+k][0]===a+k&&resto(a+k,nx))k++;stendi(N.fb,resto(a,nx)*TL,resto(b,ny)*TL,k*TL,TL,a*TL/s,b*TL/s,s,rdy);for(let q=i;q<i+k;q++){const r=F0[q];if(r[4])manca--;N.k[r[2]]=kT(r[0],r[1]);N.v[r[2]]=1}i+=k}}
   if(!manca&&N!==A){A.s=0;A.v.fill(0);G.cu=N.i;A=N}}
  const vw=VW/s,vh=VH/s,x0=X/s,y0=Y/s,R=[];if(N===A&&!manca)return[[19+A.i,A.nx*TL,A.ny*TL,s,[x0,y0,vw,vh],0,0]];
@@ -94,7 +94,7 @@ function piastrelle(s,rdy){const X=Math.round(cam.x*s),Y=Math.round(cam.y*s),VW=
 function ritmo(){const t=performance.now(),d=t-fl;fl=t;if(d<250&&d>0)BUD=d>26?Math.max(3,BUD-2):Math.min(24,BUD+1)}
 /* ---------- che cosa è cambiato ---------- */
 /* strade (D = caselle cambiate), edifici e giacimenti nuovi o spariti: l'erba, i sassi e la ghiaia lì attorno si ricontrollano */
-function cambiate(D){for(const[x,y,a,b]of D)sporcaC(x,y,x+a,y+b);if(D.length)G.rp=1;if(FR%8)return;const m=new Map(),tocca=(x,y,w,h)=>{G.rp=1;sporcaC(x,y,x+w,y+h);for(let b=Math.max(0,y-2);b<Math.min(H,y+h+2);b++)for(let a=Math.max(0,x-2);a<Math.min(W,x+w+2);a++){const l=CL[b*W+a];if(l)TOC.push(...l)}};
+function cambiate(D){for(const[x,y,a,b]of D){sporcaC(x,y,x+a,y+b);for(let j=y;j<y+b;j++)for(let i=x;i<x+a;i++){const l=CL[j*W+i];if(l)TOC.push(...l)}}if(D.length)G.rp=1;if(FR%8)return;const m=new Map(),tocca=(x,y,w,h)=>{G.rp=1;sporcaC(x,y,x+w,y+h);for(let b=Math.max(0,y-2);b<Math.min(H,y+h+2);b++)for(let a=Math.max(0,x-2);a<Math.min(W,x+w+2);a++){const l=CL[b*W+a];if(l)TOC.push(...l)}};
  for(const b of blds)m.set(b.id,[b.x,b.y,b.w,b.h]);if(G.rr!==res||G.rl!==res.length){G.rr=res;G.rl=res.length;G.rm=new Map();for(const r of res)if(!r.vg)G.rm.set('r'+(r.y*W+r.x),[r.x,r.y,1,1])}for(const[k,v]of G.rm)m.set(k,v);
  const p=G.bl;G.bl=m;if(!p){G.rp=1;return}for(const[i,v]of m){const q=p.get(i);if(!q)tocca(...v);else if(q!==v&&q.join()!==v.join()){tocca(...q);tocca(...v)}}for(const[i,v]of p)if(!m.has(i))tocca(...v)}
 /* strade: se cambia il materiale si rifà tutto, se cambia la forma solo lì */

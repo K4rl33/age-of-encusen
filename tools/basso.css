@@ -45,7 +45,7 @@
 #panel .ab small{font-size:9.5px;line-height:10px;gap:2px}#panel .ci{gap:1px}
 #panel .ab small:has(.ci+.ci){font-size:9px;gap:0;letter-spacing:-.4px}#panel .ab small:has(.ci+.ci) .ci{gap:0}#panel .ab small:has(.ci+.ci) i{transform:scale(.75);margin:0 -1.500px}
 #panel .ab[data-a="age"],#panel .ab[data-a="t:hero"],#panel .ab[data-a="cancel"],#panel .ab[data-a="unq"],#panel .ab[data-a="rloff"],#panel .ab[data-a="rlall"],#panel .ab[data-a="abil"],#panel .ab[data-a="trok"],#panel .ab[data-a="demR"],#panel .ab[data-a^="demA:"],#panel .ab[data-a^="dem1:"],#panel .ab[data-a="snd"]{grid-column:span 2}
-#panel .r2 .ab[data-a^="dem"]{grid-column:auto}#panel .r2 .ab[data-a^="dem"]>span{letter-spacing:-.4px;overflow:visible;max-width:none}
+#panel .rw:has([data-a="pnl"]) .ab[data-a="cancel"],#panel .r2 .ab[data-a^="dem"]{grid-column:auto}#panel .r2 .ab[data-a^="dem"]>span{letter-spacing:-.4px;overflow:visible;max-width:none}
 #panel .r2:has([data-a="b:road"]){display:grid;grid-column:1/-1;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}#panel .r2:has([data-a="b:road"])>*{grid-column:auto!important}
 #fgHud,#rzHud{bottom:calc(var(--pl,0px) + 32px)}
 }
