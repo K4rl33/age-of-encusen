@@ -1,9 +1,12 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 28/12/2026: stabile 1.8.4 · beta 1.7.3 build 30 · alpha 1.7.3 build 106.
+Stato al 28/12/2026: stabile 1.8.5 · beta 1.7.3 build 31 · alpha 1.7.3 build 107.
 
 ## 2026-12-28
+- **Stabile 1.8.5 (cache 68), beta 1.7.3 build 31 (cache 108) e alpha 1.7.3 build 107 (cache 107)** (Claude), uguali nei tre canali: **i fumetti delle leggende vanno avanti solo a pressione**, chiesto da Carlo («Volevo che facessi andare avanti i fumetti a pressione»).
+  - Un tocco in qualunque punto passa alla vignetta dopo; il tasto ‹ torna indietro (prima lo faceva un tocco a sinistra); «Salta» e la X restano. La scritta «Tocca per andare avanti» ricompare dopo 6 secondi senza tocchi e la musica ricomincia se si legge con calma.
+  - Codice: `fumetto()` in `tools/forgia.js`.
 - **Stabile 1.8.4 (cache 67), beta 1.7.3 build 30 (cache 106) e alpha 1.7.3 build 106 (cache 105)** (Claude), uguali nei tre canali: **le leggende e la Resistenza si giocano sulla mappa grande**, chiesto da Carlo («ho visto che in encusen le leggende sono ancora sulla mappa vecchia! noooo vanno su quella nuova»).
   - **Fabbro**: parte da Incudine; la miniera è sul monte di fronte, oltre l'Oglio, la forgia in paese, la gabbia lungo il fiume verso Vezza d'Oglio, da dove arrivano i rinforzi.
   - **Bettinzone**: la Rocca di Mu è al suo posto vero, sopra Edolo oltre l'Oglio; le orde scendono dall'Aprica e dal Tonale lungo la valle. Lo stesso nella Resistenza.

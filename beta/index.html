@@ -564,7 +564,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=30;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=31;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 /* MIEI inizio — «I tuoi eroi» mostra solo quelli creati dal giocatore (Carlo, 27/12/2026: «non deve avere eroi perché non ne ho creati»). Blocco gestito da tools/patch_miei.py: modifica tools/miei.js e rilancia lo script.
@@ -4142,14 +4142,15 @@ const FG=(()=>{
  /* --- fumetti: storia illustrata prima della missione (tavole 1 e 2) e dopo la vittoria (dalla 3), con la musica della leggenda.
     Tavole e musica in assets/forgia/fumetti/. FUM[tavola]=[larghezza,altezza,riquadri delle vignette in pixel,parole di ogni vignetta]:
     lo scrive video/bettinzone/v4/riquadri.py. In verticale si vede la tavola intera e le vignette si scoprono una alla volta;
-    in orizzontale si inquadra una vignetta alla volta, altrimenti il testo sarebbe illeggibile. Va avanti da solo; un tocco a destra
-    va avanti, uno a sinistra torna indietro (e da lì non va più avanti da solo). L'ultima vignetta resta finché non si tocca. --- */
+    in orizzontale si inquadra una vignetta alla volta, altrimenti il testo sarebbe illeggibile. Va avanti solo quando si tocca lo schermo, mai da solo (Carlo, 28/12/2026:
+    «Volevo che facessi andare avanti i fumetti a pressione»); il tasto ‹ torna indietro. La scritta «Tocca per andare avanti» ricompare
+    se per 6 secondi non si tocca. La musica ricomincia da capo se la lettura dura di più. --- */
  const FUM={"bettinzone-1":[887,1774,[[8,82,879,466],[8,473,438,1152],[446,473,879,1152],[8,1160,879,1764]],[14,10,6,4]],"bettinzone-2":[941,1672,[[7,82,470,602],[477,82,934,602],[7,609,934,1127],[7,1134,934,1664]],[8,13,7,10]],"bettinzone-3":[941,1672,[[7,80,934,488],[7,495,463,916],[469,495,934,916],[7,923,934,1664]],[4,3,6,15]],"bettinzone-4":[941,1672,[[7,80,934,843],[7,850,934,1158],[7,1165,934,1664]],[2,11,16]],"fabbro-1":[887,1774,[[8,82,879,476],[8,484,441,1112],[448,484,879,1112],[8,1121,879,1764]],[12,8,9,14]],"fabbro-2":[941,1672,[[7,80,464,642],[471,80,934,642],[7,649,934,1101],[7,1108,934,1664]],[5,3,7,17]],"fabbro-3":[940,1674,[[8,82,934,757],[8,764,466,1186],[472,764,934,1186],[8,1193,934,1664]],[4,5,7,11]]};
  const FUMA={bettinzone:[0,0],fabbro:[0,18.2]};/* secondo da cui parte la musica: introduzione, vittoria */
  const hasFum=m=>!!FUM[m.st+'-1'];
- function fumetto(m,fine,after,fail){const V=[];for(let i=fine?3:1;FUM[m.st+'-'+i]&&(fine||i<3);i++)FUM[m.st+'-'+i][2].forEach((q,k)=>V.push({p:m.st+'-'+i,q,t:Math.max(2.4,1.4+.27*FUM[m.st+'-'+i][3][k])}));
-  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgskip">Salta ›</button>'+XCH+'</div>');
-  const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),PG={};let cur=-1,el=0,auto=true,fin=false,iv=0,to=0,au=null,af=null;
+ function fumetto(m,fine,after,fail){const V=[];for(let i=fine?3:1;FUM[m.st+'-'+i]&&(fine||i<3);i++)FUM[m.st+'-'+i][2].forEach(q=>V.push({p:m.st+'-'+i,q}));
+  document.body.insertAdjacentHTML('beforeend','<div id="fgFilm" class="fgfu"><div class="fgst"></div><p class="fghn">Tocca per andare avanti</p><i class="fgbar"></i><button class="sec fgind" aria-label="Vignetta precedente" hidden>‹</button><button class="sec fgskip">Salta ›</button>'+XCH+'</div>');
+  const box=$('#fgFilm'),st=box.querySelector('.fgst'),sk=box.querySelector('.fgskip'),bar=box.querySelector('.fgbar'),hn=box.querySelector('.fghn'),ind=box.querySelector('.fgind'),PG={};let cur=-1,el=0,fin=false,iv=0,to=0,au=null,af=null;
   const music=()=>{if(au&&au.paused&&!au.ended&&!document.hidden)au.play().catch(()=>{})};
   const end=ok=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(to);removeEventListener('resize',lay);removeEventListener('keydown',key,true);box.remove();
    if(au){if(af)af.sfuma();else au.pause()}
@@ -4160,16 +4161,17 @@ const FG=(()=>{
     g.style.transform='translate('+(W/2-(q[0]+q[2])/2*z)+'px,'+(H/2-(q[1]+q[3])/2*z)+'px) scale('+z+')';g.style.clipPath='inset('+q[1]+'px '+(f[0]-q[2])+'px '+(f[1]-q[3])+'px '+q[0]+'px)';
     [...g.querySelectorAll('i')].forEach((c,i)=>c.classList.toggle('via',f[2].indexOf(v.q)>=i))}
    bar.style.width=(cur+1)/V.length*100+'%';sk.textContent=cur===V.length-1?'Continua ›':'Salta ›'}
-  const go=k=>{if(k<0||fin)return;if(k>=V.length){end();return}cur=k;el=0;lay()};
-  const key=e=>{const k=e.key;if(!['ArrowRight','ArrowLeft',' ','Enter','Escape'].includes(k))return;e.preventDefault();e.stopPropagation();if(k==='Escape')end();else if(k==='ArrowLeft'){auto=false;go(cur-1)}else go(cur+1)};
+  const go=k=>{if(k<0||fin)return;if(k>=V.length){end();return}hn.classList.toggle('via',cur>=0);ind.hidden=!k;cur=k;el=0;lay()};
+  const key=e=>{const k=e.key;if(!['ArrowRight','ArrowLeft',' ','Enter','Escape'].includes(k))return;e.preventDefault();e.stopPropagation();if(k==='Escape')end();else go(cur+(k==='ArrowLeft'?-1:1))};
   sk.onclick=box.querySelector('.xch').onclick=e=>{e.stopPropagation();end()};
-  box.onclick=e=>{if(cur<0)return;box.querySelector('.fghn').classList.add('via');music();if(e.clientX<innerWidth*.3){auto=false;go(cur-1)}else go(cur+1)};
+  ind.onclick=e=>{e.stopPropagation();go(cur-1)};
+  box.onclick=()=>{if(cur<0)return;music();go(cur+1)};
   to=setTimeout(()=>end(false),12000);
   Promise.all([...new Set(V.map(v=>v.p))].map(k=>new Promise((y,n)=>{const f=FUM[k],g=document.createElement('div');g.className='fgpg';g.style.width=f[0]+'px';g.style.height=f[1]+'px';
    const im=new Image();im.alt='';im.onload=y;im.onerror=n;im.src=A+'fumetti/'+k+'.webp';g.append(im);for(const q of f[2]){const c=document.createElement('i');c.style.cssText='left:'+q[0]+'px;top:'+q[1]+'px;width:'+(q[2]-q[0])+'px;height:'+(q[3]-q[1])+'px';g.append(c)}st.append(g);PG[k]=g}))).then(()=>{if(fin)return;clearTimeout(to);
-   if(!window.SND||SND.get('m')){au=new Audio(A+'fumetti/'+m.st+'.mp3');if(window.SND)af=SND.media(au,'m',.8);const s=(FUMA[m.st]||[0,0])[fine?1:0];if(s)au.addEventListener('loadedmetadata',()=>{au.currentTime=s},{once:true});music()}
+   if(!window.SND||SND.get('m')){au=new Audio(A+'fumetti/'+m.st+'.mp3');au.loop=true;if(window.SND)af=SND.media(au,'m',.8);const s=(FUMA[m.st]||[0,0])[fine?1:0];if(s)au.addEventListener('loadedmetadata',()=>{au.currentTime=s},{once:true});music()}
    addEventListener('resize',lay);addEventListener('keydown',key,true);go(0);
-   iv=setInterval(()=>{if(document.hidden){if(au&&!au.paused)au.pause();return}music();if(auto&&cur<V.length-1&&(el+=.1)>=V[cur].t)go(cur+1)},100)}).catch(()=>end(false))}
+   iv=setInterval(()=>{if(document.hidden){if(au&&!au.paused)au.pause();return}music();if(cur<V.length-1&&(el+=.25)>=6)hn.classList.remove('via')},250)}).catch(()=>end(false))}
  F.fum={V:FUM};
  /* --- filmato d'introduzione (prima del pannello della missione): video locale se c'e', altrimenti si passa oltre --- */
  F.seen={};F.pre=(n,after)=>{const m=MIS[n];if(hasFum(m)){fumetto(m,false,after);return}let fin=false,url=null;
@@ -4262,7 +4264,8 @@ const FG=(()=>{
 .fgpg{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:transform .55s ease,clip-path .55s ease,opacity .45s;will-change:transform}.fgpg.on{opacity:1}.fgpg:not(.on){transition:opacity .3s}
 .fgpg img{display:block;width:100%;height:100%;pointer-events:none}.fgpg i{position:absolute;background:#0b0704;transition:opacity .6s}.fgpg i.via{opacity:0}
 .fgbar{position:absolute;left:0;bottom:0;height:3px;background:#c9a24d;transition:width .4s;z-index:3}
-.fghn{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0;text-align:center;font:15px Rubik,system-ui,sans-serif;color:#f4e6c8;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:3;pointer-events:none;animation:fgHn 5s forwards}.fghn.via{display:none}@keyframes fgHn{0%,15%{opacity:0}30%,75%{opacity:1}100%{opacity:0}}
+.fghn{position:absolute;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;padding:7px 14px;border-radius:16px;background:#0b0704c8;text-align:center;font:15px Rubik,system-ui,sans-serif;color:#f4e6c8;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:3;pointer-events:none;animation:fgHn 1.1s ease-in-out infinite alternate}.fghn.via{display:none}@keyframes fgHn{from{opacity:.55}to{opacity:1}}
+.fgfu .fgind{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;min-width:46px;min-height:40px;padding:4px 14px}.fgfu .fgind[hidden]{display:none}
 #fgFilm .fgbg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(24px) brightness(.35)}
 #fgFilm .fgkb{position:absolute;left:50%;top:50%;height:min(437px,100%);aspect-ratio:1;transform:translate(-50%,-50%);animation:fgKb 7.5s ease-out forwards;-webkit-mask:radial-gradient(closest-side,#000 75%,#0000);mask:radial-gradient(closest-side,#000 75%,#0000)}
 #fgFilm .fgpr{position:absolute;left:50%;top:6%;height:min(320px,72%);aspect-ratio:4/5;transform:translateX(-50%);opacity:0;border-radius:8px;border:2px solid #c9a24d;box-shadow:0 0 40px #ffb02e66;animation:fgPr 7.5s forwards}
