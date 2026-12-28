@@ -1,9 +1,13 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 28/12/2026: stabile 1.8.5 · beta 1.7.3 build 31 · alpha 1.7.3 build 107.
+Stato al 28/12/2026: stabile 1.8.6 · beta 1.7.3 build 32 · alpha 1.7.3 build 108.
 
 ## 2026-12-28
+- **Stabile 1.8.6 (cache 69), beta 1.7.3 build 32 (cache 110) e alpha 1.7.3 build 108 (cache 109)** (Claude), uguali nei tre canali: **tasto che riporta la vista al Centro del villaggio**, chiesto da Carlo («vorrei un tasto che se non ho nulla selezionato mi centra sul centro cittadino la visuale (a scorrimento se ne ho + di uno)»).
+  - È il terzo simbolo in basso, col disegno del Centro dell'epoca in cui si è. Con più Centri ogni tocco passa al successivo (prima il proprio, poi quelli conquistati) e una scritta dice quale si guarda. In verticale c'è quando non è selezionato niente, in orizzontale sempre. Vale in tutte le modalità.
+  - Aiuto: spiegato il tasto e tolto «Riquadro», che non c'è più dal 26/12.
+  - Codice: `tools/centri.js`, `tools/patch_centri.py`, `tools/basso.css` (riallineato: la misura dell'avviso `#upd` stava solo nella pagina).
 - **Stabile 1.8.5 (cache 68), beta 1.7.3 build 31 (cache 108) e alpha 1.7.3 build 107 (cache 107)** (Claude), uguali nei tre canali: **i fumetti delle leggende vanno avanti solo a pressione**, chiesto da Carlo («Volevo che facessi andare avanti i fumetti a pressione»).
   - Un tocco in qualunque punto passa alla vignetta dopo; il tasto ‹ torna indietro (prima lo faceva un tocco a sinistra); «Salta» e la X restano. La scritta «Tocca per andare avanti» ricompare dopo 6 secondi senza tocchi e la musica ricomincia se si legge con calma.
   - Codice: `fumetto()` in `tools/forgia.js`.

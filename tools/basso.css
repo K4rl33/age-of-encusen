@@ -5,6 +5,8 @@
 #dock #tbtn .ib{flex:1 1 0;height:36px;min-width:0;padding:0;border-width:4px 6px;position:relative;display:flex;align-items:center;justify-content:center}
 #dock #tbtn i{width:28px;height:28px;background-image:url(assets/icons.webp);background-repeat:no-repeat;flex:none}
 #idn{position:absolute;right:0;top:-1px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#b3401c;color:#fff;font:700 12px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1px #2a180c}#bIdle.zero i{opacity:.55}#bIdle.zero #idn{background:#5a4431}
+/* torna al Centro del villaggio (tools/centri.js): il disegno è largo, quindi più basso degli altri due */
+#dock #tbtn #bHome i{width:36px;height:24px}
 #dock #mini{position:static;width:100%;height:auto;aspect-ratio:2;border-width:4px;border-image-width:6px;box-sizing:border-box}
 #tsys{display:flex;gap:3px;flex:none;margin-left:auto}#tsys .ib{position:relative;height:26px;width:32px;min-width:0;padding:0;font-size:12.5px;border-width:3px 5px}#tsys .ib::after{content:"";position:absolute;inset:-8px -3px -14px}
 #panel{bottom:0}
@@ -13,10 +15,10 @@
 #age{position:fixed!important;left:9px!important;top:auto!important;bottom:calc(var(--pl,0px) + 4px);font-size:12px;gap:4px;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 #toast{bottom:calc(var(--pb,107px) + var(--hb,0px) + 24px)}#tip{bottom:calc(var(--pb,107px) + 64px)}
 #fgHud,#rzHud{top:auto!important;bottom:calc(var(--pl,0px) + 25px);max-width:calc(100vw - 155px);max-height:calc(100vh - var(--pl,0px) - var(--tb,40px) - 32px);overflow:auto}
-#upd{top:auto;bottom:calc(var(--pb,8px) + 30px)}
+#upd{top:auto;bottom:calc(var(--pb,8px) + 30px);box-sizing:border-box;width:min(94vw,420px)}
 #fgFilm .fgskip,#fgFilm .fgaud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}#fgFilm .fgn{bottom:max(7%,66px)}
 /* VERTICALE (disposizione di Carlo, 26/12): in alto risorse, x1, pausa, epoca e minimappa; in basso una griglia di 8 colonne uguali:
-   guerrieri e inattivi sempre nelle prime due, sopra Casa e Fattoria; le informazioni della selezione stanno sopra la barra */
+   guerrieri e inattivi sempre nelle prime due (senza selezione, il Centro nella terza), sopra Casa e Fattoria; le informazioni della selezione stanno sopra la barra */
 @media (orientation:portrait){
 :root{--cw:calc((100vw - 43px)/8)}
 #top{gap:3px;flex-wrap:nowrap}#top .chip{padding:0 0 0 2px;font-size:11px;font-weight:600;line-height:18px;gap:3px;flex:1 1 0;justify-content:flex-start}#top .chip .ic{flex:none}
@@ -28,8 +30,10 @@
 #panel:has(.r2 *)~#dock #tbtn{bottom:calc(58px + env(safe-area-inset-bottom))}
 #dock #tbtn .ib{width:var(--cw);height:46px;flex:none;border-width:2px;border-image-width:4px}#dock #bArmy{order:-1}#dock #tbtn i{transform:scale(1.1)}
 #panel,#panel.bl{left:0;right:auto;width:calc(100vw - 6px);max-width:none;bottom:0;margin:0 3px calc(2px + env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-columns:repeat(8,var(--cw));grid-auto-rows:46px;gap:3px;border-width:7px 8px;padding:0}
-#panel.off{visibility:visible;width:calc(var(--cw)*2 + 19px)}
+#panel.off{visibility:visible;width:calc(var(--cw)*3 + 22px)}
 #panel::before{content:"";grid-column:1/3;grid-row:1}
+/* senza selezione la terza casella è il tasto del Centro; con una selezione ci va il primo comando */
+#panel:not(.off)~#dock #bHome{display:none}
 #acts,.rw,.r2{display:contents}.r2>:first-child{grid-column-start:1}
 #info,#info.on{display:none}
 #panel:not(.off) #info.on{position:fixed;left:6px;right:6px;bottom:calc(var(--pl,60px) + 3px);width:auto;max-width:none;height:28px;box-sizing:border-box;display:flex;align-items:center;gap:7px;padding:0 50px 0 10px;white-space:nowrap;overflow:hidden;background:#1d120bd9;border-radius:7px}

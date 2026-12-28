@@ -275,7 +275,7 @@ select{-webkit-appearance:none;appearance:none;background:none;border:0;border-s
  <span id="age"><i class="ic ei" id="agi"></i><span id="agt"></span></span>
 </div>
 <div id="panel"><div id="info"></div><div id="acts"></div></div>
-<div id="dock"><div id="tbtn"><button class="ib" id="bIdle" aria-label="Villici inattivi" title="Villici inattivi: tieni premuto per selezionarli tutti"><i data-ic="villico"></i><b id="idn">0</b></button><button class="ib" id="bArmy" aria-label="Esercito" title="Esercito"><i data-ic="guerriero"></i></button></div><canvas id="mini"></canvas></div>
+<div id="dock"><div id="tbtn"><button class="ib" id="bIdle" aria-label="Villici inattivi" title="Villici inattivi: tieni premuto per selezionarli tutti"><i data-ic="villico"></i><b id="idn">0</b></button><button class="ib" id="bArmy" aria-label="Esercito" title="Esercito"><i data-ic="guerriero"></i></button><button class="ib" id="bHome" aria-label="Torna al Centro del villaggio" title="Torna al Centro del villaggio"><i></i></button></div><canvas id="mini"></canvas></div>
 <div id="toast"></div><div id="tip" hidden></div>
 
 <div id="splash"><div class="f"><img alt="Encüsen: Anvil of Heroes"><div class="lb"><i id="lbi"></i></div></div><small>Tocca per continuare</small></div>
@@ -323,7 +323,7 @@ else{const n=performance.getEntriesByType&&performance.getEntriesByType("navigat
  <p class="help"><b>Resistenza:</b> nella scheda Gioca scegli Resistenza: le orde arrivano dall'Aprica e dal Tonale, sempre più forti, e conta fino a che ondata resisti.</p>
  <p class="help"><b>Difficoltà:</b> Facile attacca tardi e raccoglie più piano; Normale come prima; Difficile ed Esperto partono con più risorse, raccolgono più in fretta e attaccano prima e più spesso.</p>
  <p class="help"><b>Mappa:</b> l'alta Valcamonica reale; il terreno è sempre lo stesso, le risorse cambiano a ogni partita. In salita si rallenta; i guadi sono pochi e cambiano a ogni partita, ci si va piano e si subiscono più danni; con i ponti ti apri una strada tua; i guerrieri fermi accanto agli alberi restano nascosti; arcieri e torri che tirano dall'alto colpiscono più lontano e più forte; i sentieri di montagna aggirano i paesi.</p>
- <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom, "Riquadro" per selezionare un gruppo.</p>
+ <p class="help"><b>Telefono:</b> tocca un villico, poi tocca un albero, una miniera, un cespuglio o un punto della mappa. Se tocchi un tuo edificio danneggiato, un cantiere o una fattoria libera, i villici selezionati vanno a ripararlo, costruirlo o coltivarla; altrimenti selezioni l'edificio. Le truppe selezionate invece vanno accanto all'edificio. Doppio tocco su un'unità seleziona tutte quelle uguali. Tieni fermo il dito un attimo (un terzo di secondo) per togliere la selezione; se poi trascini senza alzarlo disegni il riquadro per selezionare un gruppo. Se non hai unità selezionate, tocca un personaggio o un edificio altrui per sapere di che paese è e se è alleato o nemico. Trascina per spostarti, pizzica per lo zoom. Il tasto col Centro del villaggio, in basso, riporta lì la vista quando non hai niente di selezionato: se hai più Centri, ogni tocco passa al successivo.</p>
  <p class="help"><b>Tasti rapidi.</b> Villici: Cibo, Legno, Oro e Pietra li mandano alla risorsa conosciuta più vicina. Truppe: «Offensivo» assale chi vede e lo insegue, «Difensivo» tiene il posto, «Proteggi» difende l'edificio che tocchi, «Segui» va dietro alla persona che tocchi: poi basta muovere chi guida, gli altri lo seguono e combattono con lui. Con almeno due soldati scegli anche lo schieramento: falange, triplice schiera, cuneo, testuggine, cerchio, veliti. Caserme e Centro: «Raduno» decide dove vanno i nuovi arrivati.</p>
  <p class="help"><b>Costruire:</b> scegli l'edificio, trascinalo con il dito dove vuoi (verde = va bene, rosso = non si può) e toccalo per costruirlo. Se tocchi un altro punto, l'edificio si sposta lì. «Annulla» lascia perdere. Per toglierlo, toccalo e premi «Cancella» due volte: un cantiere rende tutto, un edificio finito metà del costo. I cantieri in sospeso li costruiscono da soli i villici, uno per cantiere (se ne vuoi di più, mandali tu): prima gli inattivi, poi qualcuno che raccoglie, che dopo torna al suo lavoro. Un villico fermato con «Fermi» resta dov'è.</p>
  <p class="help"><b>Strade:</b> tocca un villico, poi «Strada», e trascina il dito. Ci passano più veloci solo i tuoi, carretti compresi, e l'aspetto cambia con l'epoca. Strade affiancate diventano una piazza. Se la strada passa sul fiume, quel tratto diventa da solo un ponte (costa di più). Un tracciato alla volta: per farne un altro tocca di nuovo «Strada». Per cancellarne un tratto: «Strada», poi «Togli».</p>
@@ -564,7 +564,7 @@ const HSPR=['bettinzone','fabbro','duca','stria','astario','custode','ecia','spa
 function baseDef(i){const h=HERO[i];return{spr:HSPR[i],n:h.n,base:h.base,rng:h.rng,hp:450,atk:18,spd:1.75,pw:i,pm:1,pwn:h.pw,tr:[],col:'#ffd76a'}}
 function customDef(h){const R=RAR[h.rar],f=1+.1*(h.lvl-1),W=WPN[h.wpn];return{spr:HSPR[7+h.wpn],n:h.name,base:W.b,rng:W.r,hp:Math.round(h.hp*R.m*f),atk:Math.round(h.atk*R.m*f),spd:h.spd,pw:h.pw,pm:R.m*(1+.08*(h.lvl-1)),pwn:PWN[h.pw],tr:h.tr.map(t=>TRAIT[t].id),col:R.c}}
 const CREA_EROE_ON=false; // Crea il tuo eroe: in arrivo (Carlo, 13/12/2026). true per riattivarlo
-const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=31;
+const CH=/\/alpha\//.test(location.pathname)?'alpha':/\/beta\//.test(location.pathname)?'beta':'',BETA=!!CH,KP=CH==='alpha'?'enca-':BETA?'encb-':'enc-',BETA_N=32;
 if(BETA)try{if(!localStorage.getItem(KP+'prof')){const o=(CH==='alpha'&&localStorage.getItem('encb-prof'))||localStorage.getItem('enc-prof');if(o)localStorage.setItem(KP+'prof',o)}}catch(e){}
 let PROF={wins:0,spent:0,cards:{}};try{const v=JSON.parse(localStorage.getItem(KP+'prof'));if(v&&typeof v.wins==='number')PROF=Object.assign(PROF,v)}catch(e){}
 /* MIEI inizio — «I tuoi eroi» mostra solo quelli creati dal giocatore (Carlo, 27/12/2026: «non deve avere eroi perché non ne ho creati»). Blocco gestito da tools/patch_miei.py: modifica tools/miei.js e rilancia lo script.
@@ -2175,7 +2175,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='unq'){issue({c:'unq',b:e.id})}
  renderPanel(true)});
 function updTop(){const p=players[ME];if(!p)return;fedeTop(p);$('#rf').textContent=p.res.food|0;$('#rw').textContent=p.res.wood|0;$('#rg').textContent=p.res.gold|0;$('#rs').textContent=p.res.stone|0;$('#pop').textContent=popOf(ME)+'/'+capOf(ME);
- {const t=p.civ.name+' · '+epOf(p).n;if($('#agt').textContent!==t){$('#agt').textContent=t;$('#agi').style.cssText=epIc(p.age,0,20);if(NGON)$('#bIdle i').style.cssText=tsSt(p.age,'uomo');rpFit()}}const idle=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle').length;if($('#idn').textContent!==''+idle){$('#idn').textContent=idle;$('#bIdle').classList.toggle('zero',!idle)}}
+ {const t=p.civ.name+' · '+epOf(p).n;if($('#agt').textContent!==t){$('#agt').textContent=t;$('#agi').style.cssText=epIc(p.age,0,20);if(NGON)$('#bIdle i').style.cssText=tsSt(p.age,'uomo');$('#bHome i').style.cssText=NGON?tsSt(p.age,'centro'):epIc(p.age,'centro-villaggio',28);rpFit()}}const idle=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle').length;if($('#idn').textContent!==''+idle){$('#idn').textContent=idle;$('#bIdle').classList.toggle('zero',!idle)}}
 let idleIx=0;
 function setAccent(){const p=players[ME];document.documentElement.style.setProperty('--ep',p?epOf(p).a:EP[0].a)}
 /* tasto premuto a lungo: tutti gli inattivi, senza spostare la mappa; il clic che segue la pressione non conta, nemmeno sul tasto che
@@ -2187,6 +2187,16 @@ function idleAll(){TR=null;const l=units.filter(u=>u.ow===ME&&!u.dead&&u.type===
  addEventListener('pointerdown',e=>{if(e.isPrimary)idleHeld=false},true);addEventListener('click',e=>{if(idleHeld){idleHeld=false;e.stopPropagation();e.preventDefault()}},true)}
 $('#bIdle').onclick=()=>{const l=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle');if(!l.length){toast('Nessun villico inattivo');return}const u=l[idleIx++%l.length];sel=[u];voDi(sel);centerOn(u.x,u.y);renderPanel(true)};
 $('#bArmy').onclick=()=>{const l=units.filter(u=>u.ow===ME&&UT[u.type].mil);if(!l.length){toast('Nessuna unità militare');return}sel=l;voDi(sel);centerOn(l[0].x,l[0].y);renderPanel(true)};
+/* CENTRI inizio — tasto che riporta la vista al Centro del villaggio (Carlo, 28/12/2026: «un tasto che se non ho nulla selezionato mi centra sul centro cittadino la visuale (a scorrimento se ne ho + di uno)»). Blocco gestito da tools/patch_centri.py: modifica tools/centri.js e rilancia lo script.
+   Prima il Centro del proprio paese, poi quelli conquistati. Se la vista è già su un Centro si passa al successivo, altrimenti si torna al primo. Non seleziona niente: così il tasto resta lì e si può toccare ancora */
+let ctU=0;
+function ctVai(){const c=players[ME].civ,L=blds.filter(b=>b.ow===ME&&b.type==='tc').sort((a,b)=>(tcCiv(b)===c)-(tcCiv(a)===c));if(!L.length){toast('Non hai un Centro del villaggio');return}
+ const x=cam.x,y=cam.y,qui=L.map(b=>{centerOn(b.x+b.w/2,b.y+b.h/2);return Math.hypot(cam.x-x,cam.y-y)<60});
+ /* due Centri vicini al bordo della mappa possono dare la stessa vista: vale l'ultimo visitato */
+ let i=L.findIndex((b,k)=>qui[k]&&b.id===ctU);if(i<0)i=qui.indexOf(true);
+ i=(i+1)%L.length;const b=L[i];ctU=b.id;centerOn(b.x+b.w/2,b.y+b.h/2);S('click');if(L.length>1)toast((tcCiv(b)||c).name+' · '+(i+1)+' di '+L.length)}
+$('#bHome').onclick=ctVai;
+/* CENTRI fine */
 $('#bSpd').onclick=()=>{speed=speed===1?2:1;$('#bSpd').textContent='x'+speed};
 $('#bPause').onclick=()=>{if(!running)return;setPause(true)};
 $('#bResume').onclick=()=>setPause(false);
@@ -4936,6 +4946,8 @@ resize();requestAnimationFrame(loop);
 #dock #tbtn .ib{flex:1 1 0;height:36px;min-width:0;padding:0;border-width:4px 6px;position:relative;display:flex;align-items:center;justify-content:center}
 #dock #tbtn i{width:28px;height:28px;background-image:url(assets/icons.webp);background-repeat:no-repeat;flex:none}
 #idn{position:absolute;right:0;top:-1px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#b3401c;color:#fff;font:700 12px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1px #2a180c}#bIdle.zero i{opacity:.55}#bIdle.zero #idn{background:#5a4431}
+/* torna al Centro del villaggio (tools/centri.js): il disegno è largo, quindi più basso degli altri due */
+#dock #tbtn #bHome i{width:36px;height:24px}
 #dock #mini{position:static;width:100%;height:auto;aspect-ratio:2;border-width:4px;border-image-width:6px;box-sizing:border-box}
 #tsys{display:flex;gap:3px;flex:none;margin-left:auto}#tsys .ib{position:relative;height:26px;width:32px;min-width:0;padding:0;font-size:12.5px;border-width:3px 5px}#tsys .ib::after{content:"";position:absolute;inset:-8px -3px -14px}
 #panel{bottom:0}
@@ -4947,7 +4959,7 @@ resize();requestAnimationFrame(loop);
 #upd{top:auto;bottom:calc(var(--pb,8px) + 30px);box-sizing:border-box;width:min(94vw,420px)}
 #fgFilm .fgskip,#fgFilm .fgaud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}#fgFilm .fgn{bottom:max(7%,66px)}
 /* VERTICALE (disposizione di Carlo, 26/12): in alto risorse, x1, pausa, epoca e minimappa; in basso una griglia di 8 colonne uguali:
-   guerrieri e inattivi sempre nelle prime due, sopra Casa e Fattoria; le informazioni della selezione stanno sopra la barra */
+   guerrieri e inattivi sempre nelle prime due (senza selezione, il Centro nella terza), sopra Casa e Fattoria; le informazioni della selezione stanno sopra la barra */
 @media (orientation:portrait){
 :root{--cw:calc((100vw - 43px)/8)}
 #top{gap:3px;flex-wrap:nowrap}#top .chip{padding:0 0 0 2px;font-size:11px;font-weight:600;line-height:18px;gap:3px;flex:1 1 0;justify-content:flex-start}#top .chip .ic{flex:none}
@@ -4959,8 +4971,10 @@ resize();requestAnimationFrame(loop);
 #panel:has(.r2 *)~#dock #tbtn{bottom:calc(58px + env(safe-area-inset-bottom))}
 #dock #tbtn .ib{width:var(--cw);height:46px;flex:none;border-width:2px;border-image-width:4px}#dock #bArmy{order:-1}#dock #tbtn i{transform:scale(1.1)}
 #panel,#panel.bl{left:0;right:auto;width:calc(100vw - 6px);max-width:none;bottom:0;margin:0 3px calc(2px + env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-columns:repeat(8,var(--cw));grid-auto-rows:46px;gap:3px;border-width:7px 8px;padding:0}
-#panel.off{visibility:visible;width:calc(var(--cw)*2 + 19px)}
+#panel.off{visibility:visible;width:calc(var(--cw)*3 + 22px)}
 #panel::before{content:"";grid-column:1/3;grid-row:1}
+/* senza selezione la terza casella è il tasto del Centro; con una selezione ci va il primo comando */
+#panel:not(.off)~#dock #bHome{display:none}
 #acts,.rw,.r2{display:contents}.r2>:first-child{grid-column-start:1}
 #info,#info.on{display:none}
 #panel:not(.off) #info.on{position:fixed;left:6px;right:6px;bottom:calc(var(--pl,60px) + 3px);width:auto;max-width:none;height:28px;box-sizing:border-box;display:flex;align-items:center;gap:7px;padding:0 50px 0 10px;white-space:nowrap;overflow:hidden;background:#1d120bd9;border-radius:7px}
