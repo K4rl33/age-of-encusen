@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Tasti della barra con lo sfondo del loro gruppo: costruzione color mattone, ricerca delle risorse verde bosco.
-Uso: python tools/patch_colori.py <cartella canale>   (dopo patch_basso.py; si può rilanciare)
-Lo stile sta in tools/colori.css. I disegni sono il legno di assets/nu/ui2_puls*.webp riverniciato: per cambiare tinta
-si cambia TINTE e si rilancia. Serve Pillow e numpy."""
+"""Tasti della barra colorati secondo a cosa servono: guerra rossa, risorse verde, fede viola, altre costruzioni color legno chiaro; comandi e abitanti restano di legno scuro.
+Uso: python tools/patch_colori.py <cartella canale>   (dopo patch_basso.py; si può rilanciare; poi patch_icone.py, che mette le classi sui tasti)
+Lo stile sta in tools/colori.css, chi prende quale colore in tsTema (tools/icone.js). I disegni sono il legno di assets/nu/ui2_puls*.webp riverniciato:
+per cambiare tinta si cambia TINTE e si rilancia. Serve Pillow e numpy."""
 import re, sys, pathlib
 import numpy as np
 from PIL import Image
 H = pathlib.Path(__file__).resolve().parent; A = pathlib.Path(sys.argv[1])
-# gruppo -> disegno di partenza -> colore medio del legno. Il mattone è anche più chiaro del verde, così si distinguono pure senza i colori
-TINTE = {'costr': {'': (116, 68, 48), '-on': (78, 44, 31), '-no': (74, 50, 41)},
-         'cerca': {'': (40, 71, 65), '-on': (23, 41, 37)}}
+# gruppo -> disegno di partenza -> colore medio del legno. Cambia anche la luce, non solo la tinta: così si distinguono pure per chi vede male rosso e verde
+TINTE = {'costr': {'': (112, 88, 62), '-on': (76, 60, 42), '-no': (74, 62, 49)},
+         'guerra': {'': (116, 46, 39), '-on': (70, 27, 24), '-no': (68, 41, 38)},
+         'cerca': {'': (40, 71, 65), '-on': (23, 41, 37), '-no': (38, 54, 50)},
+         'fede': {'': (76, 63, 96), '-on': (48, 40, 61), '-no': (55, 49, 63)}}
 nuovi = []
 for g, T in TINTE.items():
     for v, c in T.items():

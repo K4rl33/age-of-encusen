@@ -19,6 +19,8 @@ r('one=b=>{const z=b.c?21:24', 'one=b=>{tsNome(b);const z=b.c?21:24', 'one=b=>{t
 # barra e riga della selezione: si cambia solo ciò che è diverso, senza perdere lo scorrimento
 r("$('#acts').innerHTML=barHTML(btns);", "tsBarra(barHTML(btns));", 'tsBarra(barHTML(btns))')
 r("$('#info').innerHTML=info.replace(/<br>/g,'<br><i class=\"sp\"></i>')+(e?'<i class=\"dx\">✕</i>':'');", "tsInfo(info.replace(/<br>/g,'<br><i class=\"sp\"></i>')+(e?'<i class=\"dx\">✕</i>':''));", 'tsInfo(info.replace')
+# colore secondo a cosa serve
+r("${b.hi?' hi':''}\" data-a=", "${b.hi?' hi':''}${tsTema(b)}\" data-a=", '${tsTema(b)}')
 # il prete dell'epoca al posto del segno a tratto
 r("sv:FDI.p}", "sv:NGON?'':FDI.p}", "sv:NGON?'':FDI.p")
 # porta piccola o porta cittadina

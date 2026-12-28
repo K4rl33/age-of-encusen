@@ -2719,6 +2719,9 @@ function tsIc(b,e){const n=NGON&&(b.a==='gate'?b.big?'portona':'porta':TSA[b.a])
 /* in verticale il tasto porta il nome corto (Fante con archibugio -> Fante), quello intero resta nella scheda (Carlo, 28/12: «conviene anche rimpicciolire tanti nomi») */
 const TSN={Osservatorio:'Vedetta',Baraccamenti:'Baracche'};
 function tsNome(b){if(innerHeight<innerWidth)return;const l=/^t:(villager|warrior|archer)$/.test(b.a)&&b.l.length>11?b.l.split(' ')[0]:b.a==='age'?b.l.split(',')[0]:b.a.startsWith('b:')&&TSN[b.l]||b.l;if(l!==b.l){b.t=b.t||b.l;b.l=l}}
+/* COLORE DEL TASTO (Carlo, 28/12: «mettere colore diverso a cose di guerra e cose di risorse e fede»): dice a cosa serve; co = si costruisce. Stile in tools/colori.css */
+function tsTema(b){const a=b.a,k=a.startsWith('b:');
+ return (/^(b:(barracks|tower|wall)$|t:(warrior|archer|hero)$|gate$|abil$|at:|fm:|pro$)/.test(a)?' tg':/^(g:|b:(farm|depot|market)$|t:cart$|mktr$|cgo$)/.test(a)||a==='snd'&&b.l==='Coltiva'?' tr':/^(b:church$|t:priest$|pw:|lib$)/.test(a)||a==='snd'&&b.l==='Prega'?' tf':k?' tc':'')+(k?' co':'')}
 /* FILE CHE SCORRONO (Carlo, 28/12/2026: «ci sono nomi che si sovrappongono. Piuttosto crea uno scorrimento per farli leggere»): ogni tasto è largo quanto la sua scritta, chi non ci sta si raggiunge col dito.
    Chi ridisegna la barra cambia solo i tasti diversi, così la fila resta dov'era e un dito che scorre non viene interrotto */
 function tsBarra(h){const A=$('#acts'),t=document.createElement('div');t.innerHTML=h;const V=[...A.children],N=[...t.children],k=r=>r.className.replace(/ (sx|dx|drag)\b/g,'')+[...r.children].map(b=>b.dataset.a).join();
@@ -2785,7 +2788,7 @@ function rpBtns(btns,s){const e=s[0];if(!e||e.ow!==ME)return btns;
 function rpInfo(s,c){const v=s.filter(u=>u.type==='villager').length,m=s.filter(u=>UT[u.type].mil).length,L=()=>Object.entries(c).map(([k,n])=>n+' '+(n>1?k.toLowerCase().replace(/^(\S*)[oe](?=\s|$)/,'$1i'):k.toLowerCase())).join(', ');if(v+m<s.length)return '<b>'+s.length+' unità</b><small>'+L()+'</small>';return m?'<b>'+(v?s.length+' unità':m+' soldati')+'</b><small>'+(v?v+(v>1?' villici, ':' villico, ')+m+(m>1?' soldati':' soldato'):L())+'</small>':'<b>'+v+' villici</b>'}
 function barHTML(btns){const pa=players[ME].age,one=b=>{tsNome(b);const z=b.c?21:24,k=b.a.split(':')[1],ic=b.a==='age'?'eta-successiva':k==='hero'||b.a==='abil'?'guerriero':ICB[k];
   const est=b.st?b.st:b.ep?epIc(b.ep,0,z):EIC[k]&&k!=='hero'?epIc(pa,k==='villager'?'uomo':EIC[k],z):ic?icSt(ic,z):'';
-  return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}" data-a="${b.a}"${b.t?` aria-label="${b.t}" title="${b.t}"`:''}>${b.sv||tsIc(b,pa)||(est?`<i class="ic" style="${est}">${b.ch||''}</i>`:'')}<span>${b.l}</span>${b.c?`<small>${b.c}</small>`:''}</button>`};
+  return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}${tsTema(b)}" data-a="${b.a}"${b.t?` aria-label="${b.t}" title="${b.t}"`:''}>${b.sv||tsIc(b,pa)||(est?`<i class="ic" style="${est}">${b.ch||''}</i>`:'')}<span>${b.l}</span>${b.c?`<small>${b.c}</small>`:''}</button>`};
  const A=btns.filter(b=>!b.r),B=btns.filter(b=>b.r);return `<div class="rw">${A.map(one).join('')}</div>`+(B.length?`<div class="rw r2">${B.map(one).join('')}</div>`:'')}
 function rpTap(a){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);
  if(a.startsWith('g:')){const k=a.slice(2),v=us.filter(u=>u.type==='villager');if(v.length&&issue({c:'seek',k,u:ids(v)})){S('click');toast((v.length>1?'Cercano ':'Cerca ')+RN[k])}}
@@ -4797,13 +4800,13 @@ resize();requestAnimationFrame(loop);
 @media (orientation:landscape) and (min-height:600px){#dock{width:212px}#dock #tbtn .ib{height:42px}#panel{max-width:calc(100vw - 224px)}}
 @media (orientation:landscape) and (max-width:1000px){#panel{gap:3px}#info,#info.on{flex-basis:74px}#panel .rw{gap:2px}#panel .rw .ab:not([data-a="abil"]){min-width:40px;padding:0 1px;flex:0 1 auto}#panel .rw .ab[data-a^="b:"]{min-width:44px}#panel .rw:has(small) .ab{font-size:10px}}
 @media (orientation:landscape) and (max-width:880px){#panel .rw .ab:not([data-a="abil"]){flex:0 0 auto}}</style>
-<style id="coloriCss">/* COLORI (Carlo, 28/12/2026): «cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito».
-   Costruzione = mattone, ricerca delle risorse = verde bosco, tutto il resto = legno. Disegni e tinte in tools/patch_colori.py */
-#panel .ab[data-a^="b:"]{border-image-source:url(assets/nu/ui2_costr.webp)}
-#panel .ab[data-a^="b:"]:active{border-image-source:url(assets/nu/ui2_costr-on.webp)}
-#panel .ab[data-a^="b:"].no{border-image-source:url(assets/nu/ui2_costr-no.webp)}
-#panel .ab[data-a^="g:"]{border-image-source:url(assets/nu/ui2_cerca.webp)}
-#panel .ab[data-a^="g:"]:active,#panel .ab[data-a^="g:"].hi{border-image-source:url(assets/nu/ui2_cerca-on.webp)}
+<style id="coloriCss">/* COLORI. Carlo, 28/12/2026: «cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito»; poi «mettere colore diverso a cose di guerra e cose di risorse e fede così distinguiamo anche quello».
+   Il colore dice a cosa serve: guerra rossa (.tg), risorse verde (.tr), fede viola (.tf), le altre costruzioni legno chiaro (.tc), il resto legno scuro. Il filo chiaro intorno (.co) dice che è una costruzione. Disegni e tinte in tools/patch_colori.py */
+#panel .ab.tc{border-image-source:url(assets/nu/ui2_costr.webp)}#panel .ab.tc:active,#panel .ab.tc.hi{border-image-source:url(assets/nu/ui2_costr-on.webp)}#panel .ab.tc.no{border-image-source:url(assets/nu/ui2_costr-no.webp)}
+#panel .ab.tg{border-image-source:url(assets/nu/ui2_guerra.webp)}#panel .ab.tg:active,#panel .ab.tg.hi{border-image-source:url(assets/nu/ui2_guerra-on.webp)}#panel .ab.tg.no{border-image-source:url(assets/nu/ui2_guerra-no.webp)}
+#panel .ab.tr{border-image-source:url(assets/nu/ui2_cerca.webp)}#panel .ab.tr:active,#panel .ab.tr.hi{border-image-source:url(assets/nu/ui2_cerca-on.webp)}#panel .ab.tr.no{border-image-source:url(assets/nu/ui2_cerca-no.webp)}
+#panel .ab.tf{border-image-source:url(assets/nu/ui2_fede.webp)}#panel .ab.tf:active,#panel .ab.tf.hi{border-image-source:url(assets/nu/ui2_fede-on.webp)}#panel .ab.tf.no{border-image-source:url(assets/nu/ui2_fede-no.webp)}
+#panel .ab.co{box-shadow:inset 0 0 0 1.5px #dcc08c94}#panel .ab.co.no{box-shadow:inset 0 0 0 1.5px #dcc08c3d}
 /* spento: si riconosce anche senza i colori (disegno sbiadito), ma nome e costo si leggono ancora */
 #panel .ab.no .ic,#panel .ab.no .ci i{opacity:.5;filter:grayscale(.6)}
 #panel .ab.no{color:#d3c8b6}

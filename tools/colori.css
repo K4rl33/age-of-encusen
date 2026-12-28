@@ -1,10 +1,10 @@
-/* COLORI (Carlo, 28/12/2026): «cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito».
-   Costruzione = mattone, ricerca delle risorse = verde bosco, tutto il resto = legno. Disegni e tinte in tools/patch_colori.py */
-#panel .ab[data-a^="b:"]{border-image-source:url(assets/nu/ui2_costr.webp)}
-#panel .ab[data-a^="b:"]:active{border-image-source:url(assets/nu/ui2_costr-on.webp)}
-#panel .ab[data-a^="b:"].no{border-image-source:url(assets/nu/ui2_costr-no.webp)}
-#panel .ab[data-a^="g:"]{border-image-source:url(assets/nu/ui2_cerca.webp)}
-#panel .ab[data-a^="g:"]:active,#panel .ab[data-a^="g:"].hi{border-image-source:url(assets/nu/ui2_cerca-on.webp)}
+/* COLORI. Carlo, 28/12/2026: «cambia il colore di sfondo tra i tasti di costruzione e i tasti di ricerca così si capisce meglio subito»; poi «mettere colore diverso a cose di guerra e cose di risorse e fede così distinguiamo anche quello».
+   Il colore dice a cosa serve: guerra rossa (.tg), risorse verde (.tr), fede viola (.tf), le altre costruzioni legno chiaro (.tc), il resto legno scuro. Il filo chiaro intorno (.co) dice che è una costruzione. Disegni e tinte in tools/patch_colori.py */
+#panel .ab.tc{border-image-source:url(assets/nu/ui2_costr.webp)}#panel .ab.tc:active,#panel .ab.tc.hi{border-image-source:url(assets/nu/ui2_costr-on.webp)}#panel .ab.tc.no{border-image-source:url(assets/nu/ui2_costr-no.webp)}
+#panel .ab.tg{border-image-source:url(assets/nu/ui2_guerra.webp)}#panel .ab.tg:active,#panel .ab.tg.hi{border-image-source:url(assets/nu/ui2_guerra-on.webp)}#panel .ab.tg.no{border-image-source:url(assets/nu/ui2_guerra-no.webp)}
+#panel .ab.tr{border-image-source:url(assets/nu/ui2_cerca.webp)}#panel .ab.tr:active,#panel .ab.tr.hi{border-image-source:url(assets/nu/ui2_cerca-on.webp)}#panel .ab.tr.no{border-image-source:url(assets/nu/ui2_cerca-no.webp)}
+#panel .ab.tf{border-image-source:url(assets/nu/ui2_fede.webp)}#panel .ab.tf:active,#panel .ab.tf.hi{border-image-source:url(assets/nu/ui2_fede-on.webp)}#panel .ab.tf.no{border-image-source:url(assets/nu/ui2_fede-no.webp)}
+#panel .ab.co{box-shadow:inset 0 0 0 1.5px #dcc08c94}#panel .ab.co.no{box-shadow:inset 0 0 0 1.5px #dcc08c3d}
 /* spento: si riconosce anche senza i colori (disegno sbiadito), ma nome e costo si leggono ancora */
 #panel .ab.no .ic,#panel .ab.no .ci i{opacity:.5;filter:grayscale(.6)}
 #panel .ab.no{color:#d3c8b6}
