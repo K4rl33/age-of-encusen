@@ -1,9 +1,11 @@
 # Encüsen: Anvil of Heroes — cronologia delle modifiche
 
 Voce nuova in cima. Ogni sessione (Claude o Codex) aggiunge una riga con data, canale e cosa è cambiato.
-Stato al 28/12/2026: stabile 1.8 · beta 1.7.3 build 27 · alpha 1.7.3 build 103.
+Stato al 28/12/2026: stabile 1.8.1 · beta 1.7.3 build 27 · alpha 1.7.3 build 103.
 
 ## 2026-12-28
+- **Stabile 1.8.1 (cache 63)** (Claude), chiesta da Carlo («Tutte queste cose mettile già in app release , beta e alpha. In questo momento possiamo stare aggionrati»): **è la beta 27 intera**, generata con `python tools/a_stabile.py 1.8.1 63`. Differenze come nella 1.8: account spenti, niente riga dettagliata delle partite.
+  - Per giocare insieme serve la stessa versione: tra 1.8 e 1.8.1 il gioco avvisa di aggiornare. Solo sul sito e nell'app del Play Store: APK di GitHub e `version.json` della radice restano alla 1.7.3.
 - **Beta 1.7.3 build 27 (cache 98)** (Claude): **uguale all'alpha 103 intera**, generata con `python tools/alpha_a_beta.py`.
 - **Alpha 1.7.3 build 103 (cache 97)** (Claude), sopra la 102. Pubblicazione su tutti i canali chiesta da Carlo («Tutte queste cose mettile già in app release , beta e alpha»).
   - **Le strade non spariscono più al passaggio di epoca**, segnalato da Carlo («quando passo di età sembra che scompaiano le strade»; «a me sembravano invisibili»). Erano ancora lì e funzionavano, ma non si disegnavano più finché non si ricaricava la partita. Al passaggio di epoca strade, piazze e ponti restano visibili; le strade romane sono lastricate e la piazza dell'età del Bronzo si vede tutta.
