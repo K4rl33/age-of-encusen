@@ -2112,7 +2112,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
   if(e.type==='church')chBtns(btns,p,e);
   if(e.type==='barracks')for(const t of['warrior','archer']){const lock=UT[t].age>p.age;btns.push({a:'t:'+t,l:uName(t,p),c:lock?'2ª epoca':cIc(UT[t].cost),no:lock||!afford(p,UT[t].cost)})}
   if(e.queue.length)btns.push({a:'unq',l:'Annulla coda',c:e.queue.length+' in coda'});
-  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:g.big?mBg('portacitta-chiusa-a','170%'):mBg('porticina-chiusa-a','230%')})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'&&e.type!=='bridge'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
+  if(e.ow===ME){if(needRep(e)){const c=repLeft(e);btns.push({a:'rep',l:'Ripara',c:cIc(c)||'gratis',no:!afford(p,c)&&!Object.keys(c).some(k=>p.res[k]>=1),ic:'rep'})}if(e.type==='wall'&&e.built>=1){const g=gatePlan(e);if(g)btns.push({a:'gate',big:g.big,l:g.big?'Metti porta cittadina':'Metti porta',c:cIc(g.cost),no:!afford(p,g.cost),hi:afford(p,g.cost),st:g.big?mBg('portacitta-chiusa-a','170%'):mBg('porticina-chiusa-a','230%')})}if(e.type!=='tc'&&e.type!=='wall'&&e.type!=='rocca'&&e.type!=='bridge'){const c=movCost(e);btns.push({a:'mvb',l:'Sposta',c:cIc(c),no:!afford(p,c)||e.queue.length>0})}}}}
  if(!placing&&!moving&&e&&e.kind==='b'&&e.ow===ME){const q=tcBtn(e);if(q){btns.unshift(q);sig+='|'+q.c}}
  if(!placing&&!moving){const q=demBtns();if(q.length){e.kind==='u'?btns.unshift(...q):btns.push(...q);sig+='|'+q.map(b=>b.c).join()}}
 
@@ -2130,7 +2130,7 @@ function renderPanel(force){sel=sel.filter(e=>!e.dead&&(e.ow==null||e.ow===ME||v
  else if(e.kind==='r')info='<b>'+RTN[e.rt]+'</b><small>'+RN[e.rk][0].toUpperCase()+RN[e.rk].slice(1)+': <span id="ihp">'+Math.ceil(e.amt)+'</span> su '+e.max+'</small>';
  else info='<b>'+esc(e.type==='wall'?wallName(e):bName(e.type,players[e.ow]))+'</b>'+whoTag(e)+(e.ow===ME&&demKind(e)?demNota:e.type==='wall'&&e.ow===ME?'<small>'+wallUse(e)+'</small>':e.type==='bridge'?'<small>'+brUse+'</small>':e.type==='church'?chInfo(e):e.type==='rocca'?'<small>Se cade, la missione è persa. I villici possono ripararla.</small>':'')+'<small>'+(e.built<1?(e.mvg?'In trasloco':e.gate?'Porta in costruzione':'In costruzione')+' <span id="ihp">'+Math.round(e.built*100)+'</span>%':'Vita <span id="ihp">'+Math.ceil(e.hp)+'</span>/'+e.maxhp)+'</small>'+(e.queue.length&&e.ow===ME?'<div class="pb"><i id="qpb"></i></div>':'');
  if(sig===panelSig&&!force){const ih=$('#ihp');if(ih&&e)ih.textContent=e.kind==='r'?Math.ceil(e.amt):e.kind==='b'&&e.built<1?Math.round(e.built*100):Math.ceil(e.hp);return}
- panelSig=sig;$('#info').innerHTML=info.replace(/<br>/g,'<br><i class="sp"></i>')+(e?'<i class="dx">✕</i>':'');$('#info').classList.toggle('on',!!e);$('#acts').innerHTML=barHTML(btns);rpFit();nmFit()}
+ panelSig=sig;tsInfo(info.replace(/<br>/g,'<br><i class="sp"></i>')+(e?'<i class="dx">✕</i>':''));$('#info').classList.toggle('on',!!e);tsBarra(barHTML(btns));rpFit();nmFit()}
 function updQueueBar(){const e=sel[0],q=$('#qpb');if(q&&e&&e.queue&&e.queue.length){const it=e.queue[0],tm=it.type==='age'?it.tm:UT[it.type].time;q.style.width=Math.min(100,it.t/tm*100)+'%'}}
 $('#info').addEventListener('click',()=>{if(sel.length){sel=[];renderPanel(true);S('select')}});
 /* BARRA: col mouse si trascina con il tasto sinistro (come col dito) e si scorre con la rotella; un clic senza trascinare preme il pulsante */
@@ -2167,7 +2167,7 @@ $('#acts').addEventListener('click',ev=>{const bt=ev.target.closest('button');if
  else if(a==='unq'){issue({c:'unq',b:e.id})}
  renderPanel(true)});
 function updTop(){const p=players[ME];if(!p)return;fedeTop(p);$('#rf').textContent=p.res.food|0;$('#rw').textContent=p.res.wood|0;$('#rg').textContent=p.res.gold|0;$('#rs').textContent=p.res.stone|0;$('#pop').textContent=popOf(ME)+'/'+capOf(ME);
- {const t=p.civ.name+' · '+epOf(p).n;if($('#agt').textContent!==t){$('#agt').textContent=t;$('#agi').style.cssText=epIc(p.age,0,20);rpFit()}}const idle=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle').length;if($('#idn').textContent!==''+idle){$('#idn').textContent=idle;$('#bIdle').classList.toggle('zero',!idle)}}
+ {const t=p.civ.name+' · '+epOf(p).n;if($('#agt').textContent!==t){$('#agt').textContent=t;$('#agi').style.cssText=epIc(p.age,0,20);if(NGON)$('#bIdle i').style.cssText=tsSt(p.age,'uomo');rpFit()}}const idle=units.filter(u=>u.ow===ME&&u.type==='villager'&&u.st==='idle').length;if($('#idn').textContent!==''+idle){$('#idn').textContent=idle;$('#bIdle').classList.toggle('zero',!idle)}}
 let idleIx=0;
 function setAccent(){const p=players[ME];document.documentElement.style.setProperty('--ep',p?epOf(p).a:EP[0].a)}
 /* tasto premuto a lungo: tutti gli inattivi, senza spostare la mappa; il clic che segue la pressione non conta, nemmeno sul tasto che
@@ -2630,6 +2630,32 @@ function rdMarks(x0,y0,x1,y1,VX){for(const k of rdU){const o=rdO[k]-1;if(foe(o,M
   const e=.2,Q=[P(i+e,j+e),P(i+1-e,j+e),P(i+1-e,j+1-e),P(i+e,j+1-e)];if(rdP[k]>0){ctx.globalAlpha=.75*Math.min(1,rdP[k]+.15);poly(Q,'#7d6238');ctx.globalAlpha=1}
   const sl=sel.length===1&&sel[0].kind==='rd';ctx.lineWidth=sl?2.4:1.4;ctx.strokeStyle=sl?'#a6ff8f':'#e6d3a2cc';ctx.beginPath();Q.forEach((q,n)=>n?ctx.lineTo(q[0],q[1]-4):ctx.moveTo(q[0],q[1]-4));ctx.closePath();ctx.stroke();for(const q of Q){ctx.fillStyle='#4a301b';ctx.fillRect(q[0]-1.2,q[1]-7,2.6,8);ctx.fillStyle='#a0743f';ctx.fillRect(q[0]-1.2,q[1]-7,1.1,7)}}}
 /* STRADE fine */
+/* ICONE inizio — iconcine dei tasti dai disegni della grafica nuova, dell'epoca in cui si è (Carlo, 28/12/2026: «le iconcine forse è meglio aggiornarle»). Blocco gestito da tools/patch_icone.py: modifica tools/icone.js e rilancia lo script.
+   Foglio assets/nu/tasti.webp: una riga per epoca, prima le caselle larghe (edifici), poi quelle quadrate (persone) */
+const TSX={casa:0,fattoria:112,deposito:224,caserma:336,torre:448,mura:560,chiesa:672,ponte:784,strada:896,mercato:1008,mezzo:1120,centro:1232,porta:1344,portona:1456,uomo:1568,donna:1644,guerriero:1720,arciere:1796},
+ TSA={'b:house':'casa','b:farm':'fattoria','b:depot':'deposito','b:barracks':'caserma','b:tower':'torre','b:wall':'mura','b:church':'chiesa','b:bridge':'ponte','b:road':'strada','b:market':'mercato','t:cart':'mezzo','t:villager':'uomo','t:warrior':'guerriero','t:archer':'arciere',rlall:'caserma',snd:'uomo',age:'centro'};
+/* posizione e grandezza in percentuale: quanto è grande l'icona lo decide lo stile */
+const tsSt=(e,n)=>{const x=TSX[n],w=x<1568?108:72;return `background:url(assets/nu/tasti.webp) ${x/(1872-w)*100}% ${(e-1)*76/460*100}%/${1872/w*100}% ${532/72*100}% no-repeat`};
+/* comandi che avevano solo la scritta: stesso tratto di Esplora e Fermi */
+const TSV={mvb:'<path d="M12 3v18M3 12h18M9.200 5.800L12 3l2.800 2.800M9.200 18.200L12 21l2.800-2.800M5.800 9.200L3 12l2.800 2.800M18.200 9.200L21 12l-2.800 2.800"/>',
+ rep:'<path d="M4 20.500L13.200 11.300M10.300 8.400l5.300 5.300M8.700 6.800c2.500-3 6-4 9-2.900l-2.300 2.700 5.200 5.200-2.700 2.700-9.200-7.700z"/>',
+ cancel:'<path d="M6 6l12 12M18 6L6 18"/>',unq:'<path d="M4 6h9M4 12h6M4 18h9M15.500 9.500l5 5M20.500 9.500l-5 5"/>',rloff:'<path d="M7 21V4M7 5c4-2 6.500 2 11.500 0v7.500c-5 2-7.500-2-11.500 0M3.500 20.500l17-17"/>'};
+/* chi passa all'epoca dopo vede il centro che avrà */
+function tsIc(b,e){const n=NGON&&(b.a==='gate'?b.big?'portona':'porta':TSA[b.a]);return n?`<i class="ic${TSX[n]<1568?' iw':''}" style="${tsSt(b.ep||e,n)}"></i>`:TSV[b.a]&&!b.st?rpSvg(TSV[b.a]):''}
+/* in verticale il tasto porta il nome corto (Fante con archibugio -> Fante), quello intero resta nella scheda (Carlo, 28/12: «conviene anche rimpicciolire tanti nomi») */
+const TSN={Osservatorio:'Vedetta',Baraccamenti:'Baracche'};
+function tsNome(b){if(innerHeight<innerWidth)return;const l=/^t:(villager|warrior|archer)$/.test(b.a)&&b.l.length>11?b.l.split(' ')[0]:b.a==='age'?b.l.split(',')[0]:b.a.startsWith('b:')&&TSN[b.l]||b.l;if(l!==b.l){b.t=b.t||b.l;b.l=l}}
+/* FILE CHE SCORRONO (Carlo, 28/12/2026: «ci sono nomi che si sovrappongono. Piuttosto crea uno scorrimento per farli leggere»): ogni tasto è largo quanto la sua scritta, chi non ci sta si raggiunge col dito.
+   Chi ridisegna la barra cambia solo i tasti diversi, così la fila resta dov'era e un dito che scorre non viene interrotto */
+function tsBarra(h){const A=$('#acts'),t=document.createElement('div');t.innerHTML=h;const V=[...A.children],N=[...t.children],k=r=>r.className.replace(/ (sx|dx|drag)\b/g,'')+[...r.children].map(b=>b.dataset.a).join();
+ if(V.length&&V.length===N.length&&V.every((r,i)=>k(r)===k(N[i])))V.forEach((r,i)=>{const n=[...N[i].children];[...r.children].forEach((b,j)=>{if(b.outerHTML!==n[j].outerHTML)b.replaceWith(n[j])})});
+ else A.replaceChildren(...N);
+ tsSegni()}
+/* freccine ai bordi: dicono che di là c'è altro */
+function tsSegni(){for(const r of $('#acts').children){const m=r.scrollWidth-r.clientWidth;r.classList.toggle('sx',m>4&&r.scrollLeft>4);r.classList.toggle('dx',m>4&&r.scrollLeft<m-4)}}
+$('#acts').addEventListener('scroll',tsSegni,{capture:true,passive:true});addEventListener('resize',()=>requestAnimationFrame(tsSegni));
+function tsInfo(h){const I=$('#info'),n=()=>(I.querySelector('b')||I).textContent,a=n(),s=I.scrollLeft;I.innerHTML=h;I.scrollLeft=a===n()?s:0}
+/* ICONE fine */
 /* RAPIDI inizio — tasti rapidi di villici (cerca cibo, legno, oro, pietra) e truppe (offensivo, difensivo, proteggi) e barra comandi compatta. Blocco gestito da tools/patch_rapidi.py: modifica tools/rapidi.js e rilancia lo script. */
 /* terreno conosciuto: per ME è vis; per gli altri giocatori umani è exGrid, che l'host tiene aggiornata qui una volta al secondo */
 function rpKnow(){for(const p of players)if(p.remote&&p.alive){const g=exGrid(p.id);for(const u of units)if(u.ow===p.id)exMark(g,u.x,u.y,sightOf(u));for(const b of blds)if(b.ow===p.id)exMark(g,b.x+b.w/2,b.y+b.h/2,sightOf(b))}}
@@ -2683,9 +2709,9 @@ function rpBtns(btns,s){const e=s[0];if(!e||e.ow!==ME)return btns;
  if(btns.length>3)for(const b of btns)if(/^(rep|gate|mvb|dem\w?:|unq)/.test(b.a))b.r=1;return btns}
 /* riassunto di più unità: corto, perché sta in una colonna stretta */
 function rpInfo(s,c){const v=s.filter(u=>u.type==='villager').length,m=s.filter(u=>UT[u.type].mil).length,L=()=>Object.entries(c).map(([k,n])=>n+' '+(n>1?k.toLowerCase().replace(/^(\S*)[oe](?=\s|$)/,'$1i'):k.toLowerCase())).join(', ');if(v+m<s.length)return '<b>'+s.length+' unità</b><small>'+L()+'</small>';return m?'<b>'+(v?s.length+' unità':m+' soldati')+'</b><small>'+(v?v+(v>1?' villici, ':' villico, ')+m+(m>1?' soldati':' soldato'):L())+'</small>':'<b>'+v+' villici</b>'}
-function barHTML(btns){const pa=players[ME].age,one=b=>{const z=b.c?21:24,k=b.a.split(':')[1],ic=b.a==='age'?'eta-successiva':k==='hero'||b.a==='abil'?'guerriero':ICB[k];
+function barHTML(btns){const pa=players[ME].age,one=b=>{tsNome(b);const z=b.c?21:24,k=b.a.split(':')[1],ic=b.a==='age'?'eta-successiva':k==='hero'||b.a==='abil'?'guerriero':ICB[k];
   const est=b.st?b.st:b.ep?epIc(b.ep,0,z):EIC[k]&&k!=='hero'?epIc(pa,k==='villager'?'uomo':EIC[k],z):ic?icSt(ic,z):'';
-  return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}" data-a="${b.a}"${b.t?` aria-label="${b.t}" title="${b.t}"`:''}>${b.sv||(est?`<i class="ic" style="${est}">${b.ch||''}</i>`:'')}<span>${b.l}</span>${b.c?`<small>${b.c}</small>`:''}</button>`};
+  return `<button class="ab${b.no?' no':''}${b.hi?' hi':''}" data-a="${b.a}"${b.t?` aria-label="${b.t}" title="${b.t}"`:''}>${b.sv||tsIc(b,pa)||(est?`<i class="ic" style="${est}">${b.ch||''}</i>`:'')}<span>${b.l}</span>${b.c?`<small>${b.c}</small>`:''}</button>`};
  const A=btns.filter(b=>!b.r),B=btns.filter(b=>b.r);return `<div class="rw">${A.map(one).join('')}</div>`+(B.length?`<div class="rw r2">${B.map(one).join('')}</div>`:'')}
 function rpTap(a){const us=sel.filter(u=>u.kind==='u'&&u.ow===ME);
  if(a.startsWith('g:')){const k=a.slice(2),v=us.filter(u=>u.type==='villager');if(v.length&&issue({c:'seek',k,u:ids(v)})){S('click');toast((v.length>1?'Cercano ':'Cerca ')+RN[k])}}
@@ -4709,4 +4735,33 @@ resize();requestAnimationFrame(loop);
 #panel .ab.no{color:#d3c8b6}
 /* nove edifici in fila: nomi interi, senza puntini */
 @media (orientation:portrait) and (min-width:400px){#panel .r2:has(.ab:nth-child(9)) .ab>span{font-size:9.5px;letter-spacing:-.4px;overflow:visible;max-width:none}}</style>
+<style id="iconeCss">/* ICONE: gli edifici hanno caselle larghe 3:2, così nello stesso tasto si vedono più grandi (Carlo, 28/12/2026) */
+#panel .ab .ic.iw,#panel .ab:has(small) .ic.iw{width:30px;height:20px;max-width:100%;aspect-ratio:auto}
+/* FILE CHE SCORRONO (Carlo, 28/12/2026): nessuna scritta tagliata o sopra il tasto vicino, ogni tasto è largo quanto gli serve; dove non ci stanno tutti si scorre col dito e una freccina lo dice */
+#panel #acts .rw .ab:not([data-a="abil"])>span{overflow:visible;max-width:none;text-overflow:clip}
+#panel #acts .rw{position:relative}
+#panel #acts .rw::before,#panel #acts .rw::after{content:"\203A";position:sticky;z-index:2;flex:0 0 20px;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;padding-right:3px;box-sizing:border-box;font:700 20px/1 Rubik,system-ui,sans-serif;color:#f4e6c8;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none;opacity:0;transition:opacity .15s}
+#panel #acts .rw::after{right:0;margin-left:-23px;background:linear-gradient(90deg,#1d120b00,#1d120bf0 70%)}
+#panel #acts .rw::before{content:"\2039";left:0;margin-right:-23px;justify-content:flex-start;padding:0 0 0 3px;background:linear-gradient(270deg,#1d120b00,#1d120bf0 70%)}
+#panel #acts .rw.dx::after,#panel #acts .rw.sx::before{opacity:1}
+@media (orientation:portrait){
+#panel #acts .rw,#panel .r2:has([data-a="b:road"]){display:flex;grid-column:3/-1;gap:3px;min-width:0;height:46px}
+#panel #acts .rw.r2{grid-column:1/-1}
+#panel #acts .rw .ab{flex:0 0 auto;width:max-content;min-width:var(--cw);padding:0 3px;font-size:9.5px!important;letter-spacing:-.1px}
+#panel #acts .rw .ab>span{font-size:inherit!important;letter-spacing:-.15px!important;line-height:11px}
+#panel #acts .rw .ab small,#panel #acts .rw .ab small:has(.ci+.ci){font-size:9.5px;line-height:10px;letter-spacing:-.2px;gap:3px}
+#panel #acts .rw .ab small .ci,#panel #acts .rw .ab small:has(.ci+.ci) .ci{gap:1px}
+#panel #acts .rw .ab small i,#panel #acts .rw .ab small:has(.ci+.ci) i{transform:none;margin:0;zoom:.82}
+#panel #acts .rw .ab .ic{width:22px;height:22px}#panel #acts .rw .ab:has(small) .ic{width:20px;height:20px}#panel #acts .rw .ab .ic.iw{width:30px;height:20px}
+/* i tasti importanti tengono due colonne finché c'è posto, poi si stringono sulla scritta */
+#panel #acts .rw .ab:is([data-a="age"],[data-a="t:hero"],[data-a="unq"],[data-a="gate"],[data-a="rlall"],[data-a="rloff"],[data-a="cancel"],[data-a="trok"],[data-a="snd"],[data-a="demR"],[data-a^="demA:"],[data-a^="dem1:"]){flex:0 1 calc(var(--cw)*2 + 3px);min-width:max-content}
+#panel #acts .rw .ab[data-a="abil"]{flex:0 0 calc(var(--cw)*2 + 3px);width:auto}
+#panel #acts .r2 .ab[data-a^="b:"]{flex:1 0 auto;min-width:34px;padding:0 1px;font-size:9px!important}#panel #acts .rw.r2:has([data-a="b:road"]){gap:2px}
+#panel #acts .r2 .ab[data-a^="b:"] small,#panel #acts .r2 .ab[data-a^="b:"] small:has(.ci+.ci){font-size:9px;gap:1px;letter-spacing:-.3px}#panel #acts .r2 .ab[data-a^="b:"] small i{zoom:.76!important}
+#panel #acts .r2 .ab[data-a^="b:"] .ic.iw{width:28px;height:19px}
+/* la riga che dice cosa hai scelto scorre anche lei, la X resta ferma a destra */
+#panel:not(.off) #info.on{padding:0 0 0 10px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}#info::-webkit-scrollbar{display:none}
+#panel #info.on .dx{position:sticky;right:0;flex:none;margin-left:auto;box-shadow:-8px 0 8px #1d120b}
+}
+@media (orientation:landscape){#panel #acts .rw .ab:not([data-a="abil"]){flex-shrink:0;max-width:none}}</style>
 </body></html>

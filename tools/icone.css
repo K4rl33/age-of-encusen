@@ -1,0 +1,29 @@
+/* ICONE: gli edifici hanno caselle larghe 3:2, così nello stesso tasto si vedono più grandi (Carlo, 28/12/2026) */
+#panel .ab .ic.iw,#panel .ab:has(small) .ic.iw{width:30px;height:20px;max-width:100%;aspect-ratio:auto}
+/* FILE CHE SCORRONO (Carlo, 28/12/2026): nessuna scritta tagliata o sopra il tasto vicino, ogni tasto è largo quanto gli serve; dove non ci stanno tutti si scorre col dito e una freccina lo dice */
+#panel #acts .rw .ab:not([data-a="abil"])>span{overflow:visible;max-width:none;text-overflow:clip}
+#panel #acts .rw{position:relative}
+#panel #acts .rw::before,#panel #acts .rw::after{content:"\203A";position:sticky;z-index:2;flex:0 0 20px;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;padding-right:3px;box-sizing:border-box;font:700 20px/1 Rubik,system-ui,sans-serif;color:#f4e6c8;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none;opacity:0;transition:opacity .15s}
+#panel #acts .rw::after{right:0;margin-left:-23px;background:linear-gradient(90deg,#1d120b00,#1d120bf0 70%)}
+#panel #acts .rw::before{content:"\2039";left:0;margin-right:-23px;justify-content:flex-start;padding:0 0 0 3px;background:linear-gradient(270deg,#1d120b00,#1d120bf0 70%)}
+#panel #acts .rw.dx::after,#panel #acts .rw.sx::before{opacity:1}
+@media (orientation:portrait){
+#panel #acts .rw,#panel .r2:has([data-a="b:road"]){display:flex;grid-column:3/-1;gap:3px;min-width:0;height:46px}
+#panel #acts .rw.r2{grid-column:1/-1}
+#panel #acts .rw .ab{flex:0 0 auto;width:max-content;min-width:var(--cw);padding:0 3px;font-size:9.5px!important;letter-spacing:-.1px}
+#panel #acts .rw .ab>span{font-size:inherit!important;letter-spacing:-.15px!important;line-height:11px}
+#panel #acts .rw .ab small,#panel #acts .rw .ab small:has(.ci+.ci){font-size:9.5px;line-height:10px;letter-spacing:-.2px;gap:3px}
+#panel #acts .rw .ab small .ci,#panel #acts .rw .ab small:has(.ci+.ci) .ci{gap:1px}
+#panel #acts .rw .ab small i,#panel #acts .rw .ab small:has(.ci+.ci) i{transform:none;margin:0;zoom:.82}
+#panel #acts .rw .ab .ic{width:22px;height:22px}#panel #acts .rw .ab:has(small) .ic{width:20px;height:20px}#panel #acts .rw .ab .ic.iw{width:30px;height:20px}
+/* i tasti importanti tengono due colonne finché c'è posto, poi si stringono sulla scritta */
+#panel #acts .rw .ab:is([data-a="age"],[data-a="t:hero"],[data-a="unq"],[data-a="gate"],[data-a="rlall"],[data-a="rloff"],[data-a="cancel"],[data-a="trok"],[data-a="snd"],[data-a="demR"],[data-a^="demA:"],[data-a^="dem1:"]){flex:0 1 calc(var(--cw)*2 + 3px);min-width:max-content}
+#panel #acts .rw .ab[data-a="abil"]{flex:0 0 calc(var(--cw)*2 + 3px);width:auto}
+#panel #acts .r2 .ab[data-a^="b:"]{flex:1 0 auto;min-width:34px;padding:0 1px;font-size:9px!important}#panel #acts .rw.r2:has([data-a="b:road"]){gap:2px}
+#panel #acts .r2 .ab[data-a^="b:"] small,#panel #acts .r2 .ab[data-a^="b:"] small:has(.ci+.ci){font-size:9px;gap:1px;letter-spacing:-.3px}#panel #acts .r2 .ab[data-a^="b:"] small i{zoom:.76!important}
+#panel #acts .r2 .ab[data-a^="b:"] .ic.iw{width:28px;height:19px}
+/* la riga che dice cosa hai scelto scorre anche lei, la X resta ferma a destra */
+#panel:not(.off) #info.on{padding:0 0 0 10px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}#info::-webkit-scrollbar{display:none}
+#panel #info.on .dx{position:sticky;right:0;flex:none;margin-left:auto;box-shadow:-8px 0 8px #1d120b}
+}
+@media (orientation:landscape){#panel #acts .rw .ab:not([data-a="abil"]){flex-shrink:0;max-width:none}}
